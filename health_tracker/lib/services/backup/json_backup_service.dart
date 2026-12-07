@@ -23,8 +23,7 @@ final class JsonBackupService {
   /// Foreign keys per table: column → referenced table.
   static const _fks = <String, Map<String, String>>{
     'workout_exercises': {'workout_id': 'workouts', 'exercise_id': 'exercises'},
-    'plan_days': {'plan_id': 'plans', 'workout_id': 'workouts'},
-    'sessions': {'workout_id': 'workouts', 'plan_id': 'plans'},
+    'sessions': {'workout_id': 'workouts'},
     'set_logs': {'session_id': 'sessions', 'exercise_id': 'exercises'},
     'dish_ingredients': {'dish_id': 'dishes', 'food_id': 'foods'},
     'food_log': {'food_id': 'foods', 'dish_id': 'dishes'},
@@ -34,7 +33,6 @@ final class JsonBackupService {
   static const _match = <String, List<String>>{
     'exercises': ['name'],
     'workouts': ['name'],
-    'plans': ['name'],
     'sessions': ['started_at'],
     'foods': ['name', 'brand'],
     'dishes': ['name'],
@@ -42,6 +40,11 @@ final class JsonBackupService {
     'activities': ['day', 'name'],
     'body_entries': ['day'],
     'proposals': ['created_at', 'title'],
+  };
+
+  /// Column names per table in the current schema. Columns of older backups that no longer exist are dropped.
+  Map<String, Set<String>> get _columns => {
+    for (final t in _db.backupTables) t.actualTableName: {for (final c in t.$columns) c.name},
   };
 
   List<String> get _tables => [
@@ -104,13 +107,16 @@ final class JsonBackupService {
           }
         }
       }
+      final columns = _columns;
       final idMap = <String, Map<int, int>>{};
       final skippedParents = <String, Set<int>>{};
       for (final t in _tables) {
         final rows = tables[t] ?? const [];
         var n = 0;
         for (final raw in rows) {
-          final row = Map<String, dynamic>.of(raw);
+          final row = Map<String, dynamic>.of(raw)..removeWhere((k, _) => !columns[t]!.contains(k));
+          // Plans were removed in v2; their proposals can't be approved any more.
+          if (t == 'proposals' && row['kind'] == 'plan') continue;
           if (t == 'key_values') {
             if (_skipKeys.contains(row['key'])) continue;
             await _insert(t, row, orIgnore: mode == ImportMode.merge);
@@ -156,10 +162,7 @@ final class JsonBackupService {
 
   /// The parent a child row belongs to. Children of a parent that was matched (not inserted) are skipped on merge.
   static bool _isOwner(String table, String column) => switch ((table, column)) {
-    ('workout_exercises', 'workout_id') ||
-    ('plan_days', 'plan_id') ||
-    ('set_logs', 'session_id') ||
-    ('dish_ingredients', 'dish_id') => true,
+    ('workout_exercises', 'workout_id') || ('set_logs', 'session_id') || ('dish_ingredients', 'dish_id') => true,
     _ => false,
   };
 

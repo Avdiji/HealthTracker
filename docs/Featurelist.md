@@ -20,18 +20,18 @@ assistant app.
 
 ---
 
-## 1. Workouts & Plans (F-WO)
+## 1. Workouts (F-WO)
 
 | ID       | Feature | Prio | Notes / Acceptance |
 |----------|---------|------|--------------------|
 | F-WO-01  | Custom exercise library | MVP | Create/edit/delete exercises. Fields: name, muscle groups, equipment, tracking type (reps × weight, time, distance, reps only), unit, notes. The app starts empty: no exercises, workouts or foods are pre-installed |
-| F-WO-02  | Workout templates | MVP | Ordered list of exercises with target sets / reps / weight / duration and rest time. Can be duplicated and reordered |
-| F-WO-03  | Fitness plans | MVP | Weekly schedule that assigns workouts to days. Has a start date, duration in weeks, a goal and one active plan. Today's planned workout appears on the dashboard |
-| F-WO-04  | Active session logger | MVP | Start from a plan, a template or empty. Log each set (prefilled from the last session), rest timer, add/skip exercises, notes, finish → save |
-| F-WO-05  | Session history | MVP | List and detail view. Past sessions can be edited or deleted |
-| F-WO-06  | Calories burned per session | MVP | MET-based estimate from duration, exercise type and intensity, personalized with the profile (weight, height, age, sex) through BMR-corrected METs. Can be overridden manually |
+| F-WO-02  | Workouts | MVP | Saved workouts: ordered list of exercises with target sets / reps / weight (or duration / distance for timed and distance exercises). Can be duplicated and reordered. No rest times, no estimated duration |
+| F-WO-03  | ~~Fitness plans~~ | Removed | Removed on user request: the app does not schedule workouts. There is no weekly plan, no "planned" or "missed" days on the dashboard. You register workouts and start them when you train |
+| F-WO-04  | Active session logger | MVP | Start a saved workout or an empty one. Log each set (prefilled from the last session), add/skip exercises, notes, finish → save. **The app does not track time**: no workout clock, no rest timer, no duration in history |
+| F-WO-05  | History | MVP | Train → History: logged workouts (sets, volume, PRs, kcal) and manual activities (F-NU-04), grouped by day. Past sessions can be edited or deleted |
+| F-WO-06  | Calories burned per session | MVP | Estimated from the **logged sets**, not from time: each set counts as 2.5 min of work at the strength MET; timed sets count their duration and distance sets ~6 min/km at the cardio MET (never less than one set). Personalized with the profile (weight, height, age, sex) through BMR-corrected METs. Can be overridden manually |
 | F-WO-07  | Supersets / circuits, deload weeks, progression rules | Later | e.g. +2.5 kg when all reps are completed |
-| F-WO-08  | 🤖 ✅ AI plan generator | v1.x | In Claude: "create a 4-day plan for…". The assistant reads profile, goal and exercise library, then calls `propose_plan`, which carries the plan, templates and any missing exercises. In the app, an "Ask assistant for a plan" hand-off (F-AI-08) asks for goal, days, equipment and time first |
+| F-WO-08  | 🤖 ✅ AI workout generator | v1.x | In Claude: "create an upper-body workout for…". The assistant reads profile, exercise library and workouts, then calls `propose_workout` once per workout (missing exercises are created with it). In the app, "Ask Claude for a workout →" on Train → Workouts is the hand-off (F-AI-08) |
 | F-WO-09  | 🤖 AI session feedback | v1.x | Ask the assistant about a session or a period. It reads sessions through read tools and answers in chat. Nothing is saved unless it creates a proposal |
 
 ## 2. Progress (F-PR)
@@ -42,7 +42,7 @@ assistant app.
 | F-PR-02  | Personal records | MVP | Detected automatically and highlighted in the session and on charts |
 | F-PR-03  | Body weight & measurements | MVP | Log entries and show trend charts (with a moving average) |
 | F-PR-04  | Nutrition trends | MVP | kcal in vs out and protein/carbs against goals, per day and week |
-| F-PR-05  | Consistency stats | v1.x | Workouts per week, streaks, plan adherence |
+| F-PR-05  | Consistency stats | v1.x | Workouts per week, streaks |
 | F-PR-06  | Date range filter | MVP | 1W / 1M / 3M / 1Y / all / custom |
 | F-PR-07  | 🤖 Progress analysis | v1.x | "How is my bench progressing?" / "Why am I stalling?" The assistant uses `get_progress`, `list_sessions` and nutrition tools and answers in chat. Read-only |
 
@@ -53,11 +53,11 @@ assistant app.
 | F-NU-01  | Daily food log | MVP | Grouped by meal (breakfast, lunch, dinner, snacks). Entries come from foods, dishes, scans, assistant proposals or quick-add |
 | F-NU-02  | Macro totals | MVP | Calories, protein and carbs, plus fat (optional), per meal and per day |
 | F-NU-03  | Intake targets | MVP | The user is **asked** for a daily calorie and protein target (carbs optional) during onboarding, and can change it any time in settings. Fields are prefilled from the calculator (F-NU-09) as an editable default. With an assistant connected, "Ask assistant" (🤖 ✅) leads to `propose_intake_targets`, and the suggestion replaces the prefill once the user accepts or edits it |
-| F-NU-04  | Energy out | MVP | BMR (from height, age, weight, sex) plus everyday activity (activity level) plus logged workout kcal (F-WO-06) plus manual activity entries. Recalculated whenever the profile or weight changes |
+| F-NU-04  | Energy out | MVP | BMR (from height, age, weight, sex) plus everyday activity (activity level) plus logged workout kcal (F-WO-06) plus manual activity entries. Activities are added on the **Train** tab ("＋ Activity", any past day) and listed in Train → History. Recalculated whenever the profile or weight changes |
 | F-NU-05  | Energy balance view | MVP | In vs out per day, with remaining macros shown as rings or bars |
 | F-NU-06  | Quick add | MVP | Enter raw kcal and macros without creating a food |
 | F-NU-07  | Copy meal / previous day | v1.x | |
-| F-NU-08  | Food database (local) | MVP | User foods with per-100 g macros, serving sizes, barcode and source (manual / Open Food Facts / assistant / import) |
+| F-NU-08  | Food database (local) | MVP | User foods with per-100 g macros, serving sizes, barcode and source (manual / Open Food Facts / assistant / import). **My foods** (Food tab, top right) manages dishes and foods without logging anything: "＋ New" → dish, food or barcode scan; "Log" on a row adds it to today. In Add food, "＋ Create food" offers *Save* (library only) or *Save and add*, and "＋ Create dish" opens the dish builder |
 | F-NU-09  | Energy calculator | MVP | BMR with the Mifflin-St Jeor formula, TDEE = BMR × activity factor, and a goal adjustment (cut / maintain / bulk, plus a rate in kg per week). Protein default in g per kg of body weight. Used for F-NU-04 and as the default for F-NU-03 |
 | F-NU-10  | Weight-driven updates | v1.x | When a new body weight is logged (F-PR-03), BMR and the burn estimates update. The app offers (never forces) adjusted intake targets |
 
@@ -82,18 +82,18 @@ assistant app.
 
 ## 6. File Import (F-IM)
 
-Bring external files into the app: fitness plans, health/nutrition plans, tracked workouts, dishes and more.
+Bring external files into the app: workout routines, health/nutrition plans, tracked workouts, dishes and more.
 
 | ID       | Feature | Prio | Notes / Acceptance |
 |----------|---------|------|--------------------|
 | F-IM-01  | Pick files | MVP | Pick any file. Structured files (app JSON, CSV) are imported directly. Everything else (PDF, HTML, images, text) goes to the assistant hand-off (F-IM-06) |
 | F-IM-02  | Share into app | v1.x | Receive files from the Android share sheet (e.g. a PDF from a coach or an email attachment) |
 | F-IM-03  | Non-AI import | MVP | App JSON export format and CSV (workout logs, foods, body entries) with a column-mapping step. The result is shown as a preview before saving |
-| F-IM-04  | Kind selection | MVP | Fitness plan · workout template · tracked workout log · health/nutrition plan · meal log · dish/recipe · body measurements · own backup. Detected for JSON/CSV and chosen by the user for hand-offs (it becomes part of the instruction) |
+| F-IM-04  | Kind selection | MVP | Workout routine · workout · tracked workout log · health/nutrition plan · meal log · dish/recipe · body measurements · own backup. Detected for JSON/CSV and chosen by the user for hand-offs (it becomes part of the instruction) |
 | F-IM-05  | Import via the assistant | MVP | Share a PDF/HTML/image straight to Claude ("import this into HealthTracker"). The assistant reads it and calls the matching `propose_*` tools. Unknown exercises/foods are matched through read tools or proposed as new |
-| F-IM-06  | 🤖 ✅ In-app hand-off | MVP (when connected) | From the import screen, "Send to Claude" shares the file with the assistant plus an instruction that includes the kind and a hand-off ID. The resulting proposal is linked back to the original file. Train → "Import a routine →" does the same for a workout routine (HTML, PDF, photo): Claude reuses matching exercises, creates the rest and proposes a plan |
+| F-IM-06  | 🤖 ✅ In-app hand-off | MVP (when connected) | From the import screen, "Send to Claude" shares the file with the assistant plus an instruction that includes the kind and a hand-off ID. The resulting proposal is linked back to the original file. Train → "Import a routine →" does the same for a workout routine (HTML, PDF, photo): Claude reuses matching exercises, creates the rest and proposes one workout per training day (no schedule) |
 | F-IM-07  | Keep original | v1.x | The original file is stored locally and linked from the created records ("imported from …") |
-| F-IM-08  | Duplicate detection | v1.x | Warns if a session or plan with the same date and content already exists |
+| F-IM-08  | Duplicate detection | v1.x | Warns if a session with the same date and content already exists |
 
 ## 7. AI Assistant Integration (F-AI)
 
@@ -116,7 +116,7 @@ Claude app ─► Anthropic cloud ─► Cloudflare Worker relay (user's own acc
 | F-AI-05  | Connection service | MVP | Android foreground service with an ongoing notification ("Connected to Claude"). Can be toggled in settings and from the notification. Reconnects automatically with backoff on network changes. Modes: *only while app is open* / *always (background)*. Battery-optimization exemption is explained, not forced |
 | F-AI-06  | Pairing & authentication | MVP | **Phone ↔ relay:** device secret created at pairing, kept in secure storage. **Assistant ↔ relay:** an unguessable connector URL with a token for the MVP. v1.x: OAuth served by the relay, approved with a prompt on the phone ("Allow Claude to access HealthTracker?"). Secrets can be rotated or revoked any time, which immediately disconnects the old connector |
 | F-AI-07  | Setup guide (in-app wizard) | MVP | Step by step: ① what you need (Claude account, free Cloudflare account) ② deploy the relay (copy-paste commands, or the "Deploy to Cloudflare" button from F-AI-12) ③ enter the relay URL and pair ④ copy the connector URL ⑤ add it as a custom connector in Claude (deep link to claude.ai connector settings, with screenshots) ⑥ enable the connector in a chat ⑦ test: ask "Check my HealthTracker connection" → `ping`, and the app shows ✅. Includes troubleshooting (offline, wrong URL, connector limit reached on Free, battery optimization) and links to Anthropic's current help pages |
-| F-AI-08  | Hand-off to assistant | MVP | "Ask Claude" buttons in photo scan, import, plan generator and intake targets. They send a direct intent to the Claude app in a fresh task (native channel + FileProvider; never the share sheet, errors are shown instead; HTML is converted to plain text when Claude doesn't accept it) with the photo or file plus a prefilled instruction that includes a hand-off ID. If Claude doesn't accept prefilled text, the instruction is copied to the clipboard. Results come back automatically as proposals, with no copy-pasting back |
+| F-AI-08  | Hand-off to assistant | MVP | "Ask Claude" buttons in photo scan, import, workout generator and intake targets. They send a direct intent to the Claude app in a fresh task (native channel + FileProvider; never the share sheet, errors are shown instead; HTML is converted to plain text when Claude doesn't accept it) with the photo or file plus a prefilled instruction that includes a hand-off ID. If Claude doesn't accept prefilled text, the instruction is copied to the clipboard. Results come back automatically as proposals, with no copy-pasting back |
 | F-AI-09  | Data access controls | MVP | Per-category toggles for what the assistant may read (profile, training, nutrition, body, progress). Disabled categories return "not shared" from the read tools. Proposal tools can be turned off entirely |
 | F-AI-10  | Activity log | v1.x | Local log of every tool call (time, assistant, tool, read/proposal, size), with "clear log" |
 | F-AI-11  | Status & privacy notice | MVP | Settings show connection status, and the last tool call. Before the first connect, the app explains what is sent where: data requested by the assistant passes through the relay to Anthropic and is processed under its terms. Nothing is stored on the relay |
@@ -129,14 +129,14 @@ Claude app ─► Anthropic cloud ─► Cloudflare Worker relay (user's own acc
 |------|------|---------|
 | `ping` | system | Connection test, returns app version and the shared categories |
 | `get_profile`, `get_intake_targets` | read | Profile (age, sex, height, weight, activity, goal) and current targets |
-| `list_exercises`, `list_workouts`, `get_active_plan` | read | Training setup |
+| `list_exercises`, `list_workouts` | read | Training setup |
 | `list_sessions` (date range) | read | Logged workouts with sets |
 | `get_progress` (exercise, metric, range) | read | Max weight / volume / est. 1RM series, PRs |
 | `get_nutrition_log` (date range), `get_energy_balance` | read | Food log, totals, kcal in vs out |
 | `search_foods`, `list_dishes` | read | Match ingredients to existing foods and dishes |
 | `get_body_entries` | read | Weight and measurements |
 | `list_pending_proposals` | read | Avoid duplicate proposals |
-| `propose_exercises`, `propose_workout`, `propose_plan` | proposal | Training changes |
+| `propose_exercises`, `propose_workout` | proposal | Training changes (one `propose_workout` per workout) |
 | `propose_session_log` | proposal | Tracked workouts (e.g. from an imported file) |
 | `propose_meal_log`, `propose_food`, `propose_dish` | proposal | Nutrition |
 | `propose_body_entry`, `propose_intake_targets` | proposal | Body and targets |
@@ -163,7 +163,7 @@ Every `propose_*` tool validates its payload against a JSON schema, creates a **
 | ID       | Feature | Prio | Notes / Acceptance |
 |----------|---------|------|--------------------|
 | F-AP-01  | Proposals | MVP | Every `propose_*` tool call becomes a `Proposal`: payload, origin (Claude, tool), optional hand-off ID and source file/photo, timestamp, status |
-| F-AP-02  | Review screen | MVP | Editable, typed preview per kind (plan, workout, session, meal, dish, food, body entry, targets). The user can edit any field, remove items and fix exercise/food matches |
+| F-AP-02  | Review screen | MVP | Editable, typed preview per kind (workout, session, meal, dish, food, body entry, targets). The user can edit any field, remove items and fix exercise/food matches |
 | F-AP-03  | Approve / reject | MVP | **Approve** saves the edited payload in one transaction. **Reject** discards it. Partial approval is possible (e.g. approve 3 of 4 imported sessions) |
 | F-AP-04  | Approvals inbox | MVP | Pending proposals survive app restarts. A badge appears in the navigation and on the dashboard, plus a notification (F-AI-13) |
 | F-AP-05  | AI provenance | v1.x | Approved records keep an "added by Claude" marker and a link to the source |

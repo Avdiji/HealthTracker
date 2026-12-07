@@ -7,7 +7,6 @@ import '../../../core/approvals/domain/proposal_entity.dart';
 import '../../../core/approvals/state/pending_proposals_provider.dart';
 import '../../../core/nutrition/domain/food_log_entry_entity.dart';
 import '../../../core/nutrition/state/daily_log_provider.dart';
-import '../../../core/plans/state/active_plan_provider.dart';
 import '../../../core/sessions/state/active_session_provider.dart';
 import '../../../core/sessions/state/session_history_provider.dart';
 import '../../../core/settings/state/settings_provider.dart';
@@ -35,9 +34,7 @@ class DayView extends ConsumerWidget {
     final goal = s.goal;
     final pending = ref.watch(pendingProposalsProvider).value ?? const <Proposal>[];
     final sessions = ref.watch(sessionsInRangeProvider((day.dateOnly, day.dateOnly.addDays(1)))).value ?? const [];
-    final plan = ref.watch(activePlanProvider).value;
     final running = ref.watch(runningSessionProvider).value;
-    final isToday = day.isToday;
     final isPast = day.isBefore(Days.today);
 
     final events = <(int, Widget)>[];
@@ -98,7 +95,7 @@ class DayView extends ConsumerWidget {
         TimelineEvent(
           kind: EventKind.done,
           time: '${DateFmt.time(ses.startedAt)} · Workout${ses.prCount > 0 ? ' · ${ses.prCount} PR' : ''}',
-          title: '${ses.name} · ${ses.durationMin} min',
+          title: '${ses.name} · ${ses.sets.length} sets',
           trailing: '✓',
           onTap: () => Routes.push(context, SessionSummaryScreen(id: ses.id!)),
         ),
@@ -118,33 +115,6 @@ class DayView extends ConsumerWidget {
           onTap: () => Routes.push(context, const ActiveSessionScreen()),
         ),
       ));
-    }
-
-    // Planned workout from the active plan.
-    if (plan != null) {
-      for (final pd in plan.daysOn(day)) {
-        final done = sessions.any((x) => x.workoutId == pd.workout.id || (x.planId == plan.id && !x.isRunning));
-        if (done || (running?.workoutId == pd.workout.id && isToday)) continue;
-        final minutes = pd.timeOfDay ?? 17 * 60 + 30;
-        events.add((
-          minutes,
-          TimelineEvent(
-            kind: isPast ? EventKind.future : EventKind.now,
-            time:
-                '${pd.timeOfDay == null ? '' : '${DateFmt.minutesOfDay(pd.timeOfDay!)} · '}${isPast ? 'Missed' : 'Planned'}',
-            timeColor: isPast ? c.warn : null,
-            title: '${pd.workout.name} · ${pd.workout.estimatedMinutes} min',
-            trailing: isToday ? 'Start →' : null,
-            trailingLink: true,
-            onTap: isToday
-                ? () async {
-                    await ref.read(activeSessionProvider.notifier).start(workout: pd.workout, planId: plan.id);
-                    if (context.mounted) await Routes.push(context, const ActiveSessionScreen());
-                  }
-                : null,
-          ),
-        ));
-      }
     }
 
     events.sort((a, b) => a.$1.compareTo(b.$1));

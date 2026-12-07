@@ -7,9 +7,9 @@ import '../../core/approvals/state/pending_proposals_provider.dart';
 import '../../core/sessions/state/active_session_provider.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../nutrition/daily_log_screen.dart';
-import '../plans/train_screen.dart';
 import '../session/active_session_screen.dart';
 import '../settings/me_screen.dart';
+import '../train/train_screen.dart';
 
 /// Index of the current tab; other screens can switch tabs (e.g. "Start →" on Today).
 final class HomeTabNotifier extends Notifier<int> {

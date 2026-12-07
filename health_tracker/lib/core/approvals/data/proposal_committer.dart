@@ -20,10 +20,6 @@ import '../../nutrition/domain/energy_calculator.dart';
 import '../../nutrition/domain/food_log_entry_entity.dart';
 import '../../nutrition/domain/nutrition_goal_entity.dart';
 import '../../nutrition/domain/nutrition_repo.dart';
-import '../../plans/data/plan_repo_impl.dart';
-import '../../plans/domain/plan_day_entity.dart';
-import '../../plans/domain/plan_entity.dart';
-import '../../plans/domain/plan_repo.dart';
 import '../../sessions/data/session_repo_impl.dart';
 import '../../sessions/domain/session_entity.dart';
 import '../../sessions/domain/session_repo.dart';
@@ -47,7 +43,6 @@ final class ProposalCommitterImpl implements ProposalCommitter {
     required this.dishes,
     required this.exercises,
     required this.workouts,
-    required this.plans,
     required this.sessions,
     required this.body,
     required this.nutrition,
@@ -59,7 +54,6 @@ final class ProposalCommitterImpl implements ProposalCommitter {
   final DishRepo dishes;
   final ExerciseRepo exercises;
   final WorkoutRepo workouts;
-  final PlanRepo plans;
   final SessionRepo sessions;
   final BodyRepo body;
   final NutritionRepo nutrition;
@@ -88,9 +82,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
             return 'Added $n exercise${n == 1 ? '' : 's'}';
           case ProposalKind.workout:
             await workouts.save(await _workoutFrom(p, source));
-            return 'Saved template ${p['name']}';
-          case ProposalKind.plan:
-            return _plan(p, source);
+            return 'Saved workout ${p['name']}';
           case ProposalKind.sessionLog:
             return _sessions(p, source);
           case ProposalKind.bodyEntry:
@@ -224,7 +216,6 @@ final class ProposalCommitterImpl implements ProposalCommitter {
   Future<Workout> _workoutFrom(Map<String, dynamic> p, String source) async => Workout(
     name: p['name'] as String,
     notes: p['notes'] as String? ?? '',
-    defaultRestSec: p['default_rest_sec'] as int? ?? 120,
     source: source,
     exercises: [
       for (final e in (p['exercises'] as List).cast<Map<String, dynamic>>())
@@ -235,45 +226,9 @@ final class ProposalCommitterImpl implements ProposalCommitter {
           targetWeight: (e['weight_kg'] as num?)?.toDouble(),
           targetDurationSec: e['duration_sec'] as int?,
           targetDistance: (e['distance'] as num?)?.toDouble(),
-          restSec: e['rest_sec'] as int?,
         ),
     ],
   );
-
-  Future<String> _plan(Map<String, dynamic> p, String source) async {
-    final created = <String, Workout>{};
-    for (final w in (p['workouts'] as List).cast<Map<String, dynamic>>()) {
-      final workout = await _workoutFrom(w, source);
-      created[workout.name.toLowerCase()] = workout.copyWith(id: await workouts.save(workout));
-    }
-    final days = <PlanDay>[];
-    for (final d in (p['days'] as List).cast<Map<String, dynamic>>()) {
-      Workout? w;
-      if (d['workout_id'] != null) w = await workouts.byId(d['workout_id'] as int);
-      final name = d['workout'] as String?;
-      if (w == null && name != null) w = created[name.toLowerCase()] ?? await workouts.byName(name);
-      if (w == null) throw StateError('Workout "${name ?? d['workout_id']}" not found for ${d['weekday']}');
-      final time = d['time'] as String?;
-      days.add(
-        PlanDay(
-          weekday: d['weekday'] as int,
-          workout: w,
-          timeOfDay: time == null ? null : int.parse(time.substring(0, 2)) * 60 + int.parse(time.substring(3, 5)),
-        ),
-      );
-    }
-    final plan = Plan(
-      name: p['name'] as String,
-      goal: p['goal'] as String? ?? '',
-      startDate: Days.parse(p['start_date'] as String),
-      weeks: p['weeks'] as int,
-      days: days,
-      source: source,
-    );
-    final id = await plans.save(plan);
-    if (p['make_active'] == true) await plans.setActive(id);
-    return 'Saved plan ${plan.name}${p['make_active'] == true ? ' as active plan' : ''}';
-  }
 
   Future<String> _sessions(Map<String, dynamic> p, String source) async {
     final profile = await settings.getProfile();
@@ -310,7 +265,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
         Session(
           name: s['name'] as String,
           startedAt: start,
-          endedAt: start.add(Duration(minutes: s['duration_min'] as int)),
+          endedAt: start,
           kcalBurned: (s['kcal_burned'] as num?)?.toDouble(),
           kcalManual: s['kcal_burned'] != null,
           notes: s['notes'] as String? ?? '',
@@ -331,7 +286,6 @@ final proposalCommitterProvider = Provider<ProposalCommitter>(
     dishes: ref.watch(dishRepoProvider),
     exercises: ref.watch(exerciseRepoProvider),
     workouts: ref.watch(workoutRepoProvider),
-    plans: ref.watch(planRepoProvider),
     sessions: ref.watch(sessionRepoProvider),
     body: ref.watch(bodyRepoProvider),
     nutrition: ref.watch(nutritionRepoProvider),

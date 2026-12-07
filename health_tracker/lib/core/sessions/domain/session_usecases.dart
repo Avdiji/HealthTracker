@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../exercises/domain/exercise_entity.dart';
 import '../../nutrition/domain/energy_calculator.dart';
 import '../../workouts/domain/workout_entity.dart';
@@ -5,21 +7,16 @@ import 'session_entity.dart';
 import 'session_repo.dart';
 import 'set_log_entity.dart';
 
-/// Starts a session from a template, a plan day or empty. Returns the running session if one exists.
+/// Starts a session from a workout or empty. Returns the running session if one exists.
 final class StartSessionUseCase {
   const StartSessionUseCase(this._repo);
   final SessionRepo _repo;
 
-  Future<int> call({Workout? workout, int? planId, String? name}) async {
+  Future<int> call({Workout? workout, String? name}) async {
     final running = await _repo.getRunning();
     if (running != null) return running.id!;
     return _repo.insert(
-      Session(
-        name: workout?.name ?? name ?? 'Workout',
-        workoutId: workout?.id,
-        planId: planId,
-        startedAt: DateTime.now(),
-      ),
+      Session(name: workout?.name ?? name ?? 'Workout', workoutId: workout?.id, startedAt: DateTime.now()),
     );
   }
 }
@@ -40,23 +37,30 @@ final class LogSetUseCase {
   }
 }
 
-/// MET-based burn estimate, personalised with the BMR (F-WO-06).
+/// Burn estimate from the logged sets, not from the clock (F-WO-06), personalised with the BMR.
+/// A set counts as [EnergyCalculator.minutesPerSet] of work (pause included) at the strength MET.
+/// Timed and distance sets count their own effort at the cardio MET, but never less than one set.
 final class EstimateSessionKcalUseCase {
   const EstimateSessionKcalUseCase();
 
-  double call(Session s, {required double bmr, DateTime? end}) {
-    final minutes = (end ?? s.endedAt ?? DateTime.now()).difference(s.startedAt).inMinutes;
-    if (minutes <= 0) return 0;
-    final cardio = s.sets
-        .where((x) => x.trackingType == TrackingType.time || x.trackingType == TrackingType.distance)
-        .length;
-    final share = s.sets.isEmpty ? 0 : cardio / s.sets.length;
-    final met = share > 0.6
-        ? EnergyCalculator.metCardio
-        : share > 0.2
-        ? EnergyCalculator.metMixed
-        : EnergyCalculator.metStrength;
-    return EnergyCalculator.workoutKcal(bmr: bmr, minutes: minutes, met: met);
+  double call(Session s, {required double bmr}) => s.sets.fold(0.0, (a, x) => a + _set(x, bmr));
+
+  static double _set(SetLog x, double bmr) {
+    const perSet = EnergyCalculator.minutesPerSet;
+    return switch (x.trackingType) {
+      TrackingType.time => EnergyCalculator.workoutKcal(
+        bmr: bmr,
+        minutes: math.max((x.durationSec ?? 0) / 60, perSet),
+        met: EnergyCalculator.metCardio,
+      ),
+      TrackingType.distance => EnergyCalculator.workoutKcal(
+        bmr: bmr,
+        minutes: math.max((x.distance ?? 0) * EnergyCalculator.minutesPerKm, perSet),
+        met: EnergyCalculator.metCardio,
+      ),
+      TrackingType.repsWeight ||
+      TrackingType.reps => EnergyCalculator.workoutKcal(bmr: bmr, minutes: perSet, met: EnergyCalculator.metStrength),
+    };
   }
 }
 
@@ -72,7 +76,7 @@ final class FinishSessionUseCase {
     final done = s.copyWith(
       endedAt: end,
       notes: notes ?? s.notes,
-      kcalBurned: s.kcalManual ? s.kcalBurned : _estimate(s, bmr: bmr, end: end).roundToDouble(),
+      kcalBurned: s.kcalManual ? s.kcalBurned : _estimate(s, bmr: bmr).roundToDouble(),
     );
     await _repo.update(done);
     return done;

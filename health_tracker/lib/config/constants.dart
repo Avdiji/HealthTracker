@@ -11,7 +11,6 @@ abstract final class AppConstants {
   static const mcpServerName = 'healthtracker';
 
   /// Defaults.
-  static const defaultRestSec = 120;
   static const proteinPerKgCut = 2.0;
   static const proteinPerKgMaintain = 1.8;
   static const proteinPerKgBulk = 1.8;

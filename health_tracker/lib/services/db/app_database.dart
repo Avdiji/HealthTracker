@@ -13,8 +13,6 @@ part 'app_database.g.dart';
     Exercises,
     Workouts,
     WorkoutExercises,
-    Plans,
-    PlanDays,
     Sessions,
     SetLogs,
     Foods,
@@ -36,7 +34,7 @@ final class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -46,7 +44,19 @@ final class AppDatabase extends _$AppDatabase {
       await customStatement('CREATE INDEX set_logs_exercise ON set_logs (exercise_id)');
       await customStatement('CREATE INDEX sessions_started ON sessions (started_at)');
     },
-    // Schema steps per version go here (onUpgrade) once the schema changes.
+    onUpgrade: (m, from, to) async {
+      // Foreign keys are still off here (they are switched on in beforeOpen), so tables can be rebuilt.
+      if (from < 2) {
+        // v2: no plans, no rest times. Rebuilding drops the removed columns, including sessions.plan_id.
+        await m.alterTable(TableMigration(sessions));
+        await m.alterTable(TableMigration(workouts));
+        await m.alterTable(TableMigration(workoutExercises));
+        await customStatement('DROP TABLE IF EXISTS plan_days');
+        await customStatement('DROP TABLE IF EXISTS plans');
+        await customStatement('CREATE INDEX IF NOT EXISTS sessions_started ON sessions (started_at)');
+        await customStatement("DELETE FROM proposals WHERE kind = 'plan'");
+      }
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
@@ -66,8 +76,6 @@ final class AppDatabase extends _$AppDatabase {
     exercises,
     workouts,
     workoutExercises,
-    plans,
-    planDays,
     sessions,
     setLogs,
     foods,

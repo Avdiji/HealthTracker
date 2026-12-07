@@ -71,28 +71,6 @@ class AppSettingsScreen extends ConsumerWidget {
             onChanged: (v) => upd((x) => x.copyWith(showFat: v)),
           ),
         ),
-        FieldRow(
-          label: 'Default rest',
-          value: '${s.defaultRestSec}',
-          unit: 'sec',
-          onTap: () async {
-            final v = await promptNumber(
-              context,
-              title: 'Default rest',
-              initial: s.defaultRestSec.toDouble(),
-              unit: 'sec',
-              decimal: false,
-            );
-            if (v != null && v >= 0) await upd((x) => x.copyWith(defaultRestSec: v.round()));
-          },
-        ),
-        ListRow(
-          title: 'Vibrate when rest ends',
-          trailing: CalmSwitch(
-            value: s.restSound,
-            onChanged: (v) => upd((x) => x.copyWith(restSound: v)),
-          ),
-        ),
         Padding(
           padding: const EdgeInsets.only(top: 30),
           child: Text(

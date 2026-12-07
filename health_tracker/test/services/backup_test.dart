@@ -48,6 +48,51 @@ void main() {
     expect(await dbB.select(dbB.exercises).get(), hasLength(1));
   });
 
+  test('a backup from before v2 (plans, rest times) still imports; the removed parts are skipped', () async {
+    final (c, db) = testContainer();
+    addTearDown(() => disposeAll(c, db));
+    final tables = JsonBackupService.parse(
+      jsonEncode({
+        'format': JsonBackupService.format,
+        'schema_version': 1,
+        'tables': {
+          'exercises': [
+            {'id': 7, 'name': 'Squat'},
+          ],
+          'workouts': [
+            {'id': 3, 'name': 'Lower A', 'default_rest_sec': 180},
+          ],
+          'workout_exercises': [
+            {'id': 1, 'workout_id': 3, 'exercise_id': 7, 'position': 0, 'target_sets': 5, 'rest_sec': 240},
+          ],
+          'plans': [
+            {'id': 1, 'name': 'Strength', 'start_date': 0},
+          ],
+          'plan_days': [
+            {'id': 1, 'plan_id': 1, 'weekday': 1, 'workout_id': 3},
+          ],
+          'sessions': [
+            {
+              'id': 5,
+              'name': 'Lower A',
+              'workout_id': 3,
+              'plan_id': 1,
+              'started_at': 1700000000,
+              'ended_at': 1700003600,
+            },
+          ],
+          'proposals': [
+            {'id': 1, 'kind': 'plan', 'payload_json': '{}', 'title': 'P', 'origin': 'claude'},
+          ],
+        },
+      }),
+    );
+    await c.read(jsonBackupServiceProvider).import(tables, ImportMode.replace);
+    expect((await db.select(db.workoutExercises).getSingle()).targetSets, 5);
+    expect((await db.select(db.sessions).getSingle()).workoutId, 3);
+    expect(await db.select(db.proposals).get(), isEmpty);
+  });
+
   test('not a backup → readable error', () {
     expect(() => JsonBackupService.parse('{"tables":{}}'), throwsA(anything));
   });

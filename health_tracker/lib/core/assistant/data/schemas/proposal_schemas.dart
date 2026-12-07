@@ -55,7 +55,6 @@ abstract final class ProposalSchemas {
     'properties': {
       'name': {'type': 'string'},
       'notes': {'type': 'string'},
-      'default_rest_sec': {'type': 'integer'},
       'exercises': {
         'type': 'array',
         'items': {
@@ -68,7 +67,6 @@ abstract final class ProposalSchemas {
             'weight_kg': {'type': 'number'},
             'duration_sec': {'type': 'integer'},
             'distance': {'type': 'number', 'description': 'km'},
-            'rest_sec': {'type': 'integer'},
           },
         },
       },
@@ -141,32 +139,6 @@ abstract final class ProposalSchemas {
 
   static final workoutTool = withHandoff(workout);
 
-  static final plan = withHandoff({
-    'type': 'object',
-    'required': ['name', 'days'],
-    'properties': {
-      'name': {'type': 'string'},
-      'goal': {'type': 'string'},
-      'weeks': {'type': 'integer', 'description': '1 – 52'},
-      'start_date': _date,
-      'make_active': {'type': 'boolean', 'description': 'Default true'},
-      'workouts': {'type': 'array', 'items': workout, 'description': 'New workout templates used by the plan'},
-      'days': {
-        'type': 'array',
-        'items': {
-          'type': 'object',
-          'required': ['weekday'],
-          'properties': {
-            'weekday': {'type': 'integer', 'description': '1 = Monday … 7 = Sunday'},
-            'workout': {'type': 'string', 'description': 'Name of a workout in "workouts" or an existing template'},
-            'workout_id': {'type': 'integer', 'description': 'Id of an existing template (list_workouts)'},
-            'time': _time,
-          },
-        },
-      },
-    },
-  });
-
   static final sessionLog = withHandoff({
     'type': 'object',
     'required': ['sessions'],
@@ -179,7 +151,6 @@ abstract final class ProposalSchemas {
           'properties': {
             'name': {'type': 'string'},
             'started_at': {'type': 'string', 'description': 'ISO 8601 date-time'},
-            'duration_min': {'type': 'integer'},
             'notes': {'type': 'string'},
             'kcal_burned': {'type': 'number'},
             'exercises': {

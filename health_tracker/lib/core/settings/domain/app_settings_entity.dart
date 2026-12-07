@@ -9,8 +9,6 @@ final class AppSettings {
     this.energyUnit = EnergyUnit.kcal,
     this.lengthUnit = LengthUnit.cm,
     this.showFat = false,
-    this.defaultRestSec = 120,
-    this.restSound = true,
     this.onboarded = false,
   });
 
@@ -19,8 +17,6 @@ final class AppSettings {
   final EnergyUnit energyUnit;
   final LengthUnit lengthUnit;
   final bool showFat;
-  final int defaultRestSec;
-  final bool restSound;
   final bool onboarded;
 
   Units get units => Units(weight: weightUnit, energy: energyUnit, length: lengthUnit);
@@ -31,8 +27,6 @@ final class AppSettings {
     EnergyUnit? energyUnit,
     LengthUnit? lengthUnit,
     bool? showFat,
-    int? defaultRestSec,
-    bool? restSound,
     bool? onboarded,
   }) => AppSettings(
     theme: theme ?? this.theme,
@@ -40,8 +34,6 @@ final class AppSettings {
     energyUnit: energyUnit ?? this.energyUnit,
     lengthUnit: lengthUnit ?? this.lengthUnit,
     showFat: showFat ?? this.showFat,
-    defaultRestSec: defaultRestSec ?? this.defaultRestSec,
-    restSound: restSound ?? this.restSound,
     onboarded: onboarded ?? this.onboarded,
   );
 
@@ -51,8 +43,6 @@ final class AppSettings {
     'energy_unit': energyUnit.name,
     'length_unit': lengthUnit.name,
     'show_fat': showFat,
-    'default_rest_sec': defaultRestSec,
-    'rest_sound': restSound,
     'onboarded': onboarded,
   };
 
@@ -62,8 +52,6 @@ final class AppSettings {
     energyUnit: EnergyUnit.values.byName(j['energy_unit'] as String? ?? 'kcal'),
     lengthUnit: LengthUnit.values.byName(j['length_unit'] as String? ?? 'cm'),
     showFat: j['show_fat'] as bool? ?? false,
-    defaultRestSec: j['default_rest_sec'] as int? ?? 120,
-    restSound: j['rest_sound'] as bool? ?? true,
     onboarded: j['onboarded'] as bool? ?? false,
   );
 }

@@ -18,7 +18,6 @@ abstract final class ProposalPayloads {
     ProposalKind.dish => _dish(raw),
     ProposalKind.exercises => _exercises(raw),
     ProposalKind.workout => _workout(raw, 'workout'),
-    ProposalKind.plan => _plan(raw),
     ProposalKind.sessionLog => _sessions(raw),
     ProposalKind.bodyEntry => _body(raw),
     ProposalKind.intakeTargets => _targets(raw),
@@ -50,9 +49,6 @@ abstract final class ProposalPayloads {
         );
       case ProposalKind.workout:
         return (p['name'] as String, 'Workout · ${(p['exercises'] as List).length} exercises');
-      case ProposalKind.plan:
-        final days = (p['days'] as List).length;
-        return (p['name'] as String, 'Plan · $days days a week · ${p['weeks']} wk');
       case ProposalKind.sessionLog:
         final s = included(p['sessions']);
         return (
@@ -179,7 +175,6 @@ abstract final class ProposalPayloads {
     return {
       'name': _str(raw, 'name', where),
       'notes': _optStr(raw['notes']) ?? '',
-      'default_rest_sec': (_optNum(raw['default_rest_sec']) ?? 120).round(),
       'exercises': [
         for (var i = 0; i < list.length; i++)
           {
@@ -189,46 +184,7 @@ abstract final class ProposalPayloads {
             'weight_kg': _optNum(list[i]['weight_kg']),
             'duration_sec': _optNum(list[i]['duration_sec'])?.round(),
             'distance': _optNum(list[i]['distance']),
-            'rest_sec': _optNum(list[i]['rest_sec'])?.round(),
           },
-      ],
-    };
-  }
-
-  static Map<String, dynamic> _plan(Map<String, dynamic> raw) {
-    final workouts = [
-      for (final (i, w) in _list(raw, 'workouts', 'plan', required: false).indexed) _workout(w, 'plan.workouts[$i]'),
-    ];
-    final days = _list(raw, 'days', 'plan');
-    if (days.isEmpty) throw const ValidationException('plan: "days" must not be empty.');
-    final weeks = (_optNum(raw['weeks']) ?? 8).round();
-    if (weeks < 1 || weeks > 52) throw const ValidationException('plan: "weeks" must be 1 – 52.');
-    final start = _day(raw['start_date']) ?? Days.today.addDays((8 - Days.today.weekday) % 7);
-    return {
-      'name': _str(raw, 'name', 'plan'),
-      'goal': _optStr(raw['goal']) ?? '',
-      'weeks': weeks,
-      'start_date': start.dayKey,
-      'make_active': raw['make_active'] != false,
-      'workouts': workouts,
-      'days': [
-        for (final (i, d) in days.indexed)
-          () {
-            final wd = (_num(d, 'weekday', 'plan.days[$i]')).round();
-            if (wd < 1 || wd > 7) throw ValidationException('plan.days[$i]: "weekday" must be 1 (Mon) – 7 (Sun).');
-            final id = d['workout_id'] is num ? (d['workout_id'] as num).toInt() : null;
-            final name = _optStr(d['workout']);
-            // A name matches one of "workouts" or an existing template at approval time.
-            if (id == null && name == null) {
-              throw ValidationException('plan.days[$i]: give "workout" (name) or "workout_id".');
-            }
-            return {
-              'weekday': wd,
-              'workout_id': id,
-              'workout': name,
-              'time': d['time'] == null ? null : _time(d['time'], 'plan.days[$i]'),
-            };
-          }(),
       ],
     };
   }
@@ -243,7 +199,6 @@ abstract final class ProposalPayloads {
             'include': s['include'] != false,
             'name': _optStr(s['name']) ?? 'Workout',
             'started_at': _dateTime(s['started_at'] ?? s['date'], 'sessions[$i].started_at').toIso8601String(),
-            'duration_min': (_optNum(s['duration_min']) ?? 60).round(),
             'notes': _optStr(s['notes']) ?? '',
             'kcal_burned': _optNum(s['kcal_burned']),
             'exercises': [

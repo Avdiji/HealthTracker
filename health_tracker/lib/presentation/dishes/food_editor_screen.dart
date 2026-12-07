@@ -10,7 +10,8 @@ import '../../utils/exceptions/exception_mapper.dart';
 import '../../utils/extensions/num_ext.dart';
 import '../common/widgets/widgets.dart';
 
-/// Create or edit a food, values per 100 g (F-NU-07). With [logTo] the new food is logged right away (pops `true`).
+/// Create or edit a food, values per 100 g (F-NU-07). Plain "Save" only stores it in my foods.
+/// With [logTo] there is also "Save and add", which logs it right away (pops `true`).
 class FoodEditorScreen extends ConsumerStatefulWidget {
   const FoodEditorScreen({super.key, this.food, this.initialName = '', this.initialBarcode, this.logTo});
   final Food? food;
@@ -46,7 +47,7 @@ class _FoodEditorScreenState extends ConsumerState<FoodEditorScreen> {
     super.dispose();
   }
 
-  Future<void> _save() async {
+  Future<void> _save({bool log = false}) async {
     final u = ref.read(unitsProvider);
     setState(() => _busy = true);
     try {
@@ -69,7 +70,7 @@ class _FoodEditorScreenState extends ConsumerState<FoodEditorScreen> {
         favorite: widget.food?.favorite ?? false,
       );
       final id = await ref.read(saveFoodProvider)(food);
-      if (widget.logTo != null) {
+      if (log && widget.logTo != null) {
         final (meal, day) = widget.logTo!;
         await ref.read(logFoodProvider)(
           food: food.copyWith(id: id),
@@ -78,7 +79,7 @@ class _FoodEditorScreenState extends ConsumerState<FoodEditorScreen> {
           day: day,
         );
       }
-      if (mounted) Navigator.pop(context, true);
+      if (mounted) Navigator.pop(context, log);
     } catch (e) {
       if (mounted) context.toast(ExceptionMapper.message(e));
       setState(() => _busy = false);
@@ -113,7 +114,17 @@ class _FoodEditorScreenState extends ConsumerState<FoodEditorScreen> {
               )
             : const SizedBox(width: 12),
       ),
-      bottom: PillButton(widget.logTo != null ? 'Save and add' : 'Save', onPressed: _save, busy: _busy),
+      bottom: widget.logTo == null
+          ? PillButton('Save', onPressed: _save, busy: _busy)
+          : Row(
+              children: [
+                Expanded(child: OutlinePill('Save', onPressed: _busy ? null : _save)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: PillButton('Save and add', onPressed: () => _save(log: true), busy: _busy),
+                ),
+              ],
+            ),
       children: [
         const SizedBox(height: 22),
         FieldInput(label: 'Name', controller: _name, autofocus: widget.food == null && widget.initialName.isEmpty),
@@ -128,7 +139,7 @@ class _FoodEditorScreenState extends ConsumerState<FoodEditorScreen> {
         FieldInput(label: 'Label', controller: _servingLabel, hint: '1 cup'),
         FieldInput(label: 'Weight', controller: _servingGrams, number: true, unit: 'g'),
         if (widget.logTo != null) ...[
-          SectionLabel('Add to ${widget.logTo!.$1.label.toLowerCase()}'),
+          SectionLabel('If you add it to ${widget.logTo!.$1.label.toLowerCase()}'),
           FieldInput(label: 'Amount', controller: _grams, number: true, unit: 'g'),
         ],
       ],

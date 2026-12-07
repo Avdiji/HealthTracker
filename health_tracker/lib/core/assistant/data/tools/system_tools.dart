@@ -14,12 +14,12 @@ Rules:
 - You can only READ data and PROPOSE changes. Every propose_* call creates a pending proposal that the user reviews,
   may edit, and approves or rejects in the app. Nothing is saved before approval. Tell the user to check the app.
 - Before proposing, check list_pending_proposals to avoid duplicates, and match existing items:
-  exercises via list_exercises (exercise_id), foods via search_foods (food_id), templates via list_workouts.
+  exercises via list_exercises (exercise_id), foods via search_foods (food_id), workouts via list_workouts.
 - If the user's message contains a hand-off id like "H-a1b2c3", pass it as handoff_id.
 - Read tools may answer "not shared" when the user disabled that category; respect that and do not ask again.
 
 Units: weight in kg, lengths in cm, energy in kcal, macros in grams, dates YYYY-MM-DD in the user's local time.
-Meals: breakfast, lunch, dinner, snack. Weekdays: 1 = Monday … 7 = Sunday.
+Meals: breakfast, lunch, dinner, snack. Workouts have no schedule, durations or rest times.
 Exercise tracking types: repsWeight (reps × kg), reps, time (seconds), distance (km).
 ''';
 

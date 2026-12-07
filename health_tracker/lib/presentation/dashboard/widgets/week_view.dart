@@ -6,8 +6,6 @@ import '../../../core/body/domain/body_entry_entity.dart';
 import '../../../core/body/state/body_provider.dart';
 import '../../../core/nutrition/domain/food_log_entry_entity.dart';
 import '../../../core/nutrition/state/daily_log_provider.dart';
-import '../../../core/plans/domain/plan_entity.dart';
-import '../../../core/plans/state/active_plan_provider.dart';
 import '../../../core/sessions/domain/session_entity.dart';
 import '../../../core/sessions/state/session_history_provider.dart';
 import '../../../core/settings/state/settings_provider.dart';
@@ -32,12 +30,6 @@ double? weightChange(List<BodyEntry> body, DateTime from, DateTime to) {
   return last - start;
 }
 
-/// Planned workout days (weekday match inside the plan's span) in a date range.
-int plannedCount(Plan? plan, DateTime from, DateTime to) {
-  if (plan == null) return 0;
-  return Days.range(from, to).fold(0, (a, d) => a + plan.daysOn(d).length);
-}
-
 int doneCount(List<Session> sessions) => sessions.where((s) => !s.isRunning).length;
 
 /// Week: average kcal as the main number, one column per day split by meal.
@@ -53,7 +45,6 @@ class WeekView extends ConsumerWidget {
     final from = anchor.weekStart, to = from.addDays(6);
     final summaries = ref.watch(summariesProvider((from, to)));
     final sessions = ref.watch(sessionsInRangeProvider((from, to.addDays(1)))).value ?? const <Session>[];
-    final plan = ref.watch(activePlanProvider).value;
     final body = ref.watch(bodyEntriesProvider).value ?? const [];
     final goal = summaries.first.goal;
     final logged = summaries.where((s) => s.entries.isNotEmpty).toList();
@@ -74,8 +65,6 @@ class WeekView extends ConsumerWidget {
           ],
           workout: sessions.any((x) => x.startedAt.isSameDay(s.day) && !x.isRunning)
               ? WorkoutMark.done
-              : (plan != null && plan.daysOn(s.day).isNotEmpty && !s.day.isBefore(today))
-              ? WorkoutMark.planned
               : WorkoutMark.none,
         ),
     ];
@@ -94,7 +83,7 @@ class WeekView extends ConsumerWidget {
         ]),
         const SizedBox(height: 30),
         StatsRow([
-          ('${doneCount(sessions)}/${plannedCount(plan, from, to)}', 'workouts'),
+          ('${doneCount(sessions)}', 'workouts'),
           (avgProtein == null ? '–' : '${avgProtein.round()} g', 'avg protein'),
           (change == null ? '–' : u.weightOut(change).signed(1), '${u.w} this week'),
         ]),

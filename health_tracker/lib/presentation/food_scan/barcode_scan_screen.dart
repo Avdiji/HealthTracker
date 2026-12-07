@@ -13,10 +13,11 @@ import '../dishes/food_editor_screen.dart';
 import '../nutrition/portion_screen.dart';
 
 /// Barcode → my foods → Open Food Facts. Works without Claude (F-FS-01). Pops `true` after logging.
+/// Without [logTo] (opened from my foods) the food is only saved: found foods open for review, unknown ones
+/// open an empty food with the barcode.
 class BarcodeScanScreen extends ConsumerStatefulWidget {
-  const BarcodeScanScreen({super.key, required this.meal, required this.day});
-  final Meal meal;
-  final DateTime day;
+  const BarcodeScanScreen({super.key, this.logTo});
+  final (Meal, DateTime)? logTo;
 
   @override
   ConsumerState<BarcodeScanScreen> createState() => _BarcodeScanScreenState();
@@ -53,11 +54,19 @@ class _BarcodeScanScreenState extends ConsumerState<BarcodeScanScreen> {
           style: AppText.tiny(context.c),
         ),
       );
+      final logTo = widget.logTo;
+      if (logTo == null) {
+        await Routes.replace<void>(
+          context,
+          r.food == null ? FoodEditorScreen(initialBarcode: code) : FoodEditorScreen(food: r.food),
+        );
+        return;
+      }
       final added = r.food == null
-          ? await Routes.push<bool>(context, FoodEditorScreen(initialBarcode: code, logTo: (widget.meal, widget.day)))
+          ? await Routes.push<bool>(context, FoodEditorScreen(initialBarcode: code, logTo: logTo))
           : await Routes.push<bool>(
               context,
-              PortionScreen.food(food: r.food!, meal: widget.meal, day: widget.day, header: header),
+              PortionScreen.food(food: r.food!, meal: logTo.$1, day: logTo.$2, header: header),
             );
       if (added == true && mounted) {
         Navigator.pop(context, true);
@@ -81,7 +90,11 @@ class _BarcodeScanScreenState extends ConsumerState<BarcodeScanScreen> {
       bottom: OutlinePill(
         'Enter manually',
         onPressed: () async {
-          final added = await Routes.push<bool>(context, FoodEditorScreen(logTo: (widget.meal, widget.day)));
+          if (widget.logTo == null) {
+            await Routes.replace<void>(context, const FoodEditorScreen());
+            return;
+          }
+          final added = await Routes.push<bool>(context, FoodEditorScreen(logTo: widget.logTo));
           if (added == true && context.mounted) Navigator.pop(context, true);
         },
       ),

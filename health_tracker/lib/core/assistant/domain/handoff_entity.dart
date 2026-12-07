@@ -2,7 +2,7 @@ enum HandoffKind {
   mealPhoto('meal photo'),
   nutritionLabel('nutrition label'),
   import('file import'),
-  plan('plan request'),
+  workout('workout request'),
   targets('intake targets'),
   routine('workout routine');
 

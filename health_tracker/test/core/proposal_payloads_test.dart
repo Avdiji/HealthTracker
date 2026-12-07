@@ -27,12 +27,7 @@ void main() {
       throwsA(isA<ValidationException>()),
     );
     expect(
-      () => ProposalPayloads.normalize(ProposalKind.plan, {
-        'name': 'P',
-        'days': [
-          {'weekday': 9, 'workout': 'A'},
-        ],
-      }),
+      () => ProposalPayloads.normalize(ProposalKind.workout, {'name': 'W', 'exercises': []}),
       throwsA(isA<ValidationException>()),
     );
   });

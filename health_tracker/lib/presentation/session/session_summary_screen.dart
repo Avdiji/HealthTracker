@@ -9,7 +9,7 @@ import '../../utils/extensions/date_ext.dart';
 import '../../utils/formatters/units.dart';
 import '../common/widgets/widgets.dart';
 
-/// Session summary: duration, volume, PRs, kcal (estimated, editable), sets per exercise (F-WO-05).
+/// Session summary: sets, volume, PRs, kcal (estimated from the sets, editable), sets per exercise (F-WO-05).
 class SessionSummaryScreen extends ConsumerWidget {
   const SessionSummaryScreen({super.key, required this.id, this.justFinished = false});
   final int id;
@@ -39,15 +39,15 @@ class SessionSummaryScreen extends ConsumerWidget {
     final c = context.c;
     return [
       if (justFinished) const ScreenTitle('Workout done', top: 34) else ScreenTitle(s.name, top: 34),
-      SubText('${justFinished ? '${s.name} · ' : ''}${DateFmt.dayLong(s.startedAt)} · ${DateFmt.time(s.startedAt)}'),
+      SubText('${justFinished ? '${s.name} · ' : ''}${DateFmt.dayLong(s.startedAt)}'),
       StatsRow(top: 26, [
-        ('${s.durationMin}', 'min'),
+        ('${s.sets.length}', s.sets.length == 1 ? 'set' : 'sets'),
         if (s.volume > 0) (u.fmtWeight(s.volume), '${u.w} volume'),
         ('${s.prCount}', s.prCount == 1 ? 'PR' : 'PRs'),
       ]),
       FieldRow(
         top: 18,
-        label: s.kcalManual ? 'Burned · set by you' : 'Burned · estimated from your profile',
+        label: s.kcalManual ? 'Burned · set by you' : 'Burned · estimated from your sets',
         value: s.kcalBurned == null ? '–' : u.fmtEnergy(s.kcalBurned!),
         unit: u.e,
         onTap: () async {

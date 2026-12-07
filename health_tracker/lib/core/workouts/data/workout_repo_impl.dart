@@ -30,20 +30,12 @@ final class WorkoutRepoImpl implements WorkoutRepo {
           targetWeight: we.targetWeight,
           targetDurationSec: we.targetDurationSec,
           targetDistance: we.targetDistance,
-          restSec: we.restSec,
         ),
       );
     }
     return [
       for (final r in rows)
-        Workout(
-          id: r.id,
-          name: r.name,
-          notes: r.notes,
-          defaultRestSec: r.defaultRestSec,
-          source: r.source,
-          exercises: byWorkout[r.id] ?? const [],
-        ),
+        Workout(id: r.id, name: r.name, notes: r.notes, source: r.source, exercises: byWorkout[r.id] ?? const []),
     ];
   }
 
@@ -73,12 +65,7 @@ final class WorkoutRepoImpl implements WorkoutRepo {
 
   @override
   Future<int> save(Workout w) => _db.transaction(() async {
-    final comp = WorkoutsCompanion(
-      name: Value(w.name),
-      notes: Value(w.notes),
-      defaultRestSec: Value(w.defaultRestSec),
-      source: Value(w.source),
-    );
+    final comp = WorkoutsCompanion(name: Value(w.name), notes: Value(w.notes), source: Value(w.source));
     final id = w.id ?? await _db.into(_db.workouts).insert(comp);
     if (w.id != null) {
       await (_db.update(_db.workouts)..where((t) => t.id.equals(id))).write(comp);
@@ -98,7 +85,6 @@ final class WorkoutRepoImpl implements WorkoutRepo {
               targetWeight: Value(e.targetWeight),
               targetDurationSec: Value(e.targetDurationSec),
               targetDistance: Value(e.targetDistance),
-              restSec: Value(e.restSec),
             ),
           );
     }

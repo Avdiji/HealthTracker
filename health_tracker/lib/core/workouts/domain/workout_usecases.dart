@@ -16,9 +16,7 @@ final class DuplicateWorkoutUseCase {
   const DuplicateWorkoutUseCase(this._repo);
   final WorkoutRepo _repo;
 
-  Future<int> call(Workout w) => _repo.save(
-    Workout(name: '${w.name} (copy)', notes: w.notes, defaultRestSec: w.defaultRestSec, exercises: w.exercises),
-  );
+  Future<int> call(Workout w) => _repo.save(Workout(name: '${w.name} (copy)', notes: w.notes, exercises: w.exercises));
 }
 
 final class DeleteWorkoutUseCase {

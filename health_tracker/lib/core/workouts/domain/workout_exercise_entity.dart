@@ -10,7 +10,6 @@ final class WorkoutExercise {
     this.targetWeight,
     this.targetDurationSec,
     this.targetDistance,
-    this.restSec,
   });
 
   final Exercise exercise;
@@ -20,10 +19,7 @@ final class WorkoutExercise {
   final int? targetDurationSec;
   final double? targetDistance;
 
-  /// Null = workout default.
-  final int? restSec;
-
-  /// "4 × 5 · 105 kg · rest 3:00"
+  /// "4 × 5 · 105 kg"
   String summary({String weightUnit = 'kg', double Function(double)? weightOut}) {
     final parts = <String>[];
     switch (exercise.trackingType) {
@@ -38,7 +34,6 @@ final class WorkoutExercise {
       case TrackingType.distance:
         parts.add('$targetSets × ${targetDistance?.trim ?? '–'} ${exercise.unit}');
     }
-    if (restSec != null) parts.add('rest ${formatDuration(restSec!)}');
     return parts.join(' · ');
   }
 
@@ -49,9 +44,7 @@ final class WorkoutExercise {
     double? targetWeight,
     int? targetDurationSec,
     double? targetDistance,
-    int? restSec,
     bool clearWeight = false,
-    bool clearRest = false,
   }) => WorkoutExercise(
     exercise: exercise ?? this.exercise,
     targetSets: targetSets ?? this.targetSets,
@@ -59,7 +52,6 @@ final class WorkoutExercise {
     targetWeight: clearWeight ? null : targetWeight ?? this.targetWeight,
     targetDurationSec: targetDurationSec ?? this.targetDurationSec,
     targetDistance: targetDistance ?? this.targetDistance,
-    restSec: clearRest ? null : restSec ?? this.restSec,
   );
 
   Map<String, dynamic> toJson() => {
@@ -71,6 +63,5 @@ final class WorkoutExercise {
     if (targetWeight != null) 'weight_kg': targetWeight,
     if (targetDurationSec != null) 'duration_sec': targetDurationSec,
     if (targetDistance != null) 'distance': targetDistance,
-    if (restSec != null) 'rest_sec': restSec,
   };
 }

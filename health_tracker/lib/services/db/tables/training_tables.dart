@@ -27,7 +27,6 @@ class Workouts extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
   TextColumn get notes => text().withDefault(const Constant(''))();
-  IntColumn get defaultRestSec => integer().withDefault(const Constant(120))();
   TextColumn get source => text().withDefault(const Constant('manual'))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
@@ -43,32 +42,6 @@ class WorkoutExercises extends Table {
   RealColumn get targetWeight => real().nullable()();
   IntColumn get targetDurationSec => integer().nullable()();
   RealColumn get targetDistance => real().nullable()();
-  IntColumn get restSec => integer().nullable()();
-}
-
-@DataClassName('PlanRow')
-class Plans extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  TextColumn get name => text()();
-  TextColumn get goal => text().withDefault(const Constant(''))();
-  DateTimeColumn get startDate => dateTime()();
-  IntColumn get weeks => integer().withDefault(const Constant(8))();
-  BoolColumn get isActive => boolean().withDefault(const Constant(false))();
-  TextColumn get source => text().withDefault(const Constant('manual'))();
-  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
-}
-
-@DataClassName('PlanDayRow')
-class PlanDays extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  IntColumn get planId => integer().references(Plans, #id, onDelete: KeyAction.cascade)();
-
-  /// 1 = Monday … 7 = Sunday.
-  IntColumn get weekday => integer()();
-  IntColumn get workoutId => integer().references(Workouts, #id, onDelete: KeyAction.cascade)();
-
-  /// Planned time as minutes after midnight, optional.
-  IntColumn get timeOfDay => integer().nullable()();
 }
 
 @DataClassName('SessionRow')
@@ -76,7 +49,6 @@ class Sessions extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
   IntColumn get workoutId => integer().nullable().references(Workouts, #id, onDelete: KeyAction.setNull)();
-  IntColumn get planId => integer().nullable().references(Plans, #id, onDelete: KeyAction.setNull)();
   DateTimeColumn get startedAt => dateTime()();
 
   /// Null while the session is running.

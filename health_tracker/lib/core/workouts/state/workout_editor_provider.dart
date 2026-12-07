@@ -12,7 +12,6 @@ final class WorkoutEditorNotifier extends Notifier<Workout> {
   void load(Workout w) => state = w;
   void rename(String name) => state = state.copyWith(name: name);
   void setNotes(String notes) => state = state.copyWith(notes: notes);
-  void setDefaultRest(int sec) => state = state.copyWith(defaultRestSec: sec);
 
   void add(Exercise e) {
     final reps = switch (e.trackingType) {

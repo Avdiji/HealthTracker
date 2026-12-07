@@ -32,6 +32,9 @@ These two docs are the source of truth. Keep them in sync when decisions change.
   - The in-app **setup wizard** (F-AI-07) guides the user through the connector setup.
 - **Approval gate (F-AP):** nothing AI-generated is saved without user approval. MCP tools only *read* or `propose_*`.
   Only `ApproveProposalUseCase` writes approved proposals.
+- **Training:** no fitness plans or weekly schedule, and no time tracking (no workout clock, rest timer or durations).
+  You register exercises and workouts, start one and log sets/reps/weights. Workout kcal is estimated from the logged
+  sets. Manual activities live on the Train tab. Removed in DB schema 2 (`plans`, `plan_days`, rest columns).
 - **Calories & targets:** burned kcal uses profile data (height, age, weight, sex). Onboarding asks for kcal/protein
   targets, prefilled by the Mifflin-St Jeor calculator, and "Ask Claude" can propose different values.
 - **Food scan:** barcode lookup through Open Food Facts works without AI. Photo and label scans go through Claude.

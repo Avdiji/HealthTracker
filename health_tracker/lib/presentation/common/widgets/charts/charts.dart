@@ -257,7 +257,7 @@ final class WeekColumn {
   final bool isToday;
 }
 
-enum WorkoutMark { none, done, planned }
+enum WorkoutMark { none, done }
 
 /// Week columns split by meal, with a dashed target line (Day/Week/Month overview → Week).
 class WeekColumns extends StatelessWidget {
@@ -342,9 +342,6 @@ class WeekColumns extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: columns[i].workout == WorkoutMark.done ? c.text : null,
-                                  border: columns[i].workout == WorkoutMark.planned
-                                      ? Border.all(color: c.accent)
-                                      : null,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -393,10 +390,9 @@ class _DashPainter extends CustomPainter {
 enum HeatStatus { outside, future, today, empty, under, onTarget, over }
 
 final class HeatCell {
-  const HeatCell(this.status, {this.workout = false, this.planned = false, this.day});
+  const HeatCell(this.status, {this.workout = false, this.day});
   final HeatStatus status;
   final bool workout;
-  final bool planned;
   final DateTime? day;
 }
 
@@ -426,11 +422,7 @@ class MonthHeat extends StatelessWidget {
         HeatStatus.onTarget => c.accent,
         HeatStatus.over => c.amber,
       };
-      final border = cell.status == HeatStatus.today
-          ? Border.all(color: c.accent, width: 1.5)
-          : (cell.status == HeatStatus.future && cell.planned)
-          ? Border.all(color: c.mute)
-          : null;
+      final border = cell.status == HeatStatus.today ? Border.all(color: c.accent, width: 1.5) : null;
       return GestureDetector(
         onTap: cell.day == null || onTapDay == null ? null : () => onTapDay!(cell.day!),
         child: Container(
