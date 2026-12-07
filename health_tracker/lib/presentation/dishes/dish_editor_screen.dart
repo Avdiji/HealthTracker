@@ -16,8 +16,9 @@ import 'food_picker_screen.dart';
 
 /// Dish builder: ingredients with grams, number of servings, macros per serving (F-NU-08).
 class DishEditorScreen extends ConsumerStatefulWidget {
-  const DishEditorScreen({super.key, this.dish});
+  const DishEditorScreen({super.key, this.dish, this.initialName = ''});
   final Dish? dish;
+  final String initialName;
 
   @override
   ConsumerState<DishEditorScreen> createState() => _DishEditorScreenState();
@@ -29,7 +30,11 @@ class _DishEditorScreenState extends ConsumerState<DishEditorScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.dish != null) Future.microtask(() => ref.read(dishEditorProvider.notifier).load(widget.dish!));
+    if (widget.dish != null) {
+      Future.microtask(() => ref.read(dishEditorProvider.notifier).load(widget.dish!));
+    } else if (widget.initialName.isNotEmpty) {
+      Future.microtask(() => ref.read(dishEditorProvider.notifier).rename(widget.initialName));
+    }
   }
 
   Future<void> _save() async {

@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../utils/extensions/date_ext.dart';
 import '../../../../exercises/data/exercise_repo_impl.dart';
-import '../../../../plans/data/plan_repo_impl.dart';
 import '../../../../sessions/data/session_repo_impl.dart';
 import '../../../../workouts/data/workout_repo_impl.dart';
 import '../../../domain/data_access_policy_entity.dart';
@@ -13,7 +12,7 @@ List<McpTool> trainingTools(Ref ref) => [
   McpTool(
     name: 'list_exercises',
     title: 'List exercises',
-    description: 'The user\'s exercise library. Use the ids when proposing workouts, plans or session logs.',
+    description: 'The user\'s exercise library. Use the ids when proposing workouts or session logs.',
     kind: ToolKind.read,
     category: DataCategory.training,
     inputSchema: const {
@@ -35,36 +34,11 @@ List<McpTool> trainingTools(Ref ref) => [
   ),
   McpTool(
     name: 'list_workouts',
-    title: 'List workout templates',
-    description: 'Workout templates with their exercises and targets.',
+    title: 'List workouts',
+    description: 'Saved workouts with their exercises and targets.',
     kind: ToolKind.read,
     category: DataCategory.training,
     run: (_) async => {'workouts': (await ref.read(workoutRepoProvider).getAll()).map((w) => w.toJson()).toList()},
-  ),
-  McpTool(
-    name: 'get_active_plan',
-    title: 'Get active plan',
-    description: 'The active weekly plan, its current week and which planned days of this week are done.',
-    kind: ToolKind.read,
-    category: DataCategory.training,
-    run: (_) async {
-      final plan = await ref.read(planRepoProvider).getActive();
-      if (plan == null) return {'active_plan': null};
-      final today = Days.today;
-      final sessions = await ref.read(sessionRepoProvider).getRange(today.weekStart, today.weekStart.addDays(7));
-      return {
-        'active_plan': plan.toJson(),
-        'current_week': plan.weekOf(today),
-        'this_week': [
-          for (final d in plan.days)
-            {
-              'weekday': d.weekday,
-              'workout': d.workout.name,
-              'done': sessions.any((s) => s.startedAt.weekday == d.weekday && !s.isRunning),
-            },
-        ],
-      };
-    },
   ),
   McpTool(
     name: 'list_sessions',

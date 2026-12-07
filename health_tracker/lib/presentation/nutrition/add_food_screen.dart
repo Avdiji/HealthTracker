@@ -9,6 +9,7 @@ import '../../core/foods/state/food_search_provider.dart';
 import '../../core/nutrition/domain/food_log_entry_entity.dart';
 import '../../core/settings/state/settings_provider.dart';
 import '../common/widgets/widgets.dart';
+import '../dishes/dish_editor_screen.dart';
 import '../dishes/food_editor_screen.dart';
 import '../food_scan/barcode_scan_screen.dart';
 import '../food_scan/photo_capture_screen.dart';
@@ -73,7 +74,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _Act('▥', 'Barcode', () => _open(BarcodeScanScreen(meal: _meal, day: widget.day))),
+            _Act('▥', 'Barcode', () => _open(BarcodeScanScreen(logTo: (_meal, widget.day)))),
             if (claude) _Act('◎', 'Photo → Claude', () => _open(PhotoCaptureScreen(meal: _meal, day: widget.day))),
             _Act('＋', 'Quick add', () => _open(QuickAddScreen(meal: _meal, day: widget.day))),
           ],
@@ -135,6 +136,11 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                   style: TextStyle(color: c.accent, fontSize: 15),
                 ),
                 onTap: () => _open(FoodEditorScreen(initialName: _q.text.trim(), logTo: (_meal, widget.day))),
+              ),
+              ListRow(
+                title: '',
+                titleWidget: Text('＋ Create dish', style: TextStyle(color: c.accent, fontSize: 15)),
+                onTap: () => Routes.push<void>(context, DishEditorScreen(initialName: _q.text.trim())),
               ),
             ],
           ),

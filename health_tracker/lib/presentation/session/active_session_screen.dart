@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,7 +16,7 @@ import '../common/widgets/widgets.dart';
 import '../exercises/exercise_picker_screen.dart';
 import 'session_summary_screen.dart';
 
-/// Live session logger: one exercise at a time, big steppers, rest timer (F-WO-04).
+/// Live session logger: one exercise at a time, big steppers. No clock, no rest timer (F-WO-04).
 class ActiveSessionScreen extends ConsumerStatefulWidget {
   const ActiveSessionScreen({super.key});
 
@@ -27,8 +25,6 @@ class ActiveSessionScreen extends ConsumerStatefulWidget {
 }
 
 class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
-  Timer? _tick;
-
   @override
   void initState() {
     super.initState();
@@ -39,20 +35,6 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
         await ref.read(activeSessionProvider.notifier).resume(running.id!);
       }
     });
-    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
-      final end = ref.read(activeSessionProvider).restEndsAt;
-      if (end != null && DateTime.now().isAfter(end)) {
-        if (ref.read(settingsProvider).value?.restSound ?? true) HapticFeedback.heavyImpact();
-        ref.read(activeSessionProvider.notifier).skipRest();
-      }
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _tick?.cancel();
-    super.dispose();
   }
 
   Future<void> _log() async {
@@ -85,11 +67,8 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     if (session == null) {
       return const Scaffold(body: SizedBox.shrink());
     }
-    final elapsed = DateTime.now().difference(session.startedAt);
     final done = item == null ? <SetLog>[] : session.sets.where((s) => s.exerciseId == item.exercise.id).toList();
     final t = item?.exercise.trackingType ?? TrackingType.repsWeight;
-    final resting = st.restEndsAt != null;
-    final restLeft = resting ? st.restEndsAt!.difference(DateTime.now()).inSeconds.clamp(0, 3600) : 0;
 
     return CalmScaffold(
       top: TopRow(
@@ -121,21 +100,19 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
             }
           },
         ),
-        center: Text('${session.name} · ${formatDuration(elapsed.inSeconds)}', style: AppText.small(c)),
+        center: Text(session.name, style: AppText.small(c)),
         right: TextLink('Finish', size: 13, onTap: _finish),
       ),
-      bottom: resting
-          ? _RestBar(left: restLeft, total: st.restTotalSec, onSkip: n.skipRest, onAdd: () => n.addRest(30))
-          : PillButton(
-              item == null ? 'Add an exercise' : 'Log set ${done.length + 1}',
-              busy: st.busy,
-              onPressed: item == null
-                  ? () async {
-                      final e = await Routes.push<Exercise>(context, const ExercisePickerScreen());
-                      if (e != null) await n.addExercise(e);
-                    }
-                  : _log,
-            ),
+      bottom: PillButton(
+        item == null ? 'Add an exercise' : 'Log set ${done.length + 1}',
+        busy: st.busy,
+        onPressed: item == null
+            ? () async {
+                final e = await Routes.push<Exercise>(context, const ExercisePickerScreen());
+                if (e != null) await n.addExercise(e);
+              }
+            : _log,
+      ),
       children: [
         if (item == null)
           const EmptyState('Empty workout. Add the exercises as you go.', top: 60)
@@ -343,35 +320,4 @@ class _Arrow extends StatelessWidget {
       ),
     ),
   );
-}
-
-class _RestBar extends StatelessWidget {
-  const _RestBar({required this.left, required this.total, required this.onSkip, required this.onAdd});
-  final int left;
-  final int total;
-  final VoidCallback onSkip;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.c;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        HairlineProgress(total == 0 ? 0 : 1 - left / total, top: 0),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Text('Rest', style: AppText.label(c)),
-            const SizedBox(width: 10),
-            Text(formatDuration(left), style: AppText.big(c).copyWith(fontSize: 28)),
-            const Spacer(),
-            TextLink('+30 s', size: 13, color: c.mute, onTap: onAdd),
-            const SizedBox(width: 22),
-            TextLink('Skip', size: 13, onTap: onSkip),
-          ],
-        ),
-      ],
-    );
-  }
 }

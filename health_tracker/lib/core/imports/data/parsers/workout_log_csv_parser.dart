@@ -9,14 +9,12 @@ final class WorkoutLogCsvParser implements ImportParser {
   const WorkoutLogCsvParser();
 
   static const _date = ['date', 'start_time', 'started_at', 'datum'];
-  static const _end = ['end_time', 'ended_at'];
   static const _workout = ['workout_name', 'title', 'workout', 'session'];
   static const _exercise = ['exercise_name', 'exercise_title', 'exercise', 'übung', 'ubung'];
   static const _weight = ['weight_kg', 'weight', 'gewicht', 'kg'];
   static const _reps = ['reps', 'repetitions', 'wiederholungen'];
   static const _dist = ['distance_km', 'distance', 'km'];
   static const _secs = ['duration_seconds', 'seconds', 'duration_sec', 'time_sec'];
-  static const _durMin = ['duration_min', 'duration'];
   static const _setType = ['set_type'];
 
   @override
@@ -33,13 +31,8 @@ final class WorkoutLogCsvParser implements ImportParser {
   @override
   ParsedImport parse(ImportSource s) {
     final t = CsvTable.parse(s.text!);
-    final cDate = t.col(_date), cEnd = t.col(_end), cWorkout = t.col(_workout), cEx = t.col(_exercise);
-    final cW = t.col(_weight),
-        cR = t.col(_reps),
-        cD = t.col(_dist),
-        cS = t.col(_secs),
-        cDur = t.col(_durMin),
-        cType = t.col(_setType);
+    final cDate = t.col(_date), cWorkout = t.col(_workout), cEx = t.col(_exercise);
+    final cW = t.col(_weight), cR = t.col(_reps), cD = t.col(_dist), cS = t.col(_secs), cType = t.col(_setType);
     final warnings = <String>[];
     var skipped = 0;
 
@@ -55,16 +48,10 @@ final class WorkoutLogCsvParser implements ImportParser {
       if (CsvTable.str(row, cType)?.toLowerCase() == 'warmup') continue;
       final name = CsvTable.str(row, cWorkout) ?? 'Workout';
       final key = '${at.toIso8601String()}|$name';
-      final session = sessions.putIfAbsent(key, () {
-        final end = CsvTable.date(row, cEnd);
-        final dur = end != null ? end.difference(at).inMinutes : _parseDuration(CsvTable.str(row, cDur));
-        return {
-          'name': name,
-          'started_at': at.toIso8601String(),
-          'duration_min': dur ?? 60,
-          'exercises': <Map<String, dynamic>>[],
-        };
-      });
+      final session = sessions.putIfAbsent(
+        key,
+        () => {'name': name, 'started_at': at.toIso8601String(), 'exercises': <Map<String, dynamic>>[]},
+      );
       final exercises = session['exercises'] as List<Map<String, dynamic>>;
       var e = exercises.where((x) => x['name'] == ex).firstOrNull;
       final weight = CsvTable.num(row, cW);
@@ -108,19 +95,5 @@ final class WorkoutLogCsvParser implements ImportParser {
       label: 'Workout log (CSV)',
       warnings: warnings,
     );
-  }
-
-  /// "1h 5m", "65", "01:05:00"
-  static int? _parseDuration(String? s) {
-    if (s == null) return null;
-    final n = int.tryParse(s);
-    if (n != null) return n;
-    final hm = RegExp(r'(?:(\d+)\s*h)?\s*(?:(\d+)\s*m)?').firstMatch(s);
-    if (hm != null && (hm.group(1) != null || hm.group(2) != null)) {
-      return int.parse(hm.group(1) ?? '0') * 60 + int.parse(hm.group(2) ?? '0');
-    }
-    final p = s.split(':').map(int.tryParse).toList();
-    if (p.length >= 2 && p.every((x) => x != null)) return p[0]! * 60 + p[1]!;
-    return null;
   }
 }

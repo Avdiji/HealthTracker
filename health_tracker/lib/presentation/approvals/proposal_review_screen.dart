@@ -216,42 +216,6 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
         ];
       case ProposalKind.workout:
         return _workout(d, u, editable, 'name');
-      case ProposalKind.plan:
-        final workouts = _items(d['workouts']);
-        return [
-          SubText(
-            '${d['weeks']} weeks from ${d['start_date']}${(d['goal'] as String).isEmpty ? '' : ' · ${d['goal']}'}',
-            top: 10,
-          ),
-          ListRow(
-            title: 'Make it the active plan',
-            trailing: CalmSwitch(
-              value: d['make_active'] != false,
-              onChanged: editable ? (v) => _n.setField('make_active', v) : null,
-            ),
-          ),
-          const SectionLabel('Week'),
-          Hairlines(
-            top: 6,
-            children: [
-              for (final day in _items(d['days']))
-                ListRow(
-                  title: DateFmt.weekdayLong(day['weekday'] as int),
-                  subtitle:
-                      '${day['workout'] ?? 'workout #${day['workout_id']}'}${day['time'] == null ? '' : ' · ${day['time']}'}',
-                ),
-            ],
-          ),
-          for (final w in workouts) ...[
-            SectionLabel(w['name'] as String),
-            Hairlines(
-              top: 6,
-              children: [
-                for (final e in _items(w['exercises'])) ListRow(title: e['name'] as String, subtitle: _target(e, u)),
-              ],
-            ),
-          ],
-        ];
       case ProposalKind.sessionLog:
         final ss = _items(d['sessions']);
         return [
@@ -266,7 +230,7 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
                   ),
                   title: s['name'] as String,
                   subtitle:
-                      '${DateFmt.dayLong(DateTime.parse(s['started_at'] as String))} · ${s['duration_min']} min · '
+                      '${DateFmt.dayLong(DateTime.parse(s['started_at'] as String))} · '
                       '${_items(s['exercises']).map((e) => '${e['name']} ${(e['sets'] as List).length}×').join(', ')}',
                   muted: s['include'] == false,
                 ),
@@ -333,7 +297,6 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
           onTap: () => _text('Workout name', w[nameKey] as String, (v) => _n.setField(nameKey, v)),
         ),
       ),
-    SubText('Rest ${formatDuration(w['default_rest_sec'] as int)} by default', top: 10),
     Hairlines(
       top: 14,
       children: [for (final e in _items(w['exercises'])) ListRow(title: e['name'] as String, subtitle: _target(e, u))],
@@ -343,7 +306,6 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
   String _target(Map<String, dynamic> e, Units u) => [
     '${e['sets']} × ${e['reps'] ?? (e['duration_sec'] != null ? formatDuration(e['duration_sec'] as int) : e['distance'] ?? '–')}',
     if (e['weight_kg'] != null) u.weightWithUnit((e['weight_kg'] as num).toDouble()),
-    if (e['rest_sec'] != null) 'rest ${formatDuration(e['rest_sec'] as int)}',
     if (e['exercise_id'] == null) 'new exercise',
   ].join(' · ');
 

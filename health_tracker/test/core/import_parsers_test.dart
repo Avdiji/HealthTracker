@@ -25,7 +25,7 @@ void main() {
     final sessions = r.payload['sessions'] as List;
     expect(sessions, hasLength(2));
     final first = sessions.first as Map;
-    expect(first['duration_min'], 65);
+    expect(first.containsKey('duration_min'), isFalse);
     final ex = first['exercises'] as List;
     expect(ex, hasLength(2));
     expect(((ex.first as Map)['sets'] as List), hasLength(2));

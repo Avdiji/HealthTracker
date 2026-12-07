@@ -4,7 +4,6 @@ enum ProposalKind {
   dish('Dish'),
   exercises('Exercises'),
   workout('Workout'),
-  plan('Plan'),
   sessionLog('Workout log'),
   bodyEntry('Body'),
   intakeTargets('Targets');

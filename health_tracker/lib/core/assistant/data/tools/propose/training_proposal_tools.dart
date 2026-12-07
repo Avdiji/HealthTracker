@@ -18,20 +18,13 @@ List<McpTool> trainingProposalTools(Ref ref, ProposalCreated? onCreated) => [
   proposeTool(
     ref,
     name: 'propose_workout',
-    title: 'Propose a workout template',
+    title: 'Propose a workout',
     description:
-        'Propose a workout template. Reference existing exercises by exercise_id; unknown names become new exercises.',
+        'Propose one workout (exercises with target sets, reps and weights). For a routine with several training '
+        'days, call it once per workout. Reference existing exercises by exercise_id; unknown names become new '
+        'exercises. The app has no schedule and no timers: there are no weekdays, durations or rest times.',
     kind: ProposalKind.workout,
     schema: ProposalSchemas.workoutTool,
-    onCreated: onCreated,
-  ),
-  proposeTool(
-    ref,
-    name: 'propose_plan',
-    title: 'Propose a fitness plan',
-    description: 'Propose a weekly plan: new templates in "workouts", and "days" that map weekdays to a workout name or an existing workout_id.',
-    kind: ProposalKind.plan,
-    schema: ProposalSchemas.plan,
     onCreated: onCreated,
   ),
   proposeTool(

@@ -61,11 +61,16 @@ abstract final class EnergyCalculator {
   /// MET values for workout estimates.
   static const metStrength = 5.0;
   static const metCardio = 7.5;
-  static const metMixed = 6.0;
+
+  /// Work per logged set, the pause after it included. Sessions are estimated from sets, not from time.
+  static const minutesPerSet = 2.5;
+
+  /// Pace assumed for distance sets (km).
+  static const minutesPerKm = 6.0;
 
   /// MET-based burn personalised through the BMR: 1 MET ≈ BMR / 24 per hour.
   /// Only the extra over resting is counted (MET − 1), because BMR is already in the daily burn.
-  static double workoutKcal({required double bmr, required int minutes, required double met}) =>
+  static double workoutKcal({required double bmr, required double minutes, required double met}) =>
       (met - 1) * bmr / 24 * minutes / 60;
 
   static double _round(double v, double step) => (v / step).round() * step;

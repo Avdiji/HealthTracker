@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../exercises/domain/exercise_entity.dart';
 import '../../settings/state/profile_provider.dart';
-import '../../settings/state/settings_provider.dart';
 import '../../workouts/data/workout_repo_impl.dart';
 import '../../workouts/domain/workout_entity.dart';
 import '../../workouts/domain/workout_exercise_entity.dart';
@@ -24,8 +23,6 @@ final class LoggerState {
     this.durationSec = 60,
     this.distance = 1,
     this.lastSets = const [],
-    this.restEndsAt,
-    this.restTotalSec = 0,
     this.busy = false,
   });
 
@@ -41,8 +38,6 @@ final class LoggerState {
 
   /// Sets of the same exercise from the last session ("last time 105 × 5").
   final List<SetLog> lastSets;
-  final DateTime? restEndsAt;
-  final int restTotalSec;
   final bool busy;
 
   WorkoutExercise? get current => index < items.length ? items[index] : null;
@@ -56,9 +51,6 @@ final class LoggerState {
     int? durationSec,
     double? distance,
     List<SetLog>? lastSets,
-    DateTime? restEndsAt,
-    bool clearRest = false,
-    int? restTotalSec,
     bool? busy,
   }) => LoggerState(
     sessionId: sessionId ?? this.sessionId,
@@ -69,8 +61,6 @@ final class LoggerState {
     durationSec: durationSec ?? this.durationSec,
     distance: distance ?? this.distance,
     lastSets: lastSets ?? this.lastSets,
-    restEndsAt: clearRest ? null : restEndsAt ?? this.restEndsAt,
-    restTotalSec: restTotalSec ?? this.restTotalSec,
     busy: busy ?? this.busy,
   );
 }
@@ -79,14 +69,9 @@ final class ActiveSessionNotifier extends Notifier<LoggerState> {
   @override
   LoggerState build() => const LoggerState();
 
-  int _restFor(WorkoutExercise? e, Workout? w) =>
-      e?.restSec ?? w?.defaultRestSec ?? ref.read(settingsProvider).value?.defaultRestSec ?? 120;
-
-  Workout? _workout;
-
   /// Starts (or resumes) a session and prepares the logger.
-  Future<int> start({Workout? workout, int? planId}) async {
-    final id = await StartSessionUseCase(ref.read(sessionRepoProvider))(workout: workout, planId: planId);
+  Future<int> start({Workout? workout}) async {
+    final id = await StartSessionUseCase(ref.read(sessionRepoProvider))(workout: workout);
     await resume(id);
     return id;
   }
@@ -96,8 +81,8 @@ final class ActiveSessionNotifier extends Notifier<LoggerState> {
     if (state.sessionId == sessionId && state.items.isNotEmpty) return;
     final s = await ref.read(sessionRepoProvider).byId(sessionId);
     if (s == null) return;
-    _workout = s.workoutId == null ? null : await ref.read(workoutRepoProvider).byId(s.workoutId!);
-    final items = <WorkoutExercise>[...?_workout?.exercises];
+    final workout = s.workoutId == null ? null : await ref.read(workoutRepoProvider).byId(s.workoutId!);
+    final items = <WorkoutExercise>[...?workout?.exercises];
     for (final g in s.byExercise) {
       if (!items.any((i) => i.exercise.id == g.first.exerciseId)) {
         items.add(
@@ -145,7 +130,7 @@ final class ActiveSessionNotifier extends Notifier<LoggerState> {
   void setDuration(int v) => state = state.copyWith(durationSec: v < 0 ? 0 : v);
   void setDistance(double v) => state = state.copyWith(distance: v < 0 ? 0 : v);
 
-  /// Logs the current input as the next set and starts the rest timer. Returns the logged set.
+  /// Logs the current input as the next set. Returns the logged set.
   Future<SetLog?> logSet() async {
     final item = state.current;
     final sid = state.sessionId;
@@ -169,21 +154,10 @@ final class ActiveSessionNotifier extends Notifier<LoggerState> {
           distance: t == TrackingType.distance ? state.distance : null,
         ),
       );
-      final rest = _restFor(item, _workout);
-      state = state.copyWith(
-        restEndsAt: DateTime.now().add(Duration(seconds: rest)),
-        restTotalSec: rest,
-      );
       return set;
     } finally {
       state = state.copyWith(busy: false);
     }
-  }
-
-  void skipRest() => state = state.copyWith(clearRest: true);
-  void addRest(int sec) {
-    final end = state.restEndsAt;
-    if (end != null) state = state.copyWith(restEndsAt: end.add(Duration(seconds: sec)));
   }
 
   Future<void> deleteSet(SetLog set) => ref.read(sessionRepoProvider).deleteSet(set.id!);

@@ -43,7 +43,6 @@ final class SessionRepoImpl implements SessionRepo {
           id: r.id,
           name: r.name,
           workoutId: r.workoutId,
-          planId: r.planId,
           startedAt: r.startedAt,
           endedAt: r.endedAt,
           kcalBurned: r.kcalBurned,
@@ -94,7 +93,6 @@ final class SessionRepoImpl implements SessionRepo {
   SessionsCompanion _comp(Session s) => SessionsCompanion(
     name: Value(s.name),
     workoutId: Value(s.workoutId),
-    planId: Value(s.planId),
     startedAt: Value(s.startedAt),
     endedAt: Value(s.endedAt),
     kcalBurned: Value(s.kcalBurned),

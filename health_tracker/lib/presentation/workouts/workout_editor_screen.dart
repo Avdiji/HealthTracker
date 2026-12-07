@@ -17,7 +17,7 @@ import '../common/widgets/widgets.dart';
 import '../exercises/exercise_picker_screen.dart';
 import '../session/active_session_screen.dart';
 
-/// Workout template editor: ordered exercises with sets, reps, weight and rest (F-WO-02).
+/// Workout editor: ordered exercises with target sets, reps and weight (F-WO-02).
 class WorkoutEditorScreen extends ConsumerStatefulWidget {
   const WorkoutEditorScreen({super.key, this.workout});
   final Workout? workout;
@@ -99,21 +99,7 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
             ),
           ),
         ),
-        GestureDetector(
-          onTap: () async {
-            final v = await promptNumber(
-              context,
-              title: 'Default rest',
-              initial: w.defaultRestSec.toDouble(),
-              unit: 'sec',
-              decimal: false,
-            );
-            if (v != null && v >= 0) n.setDefaultRest(v.round());
-          },
-          child: SubText(
-            '${w.exercises.length} exercises · ~${w.estimatedMinutes} min · rest ${formatDuration(w.defaultRestSec)}',
-          ),
-        ),
+        SubText('${w.exercises.length} exercises · ${w.totalSets} sets'),
         SectionLabel('Exercises', trailing: TextLink('＋ Add', size: 13, onTap: () => _add(n))),
         Expanded(
           child: ReorderableListView(
@@ -195,7 +181,6 @@ class _TargetSheetState extends State<_TargetSheet> {
   late final _weight = TextEditingController(
     text: _x.targetWeight == null ? '' : widget.units.weightOut(_x.targetWeight!).trim,
   );
-  late final _rest = TextEditingController(text: _x.restSec?.toString() ?? '');
 
   TrackingType get _t => _x.exercise.trackingType;
 
@@ -209,7 +194,6 @@ class _TargetSheetState extends State<_TargetSheet> {
   void dispose() {
     _value.dispose();
     _weight.dispose();
-    _rest.dispose();
     super.dispose();
   }
 
@@ -247,14 +231,6 @@ class _TargetSheetState extends State<_TargetSheet> {
         ),
         if (_t == TrackingType.repsWeight)
           FieldInput(label: 'Weight · optional', controller: _weight, number: true, unit: u.w),
-        FieldInput(
-          label: 'Rest · optional',
-          controller: _rest,
-          number: true,
-          decimal: false,
-          unit: 'sec',
-          hint: 'workout default',
-        ),
         const SizedBox(height: 20),
         Row(
           children: [
@@ -275,7 +251,6 @@ class _TargetSheetState extends State<_TargetSheet> {
                 onPressed: () {
                   final v = parseNum(_value.text);
                   final wt = parseNum(_weight.text);
-                  final r = parseNum(_rest.text);
                   widget.onSave(
                     WorkoutExercise(
                       exercise: _x.exercise,
@@ -284,7 +259,6 @@ class _TargetSheetState extends State<_TargetSheet> {
                       targetWeight: _t == TrackingType.repsWeight && wt != null ? u.weightIn(wt) : null,
                       targetDurationSec: _t == TrackingType.time ? v?.round() : null,
                       targetDistance: _t == TrackingType.distance ? v : null,
-                      restSec: r?.round(),
                     ),
                   );
                   Navigator.pop(context);

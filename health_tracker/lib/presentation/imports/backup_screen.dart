@@ -153,7 +153,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           children: [
             ListRow(
               title: 'Import a file',
-              subtitle: 'Backup, workout log CSV (Strong, Hevy …), body CSV, plan JSON',
+              subtitle: 'Backup, workout log CSV (Strong, Hevy …), body CSV, workout JSON',
               trailingText: '＋',
               trailingAccent: true,
               onTap: _busy ? null : _import,
@@ -163,7 +163,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Text(
-            'PDF, web pages and photos (e.g. a plan from your coach) go to Claude when it is connected. '
+            'PDF, web pages and photos (e.g. a routine from your coach) go to Claude when it is connected. '
             'Pairing secrets are never part of a backup.',
             style: AppText.tiny(c),
           ),

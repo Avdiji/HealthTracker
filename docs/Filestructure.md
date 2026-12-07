@@ -119,12 +119,7 @@ lib/
 │   │   ├── data/     workout_repo_impl.dart
 │   │   └── state/    workout_provider.dart, workout_editor_provider.dart
 │   │
-│   ├── plans/                        # fitness plans: weekly schedule of workouts, duration, goal
-│   │   ├── domain/   plan_entity.dart, plan_day_entity.dart, plan_repo.dart, plan_usecases.dart
-│   │   ├── data/     plan_repo_impl.dart
-│   │   └── state/    plan_provider.dart, active_plan_provider.dart
-│   │
-│   ├── sessions/                     # logged workouts (sessions + set logs, kcal burned)
+│   ├── sessions/                     # logged workouts (sessions + set logs, kcal burned estimated from the sets)
 │   │   ├── domain/   session_entity.dart, set_log_entity.dart, session_repo.dart, session_usecases.dart
 │   │   ├── data/     session_repo_impl.dart
 │   │   └── state/    active_session_provider.dart, session_history_provider.dart
@@ -165,7 +160,7 @@ lib/
 │   ├── imports/                      # structured file import (JSON / CSV); other files → assistant hand-off
 │   │   ├── domain/
 │   │   │   ├── import_source_entity.dart     # file meta: name, mime type, size, local copy path
-│   │   │   ├── import_kind.dart              # plan | workout template | workout log | health plan | meal plan | dish | body | backup
+│   │   │   ├── import_kind.dart              # workout routine | workout | workout log | health plan | meal plan | dish | body | backup
 │   │   │   ├── import_repo.dart
 │   │   │   └── import_usecases.dart          # Pick/Receive file → route (parse | hand off) → preview → save
 │   │   ├── data/
@@ -185,7 +180,7 @@ lib/
 │   │   │   └── proposal_usecases.dart        # Create (from tools), List pending, Edit, Approve (commit), Reject
 │   │   ├── data/
 │   │   │   ├── proposal_repo_impl.dart       # pending proposals stored as JSON in DB (survive restarts)
-│   │   │   └── proposal_committer.dart       # routes approved payloads to plan/workout/session/food/dish/body/goal repos
+│   │   │   └── proposal_committer.dart       # routes approved payloads to workout/session/food/dish/body/goal repos
 │   │   └── state/
 │   │       ├── pending_proposals_provider.dart  # inbox badge count + list
 │   │       └── proposal_review_provider.dart    # editable working copy of one proposal
@@ -207,13 +202,13 @@ lib/
 │   │   │   │   ├── system_tools.dart             # ping, server instructions (data model + approval rule)
 │   │   │   │   ├── read/
 │   │   │   │   │   ├── profile_tools.dart        # get_profile, get_intake_targets
-│   │   │   │   │   ├── training_tools.dart       # list_exercises, list_workouts, get_active_plan, list_sessions
+│   │   │   │   │   ├── training_tools.dart       # list_exercises, list_workouts, list_sessions
 │   │   │   │   │   ├── progress_tools.dart       # get_progress
 │   │   │   │   │   ├── nutrition_tools.dart      # get_nutrition_log, get_energy_balance, search_foods, list_dishes
 │   │   │   │   │   ├── body_tools.dart           # get_body_entries
 │   │   │   │   │   └── proposal_read_tools.dart  # list_pending_proposals
 │   │   │   │   └── propose/
-│   │   │   │       ├── training_proposal_tools.dart   # propose_exercises, propose_workout, propose_plan, propose_session_log
+│   │   │   │       ├── training_proposal_tools.dart   # propose_exercises, propose_workout, propose_session_log
 │   │   │   │       ├── nutrition_proposal_tools.dart  # propose_meal_log, propose_food, propose_dish
 │   │   │   │       └── body_proposal_tools.dart       # propose_body_entry, propose_intake_targets
 │   │   │   ├── schemas/                          # JSON schemas per proposal payload (shared with validation)
@@ -248,19 +243,20 @@ lib/
 │   ├── shell/                        # home_shell.dart: bottom navigation + approvals inbox badge
 │   ├── onboarding/                   # onboarding_screen.dart: profile → goal → intake targets (calculator prefill)
 │   │                                 #   → optional "connect assistant now or later"
-│   ├── dashboard/                    # dashboard_screen.dart: today's plan, kcal balance, macros, pending approvals
+│   ├── dashboard/                    # dashboard_screen.dart: today's timeline, kcal balance, macros, pending approvals
 │   ├── exercises/                    # exercise_list_screen.dart, exercise_editor_screen.dart, widgets/
 │   ├── workouts/                     # workout_list_screen.dart, workout_editor_screen.dart, widgets/
-│   ├── plans/                        # plan_list_screen.dart, plan_editor_screen.dart, widgets/ (incl. plan request
-│   │                                 #   sheet: goal/days/equipment → hand-off)
-│   ├── session/                      # active_session_screen.dart (logger + rest timer), session_history_screen.dart, widgets/
+│   ├── train/                        # train_screen.dart: Workouts | Exercises | History (workouts + activities),
+│   │                                 #   activity_sheet.dart ("＋ Activity"). No plans, no schedule
+│   ├── session/                      # active_session_screen.dart (logger, no clock or rest timer), session_summary_screen.dart
 │   ├── progress/                     # progress_screen.dart, exercise_progress_screen.dart, body_screen.dart, widgets/
 │   ├── nutrition/                    # daily_log_screen.dart, add_food_screen.dart, goals_screen.dart, widgets/
 │   ├── food_scan/                    # barcode_scan_screen.dart, photo_capture_screen.dart (→ hand-off), widgets/
-│   ├── dishes/                       # dish_list_screen.dart, dish_editor_screen.dart, widgets/
+│   ├── dishes/                       # dish_list_screen.dart ("My foods": manage without logging), dish_editor_screen.dart,
+│   │                                 #   food_editor_screen.dart (Save | Save and add), food_picker_screen.dart
 │   ├── imports/                      # import_screen.dart (pick/share-in, JSON/CSV preview, or hand-off), widgets/
 │   ├── approvals/                    # approvals_inbox_screen.dart, proposal_review_screen.dart,
-│   │                                 # widgets/ (per-kind editable previews: plan, workout, session, meal, dish, body, targets)
+│   │                                 # widgets/ (per-kind editable previews: workout, session, meal, dish, body, targets)
 │   ├── assistant/                    # F-AI-07 / F-AI-09 / F-AI-10 / F-AI-11
 │   │   ├── setup_wizard_screen.dart          # guided Claude connector steps → connection test
 │   │   ├── assistant_settings_screen.dart    # status, connect toggle, mode, rotate/revoke, privacy notice
@@ -273,12 +269,13 @@ lib/
 ├── services/
 │   ├── db/
 │   │   ├── app_database.dart         # Drift database + provider (overridden in main.dart)
-│   │   ├── tables/                   # exercises, workouts, plans, sessions, set_logs, body_entries, foods,
+│   │   ├── tables/                   # exercises, workouts, sessions, set_logs, body_entries, foods,
 │   │   │                             # dishes, dish_ingredients, food_log, proposals, import_sources,
 │   │   │                             # tool_call_log, handoffs, ...
 │   │   └── kv_store.dart             # JSON key-value table: profile, settings, targets, assistant config/policy
 │   │                                 # (no seed data: the app starts with an empty library)
-│   │                                 # (no DAOs: repo impls query Drift directly; migrations start at schema 2)
+│   │                                 # (no DAOs: repo impls query Drift directly; schema 2 dropped plans and rest
+│   │                                 #  times: onUpgrade rebuilds sessions/workouts/workout_exercises)
 │   ├── mcp/                          # transport + protocol (no feature knowledge)
 │   │   ├── mcp_server.dart           # JSON-RPC 2.0 dispatch: initialize, tools/list, tools/call, errors
 │   │   ├── relay_connection_service.dart  # WebSocket to the relay: auth with device secret, heartbeat, backoff reconnect
@@ -324,8 +321,10 @@ test/
 ├── core/tool_registry_test.dart      # MCP dispatch; access policy blocks categories / proposals; calls logged
 ├── core/proposal_payloads_test.dart  # normalisation (totals → per 100 g) and validation errors
 ├── core/energy_calculator_test.dart  # Mifflin-St Jeor, goal adjustment, rounding
+├── core/session_kcal_test.dart       # workout kcal from sets (not time), timed/distance sets
 ├── core/import_parsers_test.dart     # Strong-style workout CSV, body CSV (; and decimal commas), routing
-├── services/backup_test.dart         # export → replace restores; merge adds no duplicates
+├── services/backup_test.dart         # export → replace restores; merge adds no duplicates; pre-v2 backups import
+├── services/migration_test.dart      # schema v1 → v2 (fixtures/schema_v1.dart): plans and rest columns dropped
 └── helpers/test_container.dart       # ProviderContainer on an in-memory Drift database
 ```
 Planned: widget tests per screen, OFF client with mocked Dio, reconnect logic with a fake WebSocket.
@@ -446,12 +445,12 @@ Screen mockups in the same style share `mockups/07-kit.css` and `07-kit.js`:
 |---|---|
 | `07-food.html` | Food log · add food (search) · barcode → portion · quick add · dish |
 | `07-claude.html` | Photo hand-off · approvals inbox · meal review · edit item · plan review |
-| `07-train.html` | Plan week · exercise library · template editor · history · session summary |
+| `07-train.html` | Exercise library · workout editor · history · session summary (the plan week is no longer used) |
 | `07-progress.html` | Progress overview · exercise chart + PRs · body weight & measurements · energy trend |
 | `07-me.html` | Me tab · settings · Claude connection & data access · backup · CSV import · PDF → Claude import |
 | `07-setup.html` | Onboarding 1–3 (profile, activity & goal, targets) · Claude setup wizard (overview, deploy relay, add connector) |
 
-Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of cards, one accent pill button per screen, a warn dot for pending proposals (also on the Today tab), and timelines for sequences (plan week, wizard steps, connection checks).
+Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of cards, one accent pill button per screen, a warn dot for pending proposals (also on the Today tab), and timelines for sequences (the day, wizard steps, connection checks).
 
 - **Look:** airy and sparse. Each screen has one large, light-weight number (Inter 300), thin hairline dividers and **no cards**. Single accent colour: **teal**.
 - **Themes:** light and dark are both required, following the system setting by default (F-DS-06). Tokens go in `config/theme.dart`:
@@ -468,8 +467,10 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
   | amber  | `#E3A23B` | `#F0B45A` | over target                      |
 
 - **Overview periods:** a plain-text **Day / Week / Month** switcher (underlined when active) at the top of the overview.
-  - **Day:** "kcal left" as the main number, a protein line, then the day as a **timeline** (meals, AI proposals with "Review", the planned workout with "Start", and empty slots with "Add food").
-  - **Week:** average kcal as the main number, **one column per day** split by meal, a dashed target line and a dot for each workout day. Summary at the bottom: workouts, average protein, weight change.
+  - **Day:** "kcal left" as the main number, a protein line, then the day as a **timeline** (meals, AI proposals with "Review", workouts done or running, and empty slots with "Add food").
+  - **Week:** average kcal as the main number, **one column per day** split by meal, a dashed target line and a dot for each workout day. Summary at the bottom: workouts done, average protein, weight change.
   - **Month:** weight change as the main number, then a **heat map with one row per week** (teal = on target, amber = over, pale = under, dot = workout). Each row shows that week's workouts and average kcal. Summary at the bottom: workouts, days on target, average protein.
-- **Workout logger:** completed sets as a timeline, the rest timer between sets, the current set with large − / + steppers for kg and reps, and one full-width "Log set" button.
+- **Workout logger:** completed sets, the current set with large − / + steppers for kg and reps, and one full-width "Log set" button. No clock and no rest timer.
+- **Train tab:** `Workouts | Exercises | History` text tabs, "＋ Activity" top right. Workouts are started from the list; History groups workouts and activities by day.
+- **Food tab:** "My foods" top right opens the dish/food library (create without logging, "Log" per row).
 - **Navigation:** 4 text tabs (Today, Train, Food, Me). No icon-heavy chrome.

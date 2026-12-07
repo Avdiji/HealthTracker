@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,7 +5,6 @@ import '../../../config/theme.dart';
 import '../../../core/body/state/body_provider.dart';
 import '../../../core/nutrition/domain/daily_summary_entity.dart';
 import '../../../core/nutrition/state/daily_log_provider.dart';
-import '../../../core/plans/state/active_plan_provider.dart';
 import '../../../core/sessions/domain/session_entity.dart';
 import '../../../core/sessions/state/session_history_provider.dart';
 import '../../../core/settings/state/settings_provider.dart';
@@ -31,7 +28,6 @@ class MonthView extends ConsumerWidget {
     final today = Days.today;
     final summaries = ref.watch(summariesProvider((first, last)));
     final sessions = ref.watch(sessionsInRangeProvider((first, last.addDays(1)))).value ?? const <Session>[];
-    final plan = ref.watch(activePlanProvider).value;
     final body = ref.watch(bodyEntriesProvider).value ?? const [];
     final change = weightChange(body, first, last);
     double? latest;
@@ -52,7 +48,6 @@ class MonthView extends ConsumerWidget {
         }
         final s = summaries[d.day - 1];
         final worked = sessions.any((x) => x.startedAt.isSameDay(d) && !x.isRunning);
-        final planned = plan != null && plan.daysOn(d).isNotEmpty;
         final status = d.isAfter(today)
             ? HeatStatus.future
             : d.isSameDay(today) && s.entries.isEmpty
@@ -63,7 +58,7 @@ class MonthView extends ConsumerWidget {
                 DayStatus.onTarget => HeatStatus.onTarget,
                 DayStatus.over => HeatStatus.over,
               };
-        cells.add(HeatCell(status, workout: worked, planned: planned, day: d));
+        cells.add(HeatCell(status, workout: worked, day: d));
       }
       final inMonth = Days.range(start.isBefore(first) ? first : start, end.isAfter(last) ? last : end);
       final weekSessions = sessions.where((x) => inMonth.any((d) => x.startedAt.isSameDay(d))).toList();
@@ -73,8 +68,7 @@ class MonthView extends ConsumerWidget {
         HeatRow(
           label: '${inMonth.first.day} – ${inMonth.last.day}',
           cells: cells,
-          value:
-              '${doneCount(weekSessions)}/${math.max(plannedCount(plan, inMonth.first, inMonth.last), doneCount(weekSessions))}',
+          value: '${doneCount(weekSessions)}',
           sub: '${avg == null ? '—' : u.fmtEnergy(avg)} ${u.e}',
         ),
       );
@@ -102,7 +96,7 @@ class MonthView extends ConsumerWidget {
         ]),
         const SizedBox(height: 30),
         StatsRow([
-          ('$done/${math.max(plannedCount(plan, first, last), done)}', 'workouts'),
+          ('$done', 'workouts'),
           ('$onTarget/${logged.length}', 'days on target'),
           (avgProtein == null ? '–' : '${avgProtein.round()} g', 'avg protein'),
         ]),
