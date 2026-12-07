@@ -31,6 +31,13 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        // Installed versionName (set from the release tag via --build-name), reported to Claude over MCP.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, APP_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "version" -> result.success(packageManager.getPackageInfo(packageName, 0).versionName)
+                else -> result.notImplemented()
+            }
+        }
     }
 
     /**
@@ -103,5 +110,6 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val HANDOFF_CHANNEL = "app.healthtracker/handoff"
+        private const val APP_CHANNEL = "app.healthtracker/app"
     }
 }

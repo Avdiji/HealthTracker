@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/constants.dart';
+import '../../../../services/android/app_info.dart';
 import '../../domain/data_access_policy_entity.dart';
 import '../../domain/tool_call_log_entity.dart';
 import '../assistant_repo_impl.dart';
@@ -34,7 +35,7 @@ List<McpTool> systemTools(Ref ref) => [
       return {
         'ok': true,
         'app': AppConstants.appName,
-        'version': AppConstants.appVersion,
+        'version': AppInfo.version,
         'shared_categories': [
           for (final c in DataCategory.values)
             if (policy.allows(c)) c.name,

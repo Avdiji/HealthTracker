@@ -1,7 +1,6 @@
 /// App-wide constants.
 abstract final class AppConstants {
   static const appName = 'HealthTracker';
-  static const appVersion = '0.1.0';
 
   /// Version of the JSON backup format (F-DS-02 / F-DS-03).
   static const backupSchemaVersion = 1;

@@ -5,6 +5,7 @@ import '../../config/constants.dart';
 import '../../config/theme.dart';
 import '../../core/settings/domain/app_settings_entity.dart';
 import '../../core/settings/state/settings_provider.dart';
+import '../../services/android/app_info.dart';
 import '../../utils/formatters/units.dart';
 import '../common/widgets/widgets.dart';
 
@@ -74,7 +75,7 @@ class AppSettingsScreen extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(top: 30),
           child: Text(
-            '${AppConstants.appName} ${AppConstants.appVersion} · all data stays on this phone',
+            '${AppConstants.appName} ${AppInfo.version} · all data stays on this phone',
             style: AppText.tiny(c),
           ),
         ),

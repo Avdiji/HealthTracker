@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/constants.dart';
 import '../../utils/exceptions/app_exception.dart';
+import '../android/app_info.dart';
 import '../db/app_database.dart';
 import '../db/kv_store.dart';
 
@@ -65,7 +66,7 @@ final class JsonBackupService {
       'format': format,
       'schema_version': AppConstants.backupSchemaVersion,
       'db_schema': _db.schemaVersion,
-      'app_version': AppConstants.appVersion,
+      'app_version': AppInfo.version,
       'exported_at': DateTime.now().toIso8601String(),
       'tables': tables,
     };

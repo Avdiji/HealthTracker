@@ -1,4 +1,5 @@
 import '../../config/constants.dart';
+import '../android/app_info.dart';
 import 'models/json_rpc.dart';
 
 /// Minimal MCP server: JSON-RPC 2.0 dispatch of `initialize`, `ping`, `tools/list` and `tools/call` (F-AI-03).
@@ -30,7 +31,7 @@ final class McpServer {
             'serverInfo': {
               'name': AppConstants.mcpServerName,
               'title': AppConstants.appName,
-              'version': AppConstants.appVersion,
+              'version': AppInfo.version,
             },
             'instructions': _tools.instructions,
           });
