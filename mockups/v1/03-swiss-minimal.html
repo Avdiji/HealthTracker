@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>03 · Swiss Minimal – HealthTracker mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--paper:#f4f2ee;--ink:#111;--mute:#7b7873;--line:#d8d4cc;--red:#e2321b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter Tight',system-ui,sans-serif;background:#e6e2da;color:var(--ink);padding:32px}
+  h1.page{font-size:24px;font-weight:600;letter-spacing:-.5px}
+  p.sub{color:var(--mute);margin:4px 0 24px;font-size:14px}
+  .row{display:flex;gap:28px;flex-wrap:wrap}
+  .phone{width:360px;height:760px;background:var(--paper);border-radius:36px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #111,0 24px 50px rgba(0,0,0,.2);display:flex;flex-direction:column}
+  .status{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font:500 11px 'JetBrains Mono'}
+  .screen{flex:1;overflow:hidden;padding:10px 22px 0}
+  .mono{font-family:'JetBrains Mono',monospace}
+  .cap{font:500 10px 'JetBrains Mono';letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+  .xl{font-size:44px;font-weight:600;letter-spacing:-2px;line-height:1}
+  .l{font-size:26px;font-weight:600;letter-spacing:-.8px}
+  .red{color:var(--red)} .mute{color:var(--mute)} .small{font-size:12px}
+  .rule{border-top:1px solid var(--ink);margin:14px 0 10px}
+  .hair{border-top:1px solid var(--line)}
+  .flex{display:flex;align-items:center}.between{justify-content:space-between}.gap8{gap:8px}.gap12{gap:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr}
+  .grid2>div{padding:10px 0}
+  .grid2>div:nth-child(odd){border-right:1px solid var(--line);padding-right:12px}
+  .grid2>div:nth-child(even){padding-left:12px}
+  .r{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 20px;font-weight:600;font-size:15px;border:1.5px solid var(--ink);border-radius:0;background:transparent}
+  .btn.k{background:var(--ink);color:var(--paper)}
+  .btn.rd{background:var(--red);border-color:var(--red);color:#fff}
+  .nav{height:62px;border-top:1px solid var(--ink);display:flex;justify-content:space-around;align-items:center;font:500 11px 'JetBrains Mono';text-transform:uppercase;letter-spacing:.8px}
+  .nav span{color:var(--mute);position:relative}.nav span.on{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+  .nav sup{color:var(--red);font-weight:700}
+  .meter{height:3px;background:var(--line);position:relative;margin-top:6px}.meter i{position:absolute;left:0;top:0;height:3px;background:var(--ink)}
+  .set{display:grid;grid-template-columns:30px 1fr 1fr 1fr 28px;padding:11px 0;border-bottom:1px solid var(--line);font-family:'JetBrains Mono';font-size:15px;align-items:center}
+  .set.h{font-size:10px;letter-spacing:1px;color:var(--mute);border-bottom:1px solid var(--ink)}
+  .set.d{color:var(--mute)}
+  .set.c{font-weight:700;border-bottom:2px solid var(--red)}
+  .box{width:20px;height:20px;border:1.5px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+  .box.x{background:var(--ink);color:var(--paper)}
+</style>
+</head>
+<body>
+<h1 class="page">03 · Swiss Minimal</h1>
+<p class="sub">Typographic, editorial and calm: warm paper, black ink, one red signal colour, monospaced numbers, hairlines instead of cards.</p>
+<div class="row">
+
+<!-- DASHBOARD -->
+<div class="phone">
+  <div class="status"><span>09:41</span><span>86%</span></div>
+  <div class="screen">
+    <div class="flex between"><span class="cap">Mon 07.12.2026</span><span class="cap">W03/08</span></div>
+    <div class="xl" style="margin:18px 0 4px"><span class="mono">930</span></div>
+    <div class="l mute" style="font-weight:500">kcal remaining</div>
+
+    <div class="rule"></div>
+    <div class="grid2 mono" style="font-size:13px">
+      <div><div class="cap">In</div><div style="font-size:20px">1,420</div></div>
+      <div><div class="cap">Out</div><div style="font-size:20px">2,610</div></div>
+    </div>
+    <div class="hair"></div>
+    <div style="padding:10px 0">
+      <div class="flex between mono" style="font-size:13px"><span>Protein</span><span>96/160 g</span></div><div class="meter"><i style="width:60%"></i></div>
+      <div class="flex between mono" style="font-size:13px;margin-top:10px"><span>Carbs</span><span>150/250 g</span></div><div class="meter"><i style="width:60%"></i></div>
+      <div class="flex between mono" style="font-size:13px;margin-top:10px"><span>Fat</span><span>48/75 g</span></div><div class="meter"><i style="width:64%"></i></div>
+    </div>
+
+    <div class="rule"></div>
+    <div class="cap">Training — today</div>
+    <div class="flex between" style="margin:6px 0 4px;align-items:baseline"><span class="l">Push A</span><span class="mono small mute">6 ex · 55′</span></div>
+    <div class="small mute">Bench Press, Overhead Press, Incline DB Press, Dips, Lateral Raise, Triceps Pushdown</div>
+    <div class="btn k" style="width:100%;margin-top:12px">Start session →</div>
+
+    <div class="rule"></div>
+    <div class="flex between"><span><span class="red">●</span> <b>1 proposal</b> from Claude</span><span class="mono small">Review →</span></div>
+    <div class="small mute" style="margin-top:2px">Lunch · Chicken rice bowl · 640 kcal</div>
+
+    <div class="rule"></div>
+    <div class="grid2 mono" style="font-size:13px">
+      <div><div class="cap">Weight</div><div style="font-size:18px">78.4 kg <span class="small">−0.6</span></div></div>
+      <div><div class="cap">Streak</div><div style="font-size:18px">12 d</div></div>
+    </div>
+  </div>
+  <div class="nav"><span class="on">Today</span><span>Train</span><span>Food</span><span>Data</span><span>Inbox<sup>1</sup></span></div>
+</div>
+
+<!-- SESSION -->
+<div class="phone">
+  <div class="status"><span>09:41</span><span>86%</span></div>
+  <div class="screen">
+    <div class="flex between"><span class="cap">← Push A</span><span class="cap red">● Rec 24:13</span></div>
+    <div class="cap" style="margin-top:22px">01 / 06</div>
+    <div class="xl" style="font-size:38px;margin-top:4px">Bench Press</div>
+    <div class="small mute" style="margin:6px 0 16px">Barbell. Last session 80 × 8 / 8 / 7.</div>
+
+    <div class="set h"><span>#</span><span>PREV</span><span>KG</span><span>REPS</span><span></span></div>
+    <div class="set d"><span>W</span><span>40×10</span><span>60.0</span><span>10</span><span class="box x">✓</span></div>
+    <div class="set d"><span>1</span><span>80×8</span><span>80.0</span><span>8</span><span class="box x">✓</span></div>
+    <div class="set d"><span>2</span><span>80×8</span><span>82.5</span><span>6<sup class="red" style="font-size:9px"> PR</sup></span><span class="box x">✓</span></div>
+    <div class="set c"><span class="red">3</span><span class="mute" style="font-weight:400">80×7</span><span>82.5_</span><span>6</span><span class="box"></span></div>
+    <div class="cap" style="padding:12px 0">+ Add set</div>
+
+    <div class="rule"></div>
+    <div class="flex between" style="align-items:flex-end">
+      <div><div class="cap">Rest</div><div class="mono" style="font-size:64px;font-weight:500;letter-spacing:-3px;line-height:1">1:24</div></div>
+      <div class="mono small" style="text-align:right;line-height:2">−15s<br>+15s</div>
+    </div>
+    <div class="meter" style="margin:12px 0 16px"><i style="width:55%;background:var(--red)"></i></div>
+    <div class="flex gap8"><span class="btn" style="flex:1">Skip rest</span><span class="btn k" style="flex:1">Finish</span></div>
+    <div class="small mute" style="margin-top:14px">Next — Overhead Press, 4 × 6–8</div>
+  </div>
+</div>
+
+<!-- FOOD -->
+<div class="phone">
+  <div class="status"><span>09:41</span><span>86%</span></div>
+  <div class="screen">
+    <div class="flex between"><span class="cap">‹ Sun</span><span class="cap" style="color:var(--ink)">Today</span><span class="cap">Tue ›</span></div>
+    <div class="flex between" style="margin:18px 0 0;align-items:baseline"><span class="xl mono" style="font-size:40px">1,420</span><span class="mono mute">/ 2,350</span></div>
+    <div class="mono small mute" style="margin-top:4px">P 96 · C 150 · F 48</div>
+
+    <div class="rule"></div>
+    <div class="cap">Breakfast <span style="float:right">420</span></div>
+    <div class="r"><span>Oats with berries</span><span class="mono small">420</span></div>
+
+    <div class="cap" style="margin-top:16px">Lunch <span style="float:right" class="red">pending</span></div>
+    <div class="r"><span><span class="red">◐</span> Chicken rice bowl <span class="small mute">· Claude</span></span><span class="mono small mute">(640)</span></div>
+
+    <div class="cap" style="margin-top:16px">Snacks <span style="float:right">180</span></div>
+    <div class="r"><span>Greek yogurt 0%, 200 g</span><span class="mono small">180</span></div>
+
+    <div class="cap" style="margin-top:16px">Dinner <span style="float:right">—</span></div>
+    <div class="r mute"><span>Nothing yet</span><span></span></div>
+
+    <div class="rule"></div>
+    <div class="cap" style="margin-bottom:8px">Add food</div>
+    <div class="grid2" style="font-size:14px;font-weight:500">
+      <div>Scan barcode →</div><div>Search →</div>
+      <div class="hair" style="border-right:1px solid var(--line)">Photo → Claude</div><div class="hair">Quick add →</div>
+    </div>
+  </div>
+  <div class="nav"><span>Today</span><span>Train</span><span class="on">Food</span><span>Data</span><span>Inbox<sup>1</sup></span></div>
+</div>
+
+<!-- APPROVAL -->
+<div class="phone">
+  <div class="status"><span>09:41</span><span>86%</span></div>
+  <div class="screen">
+    <div class="flex between"><span class="cap">← Inbox</span><span class="cap">1 of 1</span></div>
+    <div class="cap red" style="margin-top:22px">Proposal · Claude · propose_meal_log</div>
+    <div class="xl" style="font-size:36px;margin:6px 0">Lunch, 12:40</div>
+    <div class="flex gap12" style="margin:12px 0">
+      <div style="width:72px;height:72px;background:#b39a74;filter:grayscale(.6)"></div>
+      <div class="small mute">Estimated from your photo. Edit any amount before approving. Nothing is written until you do.</div>
+    </div>
+
+    <div class="set h" style="grid-template-columns:1fr 60px 50px"><span>ITEM</span><span>G</span><span style="text-align:right">KCAL</span></div>
+    <div class="set" style="grid-template-columns:1fr 60px 50px;font-family:'Inter Tight'"><span>Chicken breast</span><span class="mono">150</span><span class="mono" style="text-align:right">248</span></div>
+    <div class="set" style="grid-template-columns:1fr 60px 50px;font-family:'Inter Tight'"><span>Basmati rice</span><span class="mono">180</span><span class="mono" style="text-align:right">234</span></div>
+    <div class="set" style="grid-template-columns:1fr 60px 50px;font-family:'Inter Tight'"><span>Broccoli</span><span class="mono">80</span><span class="mono" style="text-align:right">27</span></div>
+    <div class="set" style="grid-template-columns:1fr 60px 50px;font-family:'Inter Tight'"><span>Teriyaki sauce <span class="cap red">new</span></span><span class="mono">30</span><span class="mono" style="text-align:right">45</span></div>
+    <div class="set" style="grid-template-columns:1fr 60px 50px;font-family:'Inter Tight'"><span>Sesame oil</span><span class="mono">10</span><span class="mono" style="text-align:right">86</span></div>
+    <div class="set" style="grid-template-columns:1fr 60px 50px;border-bottom:1px solid var(--ink);font-weight:700"><span>Total</span><span></span><span style="text-align:right">640</span></div>
+    <div class="mono small mute" style="margin:8px 0 22px">P 55 · C 68 · F 16</div>
+
+    <div class="flex gap8"><span class="btn" style="flex:1">Reject</span><span class="btn rd" style="flex:2">Approve</span></div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

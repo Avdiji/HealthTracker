@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>04 · Editorial – HealthTracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  [data-theme=light]{--page:#efebe3;--bg:#faf7f1;--text:#1f1c17;--mute:#8f887b;--line:#e4ddd0;--accent:#4a6b3a;--soft:#e6ecdc;--warm:#b8642f;--bezel:#1f1c17}
+  [data-theme=dark]{--page:#0d0c0a;--bg:#171512;--text:#efe9de;--mute:#8a8274;--line:#2b2822;--accent:#a8c98f;--soft:#26301f;--warm:#e0925c;--bezel:#000}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:#e4dfd5}
+  header{padding:28px 32px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+  header h1{font:600 24px Fraunces,serif} header p{color:#6b6458;font-size:14px;margin-top:4px;max-width:720px}
+  .tg{display:flex;background:#fff;border-radius:10px;padding:3px}.tg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:500 13px Inter;cursor:pointer;color:#555}.tg button.on{background:#1f1c17;color:#fff}
+  .row{display:flex;gap:30px;flex-wrap:wrap;padding:24px 32px 36px;background:var(--page)}
+  .rowlabel{width:100%;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);font-weight:600}
+  .cap{font-size:12px;color:var(--mute);margin-bottom:8px;text-align:center;width:360px}
+  .phone{width:360px;height:760px;border-radius:38px;overflow:hidden;background:var(--bg);color:var(--text);box-shadow:0 0 0 9px var(--bezel);display:flex;flex-direction:column}
+  .status{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:12px;color:var(--mute)}
+  .scr{flex:1;padding:14px 28px 0;display:flex;flex-direction:column}
+  .serif{font-family:Fraunces,serif}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);letter-spacing:.4px}
+  .seg span{margin-left:12px}.seg span.on{color:var(--text);font-style:italic;font-family:Fraunces,serif;font-size:14px}
+  .lead{font-family:Fraunces,serif;font-weight:300;font-size:32px;line-height:1.22;margin-top:52px;letter-spacing:-.4px}
+  .lead b{font-weight:600;color:var(--accent)}
+  .body{font-size:15px;line-height:1.6;color:var(--mute);margin-top:22px}
+  .body a{color:var(--text);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--accent)}
+  .note{margin-top:auto;margin-bottom:22px;border-top:1px solid var(--line);padding-top:16px;font-family:Fraunces,serif;font-style:italic;font-size:15px}
+  .note span{font-family:Inter;font-style:normal;font-size:13px;color:var(--accent);font-weight:600;float:right}
+  .nav{height:60px;display:flex;justify-content:space-around;align-items:center;font-family:Fraunces,serif;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}.nav .on{color:var(--text);font-style:italic}
+  .figs{display:grid;grid-template-columns:1fr 1fr;gap:26px 16px;margin-top:34px}
+  .figs div{font-family:Fraunces,serif;font-size:38px;font-weight:300;letter-spacing:-1px;line-height:1}
+  .figs small{display:block;font-family:Inter;font-size:12px;color:var(--mute);letter-spacing:0;margin-top:6px}
+  .spark{margin-top:30px}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:6px;text-align:center;margin-top:30px}
+  .cal i{font-style:normal;font-family:Fraunces,serif;font-size:17px;height:38px;display:flex;align-items:center;justify-content:center;position:relative}
+  .cal i.cw{font-family:Inter;font-size:10px;color:var(--mute);height:20px;letter-spacing:1px}
+  .cal i.w:after{content:"";position:absolute;bottom:4px;width:16px;height:2px;background:var(--accent)}
+  .cal i.m:after{content:"";position:absolute;bottom:4px;width:16px;height:2px;background:var(--warm)}
+  .cal i.f{color:var(--mute);opacity:.55}
+  .cal i.p:after{content:"";position:absolute;bottom:4px;width:16px;height:0;border-top:1px dashed var(--mute)}
+  .cal i.t{font-style:italic;font-weight:600;color:var(--accent);opacity:1}
+  .sets{margin-top:26px;border-top:1px solid var(--line)}
+  .sets div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .sets div span:first-child{color:var(--mute);font-size:13px}
+  .huge{font-family:Fraunces,serif;font-size:70px;font-weight:300;letter-spacing:-2px;line-height:1;text-align:center;margin-top:30px}
+  .huge small{font-size:22px;color:var(--mute)}
+  .btn{height:52px;border:1px solid var(--text);display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-size:18px;font-style:italic;margin-top:auto;margin-bottom:24px;border-radius:2px;background:var(--text);color:var(--bg)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>04 · Editorial</h1><p>Each screen reads like a short sentence instead of a dashboard. Serif headings, a quiet olive accent, and only a few numbers per screen.</p></div>
+  <div class="tg"><button data-m="both" class="on">Both</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
+</header>
+
+<div class="row" data-theme="light">
+<div class="rowlabel">Light</div>
+
+<div><div class="cap">Day</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span>FRIDAY · 18 DEC</span><span class="seg"><span class="on">day</span><span>week</span><span>month</span></span></div>
+    <div class="lead">You have <b>930 kcal</b> left today and <b>64 g</b> of protein to go.</div>
+    <div class="body">1,420 of 2,350 kcal eaten so far.<br><a>Lower B</a> is on the plan this evening, about 50 minutes. <a>Begin</a></div>
+    <div class="note">Claude suggested a lunch entry.<span>Review</span></div>
+  </div>
+  <div class="nav"><span class="on">Today</span><span>Training</span><span>Food</span><span>You</span></div>
+</div></div>
+
+<div><div class="cap">Week</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span>14 – 20 DEC</span><span class="seg"><span>day</span><span class="on">week</span><span>month</span></span></div>
+    <div class="lead" style="margin-top:44px">A steady week, <b>on target</b> four days of four.</div>
+    <svg class="spark" width="100%" height="70" viewBox="0 0 300 70" preserveAspectRatio="none">
+      <line x1="0" y1="30" x2="300" y2="30" style="stroke:var(--line)" stroke-dasharray="3 4"/>
+      <polyline points="10,32 60,24 110,40 160,33" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+      <polyline points="160,33 210,62" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="3 4"/>
+      <circle cx="210" cy="62" r="3.5" style="fill:var(--accent)"/>
+      <g style="fill:var(--mute)" font-size="10" font-family="Inter"><text x="6" y="70">M</text><text x="56" y="70">T</text><text x="106" y="70">W</text><text x="156" y="70">T</text><text x="206" y="56">F</text><text x="256" y="70">S</text><text x="290" y="70">S</text></g>
+    </svg>
+    <div class="figs">
+      <div>3<span style="font-size:20px;color:var(--mute)">/4</span><small>workouts</small></div>
+      <div>2,300<small>average kcal</small></div>
+      <div>152<span style="font-size:20px;color:var(--mute)"> g</span><small>average protein</small></div>
+      <div>−0.5<span style="font-size:20px;color:var(--mute)"> kg</span><small>weight change</small></div>
+    </div>
+  </div>
+  <div class="nav"><span class="on">Today</span><span>Training</span><span>Food</span><span>You</span></div>
+</div></div>
+
+<div><div class="cap">Month</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span>DECEMBER 2026</span><span class="seg"><span>day</span><span>week</span><span class="on">month</span></span></div>
+    <div class="lead" style="margin-top:36px;font-size:28px">December, so far: <b>−1.2 kg</b> and nine workouts.</div>
+    <div class="cal" data-month></div>
+    <div class="body" style="font-size:12px;margin-top:10px"><span style="color:var(--accent)">▬</span> trained &nbsp; <span style="color:var(--warm)">▬</span> missed &nbsp; ┄ planned</div>
+  </div>
+  <div class="nav"><span class="on">Today</span><span>Training</span><span>Food</span><span>You</span></div>
+</div></div>
+
+<div><div class="cap">Workout</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span>LOWER B · 18:24</span><span style="color:var(--accent);font-weight:600">Finish</span></div>
+    <div class="lead" style="margin-top:36px">Back squat,<br><i style="color:var(--mute)">the fourth set.</i></div>
+    <div class="sets">
+      <div><span>First</span><span>100 × 5</span></div>
+      <div><span>Second</span><span>105 × 5</span></div>
+      <div><span>Third · a new best</span><span style="color:var(--accent)">107.5 × 5</span></div>
+    </div>
+    <div class="huge">107.5<small> kg</small> × 5</div>
+    <div class="body" style="text-align:center;font-size:13px;margin-top:14px">Resting, 1:24 · <a>skip</a></div>
+    <div class="btn">Log the set</div>
+  </div>
+</div></div>
+
+</div>
+
+<script>
+const DEC={done:[1,3,4,7,8,11,14,15,17],missed:[10],planned:[18,21,22,24,25,28,29,31],today:18};
+function month(el,cell){let h='';'MTWTFSS'.split('').forEach(d=>h+='<i class="cw">'+d+'</i>');h+='<i></i>';for(let d=1;d<=31;d++)h+=cell(d,{w:DEC.done.includes(d),m:DEC.missed.includes(d),p:DEC.planned.includes(d),t:d==DEC.today,f:d>DEC.today});el.innerHTML=h}
+document.querySelectorAll('[data-month]').forEach(el=>month(el,(d,s)=>`<i class="${s.w?'w':s.m?'m':s.p?'p':''} ${s.f?'f':''} ${s.t?'t':''}">${d}</i>`));
+const r=document.querySelector('.row'),dk=r.cloneNode(true);dk.dataset.theme='dark';dk.querySelector('.rowlabel').textContent='Dark';r.after(dk);
+document.querySelectorAll('.tg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.row').forEach(x=>x.style.display=(b.dataset.m=='both'||x.dataset.theme==b.dataset.m)?'flex':'none');document.querySelectorAll('.tg button').forEach(y=>y.classList.toggle('on',y==b))});
+</script>
+</body>
+</html>

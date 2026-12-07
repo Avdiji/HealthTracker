@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>07 · Claude &amp; approvals – HealthTracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="07-kit.css">
+<script src="07-kit.js"></script>
+</head>
+<body>
+<header>
+  <div><h1>07 · Claude &amp; approvals</h1>
+  <p>Nothing from Claude is saved until you approve it. The inbox collects proposals. The review screen lets you edit, untick or reject items. "Ask Claude" hands a photo to the Claude app, and the result comes back here.</p>
+  <div class="pages"><a href="index.html">← all</a><a href="07-calm-timeline.html">Today</a><a href="07-food.html">Food</a><a class="on" href="07-claude.html">Claude &amp; approvals</a><a href="07-train.html">Train</a><a href="07-progress.html">Progress</a><a href="07-me.html">Me &amp; settings</a><a href="07-setup.html">Onboarding &amp; setup</a></div></div>
+  <div class="tg"><button data-m="both" class="on">Both</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
+</header>
+
+<div class="row" data-theme="light">
+<div class="rowlabel">Light</div>
+
+<!-- HAND-OFF -->
+<div><div class="cap">Ask Claude · photo hand-off</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">✕</span><span>Photo → Claude</span><span style="width:12px"></span></div>
+    <div class="ph" style="height:250px;margin-top:24px"></div>
+    <div class="sec">Sent with the photo</div>
+    <div style="font-size:15px;line-height:1.5;margin-top:6px">“Log this as <b style="font-weight:500">lunch</b> at 12:40 in HealthTracker. Estimate the portions.”</div>
+    <div class="seg" style="margin-top:18px"><span>Breakfast</span><span class="on">Lunch</span><span>Dinner</span><span>Snack</span></div>
+    <div class="sub" style="margin-top:22px">The Claude app opens with the photo. Its answer comes back as a proposal that you review here. Nothing is saved before that.</div>
+    <div class="btn">Share to Claude</div>
+  </div>
+</div></div>
+
+<!-- INBOX -->
+<div><div class="cap">Approvals inbox</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">← Today</span><span></span></div>
+    <div class="title">Approvals</div>
+    <div class="sub">2 waiting · nothing is saved until you approve</div>
+    <div class="sec">Waiting</div>
+    <div class="list">
+      <div class="li"><div class="f">Lunch · Chicken rice bowl<small>Meal · 5 items · from photo · 12:41</small></div><span class="r">640 kcal</span></div>
+      <div class="li"><div class="f">Upper / Lower · 4 days<small>Plan · 4 workouts · yesterday</small></div><span class="r">8 wk</span></div>
+    </div>
+    <div class="sec">Earlier</div>
+    <div class="list">
+      <div class="li mute"><div class="f">Teriyaki sauce<small>Food · approved · 16 Dec</small></div><span class="r">✓</span></div>
+      <div class="li mute"><div class="f">Targets 2,500 kcal<small>Targets · rejected · 2 Dec</small></div><span class="r">✕</span></div>
+      <div class="li mute"><div class="f">Coach plan.pdf → Lower B<small>Workout · approved · 1 Dec</small></div><span class="r">✓</span></div>
+    </div>
+  </div>
+  <div class="nav"><span class="on">Today<i></i></span><span>Train</span><span>Food</span><span>Me</span></div>
+</div></div>
+
+<!-- REVIEW MEAL -->
+<div><div class="cap">Review · meal</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">← Approvals</span><span class="small" style="color:var(--warn)">Reject</span></div>
+    <div style="display:flex;gap:14px;align-items:center;margin-top:24px">
+      <div class="ph" style="width:56px;height:56px;border-radius:12px;flex:none"></div>
+      <div><div style="font-size:20px">Chicken rice bowl</div><div class="sub" style="margin-top:2px">Lunch · 12:40 · from Claude</div></div>
+    </div>
+    <div class="hero" style="margin-top:26px">640<small>kcal</small></div>
+    <div class="heroL"><span>P 55 · C 68 · F 16</span><span>1,420 → 2,060 today</span></div>
+    <div class="list" style="margin-top:20px">
+      <div class="li"><span class="ck on"></span><div class="f">Chicken breast<small>150 g</small></div><span class="r">248</span></div>
+      <div class="li"><span class="ck on"></span><div class="f">Basmati rice, cooked<small>180 g</small></div><span class="r">234</span></div>
+      <div class="li"><span class="ck on"></span><div class="f">Broccoli<small>80 g</small></div><span class="r">27</span></div>
+      <div class="li"><span class="ck on"></span><div class="f">Teriyaki sauce <span class="tag amb">new food</span><small>30 g</small></div><span class="r">45</span></div>
+      <div class="li"><span class="ck on"></span><div class="f">Sesame oil<small>10 g</small></div><span class="r">86</span></div>
+    </div>
+    <div class="small" style="margin-top:10px">Tap an item to edit it, untick it to leave it out.</div>
+    <div class="btn">Approve 5 items</div>
+  </div>
+</div></div>
+
+<!-- EDIT ITEM SHEET -->
+<div><div class="cap">Review · edit item</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">← Approvals</span><span class="small">Reject</span></div>
+    <div style="font-size:20px;margin-top:30px">Chicken rice bowl</div>
+    <div class="hero" style="margin-top:26px">640<small>kcal</small></div>
+  </div>
+  <div class="veil"></div>
+  <div class="sheet" style="height:560px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span style="font-size:20px">Teriyaki sauce</span><span class="tag amb">new food</span></div>
+    <div class="sub">Claude's estimate per 100 g. It's saved to my foods when you approve.</div>
+    <div class="step" style="margin-top:26px"><b>−</b><div><div class="big">30</div><div class="small" style="text-align:center;margin-top:4px">grams</div></div><b>+</b></div>
+    <div style="margin-top:18px">
+      <div class="field"><small>kcal / 100 g</small><div>150</div></div>
+      <div class="field"><small>Protein / Carbs / Fat per 100 g</small><div>6 · 30 · 0.5<span>g</span></div></div>
+      <div class="field"><small>Name</small><div>Teriyaki sauce</div></div>
+    </div>
+    <div class="duo"><div class="btn2" style="color:var(--warn)">Remove</div><div class="btn" style="height:48px">Done</div></div>
+  </div>
+</div></div>
+
+<!-- REVIEW PLAN -->
+<div><div class="cap">Review · plan</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">← Approvals</span><span class="small" style="color:var(--warn)">Reject</span></div>
+    <div class="title">Upper / Lower</div>
+    <div class="sub">Plan from Claude · 4 days a week · 8 weeks from Mon 4 Jan · goal: strength</div>
+    <div class="tl" style="margin-top:22px">
+      <div class="ev done"><div class="t">Monday</div><div class="n"><span>Upper A</span><span>6 exercises</span></div></div>
+      <div class="ev done"><div class="t">Tuesday</div><div class="n"><span>Lower A</span><span>5 exercises</span></div></div>
+      <div class="ev future"><div class="t">Wednesday</div><div class="n"><span>Rest</span><span></span></div></div>
+      <div class="ev done"><div class="t">Thursday</div><div class="n"><span>Upper B</span><span>6 exercises</span></div></div>
+      <div class="ev done"><div class="t">Friday</div><div class="n"><span>Lower B</span><span>5 exercises</span></div></div>
+    </div>
+    <div class="li" style="border-top:1px solid var(--line);margin-top:10px"><div class="f">2 new exercises<small>Nordic curl · Landmine press</small></div><span class="tag amb">new</span></div>
+    <div class="li"><div class="f">Make this the active plan<small>replaces “Strength base”</small></div><span class="sw on"></span></div>
+    <div class="btn">Approve plan</div>
+  </div>
+</div></div>
+
+</div>
+</body>
+</html>

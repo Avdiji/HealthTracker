@@ -34,6 +34,8 @@ These two docs are the source of truth. Keep them in sync when decisions change.
 - **Calories & targets:** burned kcal uses profile data (height, age, weight, sex). Onboarding asks for kcal/protein
   targets, prefilled by the Mifflin-St Jeor calculator, and "Ask Claude" can propose different values.
 - **Food scan:** barcode lookup through Open Food Facts works without AI. Photo and label scans go through Claude.
+- **UI design:** locked to "07 · Calm Timeline" (`mockups/07-calm-timeline.html`, spec in `docs/Filestructure.md` §7).
+  Sparse screens, light + dark themes, Day/Week/Month overview. Don't re-propose other styles.
 - **File import:** JSON/CSV are parsed in the app. PDF/HTML/images go to Claude through the hand-off.
 
 ## Suggested next steps (each needs user approval)

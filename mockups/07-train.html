@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>07 · Train – HealthTracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="07-kit.css">
+<script src="07-kit.js"></script>
+</head>
+<body>
+<header>
+  <div><h1>07 · Train</h1>
+  <p>The Train tab has three text tabs: Plan, Library and History. The plan week is a timeline. Templates and exercises are plain lists. A finished session gets a short summary. The live logger is on the <a href="07-calm-timeline.html" style="color:#0f9d8a">main 07 page</a>.</p>
+  <div class="pages"><a href="index.html">← all</a><a href="07-calm-timeline.html">Today</a><a href="07-food.html">Food</a><a href="07-claude.html">Claude &amp; approvals</a><a class="on" href="07-train.html">Train</a><a href="07-progress.html">Progress</a><a href="07-me.html">Me &amp; settings</a><a href="07-setup.html">Onboarding &amp; setup</a></div></div>
+  <div class="tg"><button data-m="both" class="on">Both</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
+</header>
+
+<div class="row" data-theme="light">
+<div class="rowlabel">Light</div>
+
+<!-- PLAN -->
+<div><div class="cap">Train · plan</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="date">Week 3 of 8</span><div class="seg"><span class="on">Plan</span><span>Library</span><span>History</span></div></div>
+    <div class="title">Strength base</div>
+    <div class="sub">Mon · Tue · Thu · Fri · 3 of 4 done this week</div>
+    <div class="tl" style="margin-top:20px">
+      <div class="ev done"><div class="t">Mon 14 · 48 min</div><div class="n"><span>Upper A</span><span>✓</span></div></div>
+      <div class="ev done"><div class="t">Tue 15 · 55 min</div><div class="n"><span>Lower A</span><span>✓</span></div></div>
+      <div class="ev done"><div class="t">Thu 17 · 51 min</div><div class="n"><span>Upper B</span><span>✓</span></div></div>
+      <div class="ev"><div class="t" style="color:var(--accent)">Today · 17:30</div><div class="n"><span>Lower B · 50 min</span><span class="link">Start →</span></div></div>
+      <div class="ev future"><div class="t">Mon 21</div><div class="n"><span>Upper A</span><span></span></div></div>
+    </div>
+    <div class="sec">Templates</div>
+    <div class="list">
+      <div class="li"><div class="f">Upper A<small>6 exercises · ~50 min</small></div><span class="r">›</span></div>
+      <div class="li"><div class="f">Lower B<small>5 exercises · ~50 min</small></div><span class="r">›</span></div>
+    </div>
+    <div class="small" style="margin-top:12px"><span class="link" style="font-size:13px">＋ Template</span> &nbsp;·&nbsp; Start empty workout</div>
+  </div>
+  <div class="nav"><span>Today<i></i></span><span class="on">Train</span><span>Food</span><span>Me</span></div>
+</div></div>
+
+<!-- LIBRARY -->
+<div><div class="cap">Train · exercise library</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="date">32 exercises</span><div class="seg"><span>Plan</span><span class="on">Library</span><span>History</span></div></div>
+    <div class="search">⌕ Search exercises</div>
+    <div class="seg" style="margin-top:18px"><span class="on">All</span><span>Legs</span><span>Push</span><span>Pull</span><span>Cardio</span></div>
+    <div class="list" style="margin-top:12px">
+      <div class="li"><div class="f">Back Squat<small>Quads, glutes · barbell · reps × kg</small></div><span class="r a">PR 107.5</span></div>
+      <div class="li"><div class="f">Bench Press<small>Chest, triceps · barbell · reps × kg</small></div><span class="r">82.5</span></div>
+      <div class="li"><div class="f">Bulgarian Split Squat<small>Quads · dumbbells · reps × kg</small></div><span class="r">2×22</span></div>
+      <div class="li"><div class="f">Plank<small>Core · bodyweight · time</small></div><span class="r">1:30</span></div>
+      <div class="li"><div class="f">Pull-up<small>Back, biceps · bodyweight · reps</small></div><span class="r">9</span></div>
+      <div class="li"><div class="f">Rowing machine<small>Cardio · machine · distance</small></div><span class="r">2 km</span></div>
+    </div>
+    <div class="btn">New exercise</div>
+  </div>
+  <div class="nav"><span>Today<i></i></span><span class="on">Train</span><span>Food</span><span>Me</span></div>
+</div></div>
+
+<!-- TEMPLATE EDITOR -->
+<div><div class="cap">Template editor</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">← Plan</span><span class="small">Duplicate</span></div>
+    <div class="title">Lower B</div>
+    <div class="sub">5 exercises · ~50 min · rest 2:00 by default</div>
+    <div class="list" style="margin-top:22px">
+      <div class="li"><span class="small">⋮⋮</span><div class="f">Back Squat<small>4 × 5 · 105 kg · rest 3:00</small></div><span class="r">›</span></div>
+      <div class="li"><span class="small">⋮⋮</span><div class="f">Romanian Deadlift<small>3 × 8 · 90 kg</small></div><span class="r">›</span></div>
+      <div class="li"><span class="small">⋮⋮</span><div class="f">Bulgarian Split Squat<small>3 × 10 · 2 × 22 kg</small></div><span class="r">›</span></div>
+      <div class="li"><span class="small">⋮⋮</span><div class="f">Leg Curl<small>3 × 12 · 45 kg</small></div><span class="r">›</span></div>
+      <div class="li"><span class="small">⋮⋮</span><div class="f">Plank<small>3 × 1:00</small></div><span class="r">›</span></div>
+      <div class="li"><span class="link" style="font-weight:400">＋ Add exercise</span></div>
+    </div>
+    <div class="btn">Save template</div>
+  </div>
+</div></div>
+
+<!-- HISTORY -->
+<div><div class="cap">Train · history</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="date">December</span><div class="seg"><span>Plan</span><span>Library</span><span class="on">History</span></div></div>
+    <div class="hero">9</div>
+    <div class="heroL"><span>sessions this month</span><span><b>7h 42m</b> · 3,980 kcal</span></div>
+    <div class="sec">This week</div>
+    <div class="list">
+      <div class="li"><div class="f">Upper B<small>Thu 17 · 51 min · 9.8 t</small></div><span class="r">385 kcal</span></div>
+      <div class="li"><div class="f">Lower A <span class="tag">PR</span><small>Tue 15 · 55 min · 12.4 t</small></div><span class="r">430 kcal</span></div>
+      <div class="li"><div class="f">Upper A<small>Mon 14 · 48 min · 8.9 t</small></div><span class="r">360 kcal</span></div>
+    </div>
+    <div class="sec">7 – 13 Dec</div>
+    <div class="list">
+      <div class="li"><div class="f">Lower B<small>Fri 11 · 50 min · 11.7 t</small></div><span class="r">405 kcal</span></div>
+      <div class="li mute"><div class="f">Upper B · missed<small>Thu 10</small></div><span class="r">–</span></div>
+      <div class="li"><div class="f">Upper A<small>Mon 7 · 46 min · 8.6 t</small></div><span class="r">350 kcal</span></div>
+    </div>
+  </div>
+  <div class="nav"><span>Today<i></i></span><span class="on">Train</span><span>Food</span><span>Me</span></div>
+</div></div>
+
+<!-- SESSION SUMMARY -->
+<div><div class="cap">Session summary / detail</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="date">Fri, 18 Dec · 17:30</span><span class="small">Edit</span></div>
+    <div class="title" style="margin-top:22px">Lower B</div>
+    <div class="hero" style="margin-top:18px">52<small>min</small></div>
+    <div class="heroL"><span>≈ <b>412</b> kcal burned</span><span style="color:var(--accent)">1 personal record</span></div>
+    <div class="list" style="margin-top:22px">
+      <div class="li"><div class="f">Back Squat<small>100×5 · 105×5 · 107.5×5 · 107.5×5</small></div><span class="tag">PR</span></div>
+      <div class="li"><div class="f">Romanian Deadlift<small>90×8 · 90×8 · 90×7</small></div><span class="r">↑</span></div>
+      <div class="li"><div class="f">Bulgarian Split Squat<small>22×10 · 22×10 · 22×9</small></div><span class="r">=</span></div>
+      <div class="li"><div class="f">Leg Curl<small>45×12 · 45×12 · 45×11</small></div><span class="r">=</span></div>
+      <div class="li"><div class="f">Plank<small>1:00 · 1:00 · 0:50</small></div><span class="r">=</span></div>
+    </div>
+    <div class="field" style="border:0"><small>Note</small><div style="font-size:14px">Squat felt fast. Try 110 next time.</div></div>
+    <div class="stats" style="margin-bottom:16px"><div>12.6 t<small>volume</small></div><div>17<small>sets</small></div><div>1<small>PR</small></div></div>
+    <div class="btn" style="margin-top:0">Done</div>
+  </div>
+</div></div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>06 · Aurora Glass – HealthTracker mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--brd:rgba(255,255,255,.22);--text:#fff;--mute:rgba(255,255,255,.65);--teal:#5ef2d6;--pink:#ff7ad9;--gold:#ffd36e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Outfit,system-ui,sans-serif;background:#120c26;color:var(--text);padding:32px}
+  h1.page{font-size:26px;font-weight:600}
+  p.sub{color:var(--mute);margin:4px 0 24px;font-size:14px}
+  .row{display:flex;gap:28px;flex-wrap:wrap}
+  .phone{width:360px;height:760px;border-radius:38px;overflow:hidden;position:relative;display:flex;flex-direction:column;
+    background:radial-gradient(circle at 15% 10%,#7b3cff 0,transparent 45%),radial-gradient(circle at 90% 30%,#00c2b8 0,transparent 45%),radial-gradient(circle at 30% 95%,#ff4fa3 0,transparent 45%),#1b1240;
+    box-shadow:0 0 0 10px #0a0716,0 30px 60px rgba(0,0,0,.5)}
+  .status{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:12px;font-weight:500}
+  .screen{flex:1;overflow:hidden;padding:6px 16px 0}
+  .g{background:var(--glass);border:1px solid var(--brd);border-radius:22px;padding:16px;margin-bottom:12px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .h1{font-size:30px;font-weight:600;line-height:1.1}
+  .h2{font-size:18px;font-weight:600}
+  .lbl{font-size:12px;color:var(--mute);font-weight:400}
+  .mute{color:var(--mute)} .small{font-size:12px}
+  .flex{display:flex;align-items:center}.between{justify-content:space-between}.gap8{gap:8px}.gap12{gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:48px;padding:0 22px;border-radius:24px;font-weight:600;font-size:15px;border:1px solid var(--brd);background:var(--glass2);color:#fff}
+  .btn.w{background:#fff;color:#2a1a5e;border-color:#fff}
+  .nav{margin:0 16px 14px;height:62px;border-radius:31px;background:rgba(255,255,255,.14);border:1px solid var(--brd);backdrop-filter:blur(20px);display:flex;justify-content:space-around;align-items:center}
+  .nav span{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--mute);position:relative}
+  .nav span.on{background:#fff;color:#2a1a5e}
+  .nav i{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--pink);font-style:normal}
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:14px;background:var(--glass2);border:1px solid var(--brd);font-size:12px;font-weight:500}
+  .set{display:grid;grid-template-columns:30px 1fr 1fr 34px;align-items:center;padding:10px 12px;border-radius:16px;margin-bottom:6px;font-size:16px}
+  .set.d{opacity:.55}
+  .set.c{background:var(--glass2);border:1px solid rgba(255,255,255,.4)}
+  .ok{width:28px;height:28px;border-radius:50%;background:var(--teal);color:#123;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .ok.e{background:transparent;border:2px solid var(--brd)}
+  .it{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+  .it:last-child{border:none}
+  .grad{background:linear-gradient(90deg,var(--teal),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+</head>
+<body>
+<h1 class="page">06 · Aurora Glass</h1>
+<p class="sub">Modern and atmospheric: blurred colour gradients, frosted-glass cards, a floating pill nav, thin rounded type. The most "lifestyle" look.</p>
+<div class="row">
+
+<!-- DASHBOARD -->
+<div class="phone">
+  <div class="status"><span>9:41</span><span>◔ 86%</span></div>
+  <div class="screen">
+    <div class="lbl" style="margin-top:4px">Monday, 7 December</div>
+    <div class="h1" style="margin:2px 0 16px">Ready to <span class="grad">push</span>?</div>
+
+    <div class="g" style="text-align:center">
+      <svg width="170" height="170" viewBox="0 0 170 170">
+        <defs><linearGradient id="r6" x1="0" x2="1"><stop offset="0" stop-color="#5ef2d6"/><stop offset="1" stop-color="#ff7ad9"/></linearGradient></defs>
+        <circle cx="85" cy="85" r="72" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="14"/>
+        <circle cx="85" cy="85" r="72" fill="none" stroke="url(#r6)" stroke-width="14" stroke-linecap="round" stroke-dasharray="452" stroke-dashoffset="179" transform="rotate(-90 85 85)"/>
+        <circle cx="85" cy="85" r="52" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="8"/>
+        <circle cx="85" cy="85" r="52" fill="none" stroke="#ffd36e" stroke-width="8" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="131" transform="rotate(-90 85 85)"/>
+        <text x="85" y="84" text-anchor="middle" font-size="32" font-weight="600" fill="#fff" font-family="Outfit">930</text>
+        <text x="85" y="104" text-anchor="middle" font-size="12" fill="rgba(255,255,255,.7)" font-family="Outfit">kcal left</text>
+      </svg>
+      <div class="flex between" style="margin-top:6px;padding:0 10px">
+        <div><div class="lbl">Eaten</div><div class="h2">1,420</div></div>
+        <div><div class="lbl">Protein</div><div class="h2" style="color:var(--gold)">96<span class="small mute">/160</span></div></div>
+        <div><div class="lbl">Burned</div><div class="h2">2,610</div></div>
+      </div>
+    </div>
+
+    <div class="g" style="background:linear-gradient(135deg,rgba(94,242,214,.35),rgba(123,60,255,.35))">
+      <div class="flex between"><span class="chip">Week 3 / 8</span><span class="small mute">~55 min</span></div>
+      <div class="h2" style="font-size:22px;margin:10px 0 2px">Push A</div>
+      <div class="small mute">Bench · OHP · Incline DB · +3 more</div>
+      <div class="btn w" style="width:100%;margin-top:12px">Start workout</div>
+    </div>
+
+    <div class="g flex gap12" style="padding:12px 16px">
+      <div style="width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#ff7ad9,#7b3cff);display:flex;align-items:center;justify-content:center">✦</div>
+      <div style="flex:1"><div style="font-weight:500">Claude proposed your lunch</div><div class="small mute">640 kcal · tap to review</div></div><span>›</span>
+    </div>
+  </div>
+  <div class="nav"><span class="on">⌂</span><span>◭</span><span>◒</span><span>∿</span><span>✦<i></i></span></div>
+</div>
+
+<!-- SESSION -->
+<div class="phone">
+  <div class="status"><span>9:41</span><span>◔ 86%</span></div>
+  <div class="screen">
+    <div class="flex between" style="margin-top:4px"><span class="chip">✕</span><span class="chip">● 24:13</span><span class="chip" style="background:#fff;color:#2a1a5e">Finish</span></div>
+    <div class="lbl" style="margin-top:20px">1 of 6 · Chest</div>
+    <div class="h1">Bench Press</div>
+    <div class="small mute" style="margin:4px 0 14px">Last time 80 kg × 8 · 8 · 7</div>
+
+    <div class="g" style="padding:10px">
+      <div class="set lbl" style="padding:2px 12px"><span>Set</span><span>kg</span><span>reps</span><span></span></div>
+      <div class="set d"><span>W</span><span>60</span><span>10</span><span class="ok">✓</span></div>
+      <div class="set d"><span>1</span><span>80</span><span>8</span><span class="ok">✓</span></div>
+      <div class="set d" style="opacity:.8"><span>2</span><span>82.5</span><span>6 <span class="chip" style="padding:1px 7px;font-size:10px;background:var(--gold);color:#3a2800;border:none">PR</span></span><span class="ok">✓</span></div>
+      <div class="set c"><span style="font-weight:600">3</span><span style="font-size:22px;font-weight:600">82.5</span><span style="font-size:22px;font-weight:600">6</span><span class="ok e"></span></div>
+      <div class="small mute" style="text-align:center;padding:6px">＋ add set</div>
+    </div>
+
+    <div class="g" style="text-align:center">
+      <div class="lbl">Rest</div>
+      <div style="font-size:60px;font-weight:300;letter-spacing:-1px" class="grad">1:24</div>
+      <div style="height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin:6px 0 14px"><div style="width:56%;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--teal),var(--pink))"></div></div>
+      <div class="flex gap8"><span class="btn" style="flex:1;height:42px">−15</span><span class="btn" style="flex:1;height:42px">+15</span><span class="btn w" style="flex:1.3;height:42px">Skip</span></div>
+    </div>
+    <div class="g flex between" style="padding:12px 16px"><span class="mute small">Up next</span><span style="font-weight:500">Overhead Press · 4×6–8</span></div>
+  </div>
+</div>
+
+<!-- FOOD -->
+<div class="phone">
+  <div class="status"><span>9:41</span><span>◔ 86%</span></div>
+  <div class="screen">
+    <div class="flex between" style="margin-top:4px"><span class="h1" style="font-size:26px">Food</span><span class="chip">‹ Today ›</span></div>
+    <div class="flex gap8" style="margin:12px 0 14px"><span class="chip">1,420 kcal</span><span class="chip" style="color:var(--gold)">P 96</span><span class="chip" style="color:var(--teal)">C 150</span><span class="chip" style="color:var(--pink)">F 48</span></div>
+
+    <div class="g" style="padding:12px 16px">
+      <div class="flex between"><span class="h2" style="font-size:16px">Breakfast</span><span class="small mute">420</span></div>
+      <div class="it"><span>Oats with berries</span><span class="small mute">420 kcal</span></div>
+    </div>
+    <div class="g" style="padding:12px 16px;border-color:rgba(255,122,217,.6)">
+      <div class="flex between"><span class="h2" style="font-size:16px">Lunch</span><span class="chip" style="padding:2px 9px;font-size:11px">✦ awaiting approval</span></div>
+      <div class="it" style="opacity:.75"><span>Chicken rice bowl</span><span class="small mute">640 kcal</span></div>
+    </div>
+    <div class="g" style="padding:12px 16px">
+      <div class="flex between"><span class="h2" style="font-size:16px">Snacks</span><span class="small mute">180</span></div>
+      <div class="it"><span>Greek yogurt 0%</span><span class="small mute">180 kcal</span></div>
+    </div>
+    <div class="g" style="padding:12px 16px;background:transparent;border-style:dashed">
+      <div class="flex between"><span class="h2" style="font-size:16px">Dinner</span><span class="small mute">empty</span></div>
+    </div>
+
+    <div class="flex gap8"><span class="btn" style="flex:1;height:54px;flex-direction:column;gap:0;font-size:12px"><span style="font-size:18px">▥</span>Scan</span><span class="btn" style="flex:1;height:54px;flex-direction:column;gap:0;font-size:12px;background:linear-gradient(135deg,rgba(255,122,217,.5),rgba(123,60,255,.5))"><span style="font-size:18px">✦</span>Photo</span><span class="btn" style="flex:1;height:54px;flex-direction:column;gap:0;font-size:12px"><span style="font-size:18px">⌕</span>Search</span><span class="btn" style="flex:1;height:54px;flex-direction:column;gap:0;font-size:12px"><span style="font-size:18px">⚡</span>Quick</span></div>
+  </div>
+  <div class="nav"><span>⌂</span><span>◭</span><span class="on">◒</span><span>∿</span><span>✦<i></i></span></div>
+</div>
+
+<!-- APPROVAL -->
+<div class="phone">
+  <div class="status"><span>9:41</span><span>◔ 86%</span></div>
+  <div class="screen">
+    <div class="flex gap12" style="margin-top:4px"><span class="chip">←</span><span class="chip">✦ Claude suggests</span></div>
+    <div style="height:170px;border-radius:26px;margin:14px 0;background:radial-gradient(circle at 50% 45%,#d9a86c,#7a5232 55%,#3a2416);border:1px solid var(--brd);position:relative;display:flex;align-items:flex-end;padding:14px">
+      <div class="g" style="margin:0;padding:8px 14px;border-radius:16px;background:rgba(0,0,0,.3)"><div class="h2">Lunch · 640 kcal</div><div class="small mute">P 55 · C 68 · F 16</div></div>
+    </div>
+
+    <div class="g" style="padding:6px 16px">
+      <div class="it"><div>Chicken breast<div class="small mute">150 g</div></div><span>248</span></div>
+      <div class="it"><div>Basmati rice<div class="small mute">180 g</div></div><span>234</span></div>
+      <div class="it"><div>Broccoli<div class="small mute">80 g</div></div><span>27</span></div>
+      <div class="it"><div>Teriyaki sauce <span class="chip" style="padding:1px 7px;font-size:10px">new</span><div class="small mute">30 g</div></div><span>45</span></div>
+      <div class="it"><div>Sesame oil<div class="small mute">10 g</div></div><span>86</span></div>
+    </div>
+    <div class="small mute" style="text-align:center;margin:4px 0 14px">Edit anything first. Nothing is saved until you approve.</div>
+    <div class="flex gap8"><span class="btn" style="flex:1">Reject</span><span class="btn w" style="flex:2">Approve ✓</span></div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

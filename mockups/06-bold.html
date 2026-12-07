@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>06 · Bold – HealthTracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  [data-theme=light]{--page:#e9e9ec;--bg:#ffffff;--text:#0a0a0a;--mute:#9a9aa2;--line:#ededf0;--accent:#2b59ff;--on:#fff;--bezel:#0a0a0a}
+  [data-theme=dark]{--page:#000;--bg:#0a0a0a;--text:#f4f4f4;--mute:#6f6f77;--line:#1d1d20;--accent:#d4ff3a;--on:#0a0a0a;--bezel:#1d1d20}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Space Grotesk',system-ui,sans-serif;background:#dcdce0}
+  header{padding:28px 32px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+  header h1{font-size:22px;font-weight:700} header p{color:#5c5c66;font-size:14px;margin-top:4px;max-width:720px}
+  .tg{display:flex;background:#fff;border-radius:10px;padding:3px}.tg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:500 13px 'Space Grotesk';cursor:pointer;color:#555}.tg button.on{background:#0a0a0a;color:#fff}
+  .row{display:flex;gap:30px;flex-wrap:wrap;padding:24px 32px 36px;background:var(--page)}
+  .rowlabel{width:100%;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);font-weight:600}
+  .cap{font-size:12px;color:var(--mute);margin-bottom:8px;text-align:center;width:360px}
+  .phone{width:360px;height:760px;border-radius:38px;overflow:hidden;background:var(--bg);color:var(--text);box-shadow:0 0 0 9px var(--bezel);display:flex;flex-direction:column}
+  .status{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:12px;color:var(--mute)}
+  .scr{flex:1;padding:14px 22px 0;display:flex;flex-direction:column}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:500}
+  .seg{display:flex;border:1.5px solid var(--text);border-radius:8px;overflow:hidden;font-size:12px;font-weight:600}
+  .seg span{padding:5px 11px}.seg span.on{background:var(--text);color:var(--bg)}
+  .mega{font-size:132px;font-weight:700;letter-spacing:-8px;line-height:.85;margin-top:70px;margin-left:-6px}
+  .sub{font-size:16px;font-weight:500;margin-top:14px}.sub span{color:var(--mute)}
+  .acc{color:var(--accent)}
+  [data-theme=light] .acc{color:var(--accent)}
+  .rowk{display:flex;justify-content:space-between;font-size:15px;padding:14px 0;border-top:1.5px solid var(--text)}
+  .rowk span:last-child{font-weight:600}
+  .cta{height:64px;border-radius:14px;background:var(--accent);color:var(--on);display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-weight:700;font-size:18px;margin-top:auto}
+  .tiny{font-size:12px;color:var(--mute);text-align:center;margin:12px 0 16px}
+  .tiny b{color:var(--text)}
+  .nav{height:58px;display:flex;justify-content:space-around;align-items:center;font-size:12px;font-weight:600;color:var(--mute);border-top:1.5px solid var(--line)}.nav .on{color:var(--text)}
+  .blk{display:flex;align-items:flex-end;gap:6px;height:180px;margin-top:40px}
+  .blk div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:6px;font-size:11px;font-weight:600;color:var(--mute);text-align:center}
+  .blk i{display:block;background:var(--text)}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:34px}
+  .cal i{font-style:normal;aspect-ratio:1;display:flex;align-items:flex-start;justify-content:flex-start;padding:4px;font-size:10px;font-weight:600;background:var(--line);color:var(--mute)}
+  .cal i.cw{background:none;aspect-ratio:auto;padding:0 0 2px 4px}
+  .cal i.e{background:none}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>06 · Bold</h1><p>One huge number per screen and almost nothing else. Grotesk font, black and white, with one loud accent: electric blue in light mode, lime in dark mode.</p></div>
+  <div class="tg"><button data-m="both" class="on">Both</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
+</header>
+
+<div class="row" data-theme="light">
+<div class="rowlabel">Light</div>
+
+<div><div class="cap">Day</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span>Fri 18.12</span><div class="seg"><span class="on">D</span><span>W</span><span>M</span></div></div>
+    <div class="mega">930</div>
+    <div class="sub">kcal left <span>/ 2,350</span></div>
+    <div style="margin-top:40px">
+      <div class="rowk"><span>Protein</span><span>96 / 160 g</span></div>
+      <div class="rowk" style="border-bottom:1.5px solid var(--text)"><span>Claude · lunch proposal</span><span class="acc">Review →</span></div>
+    </div>
+    <div class="cta">Lower B · 50 min<span>→</span></div>
+    <div class="tiny">5 exercises · squat first</div>
+  </div>
+  <div class="nav"><span class="on">Today</span><span>Train</span><span>Food</span><span>Me</span></div>
+</div></div>
+
+<div><div class="cap">Week</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span>14–20.12</span><div class="seg"><span>D</span><span class="on">W</span><span>M</span></div></div>
+    <div class="mega">3<span style="color:var(--mute)">/4</span></div>
+    <div class="sub" style="margin-top:28px">workouts this week</div>
+    <div class="blk" data-week></div>
+    <div class="rowk" style="margin-top:24px"><span>Avg kcal</span><span>2,300</span></div>
+    <div class="rowk" style="border-bottom:1.5px solid var(--text)"><span>Weight</span><span>−0.5 kg</span></div>
+  </div>
+  <div class="nav"><span class="on">Today</span><span>Train</span><span>Food</span><span>Me</span></div>
+</div></div>
+
+<div><div class="cap">Month</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span>December</span><div class="seg"><span>D</span><span>W</span><span class="on">M</span></div></div>
+    <div class="mega" style="font-size:112px;margin-top:50px">−1.2</div>
+    <div class="sub">kg this month <span>· 78.4 now</span></div>
+    <div class="cal" data-month></div>
+    <div class="tiny" style="text-align:left;margin-top:12px"><b>■</b> trained 9 &nbsp; <span class="acc">■</span> today &nbsp; ▢ planned</div>
+  </div>
+  <div class="nav"><span class="on">Today</span><span>Train</span><span>Food</span><span>Me</span></div>
+</div></div>
+
+<div><div class="cap">Workout</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span>Back Squat · 4/4</span><span class="acc" style="font-weight:700">Finish</span></div>
+    <div class="mega" style="font-size:118px;margin-top:80px">107.5</div>
+    <div class="sub">kg <span>×</span> 5 reps</div>
+    <div style="display:flex;gap:6px;margin-top:30px">
+      <span style="flex:1;height:8px;background:var(--text)"></span><span style="flex:1;height:8px;background:var(--text)"></span><span style="flex:1;height:8px;background:var(--accent)"></span><span style="flex:1;height:8px;background:var(--line)"></span>
+    </div>
+    <div class="sub" style="font-size:13px"><span>100×5 · 105×5 · </span>107.5×5 PR</div>
+    <div class="cta">Log set<span>✓</span></div>
+    <div class="tiny">Rest <b>1:24</b> · skip</div>
+  </div>
+</div></div>
+
+</div>
+
+<script>
+const DEC={done:[1,3,4,7,8,11,14,15,17],missed:[10],planned:[18,21,22,24,25,28,29,31],today:18};
+const WEEK=[['M',2310,1],['T',2420,1],['W',2180,0],['T',2290,1],['F',1420,2],['S',0,0],['S',0,0]];
+document.querySelectorAll('[data-week]').forEach(el=>el.innerHTML=WEEK.map(([d,k,w])=>`<div><i style="height:${Math.max(k/2500*85,3)}%;background:${w==2?'var(--accent)':k?(w?'var(--text)':'var(--mute)'):'var(--line)'}"></i>${d}</div>`).join(''));
+function month(el,cell){let h='';'MTWTFSS'.split('').forEach(d=>h+='<i class="cw">'+d+'</i>');h+='<i class="e"></i>';for(let d=1;d<=31;d++)h+=cell(d,{w:DEC.done.includes(d),p:DEC.planned.includes(d),t:d==DEC.today});el.innerHTML=h}
+document.querySelectorAll('[data-month]').forEach(el=>month(el,(d,s)=>`<i style="${s.w?'background:var(--text);color:var(--bg)':s.t?'background:var(--accent);color:var(--on)':s.p?'background:none;box-shadow:inset 0 0 0 1.5px var(--text);color:var(--text)':''}">${d}</i>`));
+const r=document.querySelector('.row'),dk=r.cloneNode(true);dk.dataset.theme='dark';dk.querySelector('.rowlabel').textContent='Dark';r.after(dk);
+document.querySelectorAll('.tg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.row').forEach(x=>x.style.display=(b.dataset.m=='both'||x.dataset.theme==b.dataset.m)?'flex':'none');document.querySelectorAll('.tg button').forEach(y=>y.classList.toggle('on',y==b))});
+</script>
+</body>
+</html>

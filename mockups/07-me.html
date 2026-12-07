@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>07 · Me &amp; settings – HealthTracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="07-kit.css">
+<script src="07-kit.js"></script>
+</head>
+<body>
+<header>
+  <div><h1>07 · Me &amp; settings</h1>
+  <p>The Me tab holds the profile and targets, progress, the libraries, import, backup and settings. Settings are hairline lists with switches. Claude has its own page with connection status and per-category data access.</p>
+  <div class="pages"><a href="index.html">← all</a><a href="07-calm-timeline.html">Today</a><a href="07-food.html">Food</a><a href="07-claude.html">Claude &amp; approvals</a><a href="07-train.html">Train</a><a href="07-progress.html">Progress</a><a class="on" href="07-me.html">Me &amp; settings</a><a href="07-setup.html">Onboarding &amp; setup</a></div></div>
+  <div class="tg"><button data-m="both" class="on">Both</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
+</header>
+
+<div class="row" data-theme="light">
+<div class="rowlabel">Light</div>
+
+<!-- ME -->
+<div><div class="cap">Me</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="date">Profile</span><span class="link" style="font-size:13px">Edit</span></div>
+    <div class="hero">78.4<small>kg</small></div>
+    <div class="heroL"><span>31 y · 180 cm · moderately active</span></div>
+    <div class="heroL" style="margin-top:4px"><span>Cutting to 76 kg · 0.4 kg / week</span></div>
+    <div class="stats" style="margin-top:24px;margin-bottom:0"><div>2,350<small>kcal target</small></div><div>160 g<small>protein</small></div><div>250 g<small>carbs</small></div></div>
+    <div class="list" style="margin-top:24px">
+      <div class="li"><span>Progress</span><span class="r">›</span></div>
+      <div class="li"><span>Body &amp; measurements</span><span class="r">›</span></div>
+      <div class="li"><span>My dishes &amp; foods</span><span class="r">6 · 48</span></div>
+      <div class="li"><span>Import a file</span><span class="r">›</span></div>
+      <div class="li"><span>Claude</span><span class="r" style="color:var(--accent)">● connected</span></div>
+      <div class="li"><span>Backup</span><span class="r">2 Dec</span></div>
+      <div class="li"><span>Settings</span><span class="r">›</span></div>
+    </div>
+  </div>
+  <div class="nav"><span>Today<i></i></span><span>Train</span><span>Food</span><span class="on">Me</span></div>
+</div></div>
+
+<!-- SETTINGS -->
+<div><div class="cap">Settings</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">← Me</span><span></span></div>
+    <div class="title">Settings</div>
+    <div class="sec">Appearance</div>
+    <div class="li" style="border-top:1px solid var(--line)"><span>Theme</span><div class="seg"><span>Light</span><span>Dark</span><span class="on">System</span></div></div>
+    <div class="sec">Units</div>
+    <div class="list">
+      <div class="li"><span>Weight</span><div class="seg"><span class="on">kg</span><span>lb</span></div></div>
+      <div class="li"><span>Energy</span><div class="seg"><span class="on">kcal</span><span>kJ</span></div></div>
+      <div class="li"><span>Length</span><div class="seg"><span class="on">cm</span><span>in</span></div></div>
+    </div>
+    <div class="sec">Targets</div>
+    <div class="list">
+      <div class="li"><div class="f">Daily targets<small>2,350 kcal · 160 g protein · 250 g carbs</small></div><span class="r">›</span></div>
+      <div class="li"><div class="f">Show fat<small>Fat is tracked but has no target</small></div><span class="sw"></span></div>
+    </div>
+    <div class="sec">Workouts</div>
+    <div class="list">
+      <div class="li"><span>Default rest</span><span class="r">2:00</span></div>
+      <div class="li"><span>Rest timer sound</span><span class="sw on"></span></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- CLAUDE SETTINGS -->
+<div><div class="cap">Claude · connection &amp; data access</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">← Me</span><span></span></div>
+    <div class="title">Claude</div>
+    <div class="li" style="border-top:1px solid var(--line);margin-top:18px"><div class="f">Connected<small>through your relay · last call 12:41</small></div><span class="sw on"></span></div>
+    <div class="li"><div class="f">Last request<small>propose_meal · Lunch · waiting for you</small></div><span class="r">›</span></div>
+    <div class="sec">Claude may read</div>
+    <div class="list">
+      <div class="li"><span>Profile &amp; targets</span><span class="sw on"></span></div>
+      <div class="li"><span>Training</span><span class="sw on"></span></div>
+      <div class="li"><span>Nutrition</span><span class="sw on"></span></div>
+      <div class="li"><span>Body &amp; measurements</span><span class="sw"></span></div>
+      <div class="li"><span>Progress</span><span class="sw on"></span></div>
+    </div>
+    <div class="sub" style="margin-top:14px">Claude can only read and propose. Every change waits in Approvals.</div>
+    <div class="small" style="margin-top:auto;margin-bottom:24px;display:flex;justify-content:space-between"><span class="link" style="font-size:13px">Setup guide</span><span style="color:var(--warn)">Disconnect &amp; forget</span></div>
+  </div>
+</div></div>
+
+<!-- BACKUP -->
+<div><div class="cap">Backup</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">← Me</span><span></span></div>
+    <div class="title">Backup</div>
+    <div class="sub">Everything stays on this phone. A backup is one JSON file that you keep wherever you like.</div>
+    <div class="hero" style="font-size:44px;letter-spacing:-1.5px;margin-top:34px">2 Dec</div>
+    <div class="heroL"><span>last backup · 16 days ago</span><span>1.8 MB</span></div>
+    <div class="btn" style="margin-top:22px;margin-bottom:0">Export backup</div>
+    <div class="sub" style="margin-top:10px;text-align:center">Claude pairing secrets are never included.</div>
+    <div class="sec" style="margin-top:40px">Restore from a file</div>
+    <div class="list">
+      <div class="li"><span class="rd on"></span><div class="f">Merge<small>Add what's missing, keep what's here</small></div></div>
+      <div class="li"><span class="rd"></span><div class="f">Replace<small>Delete everything here first</small></div></div>
+    </div>
+    <div class="btn2" style="margin-top:auto;margin-bottom:24px">Choose backup file…</div>
+  </div>
+</div></div>
+
+<!-- IMPORT CSV -->
+<div><div class="cap">Import · CSV (no AI)</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">✕</span><span>Import</span><span style="width:12px"></span></div>
+    <div style="font-size:20px;margin-top:30px">workouts.csv</div>
+    <div class="sub">412 rows · read on this phone</div>
+    <div class="field" style="margin-top:12px"><small>This file contains</small><div>Tracked workout log<span>change</span></div></div>
+    <div class="sec">Match columns</div>
+    <div class="list">
+      <div class="li"><span class="small">Date</span><span>→ date</span></div>
+      <div class="li"><span class="small">Exercise Name</span><span>→ exercise</span></div>
+      <div class="li"><span class="small">Weight (kg)</span><span>→ weight</span></div>
+      <div class="li"><span class="small">Reps</span><span>→ reps</span></div>
+      <div class="li"><span class="small">Notes</span><span style="color:var(--mute)">skip</span></div>
+    </div>
+    <div class="sub" style="margin-top:14px">Result: <b style="color:var(--text);font-weight:500">68 sessions</b>, 7 new exercises. You see a preview before anything is saved.</div>
+    <div class="btn">Preview import</div>
+  </div>
+</div></div>
+
+<!-- IMPORT PDF -->
+<div><div class="cap">Import · PDF → Claude</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">✕</span><span>Import</span><span style="width:12px"></span></div>
+    <div style="font-size:20px;margin-top:30px">coach_plan.pdf</div>
+    <div class="sub">PDF · 3 pages · can't be read on the phone</div>
+    <div class="sec">What is it?</div>
+    <div class="list">
+      <div class="li"><span class="rd on"></span><span class="f">Fitness plan</span></div>
+      <div class="li"><span class="rd"></span><span class="f">Workout template</span></div>
+      <div class="li"><span class="rd"></span><span class="f">Nutrition plan</span></div>
+      <div class="li"><span class="rd"></span><span class="f">Dish / recipe</span></div>
+      <div class="li"><span class="rd"></span><span class="f">Something else</span></div>
+    </div>
+    <div class="sub" style="margin-top:16px">Claude reads it and sends back a proposal. You review it in Approvals.</div>
+    <div class="btn">Send to Claude</div>
+  </div>
+</div></div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>01 · Material You – HealthTracker mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#2f6a3f; --on-primary:#fff; --pc:#b2f2bb; --on-pc:#00210b;
+    --sc:#d3e8d3; --on-sc:#0f1f12; --tc:#bcebee; --on-tc:#002023;
+    --surface:#f6fbf3; --s1:#eef5ea; --s2:#e8f0e4; --s3:#e2eade;
+    --on-s:#181d18; --on-sv:#414941; --outline:#c1c9bf; --error:#ba1a1a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Roboto Flex',Roboto,system-ui,sans-serif;background:#dfe6dc;color:var(--on-s);padding:32px}
+  h1.page{font-size:22px;font-weight:600;margin-bottom:4px}
+  p.sub{color:#4a5449;margin-bottom:24px;font-size:14px}
+  .row{display:flex;gap:28px;flex-wrap:wrap}
+  .phone{width:360px;height:760px;background:var(--surface);border-radius:36px;overflow:hidden;position:relative;
+    box-shadow:0 20px 50px rgba(20,40,20,.18),0 0 0 10px #1b1f1b;display:flex;flex-direction:column}
+  .status{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:500}
+  .screen{flex:1;overflow:hidden;padding:4px 16px 0}
+  .label{font-size:12px;color:var(--on-sv);font-weight:500;letter-spacing:.3px}
+  .title-l{font-size:28px;font-weight:500;margin:8px 0 14px}
+  .title-m{font-size:20px;font-weight:500}
+  .card{background:var(--s1);border-radius:16px;padding:16px;margin-bottom:12px}
+  .card.filled{background:var(--pc);color:var(--on-pc)}
+  .card.tonal{background:var(--sc)}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--outline);border-radius:8px;font-size:13px;font-weight:500}
+  .chip.sel{background:var(--sc);border-color:transparent}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 22px;border-radius:20px;font-weight:500;font-size:14px;border:none}
+  .btn.f{background:var(--primary);color:#fff}
+  .btn.t{background:var(--sc);color:var(--on-sc)}
+  .btn.o{background:transparent;border:1px solid var(--outline);color:var(--primary)}
+  .flex{display:flex;align-items:center}
+  .between{justify-content:space-between}
+  .gap8{gap:8px}.gap12{gap:12px}
+  .muted{color:var(--on-sv)}
+  .small{font-size:13px}
+  .nav{height:80px;background:var(--s2);display:flex;justify-content:space-around;align-items:center;padding-bottom:6px}
+  .nav div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--on-sv);position:relative}
+  .nav .pill{width:64px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .nav .on .pill{background:var(--sc)} .nav .on{color:var(--on-s)}
+  .badge{position:absolute;top:-2px;right:14px;background:var(--error);color:#fff;font-size:10px;border-radius:8px;padding:1px 5px}
+  .bar{height:8px;border-radius:4px;background:var(--s3);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:4px;background:var(--primary)}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  td,th{padding:10px 4px;text-align:center}
+  th{font-size:12px;color:var(--on-sv);font-weight:500}
+  tr.done td{color:var(--on-sv)}
+  tr.cur{background:var(--pc);}
+  tr.cur td:first-child{border-radius:12px 0 0 12px} tr.cur td:last-child{border-radius:0 12px 12px 0}
+  .check{width:28px;height:28px;border-radius:8px;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+  .check.empty{background:transparent;border:2px solid var(--outline)}
+  .fab{position:absolute;right:16px;bottom:96px;width:56px;height:56px;border-radius:16px;background:var(--pc);color:var(--on-pc);display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+  .item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--s3)}
+  .item:last-child{border:none}
+  .pr{background:#ffdea6;color:#271900;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px}
+  input.f{width:64px;height:36px;border-radius:8px;border:2px solid var(--primary);text-align:center;font:inherit;font-weight:600;background:#fff}
+</style>
+</head>
+<body>
+<h1 class="page">01 · Material You</h1>
+<p class="sub">Google's Material 3 as-is: tonal green palette, rounded containers, pill navigation. Feels native on Android, very low risk.</p>
+<div class="row">
+
+<!-- DASHBOARD -->
+<div class="phone">
+  <div class="status"><span>9:41</span><span>▾ ▴ ▮</span></div>
+  <div class="screen">
+    <div class="flex between"><span class="label">MONDAY, 7 DEC</span><span style="width:36px;height:36px;border-radius:50%;background:var(--pc);display:flex;align-items:center;justify-content:center;font-weight:600">F</span></div>
+    <div class="title-l">Good morning</div>
+
+    <div class="card tonal flex between" style="padding:12px 16px">
+      <div class="flex gap12"><span style="font-size:20px">✨</span><div><div style="font-weight:600;font-size:14px">Claude proposed: Lunch</div><div class="small muted">Chicken rice bowl · 640 kcal</div></div></div>
+      <span class="btn f" style="height:32px;padding:0 14px;font-size:13px">Review</span>
+    </div>
+
+    <div class="card">
+      <div class="flex between"><span class="label">ENERGY</span><span class="small muted">in vs out</span></div>
+      <div class="flex gap12" style="margin-top:10px">
+        <svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="#dbe5d7" stroke-width="12"/><circle cx="55" cy="55" r="46" fill="none" stroke="#2f6a3f" stroke-width="12" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="114" transform="rotate(-90 55 55)"/><text x="55" y="52" text-anchor="middle" font-size="22" font-weight="600" fill="#181d18">930</text><text x="55" y="70" text-anchor="middle" font-size="11" fill="#414941">kcal left</text></svg>
+        <div style="flex:1;font-size:13px">
+          <div class="flex between" style="margin-bottom:4px"><span>Protein</span><b>96 / 160 g</b></div><div class="bar" style="margin-bottom:10px"><i style="width:60%"></i></div>
+          <div class="flex between" style="margin-bottom:4px"><span>Carbs</span><b>150 / 250 g</b></div><div class="bar" style="margin-bottom:10px"><i style="width:60%;background:#386569"></i></div>
+          <div class="flex between" style="margin-bottom:4px"><span>Fat</span><b>48 / 75 g</b></div><div class="bar"><i style="width:64%;background:#7a5900"></i></div>
+        </div>
+      </div>
+      <div class="flex between small muted" style="margin-top:10px"><span>Eaten 1,420</span><span>Burned 2,610</span><span>Target 2,350</span></div>
+    </div>
+
+    <div class="card filled">
+      <div class="label" style="color:var(--on-pc)">TODAY'S WORKOUT · WEEK 3 OF 8</div>
+      <div class="title-m" style="margin:6px 0 2px">Push A</div>
+      <div class="small">6 exercises · ~55 min · Strength 4-day</div>
+      <div class="flex between" style="margin-top:14px"><span class="small">Bench, OHP, Incline DB…</span><span class="btn f">▶ Start</span></div>
+    </div>
+
+    <div class="flex gap12">
+      <div class="card" style="flex:1"><div class="label">WEIGHT</div><div class="title-m" style="margin-top:4px">78.4 kg</div><div class="small" style="color:var(--primary)">↓ 0.6 this week</div></div>
+      <div class="card" style="flex:1"><div class="label">STREAK</div><div class="title-m" style="margin-top:4px">12 days</div><div class="small muted">3 of 4 workouts</div></div>
+    </div>
+  </div>
+  <div class="nav"><div class="on"><span class="pill">⌂</span>Today</div><div><span class="pill">🏋</span>Train</div><div><span class="pill">🍽</span>Food</div><div><span class="pill">📈</span>Progress</div><div><span class="pill">✓</span>Inbox<span class="badge">1</span></div></div>
+</div>
+
+<!-- SESSION -->
+<div class="phone">
+  <div class="status"><span>9:41</span><span>▾ ▴ ▮</span></div>
+  <div class="screen">
+    <div class="flex between" style="margin:6px 0 10px"><span style="font-size:22px">✕</span><span class="title-m">Push A</span><span class="btn t" style="height:34px;padding:0 16px">Finish</span></div>
+    <div class="flex between small muted" style="margin-bottom:14px"><span>⏱ 24:13</span><span>Exercise 1 of 6</span><span>8,420 kg vol</span></div>
+
+    <div class="card" style="background:#fff;border:1px solid var(--outline)">
+      <div class="flex between"><div><div class="title-m">Bench Press</div><div class="small muted">Barbell · Chest, Triceps</div></div><span style="font-size:20px">⋮</span></div>
+      <div class="small muted" style="margin:8px 0">Last time: 80 kg × 8, 8, 7</div>
+      <table>
+        <tr><th>SET</th><th>PREV</th><th>KG</th><th>REPS</th><th></th></tr>
+        <tr class="done"><td>W</td><td>40×10</td><td>60</td><td>10</td><td><span class="check">✓</span></td></tr>
+        <tr class="done"><td>1</td><td>80×8</td><td>80</td><td>8</td><td><span class="check">✓</span></td></tr>
+        <tr class="done"><td>2</td><td>80×8</td><td>82.5</td><td>6 <span class="pr">PR</span></td><td><span class="check">✓</span></td></tr>
+        <tr class="cur"><td><b>3</b></td><td>80×7</td><td><input class="f" value="82.5"></td><td><input class="f" value="6"></td><td><span class="check empty"></span></td></tr>
+      </table>
+      <div style="text-align:center;margin-top:10px"><span class="btn o">＋ Add set</span></div>
+    </div>
+
+    <div class="card tonal flex between">
+      <div><div class="label">REST</div><div style="font-size:32px;font-weight:600">1:24</div></div>
+      <div class="flex gap8"><span class="btn o" style="padding:0 14px">−15</span><span class="btn o" style="padding:0 14px">+15</span><span class="btn f" style="padding:0 14px">Skip</span></div>
+    </div>
+
+    <div class="label" style="margin:8px 0">UP NEXT</div>
+    <div class="item"><span>Overhead Press</span><span class="muted small">4 × 6–8</span></div>
+    <div class="item"><span>Incline DB Press</span><span class="muted small">3 × 10</span></div>
+  </div>
+</div>
+
+<!-- FOOD -->
+<div class="phone">
+  <div class="status"><span>9:41</span><span>▾ ▴ ▮</span></div>
+  <div class="screen">
+    <div class="flex between" style="margin-top:6px"><span>‹</span><span class="title-m">Today</span><span>›</span></div>
+    <div class="flex gap8" style="margin:14px 0;overflow:hidden">
+      <span class="chip sel">1,420 kcal</span><span class="chip">P 96 g</span><span class="chip">C 150 g</span><span class="chip">F 48 g</span>
+    </div>
+
+    <div class="card">
+      <div class="flex between"><b>Breakfast</b><span class="small muted">420 kcal</span></div>
+      <div class="item"><div><div>Oats with berries</div><div class="small muted">Dish · 1 serving</div></div><span class="small">420</span></div>
+    </div>
+    <div class="card">
+      <div class="flex between"><b>Lunch</b><span class="small muted">— kcal</span></div>
+      <div class="item" style="background:var(--tc);margin:8px -8px 0;padding:10px 8px;border-radius:12px;border:none"><div><div>✨ Chicken rice bowl</div><div class="small" style="color:var(--on-tc)">Waiting for your approval</div></div><span class="small">640</span></div>
+    </div>
+    <div class="card">
+      <div class="flex between"><b>Snacks</b><span class="small muted">180 kcal</span></div>
+      <div class="item"><div><div>Greek yogurt 0%</div><div class="small muted">200 g · Open Food Facts</div></div><span class="small">180</span></div>
+    </div>
+    <div class="card">
+      <div class="flex between"><b>Dinner</b><span class="small muted">0 kcal</span></div>
+      <div class="flex gap8" style="margin-top:10px;flex-wrap:wrap"><span class="chip">▥ Barcode</span><span class="chip">📷 Ask Claude</span><span class="chip">🔍 Search</span><span class="chip">⚡ Quick add</span></div>
+    </div>
+  </div>
+  <div class="fab">＋</div>
+  <div class="nav"><div><span class="pill">⌂</span>Today</div><div><span class="pill">🏋</span>Train</div><div class="on"><span class="pill">🍽</span>Food</div><div><span class="pill">📈</span>Progress</div><div><span class="pill">✓</span>Inbox<span class="badge">1</span></div></div>
+</div>
+
+<!-- APPROVAL -->
+<div class="phone">
+  <div class="status"><span>9:41</span><span>▾ ▴ ▮</span></div>
+  <div class="screen">
+    <div class="flex gap12" style="margin:6px 0 12px"><span style="font-size:20px">←</span><span class="title-m">Review proposal</span></div>
+    <div class="flex gap12" style="margin-bottom:14px">
+      <div style="width:84px;height:84px;border-radius:16px;background:linear-gradient(135deg,#c9a46a,#6b8e4e);display:flex;align-items:center;justify-content:center;font-size:30px">🍱</div>
+      <div><span class="chip sel" style="padding:3px 8px;font-size:11px">✨ From Claude · propose_meal_log</span><div class="title-m" style="margin-top:6px">Lunch</div><div class="small muted">Today, 12:40 · from your photo</div></div>
+    </div>
+    <div class="card" style="background:#fff;border:1px solid var(--outline)">
+      <div class="item"><div><div>Chicken breast, grilled</div><div class="small muted">150 g · P 46 · C 0 · F 5</div></div><span>248</span></div>
+      <div class="item"><div><div>Basmati rice, cooked</div><div class="small muted">180 g · P 5 · C 51 · F 1</div></div><span>234</span></div>
+      <div class="item"><div><div>Broccoli</div><div class="small muted">80 g · P 2 · C 3 · F 0</div></div><span>27</span></div>
+      <div class="item"><div><div>Teriyaki sauce <span class="pr" style="background:#ffdad6;color:#410002">new food</span></div><div class="small muted">30 g · P 2 · C 14 · F 0</div></div><span>45</span></div>
+      <div class="item"><div><div>Sesame oil</div><div class="small muted">10 g · P 0 · C 0 · F 10</div></div><span>86</span></div>
+    </div>
+    <div class="card tonal flex between"><b>Total</b><span>640 kcal · P 55 · C 68 · F 16</span></div>
+    <div class="small muted" style="margin:6px 4px 16px">Tap any item to edit grams or swap the food. Nothing is saved until you approve.</div>
+    <div class="flex gap12"><span class="btn o" style="flex:1">Reject</span><span class="btn f" style="flex:2">✓ Approve & log</span></div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

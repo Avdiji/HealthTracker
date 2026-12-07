@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>02 · Rings – HealthTracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  [data-theme=light]{--page:#f3eeeb;--bg:#ffffff;--text:#1d1715;--mute:#9b918c;--track:#f2ebe7;--accent:#ff6a4d;--accent2:#ffb340;--accent3:#7c6cf2;--soft:#fff0eb;--bezel:#1d1715}
+  [data-theme=dark]{--page:#0c0a09;--bg:#151211;--text:#f5efec;--mute:#857a75;--track:#2a2321;--accent:#ff7a5e;--accent2:#ffc15e;--accent3:#9a8dff;--soft:#2a1d19;--bezel:#000}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Manrope,system-ui,sans-serif;background:#e7e1dd}
+  header{padding:28px 32px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+  header h1{font-size:22px;font-weight:700} header p{color:#6b625e;font-size:14px;margin-top:4px;max-width:720px}
+  .tg{display:flex;background:#fff;border-radius:10px;padding:3px}.tg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:600 13px Manrope;cursor:pointer;color:#555}.tg button.on{background:#1d1715;color:#fff}
+  .row{display:flex;gap:30px;flex-wrap:wrap;padding:24px 32px 36px;background:var(--page)}
+  .rowlabel{width:100%;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);font-weight:700}
+  .cap{font-size:12px;color:var(--mute);margin-bottom:8px;text-align:center;width:360px}
+  .phone{width:360px;height:760px;border-radius:38px;overflow:hidden;background:var(--bg);color:var(--text);box-shadow:0 0 0 9px var(--bezel);display:flex;flex-direction:column}
+  .status{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:12px;color:var(--mute);font-weight:600}
+  .scr{flex:1;padding:12px 24px 0;display:flex;flex-direction:column;align-items:center}
+  .seg{display:flex;background:var(--track);border-radius:20px;padding:4px;font-size:13px;font-weight:600;color:var(--mute)}
+  .seg span{padding:7px 18px;border-radius:16px}.seg span.on{background:var(--bg);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .date{font-size:13px;color:var(--mute);font-weight:600;margin-top:18px}
+  .ringwrap{position:relative;margin-top:22px}
+  .ringwrap .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .num{font-size:54px;font-weight:800;letter-spacing:-2px;line-height:1}
+  .lbl{font-size:13px;color:var(--mute);font-weight:600}
+  .minis{display:flex;gap:44px;margin-top:26px}
+  .mini{display:flex;align-items:center;gap:10px}
+  .mini b{font-size:16px;display:block}
+  .pill{margin-top:auto;width:100%;height:56px;border-radius:28px;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 24px;font-weight:700;font-size:15px}
+  .pill i{font-style:normal;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center}
+  .note{margin:14px 0 18px;font-size:13px;font-weight:600;color:var(--mute)}.note b{color:var(--accent)}
+  .nav{height:62px;display:flex;justify-content:space-around;align-items:center}
+  .nav span{width:6px;height:6px;border-radius:50%;background:var(--track)}.nav span.on{background:var(--text);width:22px;border-radius:3px}
+  .wkr{display:flex;justify-content:space-between;width:100%;margin-top:40px}
+  .wkr div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--mute)}
+  .wkr div.t{color:var(--text)}
+  .wkr em{width:5px;height:5px;border-radius:50%;background:var(--accent3)}
+  .stat3{display:flex;justify-content:space-around;width:100%;margin-top:auto;margin-bottom:26px;text-align:center}
+  .stat3 b{font-size:22px;font-weight:800;display:block}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 6px;width:100%;margin-top:30px}
+  .cal i{font-style:normal;display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:700;color:var(--mute);position:relative}
+  .cal i.cw{font-size:11px}
+  .cal i span{position:absolute;top:10px;font-size:10px}
+  .cal i.t span{color:var(--text)}
+  .legend{display:flex;gap:16px;font-size:11px;color:var(--mute);font-weight:600;margin-top:16px}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>02 · Rings</h1><p>Progress shown as rings. The day is one big ring, the week is a row of 7 small ones, and the month is a calendar of tiny ones. Coral accent, rounded font, dot navigation.</p></div>
+  <div class="tg"><button data-m="both" class="on">Both</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
+</header>
+
+<div class="row" data-theme="light">
+<div class="rowlabel">Light</div>
+
+<div><div class="cap">Day</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="seg"><span class="on">Day</span><span>Week</span><span>Month</span></div>
+    <div class="date">Friday, 18 December</div>
+    <div class="ringwrap"><span data-ring="60,230,18,accent"></span><div class="c"><div class="num">930</div><div class="lbl">kcal left</div></div></div>
+    <div class="minis">
+      <div class="mini"><span data-ring="60,44,6,accent3"></span><div><b>96 g</b><span class="lbl">of 160 protein</span></div></div>
+      <div class="mini"><span data-ring="60,44,6,accent2"></span><div><b>150 g</b><span class="lbl">of 250 carbs</span></div></div>
+    </div>
+    <div class="pill">Start Lower B · 50 min<i>▶</i></div>
+    <div class="note"><b>●</b> Claude proposed your lunch · review</div>
+  </div>
+  <div class="nav"><span class="on"></span><span></span><span></span><span></span></div>
+</div></div>
+
+<div><div class="cap">Week</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="seg"><span>Day</span><span class="on">Week</span><span>Month</span></div>
+    <div class="date">14 – 20 December</div>
+    <div class="ringwrap"><span data-ring="75,190,16,accent3"></span><div class="c"><div class="num">3/4</div><div class="lbl">workouts</div></div></div>
+    <div class="wkr" data-week></div>
+    <div class="stat3">
+      <div><b>2,300</b><span class="lbl">avg kcal</span></div>
+      <div><b>152 g</b><span class="lbl">avg protein</span></div>
+      <div><b>−0.5</b><span class="lbl">kg</span></div>
+    </div>
+  </div>
+  <div class="nav"><span class="on"></span><span></span><span></span><span></span></div>
+</div></div>
+
+<div><div class="cap">Month</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="seg"><span>Day</span><span>Week</span><span class="on">Month</span></div>
+    <div class="date">December 2026</div>
+    <div class="cal" data-month></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>on target</span><span><i style="background:var(--accent2)"></i>over</span><span><i style="background:var(--accent3)"></i>workout</span></div>
+    <div class="stat3">
+      <div><b>9/10</b><span class="lbl">workouts</span></div>
+      <div><b>13/17</b><span class="lbl">days on target</span></div>
+      <div><b>−1.2</b><span class="lbl">kg</span></div>
+    </div>
+  </div>
+  <div class="nav"><span class="on"></span><span></span><span></span><span></span></div>
+</div></div>
+
+<div><div class="cap">Workout</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="date" style="margin-top:6px">Lower B · 18:24</div>
+    <div style="font-size:26px;font-weight:800;margin-top:6px">Back Squat</div>
+    <div class="ringwrap" style="margin-top:30px"><span data-ring="56,220,10,accent"></span><div class="c"><div class="lbl">rest</div><div class="num">1:24</div><div class="lbl">skip</div></div></div>
+    <div style="display:flex;gap:10px;margin-top:30px">
+      <span style="width:12px;height:12px;border-radius:50%;background:var(--accent)"></span><span style="width:12px;height:12px;border-radius:50%;background:var(--accent)"></span><span style="width:12px;height:12px;border-radius:50%;background:var(--accent2)"></span><span style="width:12px;height:12px;border-radius:50%;border:2px solid var(--text)"></span>
+    </div>
+    <div class="lbl" style="margin-top:8px">set 4 of 4 · set 3 was a PR</div>
+    <div style="font-size:40px;font-weight:800;margin-top:22px;letter-spacing:-1px">107.5 <span class="lbl" style="font-size:16px">kg</span> × 5</div>
+    <div class="pill" style="margin-bottom:26px">Log set<i>✓</i></div>
+  </div>
+</div></div>
+
+</div>
+
+<script>
+const DEC={done:[1,3,4,7,8,11,14,15,17],missed:[10],planned:[18,21,22,24,25,28,29,31],over:[5,12],under:[9],today:18};
+const WEEK=[['M',98,1],['T',103,1],['W',93,0],['T',97,1],['F',60,1,'t'],['S',0,0],['S',0,0]];
+function ring(p,s,w,c,track){const r=(s-w)/2,C=2*Math.PI*r;return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="display:block"><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" style="stroke:var(--${track||'track'})" stroke-width="${w}"/><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" style="stroke:var(--${c})" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(p,100)/100)}" transform="rotate(-90 ${s/2} ${s/2})"/></svg>`}
+document.querySelectorAll('[data-ring]').forEach(el=>{const [p,s,w,c]=el.dataset.ring.split(',');el.outerHTML=ring(+p,+s,+w,c)});
+document.querySelectorAll('[data-week]').forEach(el=>el.innerHTML=WEEK.map(([d,p,w,t])=>`<div class="${t||''}">${ring(p,36,5,p>100?'accent2':'accent')}${d}${w?'<em></em>':'<em style="background:none"></em>'}</div>`).join(''));
+function month(el,cell){let h='';'MTWTFSS'.split('').forEach(d=>h+='<i class="cw">'+d+'</i>');h+='<i></i>';for(let d=1;d<=31;d++)h+=cell(d,{w:DEC.done.includes(d),m:DEC.missed.includes(d),p:DEC.planned.includes(d),o:DEC.over.includes(d),u:DEC.under.includes(d),t:d==DEC.today,f:d>DEC.today});el.innerHTML=h}
+document.querySelectorAll('[data-month]').forEach(el=>month(el,(d,s)=>{const p=s.f?0:s.t?60:s.u?75:100;const c=s.o?'accent2':'accent';return `<i class="${s.t?'t':''}">${ring(p,34,4,c)}<span>${d}</span><em style="width:4px;height:4px;border-radius:50%;margin-top:3px;background:${s.w?'var(--accent3)':s.p?'var(--track)':'transparent'}"></em></i>`}));
+const r=document.querySelector('.row'),dk=r.cloneNode(true);dk.dataset.theme='dark';dk.querySelector('.rowlabel').textContent='Dark';r.after(dk);
+document.querySelectorAll('.tg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.row').forEach(x=>x.style.display=(b.dataset.m=='both'||x.dataset.theme==b.dataset.m)?'flex':'none');document.querySelectorAll('.tg button').forEach(y=>y.classList.toggle('on',y==b))});
+</script>
+</body>
+</html>

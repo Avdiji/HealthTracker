@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>03 · Timeline – HealthTracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  [data-theme=light]{--page:#eef0f6;--bg:#fafbfe;--text:#171a2b;--mute:#8d92a8;--line:#e5e8f1;--accent:#5b5bd6;--soft:#ececfd;--amber:#e8a33c;--bezel:#171a2b}
+  [data-theme=dark]{--page:#090a12;--bg:#11131d;--text:#e9ebf5;--mute:#737891;--line:#22263a;--accent:#8b8bff;--soft:#1f2140;--amber:#f0b45a;--bezel:#000}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',system-ui,sans-serif;background:#e2e5ee}
+  header{padding:28px 32px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+  header h1{font-size:22px;font-weight:700} header p{color:#5f6478;font-size:14px;margin-top:4px;max-width:720px}
+  .tg{display:flex;background:#fff;border-radius:10px;padding:3px}.tg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:500 13px 'DM Sans';cursor:pointer;color:#555}.tg button.on{background:#171a2b;color:#fff}
+  .row{display:flex;gap:30px;flex-wrap:wrap;padding:24px 32px 36px;background:var(--page)}
+  .rowlabel{width:100%;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);font-weight:700}
+  .cap{font-size:12px;color:var(--mute);margin-bottom:8px;text-align:center;width:360px}
+  .phone{width:360px;height:760px;border-radius:38px;overflow:hidden;background:var(--bg);color:var(--text);box-shadow:0 0 0 9px var(--bezel);display:flex;flex-direction:column}
+  .status{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:12px;color:var(--mute)}
+  .scr{flex:1;padding:12px 24px 0;display:flex;flex-direction:column}
+  .top{display:flex;justify-content:space-between;align-items:baseline}
+  .title{font-size:24px;font-weight:700}
+  .seg{display:flex;gap:4px;font-size:12px;font-weight:600}.seg span{padding:5px 10px;border-radius:8px;color:var(--mute)}.seg span.on{background:var(--soft);color:var(--accent)}
+  .sum{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:18px}.sum b{color:var(--text);font-weight:600}
+  .bar{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden;display:flex}.bar i{display:block;height:100%;background:var(--accent)}
+  .tl{margin-top:26px;position:relative;padding-left:22px}
+  .tl:before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1.5px;background:var(--line)}
+  .ev{position:relative;padding:12px 0 14px}
+  .ev:before{content:"";position:absolute;left:-22px;top:17px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
+  .ev.done:before{background:var(--accent)}
+  .ev.pend:before{border-color:var(--amber);background:var(--amber)}
+  .ev.future:before{border-color:var(--line)}
+  .ev .t{font-size:11px;color:var(--mute);font-weight:600;letter-spacing:.5px}
+  .ev .n{display:flex;justify-content:space-between;font-size:15px;margin-top:2px}
+  .ev .n span:last-child{color:var(--mute);font-size:14px}
+  .ev.future .n{color:var(--mute)}
+  .act{font-size:13px;font-weight:600;color:var(--accent)}
+  .nav{height:64px;display:flex;justify-content:space-around;align-items:center;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}.nav .on{color:var(--accent);font-weight:600}
+  .cols{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:30px;height:290px;align-items:end}
+  .col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:11px;color:var(--mute);font-weight:600}
+  .col .stack{width:100%;border-radius:8px;overflow:hidden;display:flex;flex-direction:column-reverse;background:var(--line)}
+  .col .stack i{display:block}
+  .col .w{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px}
+  .col.t{color:var(--accent)}
+  .foot{margin-top:auto;margin-bottom:24px;display:flex;flex-direction:column;gap:12px}
+  .foot div{display:flex;justify-content:space-between;font-size:14px}.foot span:last-child{font-weight:600}
+  .wrow{display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .wrow .lab{width:62px;font-size:12px;color:var(--mute);font-weight:600}
+  .wrow .sq{display:grid;grid-template-columns:repeat(7,18px);gap:4px}
+  .wrow .sq i{width:18px;height:18px;border-radius:5px;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-style:normal}
+  .wrow .v{margin-left:auto;text-align:right;font-size:13px;font-weight:600}.wrow .v small{display:block;color:var(--mute);font-weight:500;font-size:11px}
+  .sets .ev .n{font-size:16px}
+  .rest{background:var(--soft);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin:4px 0;font-size:14px;color:var(--accent);font-weight:600}
+  .inp{display:flex;gap:10px;margin-top:6px}
+  .inp div{flex:1;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:22px;font-weight:700}.inp small{display:block;font-size:11px;color:var(--mute);font-weight:500}
+  .btn{height:52px;border-radius:14px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;margin-top:auto;margin-bottom:24px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>03 · Timeline</h1><p>The day is shown as a timeline of what you ate and trained, in order. The week is shown as columns and the month as a heat map, one row per week. Indigo accent.</p></div>
+  <div class="tg"><button data-m="both" class="on">Both</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
+</header>
+
+<div class="row" data-theme="light">
+<div class="rowlabel">Light</div>
+
+<div><div class="cap">Day</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="title">Today</span><div class="seg"><span class="on">D</span><span>W</span><span>M</span></div></div>
+    <div class="sum"><span><b>1,420</b> / 2,350 kcal</span><span><b>96</b> / 160 g protein</span></div>
+    <div class="bar"><i style="width:60%"></i></div>
+    <div class="tl">
+      <div class="ev done"><div class="t">07:40 · BREAKFAST</div><div class="n"><span>Oats with berries</span><span>420</span></div></div>
+      <div class="ev pend"><div class="t">12:40 · LUNCH · FROM CLAUDE</div><div class="n"><span>Chicken rice bowl</span><span class="act">Review</span></div></div>
+      <div class="ev done"><div class="t">15:30 · SNACK</div><div class="n"><span>Greek yogurt</span><span>180</span></div></div>
+      <div class="ev"><div class="t">17:30 · PLANNED</div><div class="n"><span>Lower B · 50 min</span><span class="act">Start</span></div></div>
+      <div class="ev future"><div class="t">DINNER</div><div class="n"><span>Add food</span><span>＋</span></div></div>
+    </div>
+  </div>
+  <div class="nav"><span class="on">Today</span><span>Train</span><span>Food</span><span>Me</span></div>
+</div></div>
+
+<div><div class="cap">Week</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="title">14 – 20 Dec</span><div class="seg"><span>D</span><span class="on">W</span><span>M</span></div></div>
+    <div class="cols" data-week></div>
+    <div class="foot">
+      <div><span>Workouts</span><span>3 of 4</span></div>
+      <div><span>Average intake</span><span>2,300 kcal</span></div>
+      <div><span>Average protein</span><span>152 g</span></div>
+      <div><span>Weight</span><span>78.9 → 78.4 kg</span></div>
+    </div>
+  </div>
+  <div class="nav"><span class="on">Today</span><span>Train</span><span>Food</span><span>Me</span></div>
+</div></div>
+
+<div><div class="cap">Month</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="title">December</span><div class="seg"><span>D</span><span>W</span><span class="on">M</span></div></div>
+    <div style="margin-top:18px" data-month></div>
+    <div style="display:flex;gap:14px;font-size:11px;color:var(--mute);margin-top:12px"><span>■ on target</span><span style="color:var(--amber)">■ over</span><span>✓ workout</span></div>
+    <div class="foot">
+      <div><span>Workouts</span><span>9 of 10</span></div>
+      <div><span>Days on target</span><span>13 of 17</span></div>
+      <div><span>Weight</span><span>79.6 → 78.4 kg</span></div>
+    </div>
+  </div>
+  <div class="nav"><span class="on">Today</span><span>Train</span><span>Food</span><span>Me</span></div>
+</div></div>
+
+<div><div class="cap">Workout</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="title">Back Squat</span><span class="act">Finish</span></div>
+    <div class="sum" style="margin-top:6px"><span>Lower B · exercise 1 of 5</span><span>18:24</span></div>
+    <div class="tl sets">
+      <div class="ev done"><div class="t">SET 1</div><div class="n"><span>100 kg × 5</span><span>✓</span></div></div>
+      <div class="ev done"><div class="t">SET 2</div><div class="n"><span>105 kg × 5</span><span>✓</span></div></div>
+      <div class="ev done"><div class="t">SET 3 · PERSONAL RECORD</div><div class="n"><span>107.5 kg × 5</span><span style="color:var(--amber)">★</span></div></div>
+      <div class="rest"><span>Rest</span><span>1:24 · skip</span></div>
+      <div class="ev"><div class="t">SET 4 · NOW</div>
+        <div class="inp"><div>107.5<small>kg</small></div><div>5<small>reps</small></div></div></div>
+    </div>
+    <div class="btn">Log set</div>
+  </div>
+</div></div>
+
+</div>
+
+<script>
+const DEC={done:[1,3,4,7,8,11,14,15,17],missed:[10],planned:[18,21,22,24,25,28,29,31],over:[5,12],under:[9],today:18};
+const WEEK=[['M',[420,980,910],1],['T',[520,1100,800],1],['W',[480,900,800],0],['T',[400,1050,840],1],['F',[420,180,0],2],['S',[],0],['S',[],0]];
+document.querySelectorAll('[data-week]').forEach(el=>el.innerHTML=WEEK.map(([d,parts,w],i)=>{const tot=parts.reduce((a,b)=>a+b,0);const op=[1,.65,.35];return `<div class="col ${w==2?'t':''}"><div class="stack" style="height:${Math.max(tot/2700*100,4)}%">${parts.map((p,j)=>`<i style="height:${p/tot*100}%;background:var(--accent);opacity:${op[j]}"></i>`).join('')}</div><span class="w" style="${w==1?'background:var(--accent);color:#fff':w==2?'border:1.5px solid var(--accent)':''}">${w==1?'✓':''}</span>${d}</div>`}).join(''));
+document.querySelectorAll('[data-month]').forEach(el=>{let h='',day=1-1;const weeks=[[0,6],[7,13],[14,20],[21,27],[28,31]];const labels=['1 – 6','7 – 13','14 – 20','21 – 27','28 – 31'];const vals=[['3/3','2,280'],['3/4','2,310'],['3/4','2,300'],['0/4','—'],['0/2','—']];
+  weeks.forEach(([a,b],i)=>{let sq='';for(let k=0;k<7;k++){const d=i==0?k:a+k;if(i==0&&k==0||d>31||d<1){sq+='<i style="background:transparent"></i>';continue}
+    const f=d>DEC.today,t=d==DEC.today,o=DEC.over.includes(d),u=DEC.under.includes(d),w=DEC.done.includes(d);
+    const bg=f?'var(--line)':t?'var(--soft)':o?'var(--amber)':u?'color-mix(in srgb,var(--accent) 35%,var(--line))':'var(--accent)';
+    sq+=`<i style="background:${bg};${t?'outline:1.5px solid var(--accent)':''}">${w?'✓':''}</i>`}
+    h+=`<div class="wrow"><span class="lab">${labels[i]}</span><div class="sq">${sq}</div><div class="v">${vals[i][0]}<small>${vals[i][1]} kcal</small></div></div>`});el.innerHTML=h});
+const r=document.querySelector('.row'),dk=r.cloneNode(true);dk.dataset.theme='dark';dk.querySelector('.rowlabel').textContent='Dark';r.after(dk);
+document.querySelectorAll('.tg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.row').forEach(x=>x.style.display=(b.dataset.m=='both'||x.dataset.theme==b.dataset.m)?'flex':'none');document.querySelectorAll('.tg button').forEach(y=>y.classList.toggle('on',y==b))});
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>05 · Bento – HealthTracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  [data-theme=light]{--page:#eceee9;--bg:#f6f7f4;--tile:#ffffff;--text:#1b211c;--mute:#8b938b;--line:#eef0ec;--accent:#5f8a66;--t1:#e4eee3;--t2:#f3ece0;--t3:#e7e8f3;--warm:#d08a4c;--bezel:#1b211c}
+  [data-theme=dark]{--page:#0a0c0a;--bg:#101310;--tile:#191d19;--text:#e8ede7;--mute:#788078;--line:#242924;--accent:#8fc297;--t1:#1d2a1e;--t2:#2a251c;--t3:#1f2130;--warm:#e3a26a;--bezel:#000}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#e1e4de}
+  header{padding:28px 32px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+  header h1{font-size:22px;font-weight:800} header p{color:#5f665f;font-size:14px;margin-top:4px;max-width:720px}
+  .tg{display:flex;background:#fff;border-radius:10px;padding:3px}.tg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:600 13px 'Plus Jakarta Sans';cursor:pointer;color:#555}.tg button.on{background:#1b211c;color:#fff}
+  .row{display:flex;gap:30px;flex-wrap:wrap;padding:24px 32px 36px;background:var(--page)}
+  .rowlabel{width:100%;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);font-weight:700}
+  .cap{font-size:12px;color:var(--mute);margin-bottom:8px;text-align:center;width:360px}
+  .phone{width:360px;height:760px;border-radius:38px;overflow:hidden;background:var(--bg);color:var(--text);box-shadow:0 0 0 9px var(--bezel);display:flex;flex-direction:column}
+  .status{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:12px;color:var(--mute);font-weight:600}
+  .scr{flex:1;padding:10px 18px 0;display:flex;flex-direction:column}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+  .h{font-size:22px;font-weight:800}
+  .av{width:34px;height:34px;border-radius:50%;background:var(--t1);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;position:relative}
+  .av i{position:absolute;top:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:var(--warm);border:2px solid var(--bg)}
+  .seg{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--tile);border-radius:14px;padding:4px;margin:16px 0 14px;font-size:13px;font-weight:600;color:var(--mute);text-align:center}
+  .seg span{padding:8px;border-radius:10px}.seg span.on{background:var(--text);color:var(--bg)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:var(--tile);border-radius:22px;padding:16px;display:flex;flex-direction:column}
+  .tile.w2{grid-column:span 2}
+  .k{font-size:12px;color:var(--mute);font-weight:600}
+  .v{font-size:30px;font-weight:800;letter-spacing:-1px;margin-top:auto}
+  .v small{font-size:13px;color:var(--mute);font-weight:600;letter-spacing:0}
+  .pb{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}.pb i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+  .go{width:44px;height:44px;border-radius:50%;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:14px}
+  .nav{height:66px;display:flex;justify-content:space-around;align-items:center;font-size:11px;font-weight:600;color:var(--mute)}
+  .nav span{display:flex;flex-direction:column;align-items:center;gap:3px}.nav span:before{content:"";width:20px;height:20px;border-radius:7px;background:var(--line)}
+  .nav .on{color:var(--text)}.nav .on:before{background:var(--accent)}
+  .bars{display:flex;justify-content:space-between;align-items:flex-end;height:130px;margin-top:14px}
+  .bars div{width:26px;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:11px;color:var(--mute);font-weight:600}
+  .bars i{width:100%;border-radius:8px;background:var(--line)}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
+  .cal i{font-style:normal;aspect-ratio:1;border-radius:8px;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;background:var(--line);color:var(--mute)}
+  .cal i.cw{background:none;aspect-ratio:auto;font-size:10px}
+  .cal i.e{background:none}
+  .btn{height:54px;border-radius:18px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;margin:10px 0 20px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>05 · Bento</h1><p>Each screen is 3–5 soft tiles in a "bento box" grid. Muted sage, sand and lilac tints, chunky numbers. Easy to read at a glance and easy to rearrange later.</p></div>
+  <div class="tg"><button data-m="both" class="on">Both</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
+</header>
+
+<div class="row" data-theme="light">
+<div class="rowlabel">Light</div>
+
+<div><div class="cap">Day</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="h">Fri, 18 Dec</span><span class="av">F<i></i></span></div>
+    <div class="seg"><span class="on">Day</span><span>Week</span><span>Month</span></div>
+    <div class="grid">
+      <div class="tile w2" style="background:var(--t1);height:170px"><span class="k">kcal left</span><div class="v" style="font-size:58px">930<small> / 2,350</small></div><div class="pb" style="background:rgba(127,127,127,.15)"><i style="width:60%"></i></div></div>
+      <div class="tile" style="height:120px"><span class="k">Protein</span><div class="v">96<small> /160 g</small></div></div>
+      <div class="tile" style="height:120px"><span class="k">Carbs</span><div class="v">150<small> /250 g</small></div></div>
+      <div class="tile w2" style="background:var(--t3);flex-direction:row;align-items:center;justify-content:space-between"><div><span class="k">Planned today</span><div style="font-size:20px;font-weight:800;margin-top:4px">Lower B</div><span class="k">5 exercises · 50 min</span></div><span class="go">▶</span></div>
+      <div class="tile w2" style="background:var(--t2);flex-direction:row;align-items:center;justify-content:space-between;padding:12px 16px"><span style="font-size:13px;font-weight:600">Claude proposed lunch · 640 kcal</span><span style="font-size:13px;font-weight:700;color:var(--warm)">Review</span></div>
+    </div>
+  </div>
+  <div class="nav"><span class="on">Today</span><span>Train</span><span>Food</span><span>Me</span></div>
+</div></div>
+
+<div><div class="cap">Week</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="h">14 – 20 Dec</span><span class="av">F<i></i></span></div>
+    <div class="seg"><span>Day</span><span class="on">Week</span><span>Month</span></div>
+    <div class="grid">
+      <div class="tile w2"><span class="k">kcal per day · avg 2,300</span><div class="bars" data-week></div></div>
+      <div class="tile" style="background:var(--t3);height:120px"><span class="k">Workouts</span><div class="v">3<small> of 4</small></div></div>
+      <div class="tile" style="height:120px"><span class="k">Avg protein</span><div class="v">152<small> g</small></div></div>
+      <div class="tile w2" style="background:var(--t1);height:120px"><span class="k">Weight</span><div class="v">78.4<small> kg · −0.5 this week</small></div></div>
+    </div>
+  </div>
+  <div class="nav"><span class="on">Today</span><span>Train</span><span>Food</span><span>Me</span></div>
+</div></div>
+
+<div><div class="cap">Month</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="h">December</span><span class="av">F<i></i></span></div>
+    <div class="seg"><span>Day</span><span>Week</span><span class="on">Month</span></div>
+    <div class="grid">
+      <div class="tile w2"><span class="k">Workouts &amp; targets</span><div class="cal" data-month></div></div>
+      <div class="tile" style="background:var(--t1);height:110px"><span class="k">Weight</span><div class="v">−1.2<small> kg</small></div></div>
+      <div class="tile" style="background:var(--t3);height:110px"><span class="k">Workouts</span><div class="v">9<small> /10</small></div></div>
+    </div>
+  </div>
+  <div class="nav"><span class="on">Today</span><span>Train</span><span>Food</span><span>Me</span></div>
+</div></div>
+
+<div><div class="cap">Workout</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="h">Back Squat</span><span style="font-size:13px;font-weight:700;color:var(--accent)">Finish</span></div>
+    <div class="k" style="padding:4px 4px 14px">Lower B · 1 of 5 · 18:24</div>
+    <div class="grid">
+      <div class="tile w2" style="background:var(--t1);align-items:center;padding:22px 16px">
+        <span class="k">Set 4 of 4</span>
+        <div style="display:flex;gap:28px;margin-top:8px;align-items:baseline"><div class="v" style="font-size:52px">107.5<small> kg</small></div><div class="v" style="font-size:52px">5<small> reps</small></div></div>
+      </div>
+      <div class="tile" style="background:var(--t3);height:120px"><span class="k">Rest</span><div class="v">1:24</div><span class="k">tap to skip</span></div>
+      <div class="tile" style="background:var(--t2);height:120px"><span class="k">New PR</span><div class="v">107.5<small> ×5</small></div><span class="k">set 3</span></div>
+      <div class="tile w2" style="padding:12px 16px"><span class="k">Done · 100 × 5 · 105 × 5 · 107.5 × 5</span></div>
+    </div>
+    <div class="btn" style="margin-top:auto">Log set</div>
+  </div>
+</div></div>
+
+</div>
+
+<script>
+const DEC={done:[1,3,4,7,8,11,14,15,17],missed:[10],planned:[18,21,22,24,25,28,29,31],over:[5,12],under:[9],today:18};
+const WEEK=[['M',2310,1],['T',2420,1],['W',2180,0],['T',2290,1],['F',1420,2],['S',0,0],['S',0,0]];
+document.querySelectorAll('[data-week]').forEach(el=>el.innerHTML=WEEK.map(([d,k,w])=>`<div><i style="height:${Math.max(k/2600*80,6)}%;background:${w==2?'color-mix(in srgb,var(--accent) 45%,var(--line))':k?'var(--accent)':'var(--line)'}"></i>${d}</div>`).join(''));
+function month(el,cell){let h='';'MTWTFSS'.split('').forEach(d=>h+='<i class="cw">'+d+'</i>');h+='<i class="e"></i>';for(let d=1;d<=31;d++)h+=cell(d,{w:DEC.done.includes(d),m:DEC.missed.includes(d),p:DEC.planned.includes(d),o:DEC.over.includes(d),t:d==DEC.today,f:d>DEC.today});el.innerHTML=h}
+document.querySelectorAll('[data-month]').forEach(el=>month(el,(d,s)=>{const st=s.w?'background:var(--accent);color:#fff':s.m?'background:var(--t2);color:var(--warm)':s.t?'outline:2px solid var(--accent);background:var(--tile);color:var(--text)':s.p?'background:var(--t1);color:var(--accent)':s.f?'opacity:.55':'background:var(--t1)';return `<i style="${st}">${d}</i>`}));
+const r=document.querySelector('.row'),dk=r.cloneNode(true);dk.dataset.theme='dark';dk.querySelector('.rowlabel').textContent='Dark';r.after(dk);
+document.querySelectorAll('.tg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.row').forEach(x=>x.style.display=(b.dataset.m=='both'||x.dataset.theme==b.dataset.m)?'flex':'none');document.querySelectorAll('.tg button').forEach(y=>y.classList.toggle('on',y==b))});
+</script>
+</body>
+</html>

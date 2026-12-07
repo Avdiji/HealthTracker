@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>07 · Progress – HealthTracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="07-kit.css">
+<script src="07-kit.js"></script>
+</head>
+<body>
+<header>
+  <div><h1>07 · Progress</h1>
+  <p>Each chart is one thin teal line with a big number above it, plus a text range filter (1W · 1M · 3M · 1Y · All). You get there from Me → Progress or by tapping an exercise.</p>
+  <div class="pages"><a href="index.html">← all</a><a href="07-calm-timeline.html">Today</a><a href="07-food.html">Food</a><a href="07-claude.html">Claude &amp; approvals</a><a href="07-train.html">Train</a><a class="on" href="07-progress.html">Progress</a><a href="07-me.html">Me &amp; settings</a><a href="07-setup.html">Onboarding &amp; setup</a></div></div>
+  <div class="tg"><button data-m="both" class="on">Both</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
+</header>
+
+<div class="row" data-theme="light">
+<div class="rowlabel">Light</div>
+
+<!-- PROGRESS OVERVIEW -->
+<div><div class="cap">Progress overview</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">← Me</span><div class="seg"><span>1M</span><span class="on">3M</span><span>1Y</span><span>All</span></div></div>
+    <div class="title">Progress</div>
+    <div class="sub">Sep 18 – Dec 18</div>
+    <div class="list" style="margin-top:22px">
+      <div class="li"><div class="f">Body weight<small>81.0 → 78.4 kg</small></div><span class="r a">−2.6 kg</span></div>
+      <div class="li"><div class="f">Energy balance<small>avg in 2,290 · out 2,700</small></div><span class="r">−410 / day</span></div>
+      <div class="li"><div class="f">Workouts<small>38 of 44 planned</small></div><span class="r">86 %</span></div>
+    </div>
+    <div class="sec">Exercises</div>
+    <div class="list">
+      <div class="li"><div class="f">Back Squat<small>best set 107.5 × 5 · today</small></div><span class="r a">+7.5 kg</span></div>
+      <div class="li"><div class="f">Bench Press<small>best set 82.5 × 5 · 17 Dec</small></div><span class="r a">+5 kg</span></div>
+      <div class="li"><div class="f">Romanian Deadlift<small>best set 90 × 8 · today</small></div><span class="r a">+10 kg</span></div>
+      <div class="li"><div class="f">Pull-up<small>best set 9 reps · 14 Dec</small></div><span class="r a">+2</span></div>
+    </div>
+    <div class="small" style="margin-top:14px"><span class="link" style="font-size:13px">All personal records (14)</span></div>
+  </div>
+  <div class="nav"><span>Today<i></i></span><span>Train</span><span>Food</span><span class="on">Me</span></div>
+</div></div>
+
+<!-- EXERCISE CHART -->
+<div><div class="cap">Exercise chart</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">← Progress</span><div class="seg"><span class="on">Max</span><span>Volume</span><span>e1RM</span></div></div>
+    <div class="title" style="font-size:22px">Back Squat</div>
+    <div class="hero" style="margin-top:18px">107.5<small>kg</small></div>
+    <div class="heroL"><span>best set · 5 reps</span><span style="color:var(--accent)">+7.5 kg in 3 months</span></div>
+    <div class="ch" id="sq"></div>
+    <div class="xl"><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+    <div class="seg" style="margin-top:20px;justify-content:space-between"><span>1W</span><span>1M</span><span class="on">3M</span><span>1Y</span><span>All</span><span>Custom</span></div>
+    <div class="sec">Personal records</div>
+    <div class="list">
+      <div class="li"><div class="f">107.5 kg × 5<small>Fri 18 Dec · Lower B</small></div><span class="tag">PR</span></div>
+      <div class="li"><div class="f">105 kg × 5<small>Fri 13 Nov</small></div><span class="r">›</span></div>
+      <div class="li"><div class="f">102.5 kg × 5<small>Tue 6 Oct</small></div><span class="r">›</span></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- BODY -->
+<div><div class="cap">Body weight &amp; measurements</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">← Progress</span><div class="seg"><span class="on">Weight</span><span>Waist</span><span>Chest</span><span>Arm</span></div></div>
+    <div class="hero">78.4<small>kg</small></div>
+    <div class="heroL"><span>7-day average 78.6</span><span>goal 76.0</span></div>
+    <div class="ch" id="bw"></div>
+    <div class="xl"><span>1 Dec</span><span>8</span><span>15</span><span>18</span></div>
+    <div class="legend" style="margin-top:10px"><span><i style="border-radius:50%;background:var(--mute);opacity:.55"></i>weigh-in</span><span><i style="height:2px;vertical-align:3px"></i>7-day average</span></div>
+    <div class="sec">Measurements · 15 Dec</div>
+    <div class="list">
+      <div class="li"><span>Waist</span><span class="r">84.0 cm <span style="color:var(--accent)">−1.5</span></span></div>
+      <div class="li"><span>Chest</span><span class="r">101.0 cm <span style="color:var(--mute)">±0</span></span></div>
+      <div class="li"><span>Arm</span><span class="r">36.5 cm <span style="color:var(--accent)">+0.5</span></span></div>
+    </div>
+    <div class="btn">Log weight</div>
+  </div>
+</div></div>
+
+<!-- NUTRITION TREND -->
+<div><div class="cap">Energy &amp; nutrition trend</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">← Progress</span><div class="seg"><span>1W</span><span class="on">1M</span><span>3M</span></div></div>
+    <div class="hero">−410</div>
+    <div class="heroL"><span>kcal / day balance</span><span>≈ −0.4 kg / week</span></div>
+    <div class="ch" id="en"></div>
+    <div class="xl"><span>19 Nov</span><span>1 Dec</span><span>18 Dec</span></div>
+    <div class="legend" style="margin-top:10px"><span><i style="height:2px;vertical-align:3px"></i>eaten</span><span><i style="height:0;border-top:1.5px dashed var(--mute);background:none;vertical-align:3px"></i>burned (BMR + activity + workouts)</span></div>
+    <div class="sec">Against targets</div>
+    <div class="mac" style="grid-template-columns:62px 1fr 88px"><span>kcal</span><div class="line"><i style="width:76%"></i></div><span>23 / 30 days</span></div>
+    <div class="mac" style="grid-template-columns:62px 1fr 88px"><span>Protein</span><div class="line"><i style="width:70%"></i></div><span>21 / 30 days</span></div>
+    <div class="mac" style="grid-template-columns:62px 1fr 88px"><span>Carbs</span><div class="line"><i style="width:83%"></i></div><span>25 / 30 days</span></div>
+    <div class="stats"><div>2,290<small>avg eaten</small></div><div>2,700<small>avg burned</small></div><div>149 g<small>avg protein</small></div></div>
+  </div>
+</div></div>
+
+</div>
+<script>
+let seed=7;const rnd=()=>((seed=(seed*9301+49297)%233280)/233280);
+chart(document.getElementById('sq'),{h:150,min:97.5,max:110,grid:[100,105,110],fill:1,
+  line:[100,100,100,102.5,102.5,102.5,102.5,105,102.5,105,105,105,107.5],pr:[3,7],mark:12});
+const avg=[],raw=[];for(let i=0;i<18;i++){const a=79.6-1.2*i/17;avg.push(+a.toFixed(2));raw.push(+(a+(rnd()-.5)*.9).toFixed(2))}raw[17]=78.4;avg[17]=78.55;
+chart(document.getElementById('bw'),{h:150,min:77.5,max:80.5,grid:[78,79,80],line:avg,dots:raw,mark:17});
+const inn=[],out=[];for(let i=0;i<30;i++){out.push(2560+(i%7==0||i%7==1||i%7==3||i%7==4?380:0)+(rnd()-.5)*80);inn.push(i==29?null:2290+(rnd()-.5)*420)}
+chart(document.getElementById('en'),{h:140,min:1300,max:3200,grid:[1500,2350,3000],line:inn,line2:out,mark:28});
+</script>
+</body>
+</html>

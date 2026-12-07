@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>04 · Soft & Friendly – HealthTracker mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fff8f1;--card:#ffffff;--ink:#3a2e2a;--mute:#9a8a82;--peach:#ff8a65;--peach-l:#ffe3d6;--lav:#9b8cff;--lav-l:#ece8ff;--mint:#4fc9a4;--mint-l:#dcf6ec;--sun:#ffc24b;--sun-l:#fff1cc}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Nunito,system-ui,sans-serif;background:#f6e9de;color:var(--ink);padding:32px}
+  h1.page{font-size:26px;font-weight:900}
+  p.sub{color:var(--mute);margin:4px 0 24px;font-size:14px;font-weight:600}
+  .row{display:flex;gap:28px;flex-wrap:wrap}
+  .phone{width:360px;height:760px;background:var(--bg);border-radius:40px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #fff,0 0 0 11px #ead8ca,0 24px 50px rgba(150,90,60,.18);display:flex;flex-direction:column}
+  .status{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:12px;font-weight:700}
+  .screen{flex:1;overflow:hidden;padding:6px 18px 0}
+  .h1{font-size:28px;font-weight:900;line-height:1.1}
+  .h2{font-size:18px;font-weight:800}
+  .mute{color:var(--mute)} .small{font-size:12px;font-weight:600}
+  .card{background:var(--card);border-radius:24px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(180,120,90,.08)}
+  .flex{display:flex;align-items:center}.between{justify-content:space-between}.gap8{gap:8px}.gap12{gap:12px}
+  .emoji{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:48px;padding:0 22px;border-radius:24px;font-weight:800;font-size:15px;border:none;font-family:inherit}
+  .btn.p{background:var(--peach);color:#fff;box-shadow:0 6px 14px rgba(255,138,101,.35)}
+  .btn.s{background:var(--peach-l);color:#c4532f}
+  .pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:800}
+  .nav{height:78px;background:#fff;display:flex;justify-content:space-around;align-items:center;border-radius:28px 28px 0 0;box-shadow:0 -4px 16px rgba(180,120,90,.08);position:relative}
+  .nav div{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:800;color:var(--mute);gap:2px;position:relative}
+  .nav div.on{color:var(--peach)}
+  .nav .ic{font-size:20px}
+  .nav .plus{width:56px;height:56px;border-radius:20px;background:var(--peach);color:#fff;font-size:28px;margin-top:-34px;box-shadow:0 8px 18px rgba(255,138,101,.45);display:flex;align-items:center;justify-content:center}
+  .nb{position:absolute;top:-4px;right:-6px;background:var(--lav);color:#fff;border-radius:8px;font-size:9px;padding:1px 5px}
+  .prog{height:12px;border-radius:6px;background:#f3ebe5;overflow:hidden}.prog i{display:block;height:100%;border-radius:6px}
+  .set{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;margin-bottom:6px;background:#fff}
+  .set .n{width:30px;height:30px;border-radius:10px;background:#f3ebe5;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+  .set.done{background:var(--mint-l)} .set.done .n{background:var(--mint);color:#fff}
+  .set.cur{background:#fff;box-shadow:0 0 0 2px var(--peach)}
+  .val{flex:1;text-align:center;font-weight:800;font-size:17px}
+  .val small{display:block;font-size:10px;color:var(--mute);font-weight:700}
+  .stepper{display:flex;align-items:center;gap:6px}
+  .stepper b{width:26px;height:26px;border-radius:9px;background:var(--peach-l);color:#c4532f;display:flex;align-items:center;justify-content:center}
+  .food{display:flex;align-items:center;gap:12px;padding:8px 0}
+</style>
+</head>
+<body>
+<h1 class="page">04 · Soft & Friendly</h1>
+<p class="sub">Warm, encouraging, approachable: cream background, peach / lavender / mint, rounded everything, emoji icons, a central ＋ button.</p>
+<div class="row">
+
+<!-- DASHBOARD -->
+<div class="phone">
+  <div class="status"><span>9:41</span><span>●●● 86%</span></div>
+  <div class="screen">
+    <div class="flex between" style="margin:4px 0 14px">
+      <div><div class="small mute">Monday, 7 December</div><div class="h1">Hey there 👋</div></div>
+      <div class="emoji" style="background:var(--sun-l);border-radius:50%">🔥<span style="position:absolute"></span></div>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg,#ff9a76,#ff7a8a);color:#fff">
+      <div class="flex between">
+        <div><div class="small" style="opacity:.85">You can still eat</div><div style="font-size:40px;font-weight:900;line-height:1.1">930 <span style="font-size:16px">kcal</span></div></div>
+        <svg width="80" height="80" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="10"/><circle cx="40" cy="40" r="32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="80" transform="rotate(-90 40 40)"/><text x="40" y="46" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">60%</text></svg>
+      </div>
+      <div class="flex gap8" style="margin-top:10px">
+        <span class="pill" style="background:rgba(255,255,255,.25)">🍽 1,420 eaten</span><span class="pill" style="background:rgba(255,255,255,.25)">⚡ 2,610 burned</span>
+      </div>
+    </div>
+
+    <div class="flex gap8">
+      <div class="card" style="flex:1;padding:12px"><div class="small mute">Protein</div><div class="h2">96<span class="small mute">/160g</span></div><div class="prog" style="margin-top:6px"><i style="width:60%;background:var(--lav)"></i></div></div>
+      <div class="card" style="flex:1;padding:12px"><div class="small mute">Carbs</div><div class="h2">150<span class="small mute">/250g</span></div><div class="prog" style="margin-top:6px"><i style="width:60%;background:var(--sun)"></i></div></div>
+    </div>
+
+    <div class="card">
+      <div class="flex gap12">
+        <div class="emoji" style="background:var(--mint-l)">💪</div>
+        <div style="flex:1"><div class="small mute">Today · Week 3 of 8</div><div class="h2">Push A</div><div class="small mute">6 exercises · about 55 min</div></div>
+      </div>
+      <div class="btn p" style="width:100%;margin-top:12px">Let's train ▶</div>
+    </div>
+
+    <div class="card flex gap12" style="background:var(--lav-l);box-shadow:none">
+      <div class="emoji" style="background:#fff">✨</div>
+      <div style="flex:1"><div class="h2" style="font-size:15px">Claude logged your lunch</div><div class="small mute">Chicken rice bowl · 640 kcal · check it?</div></div>
+      <span style="font-weight:900;color:var(--lav)">›</span>
+    </div>
+  </div>
+  <div class="nav"><div class="on"><span class="ic">🏠</span>Home</div><div><span class="ic">🏋️</span>Train</div><div><span class="plus">＋</span></div><div><span class="ic">🥗</span>Food</div><div><span class="ic">📊</span>Stats<span class="nb">1</span></div></div>
+</div>
+
+<!-- SESSION -->
+<div class="phone">
+  <div class="status"><span>9:41</span><span>●●● 86%</span></div>
+  <div class="screen">
+    <div class="flex between" style="margin:4px 0 12px"><span class="btn s" style="height:36px;padding:0 14px">✕</span><span class="pill" style="background:var(--mint-l);color:#1f8a68;font-size:13px">⏱ 24:13</span><span class="btn p" style="height:36px;padding:0 16px;font-size:13px">Done 🎉</span></div>
+
+    <div class="flex gap12" style="margin-bottom:12px">
+      <div class="emoji" style="background:var(--peach-l);width:56px;height:56px;font-size:28px">🏋️</div>
+      <div><div class="small mute">Exercise 1 of 6</div><div class="h1" style="font-size:24px">Bench Press</div><div class="small mute">Last time: 80 kg × 8, 8, 7</div></div>
+    </div>
+
+    <div class="set done"><span class="n">✓</span><div class="val">60<small>kg</small></div><div class="val">10<small>reps</small></div><span class="small mute">warm-up</span></div>
+    <div class="set done"><span class="n">✓</span><div class="val">80<small>kg</small></div><div class="val">8<small>reps</small></div><span class="small mute">set 1</span></div>
+    <div class="set done"><span class="n">✓</span><div class="val">82.5<small>kg</small></div><div class="val">6<small>reps</small></div><span class="pill" style="background:var(--sun-l);color:#a3720b">🏆 PR!</span></div>
+    <div class="set cur"><span class="n" style="background:var(--peach);color:#fff">3</span>
+      <div class="stepper"><b>−</b><div class="val">82.5<small>kg</small></div><b>+</b></div>
+      <div class="stepper"><b>−</b><div class="val">6<small>reps</small></div><b>+</b></div>
+    </div>
+    <div class="small" style="text-align:center;color:var(--peach);margin:8px 0 14px">＋ Add another set</div>
+
+    <div class="card" style="text-align:center;background:var(--lav-l);box-shadow:none">
+      <div class="small mute">Breathe. Rest time</div>
+      <div style="font-size:52px;font-weight:900;color:var(--lav)">1:24</div>
+      <div class="flex gap8" style="justify-content:center"><span class="btn s" style="background:#fff;color:var(--lav);height:40px">−15s</span><span class="btn s" style="background:#fff;color:var(--lav);height:40px">+15s</span><span class="btn" style="background:var(--lav);color:#fff;height:40px">Skip</span></div>
+    </div>
+    <div class="card flex between" style="padding:12px 16px"><span class="small mute">Up next</span><span class="h2" style="font-size:15px">Overhead Press · 4 × 6–8</span></div>
+  </div>
+</div>
+
+<!-- FOOD -->
+<div class="phone">
+  <div class="status"><span>9:41</span><span>●●● 86%</span></div>
+  <div class="screen">
+    <div class="flex between" style="margin:4px 0 14px"><span class="h1" style="font-size:24px">Food diary 🥗</span><span class="pill" style="background:#fff">Today ▾</span></div>
+
+    <div class="flex gap8" style="margin-bottom:14px">
+      <div class="card" style="flex:1;margin:0;text-align:center;padding:12px 4px"><div style="font-size:22px">▥</div><div class="small">Scan</div></div>
+      <div class="card" style="flex:1;margin:0;text-align:center;padding:12px 4px;background:var(--lav-l)"><div style="font-size:22px">📸</div><div class="small">Snap → Claude</div></div>
+      <div class="card" style="flex:1;margin:0;text-align:center;padding:12px 4px"><div style="font-size:22px">🔍</div><div class="small">Search</div></div>
+      <div class="card" style="flex:1;margin:0;text-align:center;padding:12px 4px"><div style="font-size:22px">⚡</div><div class="small">Quick</div></div>
+    </div>
+
+    <div class="card">
+      <div class="flex between"><span class="h2">☀️ Breakfast</span><span class="small mute">420 kcal</span></div>
+      <div class="food"><div class="emoji" style="background:var(--sun-l)">🥣</div><div style="flex:1"><b>Oats with berries</b><div class="small mute">1 serving</div></div><b>420</b></div>
+    </div>
+    <div class="card">
+      <div class="flex between"><span class="h2">🌤 Lunch</span><span class="pill" style="background:var(--lav-l);color:var(--lav)">needs a look</span></div>
+      <div class="food"><div class="emoji" style="background:var(--lav-l)">🍱</div><div style="flex:1"><b>Chicken rice bowl</b><div class="small" style="color:var(--lav)">✨ suggested by Claude</div></div><b class="mute">640</b></div>
+    </div>
+    <div class="card">
+      <div class="flex between"><span class="h2">🍎 Snacks</span><span class="small mute">180 kcal</span></div>
+      <div class="food"><div class="emoji" style="background:var(--mint-l)">🥛</div><div style="flex:1"><b>Greek yogurt</b><div class="small mute">200 g</div></div><b>180</b></div>
+    </div>
+    <div class="card flex between" style="border:2px dashed #f0d8ca;box-shadow:none;background:transparent"><span class="h2">🌙 Dinner</span><span class="small" style="color:var(--peach)">＋ Add</span></div>
+  </div>
+  <div class="nav"><div><span class="ic">🏠</span>Home</div><div><span class="ic">🏋️</span>Train</div><div><span class="plus">＋</span></div><div class="on"><span class="ic">🥗</span>Food</div><div><span class="ic">📊</span>Stats</div></div>
+</div>
+
+<!-- APPROVAL -->
+<div class="phone">
+  <div class="status"><span>9:41</span><span>●●● 86%</span></div>
+  <div class="screen">
+    <div class="flex gap12" style="margin:4px 0 14px"><span class="btn s" style="height:36px;padding:0 14px">←</span><span class="h2">Check Claude's suggestion</span></div>
+
+    <div class="card" style="background:var(--lav-l);box-shadow:none;text-align:center">
+      <div style="width:110px;height:110px;margin:0 auto 10px;border-radius:32px;background:linear-gradient(135deg,#ffd29b,#a7d99a);display:flex;align-items:center;justify-content:center;font-size:52px">🍱</div>
+      <div class="h1" style="font-size:22px">Lunch · 640 kcal</div>
+      <div class="flex gap8" style="justify-content:center;margin-top:8px"><span class="pill" style="background:#fff">💪 55g protein</span><span class="pill" style="background:#fff">🍚 68g carbs</span><span class="pill" style="background:#fff">🥑 16g fat</span></div>
+    </div>
+
+    <div class="card" style="padding:8px 16px">
+      <div class="food"><div class="emoji" style="background:var(--peach-l)">🍗</div><div style="flex:1"><b>Chicken breast</b><div class="small mute">150 g</div></div><b>248</b></div>
+      <div class="food"><div class="emoji" style="background:var(--sun-l)">🍚</div><div style="flex:1"><b>Basmati rice</b><div class="small mute">180 g</div></div><b>234</b></div>
+      <div class="food"><div class="emoji" style="background:var(--mint-l)">🥦</div><div style="flex:1"><b>Broccoli</b><div class="small mute">80 g</div></div><b>27</b></div>
+      <div class="food"><div class="emoji" style="background:#f3ebe5">🥢</div><div style="flex:1"><b>Teriyaki sauce</b> <span class="pill" style="background:var(--lav-l);color:var(--lav)">new</span><div class="small mute">30 g</div></div><b>45</b></div>
+      <div class="food"><div class="emoji" style="background:#f3ebe5">🫗</div><div style="flex:1"><b>Sesame oil</b><div class="small mute">10 g</div></div><b>86</b></div>
+    </div>
+    <div class="small mute" style="text-align:center;margin-bottom:12px">Tap anything to tweak it. We only save it once you say yes 💛</div>
+    <div class="flex gap8"><span class="btn s" style="flex:1">Nope</span><span class="btn p" style="flex:2">Looks good! ✓</span></div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

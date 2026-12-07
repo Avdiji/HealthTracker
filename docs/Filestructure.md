@@ -53,6 +53,7 @@ MCP tool calls enter from the side:
 ```
 HealthTracker/
 ├── README.md                       # overview + "Deploy to Cloudflare" button for the relay (F-AI-12)
+├── mockups/                        # HTML UI mockups; 07-calm-timeline.html is the locked design (§7)
 ├── docs/
 │   ├── Featurelist.md              # feature catalogue & priorities
 │   └── Filestructure.md            # this file
@@ -385,3 +386,43 @@ Relay tests live in `tools/mcp_relay/test/`.
   npx wrangler dev      # local
   npx wrangler deploy   # to the user's Cloudflare account
   ```
+
+---
+
+## 7. UI Design (locked: "07 · Calm Timeline")
+
+Reference mockup: [`mockups/07-calm-timeline.html`](../mockups/07-calm-timeline.html). The other mockups in `mockups/` were rejected and are kept for reference only.
+
+Screen mockups in the same style share `mockups/07-kit.css` and `07-kit.js`:
+
+| File | Screens |
+|---|---|
+| `07-food.html` | Food log · add food (search) · barcode → portion · quick add · dish |
+| `07-claude.html` | Photo hand-off · approvals inbox · meal review · edit item · plan review |
+| `07-train.html` | Plan week · exercise library · template editor · history · session summary |
+| `07-progress.html` | Progress overview · exercise chart + PRs · body weight & measurements · energy trend |
+| `07-me.html` | Me tab · settings · Claude connection & data access · backup · CSV import · PDF → Claude import |
+| `07-setup.html` | Onboarding 1–3 (profile, activity & goal, targets) · Claude setup wizard (overview, deploy relay, add connector) |
+
+Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of cards, one accent pill button per screen, a warn dot for pending proposals (also on the Today tab), and timelines for sequences (plan week, wizard steps, connection checks).
+
+- **Look:** airy and sparse. Each screen has one large, light-weight number (Inter 300), thin hairline dividers and **no cards**. Single accent colour: **teal**.
+- **Themes:** light and dark are both required, following the system setting by default (F-DS-06). Tokens go in `config/theme.dart`:
+
+  | Token  | Light     | Dark      | Use                              |
+  |--------|-----------|-----------|----------------------------------|
+  | bg     | `#FBFCFC` | `#121817` | screen background                |
+  | text   | `#15201E` | `#E8EFED` | primary text                     |
+  | mute   | `#8A9694` | `#76837F` | labels, secondary text           |
+  | line   | `#E6EAE9` | `#222B2A` | hairlines, empty tracks          |
+  | accent | `#0F9D8A` | `#3DD6C0` | progress, actions, done markers  |
+  | soft   | `#E3F4F1` | `#163430` | subtle accent background         |
+  | warn   | `#E0684B` | `#FF8A6C` | pending AI proposal, missed      |
+  | amber  | `#E3A23B` | `#F0B45A` | over target                      |
+
+- **Overview periods:** a plain-text **Day / Week / Month** switcher (underlined when active) at the top of the overview.
+  - **Day:** "kcal left" as the main number, a protein line, then the day as a **timeline** (meals, AI proposals with "Review", the planned workout with "Start", and empty slots with "Add food").
+  - **Week:** average kcal as the main number, **one column per day** split by meal, a dashed target line and a dot for each workout day. Summary at the bottom: workouts, average protein, weight change.
+  - **Month:** weight change as the main number, then a **heat map with one row per week** (teal = on target, amber = over, pale = under, dot = workout). Each row shows that week's workouts and average kcal. Summary at the bottom: workouts, days on target, average protein.
+- **Workout logger:** completed sets as a timeline, the rest timer between sets, the current set with large − / + steppers for kg and reps, and one full-width "Log set" button.
+- **Navigation:** 4 text tabs (Today, Train, Food, Me). No icon-heavy chrome.

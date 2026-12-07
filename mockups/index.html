@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HealthTracker – UI mockups (round 2)</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:#f3f3f1;color:#1a1a1a;padding:40px;max-width:1100px;margin:auto}
+  h1{font-size:28px;margin-bottom:6px} p{color:#666;margin-bottom:28px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+  a{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06);transition:transform .15s}
+  a:hover{transform:translateY(-3px)}
+  .sw{height:110px;display:flex}
+  .sw div{flex:1;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+  .t{padding:14px 16px} .t b{display:block;font-size:16px;margin-bottom:4px} .t span{font-size:13px;color:#666}
+  .old{margin-top:36px;font-size:13px;color:#888}.old a{display:inline;background:none;box-shadow:none;color:#555;text-decoration:underline}
+</style>
+</head>
+<body>
+<h1>HealthTracker · UI directions, round 2</h1>
+<p>Six simpler directions. Each one has a <b>light and a dark theme</b> (toggle at the top right of each page) and shows <b>Day, Week and Month</b> views plus the workout logger, all with the same sample data (today is Fri 18 Dec).</p>
+<div class="grid">
+  <a href="07-calm-timeline.html" style="grid-column:1/-1;outline:2px solid #0f9d8a"><div class="sw"><div style="background:#fbfcfc;color:#0f9d8a;font-weight:300">930 ⋮</div><div style="background:#121817;color:#3dd6c0;font-weight:300">930 ⋮</div></div><div class="t"><b>07 · Calm Timeline: combination of 01 + 03</b><span>The Calm look (big thin number, hairlines, teal) with the Timeline structure (day timeline, week columns split by meal, month heat map by week).</span></div></a>
+  <div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:-4px 0 18px">
+    <a href="07-food.html"><div class="t"><b>07 · Food</b><span>Food log, add food, barcode → portion, quick add, dish</span></div></a>
+    <a href="07-claude.html"><div class="t"><b>07 · Claude &amp; approvals</b><span>Photo hand-off, inbox, meal review, edit item, plan review</span></div></a>
+    <a href="07-train.html"><div class="t"><b>07 · Train</b><span>Plan week, exercise library, template editor, history, session summary</span></div></a>
+    <a href="07-progress.html"><div class="t"><b>07 · Progress</b><span>Overview, exercise chart + PRs, body weight, energy trend</span></div></a>
+    <a href="07-me.html"><div class="t"><b>07 · Me &amp; settings</b><span>Me, settings, Claude data access, backup, CSV / PDF import</span></div></a>
+    <a href="07-setup.html"><div class="t"><b>07 · Onboarding &amp; setup</b><span>3-step onboarding with targets, Claude connector wizard</span></div></a>
+  </div>
+  <a href="01-calm.html"><div class="sw"><div style="background:#fbfcfc;color:#0f9d8a;font-weight:300">930</div><div style="background:#121817;color:#3dd6c0;font-weight:300">930</div></div><div class="t"><b>01 · Calm</b><span>Whitespace, thin lines, one teal accent, no cards.</span></div></a>
+  <a href="02-rings.html"><div class="sw"><div style="background:#fff;color:#ff6a4d">◯</div><div style="background:#151211;color:#ff7a5e">◯</div></div><div class="t"><b>02 · Rings</b><span>Day ring, week of 7 rings, month calendar of rings. Coral accent.</span></div></a>
+  <a href="03-timeline.html"><div class="sw"><div style="background:#fafbfe;color:#5b5bd6">⋮</div><div style="background:#11131d;color:#8b8bff">⋮</div></div><div class="t"><b>03 · Timeline</b><span>The day as a timeline, the week as columns, the month as a heat map. Indigo accent.</span></div></a>
+  <a href="04-editorial.html"><div class="sw"><div style="background:#faf7f1;color:#4a6b3a;font-family:Georgia,serif;font-weight:400;font-style:italic">Aa</div><div style="background:#171512;color:#a8c98f;font-family:Georgia,serif;font-weight:400;font-style:italic">Aa</div></div><div class="t"><b>04 · Editorial</b><span>Screens read as sentences, with serif type and an olive accent.</span></div></a>
+  <a href="05-bento.html"><div class="sw"><div style="background:#e4eee3;color:#5f8a66">▦</div><div style="background:#1d2a1e;color:#8fc297">▦</div></div><div class="t"><b>05 · Bento</b><span>3–5 soft tiles per screen, with sage, sand and lilac tints.</span></div></a>
+  <a href="06-bold.html"><div class="sw"><div style="background:#fff;color:#2b59ff;font-size:40px">930</div><div style="background:#0a0a0a;color:#d4ff3a;font-size:40px">930</div></div><div class="t"><b>06 · Bold</b><span>One huge number per screen, black and white with one loud accent.</span></div></a>
+</div>
+<p class="old">Round 1 (rejected) is kept in <a href="v1/">v1/</a>.</p>
+</body>
+</html>

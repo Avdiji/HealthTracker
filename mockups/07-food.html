@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>07 · Food – HealthTracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="07-kit.css">
+<script src="07-kit.js"></script>
+</head>
+<body>
+<header>
+  <div><h1>07 · Food</h1>
+  <p>Food log, adding food (search, barcode, quick add) and dishes. Claude only appears as one "Photo → Claude" action. Everything else works without AI.</p>
+  <div class="pages"><a href="index.html">← all</a><a href="07-calm-timeline.html">Today</a><a class="on" href="07-food.html">Food</a><a href="07-claude.html">Claude &amp; approvals</a><a href="07-train.html">Train</a><a href="07-progress.html">Progress</a><a href="07-me.html">Me &amp; settings</a><a href="07-setup.html">Onboarding &amp; setup</a></div></div>
+  <div class="tg"><button data-m="both" class="on">Both</button><button data-m="light">Light</button><button data-m="dark">Dark</button></div>
+</header>
+
+<div class="row" data-theme="light">
+<div class="rowlabel">Light</div>
+
+<!-- FOOD LOG -->
+<div><div class="cap">Food log</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="date">Fri, 18 Dec</span><div class="seg"><span class="on">Day</span><span>Week</span><span>Month</span></div></div>
+    <div class="hero">1,420</div>
+    <div class="heroL"><span>kcal eaten</span><span><b>930</b> left of 2,350</span></div>
+    <div style="margin-top:18px">
+      <div class="mac"><span>Protein</span><div class="line"><i style="width:60%"></i></div><span>96 / 160 g</span></div>
+      <div class="mac"><span>Carbs</span><div class="line"><i style="width:60%"></i></div><span>150 / 250 g</span></div>
+      <div class="mac"><span>Fat</span><div class="line"><i style="width:0"></i></div><span class="small">41 g</span></div>
+    </div>
+    <div class="list" style="margin-top:24px">
+      <div class="li"><div class="f">Breakfast<small>Oats with berries · P 14 · C 68</small></div><span class="r">420</span></div>
+      <div class="li"><div class="f">Lunch<small>Chicken rice bowl · from Claude</small></div><span class="tag warn">Review</span></div>
+      <div class="li"><div class="f">Snack<small>Greek yogurt · P 17 · C 7</small></div><span class="r">180</span></div>
+      <div class="li mute"><div class="f">Dinner<small>nothing yet</small></div><span class="r a">＋</span></div>
+    </div>
+    <div class="small" style="margin-top:14px">My dishes 6 · My foods 48</div>
+    <div class="btn">Add food</div>
+  </div>
+  <div class="nav"><span>Today<i></i></span><span>Train</span><span class="on">Food</span><span>Me</span></div>
+</div></div>
+
+<!-- ADD FOOD -->
+<div><div class="cap">Add food · search</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">✕</span><span>Add to dinner</span><span style="width:12px"></span></div>
+    <div class="search">⌕ <b>chick</b></div>
+    <div class="seg" style="margin-top:18px"><span class="on">All</span><span>Recent</span><span>Foods</span><span>Dishes</span></div>
+    <div class="list" style="margin-top:12px">
+      <div class="li"><div class="f">Chicken breast<small>100 g · used 3× this week</small></div><span class="r">165</span></div>
+      <div class="li"><div class="f">Chicken rice bowl<small>dish · 1 serving</small></div><span class="r">640</span></div>
+      <div class="li"><div class="f">Chickpeas, cooked<small>100 g</small></div><span class="r">164</span></div>
+      <div class="li"><div class="f">Chicken thigh, skinless<small>100 g · Open Food Facts</small></div><span class="r">177</span></div>
+      <div class="li"><span class="link" style="font-weight:400">＋ Create food “chick”</span></div>
+    </div>
+    <div class="acts">
+      <span><b>▥</b>Barcode</span>
+      <span><b>◎</b>Photo → Claude</span>
+      <span><b>＋</b>Quick add</span>
+    </div>
+  </div>
+</div></div>
+
+<!-- BARCODE + PORTION -->
+<div><div class="cap">Barcode → portion</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">← Add to dinner</span><span class="small">torch</span></div>
+    <div class="cam" style="height:190px"><div class="bars"></div><small>Found 4 025500 123456</small></div>
+    <div style="font-size:22px;margin-top:22px">Skyr, natural</div>
+    <div class="sub">63 kcal / 100 g · Open Food Facts · saved to my foods</div>
+    <div class="step" style="margin-top:26px"><b>−</b><div><div class="big">150</div><div class="small" style="text-align:center;margin-top:4px">grams</div></div><b>+</b></div>
+    <div class="seg" style="justify-content:center;margin-top:18px"><span>100 g</span><span class="on">1 cup · 150 g</span><span>1 pot · 450 g</span></div>
+    <div class="stats" style="margin-top:26px;margin-bottom:0">
+      <div>95<small>kcal</small></div><div>16.5 g<small>protein</small></div><div>6 g<small>carbs</small></div>
+    </div>
+    <div class="btn">Add to dinner</div>
+  </div>
+</div></div>
+
+<!-- QUICK ADD -->
+<div><div class="cap">Quick add</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">✕</span><span>Quick add</span><span style="width:12px"></span></div>
+    <div class="seg" style="margin-top:28px"><span>Breakfast</span><span>Lunch</span><span class="on">Dinner</span><span>Snack</span></div>
+    <div class="hero" style="margin-top:40px">650<span style="display:inline-block;width:2px;height:52px;background:var(--accent);margin-left:4px;vertical-align:-4px"></span></div>
+    <div class="heroL"><span>kcal</span><span>no food is created</span></div>
+    <div style="margin-top:26px">
+      <div class="field"><small>Protein</small><div>42<span>g</span></div></div>
+      <div class="field"><small>Carbs</small><div>70<span>g</span></div></div>
+      <div class="field"><small>Fat · optional</small><div style="color:var(--mute)">–<span>g</span></div></div>
+      <div class="field"><small>Note · optional</small><div>Pasta at Luca's</div></div>
+    </div>
+    <div class="btn">Add 650 kcal</div>
+  </div>
+</div></div>
+
+<!-- DISH -->
+<div><div class="cap">Dish</div><div class="phone"><div class="status"><span>9:41</span><span>86%</span></div>
+  <div class="scr">
+    <div class="top"><span class="back">← My dishes</span><span class="link">Edit</span></div>
+    <div class="title">Chili con carne</div>
+    <div class="sub">4 servings · ★ favourite</div>
+    <div class="hero" style="margin-top:22px">410<small>kcal / serving</small></div>
+    <div class="heroL"><span>P 39 · C 38 · F 12</span><span>84 kcal / 100 g</span></div>
+    <div class="sec">Ingredients · 1,950 g</div>
+    <div class="list">
+      <div class="li"><div class="f">Beef mince 5 %<small>500 g</small></div><span class="r">625</span></div>
+      <div class="li"><div class="f">Kidney beans, cooked<small>480 g</small></div><span class="r">610</span></div>
+      <div class="li"><div class="f">Tomatoes, canned<small>800 g</small></div><span class="r">168</span></div>
+      <div class="li"><div class="f">Olive oil<small>20 g</small></div><span class="r">177</span></div>
+      <div class="li"><div class="f">Onion<small>150 g</small></div><span class="r">60</span></div>
+    </div>
+    <div class="btn">Log 1 serving</div>
+  </div>
+</div></div>
+
+</div>
+</body>
+</html>
