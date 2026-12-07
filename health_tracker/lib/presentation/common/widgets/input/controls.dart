@@ -5,11 +5,14 @@ import '../../../../config/theme.dart';
 
 /// The one accent pill button of a screen.
 class PillButton extends StatelessWidget {
-  const PillButton(this.label, {super.key, required this.onPressed, this.height = 52, this.busy = false});
+  const PillButton(this.label, {super.key, required this.onPressed, this.height = 52, this.busy = false, this.color});
   final String label;
   final VoidCallback? onPressed;
   final double height;
   final bool busy;
+
+  /// Fill colour; the accent by default (e.g. `c.warn` for a destructive action).
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +21,7 @@ class PillButton extends StatelessWidget {
     return Opacity(
       opacity: enabled ? 1 : 0.45,
       child: Material(
-        color: c.accent,
+        color: color ?? c.accent,
         borderRadius: BorderRadius.circular(height / 2),
         child: InkWell(
           borderRadius: BorderRadius.circular(height / 2),

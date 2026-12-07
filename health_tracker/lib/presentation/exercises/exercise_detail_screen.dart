@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/routes.dart';
 import '../../core/exercises/domain/exercise_entity.dart';
+import '../../core/exercises/state/exercise_provider.dart';
 import '../../core/progress/domain/progress_point_entity.dart';
 import '../../core/progress/state/progress_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
@@ -42,14 +43,28 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final u = ref.watch(unitsProvider);
-    final e = widget.exercise;
+    // The library copy, so a rename or type change shows right after editing.
+    final e =
+        ref.watch(exercisesProvider).value?.where((x) => x.id == widget.exercise.id).firstOrNull ?? widget.exercise;
     final weighted = e.trackingType == TrackingType.repsWeight;
     final p = ref.watch(exerciseProgressProvider((e.id!, weighted ? _metric : ProgressMetric.max, _range)));
     return CalmScaffold(
       scroll: true,
       top: TopRow(
         left: const BackLink('Library'),
-        right: TextLink('Edit', size: 13, onTap: () => Routes.push(context, ExerciseEditorScreen(exercise: e))),
+        right: TextLink(
+          'Edit',
+          size: 13,
+          onTap: () => Routes.push(
+            context,
+            ExerciseEditorScreen(
+              exercise: e,
+              onDeleted: () {
+                if (context.mounted) Navigator.pop(context);
+              },
+            ),
+          ),
+        ),
       ),
       children: [
         ScreenTitle(e.name, size: 24),

@@ -9,7 +9,8 @@ import 'exercise_editor_screen.dart';
 
 /// Picks an exercise from the library; pops it.
 class ExercisePickerScreen extends ConsumerStatefulWidget {
-  const ExercisePickerScreen({super.key});
+  const ExercisePickerScreen({super.key, this.title = 'Add exercise'});
+  final String title;
 
   @override
   ConsumerState<ExercisePickerScreen> createState() => _ExercisePickerScreenState();
@@ -31,7 +32,7 @@ class _ExercisePickerScreenState extends ConsumerState<ExercisePickerScreen> {
     return CalmScaffold(
       top: TopRow(
         left: const CloseLink(),
-        center: const Text('Add exercise'),
+        center: Text(widget.title),
         right: TextLink(
           '＋ New',
           size: 13,

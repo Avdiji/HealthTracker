@@ -5,39 +5,52 @@ import '../../../../utils/extensions/num_ext.dart';
 import '../input/controls.dart';
 import '../lists.dart';
 
-/// Confirmation dialog; resolves to true when confirmed.
+/// Confirmation sheet; resolves to true when confirmed.
 Future<bool> confirm(
   BuildContext context, {
   required String title,
   String? message,
   String confirmLabel = 'OK',
+  String cancelLabel = 'Cancel',
   bool destructive = false,
 }) async {
-  final c = context.c;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title, style: AppText.heading(c)),
-      content: message == null ? null : Text(message, style: AppText.small(c)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text('Cancel', style: TextStyle(color: c.mute)),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(
-            confirmLabel,
-            style: TextStyle(color: destructive ? c.warn : c.accent, fontWeight: FontWeight.w500),
+  final ok = await showCalmSheet<bool>(
+    context,
+    builder: (ctx) {
+      final c = ctx.c;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: AppText.heading(c)),
+          if (message != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(message, style: AppText.small(c)),
+            ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Expanded(child: OutlinePill(cancelLabel, height: 46, onPressed: () => Navigator.pop(ctx, false))),
+              const SizedBox(width: 12),
+              Expanded(
+                child: PillButton(
+                  confirmLabel,
+                  height: 46,
+                  color: destructive ? c.warn : null,
+                  onPressed: () => Navigator.pop(ctx, true),
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
-    ),
+        ],
+      );
+    },
   );
   return ok ?? false;
 }
 
-/// Asks for one number. Returns null when cancelled.
+/// Asks for one number in a sheet. Returns null when cancelled.
 Future<double?> promptNumber(
   BuildContext context, {
   required String title,
@@ -45,67 +58,90 @@ Future<double?> promptNumber(
   String? unit,
   bool decimal = true,
 }) async {
-  final ctrl = TextEditingController(text: initial == null ? '' : initial.trim);
-  final c = context.c;
-  final v = await showDialog<double>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title, style: AppText.heading(c)),
-      content: FieldInput(
-        label: unit ?? '',
-        controller: ctrl,
-        number: true,
-        decimal: decimal,
-        autofocus: true,
-        unit: unit,
-        textInputAction: TextInputAction.done,
-        onSubmitted: (_) => Navigator.pop(ctx, parseNum(ctrl.text)),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text('Cancel', style: TextStyle(color: c.mute)),
-        ),
-        TextButton(onPressed: () => Navigator.pop(ctx, parseNum(ctrl.text)), child: const Text('OK')),
-      ],
+  final v = await showCalmSheet<String>(
+    context,
+    builder: (_) => _PromptSheet(
+      title: title,
+      initial: initial == null ? '' : initial.trim,
+      label: unit ?? '',
+      unit: unit,
+      number: true,
+      decimal: decimal,
     ),
   );
-  ctrl.dispose();
-  return v;
+  return v == null ? null : parseNum(v);
 }
 
-/// Asks for a line of text. Returns null when cancelled.
+/// Asks for a line of text in a sheet. Returns null when cancelled.
 Future<String?> promptText(
   BuildContext context, {
   required String title,
   String initial = '',
   String? hint,
   int maxLines = 1,
-}) async {
-  final ctrl = TextEditingController(text: initial);
-  final c = context.c;
-  final v = await showDialog<String>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title, style: AppText.heading(c)),
-      content: FieldInput(
-        label: hint ?? '',
-        controller: ctrl,
+}) => showCalmSheet<String>(
+  context,
+  builder: (_) => _PromptSheet(title: title, initial: initial, label: hint ?? '', maxLines: maxLines),
+);
+
+/// One input with a Done button; owns its controller so it outlives the closing animation.
+class _PromptSheet extends StatefulWidget {
+  const _PromptSheet({
+    required this.title,
+    required this.initial,
+    required this.label,
+    this.unit,
+    this.number = false,
+    this.decimal = true,
+    this.maxLines = 1,
+  });
+
+  final String title;
+  final String initial;
+  final String label;
+  final String? unit;
+  final bool number;
+  final bool decimal;
+  final int maxLines;
+
+  @override
+  State<_PromptSheet> createState() => _PromptSheetState();
+}
+
+class _PromptSheetState extends State<_PromptSheet> {
+  late final _ctrl = TextEditingController(text: widget.initial)
+    ..selection = TextSelection(baseOffset: 0, extentOffset: widget.initial.length);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _done() => Navigator.pop(context, _ctrl.text);
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(widget.title, style: AppText.heading(context.c)),
+      const SizedBox(height: 8),
+      FieldInput(
+        label: widget.label,
+        controller: _ctrl,
         autofocus: true,
-        maxLines: maxLines,
-        onSubmitted: maxLines == 1 ? (_) => Navigator.pop(ctx, ctrl.text) : null,
+        number: widget.number,
+        decimal: widget.decimal,
+        unit: widget.unit,
+        maxLines: widget.maxLines,
+        textInputAction: widget.maxLines == 1 ? TextInputAction.done : null,
+        onSubmitted: widget.maxLines == 1 ? (_) => _done() : null,
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text('Cancel', style: TextStyle(color: c.mute)),
-        ),
-        TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('OK')),
-      ],
-    ),
+      const SizedBox(height: 24),
+      PillButton('Done', height: 46, onPressed: _done),
+    ],
   );
-  ctrl.dispose();
-  return v;
 }
 
 /// Bottom sheet in the app's style.

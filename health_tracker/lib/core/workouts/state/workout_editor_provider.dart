@@ -13,23 +13,17 @@ final class WorkoutEditorNotifier extends Notifier<Workout> {
   void rename(String name) => state = state.copyWith(name: name);
   void setNotes(String notes) => state = state.copyWith(notes: notes);
 
-  void add(Exercise e) {
-    final reps = switch (e.trackingType) {
-      TrackingType.repsWeight || TrackingType.reps => 10,
-      _ => null,
-    };
-    state = state.copyWith(
-      exercises: [
-        ...state.exercises,
-        WorkoutExercise(
-          exercise: e,
-          targetReps: reps,
-          targetDurationSec: e.trackingType == TrackingType.time ? 60 : null,
-          targetDistance: e.trackingType == TrackingType.distance ? 1 : null,
-        ),
-      ],
-    );
-  }
+  void add(Exercise e) => state = state.copyWith(
+    exercises: [
+      ...state.exercises,
+      WorkoutExercise(exercise: e).withExercise(e),
+    ],
+  );
+
+  /// An exercise was edited in the library: refresh every slot that uses it.
+  void updateExercise(Exercise e) => state = state.copyWith(
+    exercises: [for (final x in state.exercises) x.exercise.id == e.id ? x.withExercise(e) : x],
+  );
 
   void replaceAt(int i, WorkoutExercise e) => state = state.copyWith(exercises: [...state.exercises]..[i] = e);
   void removeAt(int i) => state = state.copyWith(exercises: [...state.exercises]..removeAt(i));
