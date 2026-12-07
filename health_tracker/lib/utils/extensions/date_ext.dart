@@ -40,7 +40,9 @@ abstract final class DateFmt {
   static String dayLong(DateTime d) => DateFormat('EEE, d MMM').format(d);
   static String dayShort(DateTime d) => DateFormat('EEE d').format(d);
   static String dayMonth(DateTime d) => DateFormat('d MMM').format(d);
-  static String full(DateTime d) => DateFormat('d MMM y').format(d);
+
+  /// "07/12/2026"
+  static String full(DateTime d) => DateFormat('dd/MM/yyyy').format(d);
   static String month(DateTime d) => DateFormat('MMMM').format(d);
   static String monthShort(DateTime d) => DateFormat('MMM').format(d);
   static String time(DateTime d) => DateFormat('HH:mm').format(d);

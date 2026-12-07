@@ -29,6 +29,8 @@ class AboutYouFields extends ConsumerWidget {
             final d = await showDatePicker(
               context: context,
               initialDate: profile.birthDate,
+              initialEntryMode: DatePickerEntryMode.input,
+              fieldHintText: 'dd/mm/yyyy',
               firstDate: DateTime(1920),
               lastDate: DateTime.now().subtract(const Duration(days: 365 * 12)),
             );
