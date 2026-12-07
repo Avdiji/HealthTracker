@@ -13,6 +13,8 @@ import '../../core/sessions/state/session_history_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
 import '../../core/workouts/domain/workout_entity.dart';
 import '../../core/workouts/state/workout_provider.dart';
+import '../../services/files/file_service.dart';
+import '../../utils/exceptions/exception_mapper.dart';
 import '../../utils/extensions/date_ext.dart';
 import '../common/widgets/assistant_widgets.dart';
 import '../common/widgets/widgets.dart';
@@ -82,10 +84,12 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
         const SubText('A plan puts workouts on weekdays. You can also just start a template below.'),
         Padding(
           padding: const EdgeInsets.only(top: 16),
-          child: Row(
+          child: Wrap(
+            spacing: 18,
+            runSpacing: 10,
             children: [
               TextLink('Create plan', onTap: () => Routes.push(context, const PlanEditorScreen())),
-              const SizedBox(width: 18),
+              TextLink('Import a routine →', size: 13, onTap: () => _importRoutine(context)),
               AskClaudeLink(label: 'Ask Claude for a plan →', onTap: () => _askPlan(context)),
             ],
           ),
@@ -196,6 +200,17 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
     await askClaude(context, ref, HandoffKind.plan, params: {'request': req.trim()});
   }
 
+  /// A routine file (HTML, PDF, photo, …) goes to Claude; it comes back as a plan proposal (F-IM-02).
+  Future<void> _importRoutine(BuildContext context) async {
+    try {
+      final src = await ref.read(fileServiceProvider).pickOne();
+      if (src == null || !context.mounted) return;
+      await askClaude(context, ref, HandoffKind.routine, filePath: src.path, mimeType: src.mimeType);
+    } catch (e) {
+      if (context.mounted) context.toast(ExceptionMapper.message(e));
+    }
+  }
+
   List<Widget> _library(BuildContext context) {
     final u = ref.watch(unitsProvider);
     final best = ref.watch(bestSetsProvider).value ?? const {};
@@ -207,18 +222,20 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
       ),
       AsyncView(
         ref.watch(exercisesProvider),
-        builder: (list) => Hairlines(
-          top: 8,
-          children: [
-            for (final e in list)
-              ListRow(
-                title: e.name,
-                subtitle: e.subtitle,
-                trailingText: best[e.id]?.label(w: u.fmtWeight, unit: u.w),
-                onTap: () => Routes.push(context, ExerciseDetailScreen(exercise: e)),
+        builder: (list) => list.isEmpty
+            ? const EmptyState('No exercises yet. Add one, or import a routine on the Plan tab.', top: 12)
+            : Hairlines(
+                top: 8,
+                children: [
+                  for (final e in list)
+                    ListRow(
+                      title: e.name,
+                      subtitle: e.subtitle,
+                      trailingText: best[e.id]?.label(w: u.fmtWeight, unit: u.w),
+                      onTap: () => Routes.push(context, ExerciseDetailScreen(exercise: e)),
+                    ),
+                ],
               ),
-          ],
-        ),
       ),
     ];
   }

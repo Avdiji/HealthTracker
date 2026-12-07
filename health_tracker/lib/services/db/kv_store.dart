@@ -31,7 +31,6 @@ abstract final class KvKeys {
   static const assistantConfig = 'assistant_config';
   static const assistantPolicy = 'assistant_policy';
   static const backupInfo = 'backup_info';
-  static const seeded = 'seeded';
 }
 
 final kvStoreProvider = Provider<KvStore>((ref) => KvStore(ref.watch(appDatabaseProvider)));

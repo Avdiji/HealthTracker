@@ -36,6 +36,7 @@ final class Macros {
   static Macros sumOf(Iterable<Macros> all) => all.fold(zero, (a, b) => a + b);
 }
 
+/// `seed` is no longer created (the app starts empty) but stays readable for older backups.
 enum FoodSource { manual, off, claude, import, seed }
 
 /// Food item with macros per 100 g (F-NU-08).

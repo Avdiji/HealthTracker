@@ -46,6 +46,9 @@ These two docs are the source of truth. Keep them in sync when decisions change.
   the project (E:) are on different drives.
 - Checks: `fvm dart format lib test`, `fvm flutter analyze`, `fvm flutter test`; relay: `npm test`, `npx tsc --noEmit`
   in `tools/mcp_relay`. CI enforces all of them (format, analyze infos included).
+- App icon/splash: `python tools/branding/make_icon.py`, then `fvm dart run flutter_launcher_icons` and
+  `fvm dart run flutter_native_splash:create` in `health_tracker/` (configs: `flutter_launcher_icons.yaml`,
+  `flutter_native_splash.yaml`).
 - Releases: pushing tag `vX.Y.Z` runs `.github/workflows/release.yml` (checks → APK → GitHub release). Version comes
   from the tag. Release signing via `android/key.properties` / repo secrets, see `docs/Filestructure.md` §6b.
 

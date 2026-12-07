@@ -1,0 +1,13 @@
+# Splash screen (light + dark, Android 12+ splash API included).
+# Regenerate: fvm dart run flutter_native_splash:create
+flutter_native_splash:
+  android: true
+  ios: false
+  web: false
+  color: "#FBFCFC"
+  color_dark: "#121817"
+  image: assets/branding/splash.png
+  android_12:
+    color: "#FBFCFC"
+    color_dark: "#121817"
+    image: assets/branding/splash.png

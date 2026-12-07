@@ -3,7 +3,8 @@ enum HandoffKind {
   nutritionLabel('nutrition label'),
   import('file import'),
   plan('plan request'),
-  targets('intake targets');
+  targets('intake targets'),
+  routine('workout routine');
 
   const HandoffKind(this.label);
   final String label;

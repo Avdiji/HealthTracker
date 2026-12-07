@@ -24,7 +24,7 @@ assistant app.
 
 | ID       | Feature | Prio | Notes / Acceptance |
 |----------|---------|------|--------------------|
-| F-WO-01  | Custom exercise library | MVP | Create/edit/delete exercises. Fields: name, muscle groups, equipment, tracking type (reps × weight, time, distance, reps only), unit, notes. Ships with an editable seed library |
+| F-WO-01  | Custom exercise library | MVP | Create/edit/delete exercises. Fields: name, muscle groups, equipment, tracking type (reps × weight, time, distance, reps only), unit, notes. The app starts empty: no exercises, workouts or foods are pre-installed |
 | F-WO-02  | Workout templates | MVP | Ordered list of exercises with target sets / reps / weight / duration and rest time. Can be duplicated and reordered |
 | F-WO-03  | Fitness plans | MVP | Weekly schedule that assigns workouts to days. Has a start date, duration in weeks, a goal and one active plan. Today's planned workout appears on the dashboard |
 | F-WO-04  | Active session logger | MVP | Start from a plan, a template or empty. Log each set (prefilled from the last session), rest timer, add/skip exercises, notes, finish → save |
@@ -91,7 +91,7 @@ Bring external files into the app: fitness plans, health/nutrition plans, tracke
 | F-IM-03  | Non-AI import | MVP | App JSON export format and CSV (workout logs, foods, body entries) with a column-mapping step. The result is shown as a preview before saving |
 | F-IM-04  | Kind selection | MVP | Fitness plan · workout template · tracked workout log · health/nutrition plan · meal log · dish/recipe · body measurements · own backup. Detected for JSON/CSV and chosen by the user for hand-offs (it becomes part of the instruction) |
 | F-IM-05  | Import via the assistant | MVP | Share a PDF/HTML/image straight to Claude ("import this into HealthTracker"). The assistant reads it and calls the matching `propose_*` tools. Unknown exercises/foods are matched through read tools or proposed as new |
-| F-IM-06  | 🤖 ✅ In-app hand-off | MVP (when connected) | From the import screen, "Send to Claude" shares the file with the assistant plus an instruction that includes the kind and a hand-off ID. The resulting proposal is linked back to the original file |
+| F-IM-06  | 🤖 ✅ In-app hand-off | MVP (when connected) | From the import screen, "Send to Claude" shares the file with the assistant plus an instruction that includes the kind and a hand-off ID. The resulting proposal is linked back to the original file. Train → "Import a routine →" does the same for a workout routine (HTML, PDF, photo): Claude reuses matching exercises, creates the rest and proposes a plan |
 | F-IM-07  | Keep original | v1.x | The original file is stored locally and linked from the created records ("imported from …") |
 | F-IM-08  | Duplicate detection | v1.x | Warns if a session or plan with the same date and content already exists |
 

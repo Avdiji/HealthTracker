@@ -22,6 +22,11 @@ final class HandoffInstructionBuilderImpl implements HandoffInstructionBuilder {
       HandoffKind.plan =>
         'Create a fitness plan for me in HealthTracker: ${p['request'] ?? ''}. Read my profile and exercise library first, '
             'then call propose_plan. $tail',
+      HandoffKind.routine =>
+        'Import the workout routine in this file into HealthTracker. Read list_exercises first and reuse matching '
+            'exercises; every other exercise in the file becomes a new one. Keep the days in their order and keep '
+            'the sets, reps, weights and rest times as written. Call propose_plan with one workout per training day '
+            '(or propose_workout if the file has a single workout). $tail',
       HandoffKind.targets =>
         'Suggest daily calorie and protein targets for me. Read get_profile and get_intake_targets in HealthTracker, '
             'explain briefly, then call propose_intake_targets. $tail',
