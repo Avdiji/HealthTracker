@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'config/constants.dart';
@@ -38,6 +39,10 @@ class _HealthTrackerAppState extends ConsumerState<HealthTrackerApp> {
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       navigatorKey: Routes.navigatorKey,
+      // en_GB: date pickers use dd/mm/yyyy and weeks start on Monday.
+      locale: const Locale('en', 'GB'),
+      supportedLocales: const [Locale('en', 'GB')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: switch (theme) {

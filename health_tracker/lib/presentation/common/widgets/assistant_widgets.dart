@@ -37,15 +37,15 @@ Future<void> askClaude(
   }
   try {
     final h = await ref.read(createHandoffProvider)(kind, filePath: filePath, params: params);
-    final ok = await ref
+    final delivery = await ref
         .read(handoffIntentServiceProvider)
         .share(instruction: h.instruction, filePath: filePath, mimeType: mimeType);
     if (context.mounted) {
-      context.toast(
-        ok
-            ? 'Instruction copied. Pick Claude, paste if needed – the result shows up here for review.'
-            : 'Sharing was cancelled.',
-      );
+      context.toast(switch (delivery) {
+        HandoffDelivery.direct => 'Sent to Claude (instruction also copied). The result shows up here for review.',
+        HandoffDelivery.chooser => 'Instruction copied. Pick Claude, paste if needed – the result shows up here.',
+        HandoffDelivery.cancelled => 'Sharing was cancelled.',
+      });
     }
   } catch (e) {
     if (context.mounted) context.toast(ExceptionMapper.message(e));
