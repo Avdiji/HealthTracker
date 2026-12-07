@@ -70,7 +70,8 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
                 HeroLabel(
                   ['${(weighted ? _metric : ProgressMetric.max).label} · last session'],
                   right: [
-                    if (d.change != 0) '${d.change > 0 ? '+' : '−'}${_fmt(u, d.change.abs())} ${_unit(u)} in ${_range.label}',
+                    if (d.change != 0)
+                      '${d.change > 0 ? '+' : '−'}${_fmt(u, d.change.abs())} ${_unit(u)} in ${_range.label}',
                   ],
                 ),
                 ThinLineChart(
@@ -91,7 +92,10 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
                     top: 6,
                     children: [
                       for (final r in d.records.take(8))
-                        ListRow(title: r.set.label(w: u.fmtWeight, unit: u.w), subtitle: '${DateFmt.full(r.at)} · ${r.sessionName}'),
+                        ListRow(
+                          title: r.set.label(w: u.fmtWeight, unit: u.w),
+                          subtitle: '${DateFmt.full(r.at)} · ${r.sessionName}',
+                        ),
                     ],
                   ),
                 ],

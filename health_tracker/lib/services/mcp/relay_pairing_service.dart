@@ -7,7 +7,9 @@ import '../../utils/exceptions/app_exception.dart';
 /// HTTP side of the relay: `/health` and `/pair` (F-AI-06).
 final class RelayPairingService implements RelayClient {
   RelayPairingService([Dio? dio])
-    : _dio = dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 8), receiveTimeout: const Duration(seconds: 8)));
+    : _dio =
+          dio ??
+          Dio(BaseOptions(connectTimeout: const Duration(seconds: 8), receiveTimeout: const Duration(seconds: 8)));
   final Dio _dio;
 
   @override

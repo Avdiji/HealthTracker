@@ -138,7 +138,10 @@ class _SetupWizardScreenState extends ConsumerState<SetupWizardScreen> {
       const Hairlines(
         top: 22,
         children: [
-          ListRow(title: 'A Claude account', subtitle: 'Free works with one custom connector; Pro or Max have more room.'),
+          ListRow(
+            title: 'A Claude account',
+            subtitle: 'Free works with one custom connector; Pro or Max have more room.',
+          ),
           ListRow(title: 'A free Cloudflare account', subtitle: 'Hosts your own small relay. It stores nothing.'),
           ListRow(title: 'About 10 minutes', subtitle: 'Once. Afterwards it just works.'),
         ],
@@ -155,14 +158,20 @@ class _SetupWizardScreenState extends ConsumerState<SetupWizardScreen> {
         title: 'I understand',
         onTap: () => setState(() => _privacy = !_privacy),
       ),
-      Padding(padding: const EdgeInsets.only(top: 6), child: Text('You can switch it off any time.', style: AppText.tiny(c))),
+      Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text('You can switch it off any time.', style: AppText.tiny(c)),
+      ),
     ];
   }
 
   List<Widget> _deploy(WizardState w) {
     final n = ref.read(setupWizardProvider.notifier);
     return [
-      const SubText('The relay gives Claude an HTTPS address that reaches this phone. It runs in your own Cloudflare account.', top: 8),
+      const SubText(
+        'The relay gives Claude an HTTPS address that reaches this phone. It runs in your own Cloudflare account.',
+        top: 8,
+      ),
       Hairlines(
         top: 22,
         children: [
@@ -173,8 +182,14 @@ class _SetupWizardScreenState extends ConsumerState<SetupWizardScreen> {
             trailingAccent: true,
             onTap: () => _open('${AppConstants.relayRepoUrl}/tree/main/tools/mcp_relay'),
           ),
-          const ListRow(title: '2 · Deploy to Cloudflare', subtitle: 'Sign in, keep the defaults, press Deploy. Set RELAY_SECRET to any long random text.'),
-          const ListRow(title: '3 · Copy the worker URL', subtitle: 'Looks like https://health-relay.<you>.workers.dev'),
+          const ListRow(
+            title: '2 · Deploy to Cloudflare',
+            subtitle: 'Sign in, keep the defaults, press Deploy. Set RELAY_SECRET to any long random text.',
+          ),
+          const ListRow(
+            title: '3 · Copy the worker URL',
+            subtitle: 'Looks like https://health-relay.<you>.workers.dev',
+          ),
         ],
       ),
       FieldInput(
@@ -198,7 +213,10 @@ class _SetupWizardScreenState extends ConsumerState<SetupWizardScreen> {
 
   List<Widget> _connector(WizardState w) {
     return [
-      const SubText('Add your private connector URL in Claude. Treat it like a password: anyone with it can ask this phone.', top: 8),
+      const SubText(
+        'Add your private connector URL in Claude. Treat it like a password: anyone with it can ask this phone.',
+        top: 8,
+      ),
       if (w.connectorUrl != null) CodeBlock(w.connectorUrl!, wrap: true, copyHint: 'Copy URL'),
       Hairlines(
         top: 18,
@@ -219,13 +237,20 @@ class _SetupWizardScreenState extends ConsumerState<SetupWizardScreen> {
             trailingAccent: true,
             onTap: () => _open(AppConstants.claudeConnectorSettingsUrl),
           ),
-          const ListRow(title: '3 · Name it “HealthTracker”, paste the URL, add', subtitle: 'No OAuth settings needed.'),
+          const ListRow(
+            title: '3 · Name it “HealthTracker”, paste the URL, add',
+            subtitle: 'No OAuth settings needed.',
+          ),
           const ListRow(title: '4 · In a chat, turn the connector on', subtitle: 'Tools menu → HealthTracker'),
         ],
       ),
       Padding(
         padding: const EdgeInsets.only(top: 10),
-        child: TextLink('Help: custom connectors ↗', size: 13, onTap: () => _open(AppConstants.claudeHelpCustomConnectorsUrl)),
+        child: TextLink(
+          'Help: custom connectors ↗',
+          size: 13,
+          onTap: () => _open(AppConstants.claudeHelpCustomConnectorsUrl),
+        ),
       ),
     ];
   }
@@ -268,6 +293,10 @@ class _SetupWizardScreenState extends ConsumerState<SetupWizardScreen> {
   Widget _dot(AppColors c, bool on) => Container(
     width: 8,
     height: 8,
-    decoration: BoxDecoration(shape: BoxShape.circle, color: on ? c.accent : Colors.transparent, border: Border.all(color: on ? c.accent : c.mute)),
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: on ? c.accent : Colors.transparent,
+      border: Border.all(color: on ? c.accent : c.mute),
+    ),
   );
 }

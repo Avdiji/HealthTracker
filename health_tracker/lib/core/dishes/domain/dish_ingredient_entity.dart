@@ -7,5 +7,6 @@ final class DishIngredient {
 
   Macros get macros => food.forGrams(grams);
 
-  DishIngredient copyWith({Food? food, double? grams}) => DishIngredient(food: food ?? this.food, grams: grams ?? this.grams);
+  DishIngredient copyWith({Food? food, double? grams}) =>
+      DishIngredient(food: food ?? this.food, grams: grams ?? this.grams);
 }

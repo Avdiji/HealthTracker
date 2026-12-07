@@ -43,17 +43,24 @@ final class Plan {
     return wds.map(DateFmt.weekdayShort).join(' · ');
   }
 
-  Plan copyWith({int? id, String? name, String? goal, DateTime? startDate, int? weeks, bool? isActive, List<PlanDay>? days}) =>
-      Plan(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        goal: goal ?? this.goal,
-        startDate: startDate ?? this.startDate,
-        weeks: weeks ?? this.weeks,
-        isActive: isActive ?? this.isActive,
-        days: days ?? this.days,
-        source: source,
-      );
+  Plan copyWith({
+    int? id,
+    String? name,
+    String? goal,
+    DateTime? startDate,
+    int? weeks,
+    bool? isActive,
+    List<PlanDay>? days,
+  }) => Plan(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    goal: goal ?? this.goal,
+    startDate: startDate ?? this.startDate,
+    weeks: weeks ?? this.weeks,
+    isActive: isActive ?? this.isActive,
+    days: days ?? this.days,
+    source: source,
+  );
 
   Map<String, dynamic> toJson() => {
     'id': id,

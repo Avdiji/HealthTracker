@@ -60,7 +60,8 @@ class _FoodEditorScreenState extends ConsumerState<FoodEditorScreen> {
         carbs100: parseNum(_c.text) ?? 0,
         fat100: parseNum(_f.text) ?? 0,
         servings: [
-          if (sg != null && sg > 0) Serving(_servingLabel.text.trim().isEmpty ? '1 serving · ${sg.trim} g' : _servingLabel.text.trim(), sg),
+          if (sg != null && sg > 0)
+            Serving(_servingLabel.text.trim().isEmpty ? '1 serving · ${sg.trim} g' : _servingLabel.text.trim(), sg),
           ...?widget.food?.servings.skip(1),
         ],
         barcode: widget.food?.barcode ?? widget.initialBarcode,
@@ -70,7 +71,12 @@ class _FoodEditorScreenState extends ConsumerState<FoodEditorScreen> {
       final id = await ref.read(saveFoodProvider)(food);
       if (widget.logTo != null) {
         final (meal, day) = widget.logTo!;
-        await ref.read(logFoodProvider)(food: food.copyWith(id: id), grams: parseNum(_grams.text) ?? 100, meal: meal, day: day);
+        await ref.read(logFoodProvider)(
+          food: food.copyWith(id: id),
+          grams: parseNum(_grams.text) ?? 100,
+          meal: meal,
+          day: day,
+        );
       }
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
@@ -93,7 +99,13 @@ class _FoodEditorScreenState extends ConsumerState<FoodEditorScreen> {
                 'Delete',
                 size: 13,
                 onTap: () async {
-                  if (await confirm(context, title: 'Delete ${widget.food!.name}?', message: 'Logged entries keep their values.', confirmLabel: 'Delete', destructive: true)) {
+                  if (await confirm(
+                    context,
+                    title: 'Delete ${widget.food!.name}?',
+                    message: 'Logged entries keep their values.',
+                    confirmLabel: 'Delete',
+                    destructive: true,
+                  )) {
                     await ref.read(deleteFoodProvider)(widget.food!.id!);
                     if (context.mounted) Navigator.pop(context);
                   }

@@ -128,7 +128,11 @@ final class RelayConnectionService {
       _send({
         'type': 'mcp_result',
         'rid': rid,
-        'message': JsonRpc.error(id, JsonRpc.unauthorized, 'This connector URL was revoked. Copy the new one from HealthTracker.'),
+        'message': JsonRpc.error(
+          id,
+          JsonRpc.unauthorized,
+          'This connector URL was revoked. Copy the new one from HealthTracker.',
+        ),
       });
       return;
     }

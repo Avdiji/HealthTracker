@@ -53,6 +53,7 @@ MCP tool calls enter from the side:
 ```
 HealthTracker/
 ├── README.md                       # overview + "Deploy to Cloudflare" button for the relay (F-AI-12)
+├── .github/workflows/release.yml   # tag v*.*.* → lint, test, build APK, GitHub release (§6b)
 ├── mockups/                        # HTML UI mockups; 07-calm-timeline.html is the locked design (§7)
 ├── docs/
 │   ├── Featurelist.md              # feature catalogue & priorities
@@ -399,6 +400,37 @@ Relay tests live in `tools/mcp_relay/test/`.
   hand-offs to the Claude app work; *always* keeps the foreground service running. The socket itself runs in the
   main isolate; the foreground service keeps the process alive.
 - File import (JSON/CSV) reuses the approvals committer with `source: "import"` after a preview. It is not a proposal.
+
+---
+
+## 6b. CI / Releases (`.github/workflows/release.yml`)
+
+Pushing a tag `vX.Y.Z` runs:
+
+1. **App checks** and **relay checks** in parallel: `dart format --set-exit-if-changed` (all tracked `*.dart` except
+   `*.g.dart`), `flutter analyze` (infos fail too), `flutter test`; `tsc --noEmit` + `npm test` in `tools/mcp_relay`.
+   Flutter version is read from `health_tracker/.fvmrc`.
+2. **Build:** `flutter build apk --release --build-name=X.Y.Z --build-number=<workflow run number>`. The pubspec
+   `version` is not used for releases.
+3. **Release:** GitHub release for the tag with generated notes, `health-tracker-vX.Y.Z.apk` and its `.sha256`.
+   The relay is checked but not deployed.
+
+Cutting a release: `fvm dart format lib test` + `fvm flutter analyze` locally, then `git tag v0.2.0 && git push origin v0.2.0`.
+
+**Signing:** `android/app/build.gradle.kts` signs release builds with `android/key.properties` (git-ignored) when it
+exists, else with the debug key. CI writes that file from four repository secrets. Without them the APK is debug-signed
+with a throwaway key and **cannot be installed as an update** over a previous release (uninstall wipes local data).
+One-time setup:
+
+```
+keytool -genkeypair -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias healthtracker
+base64 -w0 release.jks      # → secret ANDROID_KEYSTORE_BASE64
+```
+
+Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`healthtracker`),
+`ANDROID_KEY_PASSWORD`. Keep `release.jks` and its passwords backed up outside the repo: losing them means users
+can't update without reinstalling. For local release builds, put the keystore in `android/app/` and create
+`android/key.properties` with `storeFile=release.jks`, `storePassword=…`, `keyAlias=…`, `keyPassword=…`.
 
 ---
 

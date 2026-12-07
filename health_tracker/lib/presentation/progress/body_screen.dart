@@ -37,18 +37,31 @@ class _BodyScreenState extends ConsumerState<BodyScreen> {
     final change = inRange.length < 2 ? null : inRange.last.value(_m)! - inRange.first.value(_m)!;
     return CalmScaffold(
       scroll: true,
-      top: TopRow(left: const BackLink('Me'), right: TextLink('＋ Log', size: 13, onTap: () => _log(context))),
-      bottom: PillButton(isWeight ? 'Log weight' : 'Log ${_m.label.toLowerCase()}', onPressed: () => _log(context, only: _m)),
+      top: TopRow(
+        left: const BackLink('Me'),
+        right: TextLink('＋ Log', size: 13, onTap: () => _log(context)),
+      ),
+      bottom: PillButton(
+        isWeight ? 'Log weight' : 'Log ${_m.label.toLowerCase()}',
+        onPressed: () => _log(context, only: _m),
+      ),
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 26),
-          child: Seg<Measure>(values: Measure.values, selected: _m, label: (m) => m.label, onChanged: (m) => setState(() => _m = m)),
+          child: Seg<Measure>(
+            values: Measure.values,
+            selected: _m,
+            label: (m) => m.label,
+            onChanged: (m) => setState(() => _m = m),
+          ),
         ),
         HeroNumber(last == null ? '–' : out(last).roundTo(0.1).trim, unit: unit, top: 26),
         HeroLabel(['latest'], right: [if (change != null) '${out(change).signed(1)} $unit in ${_days}d']),
         if (inRange.length >= 2)
           ThinLineChart(
-            line: isWeight ? [for (final a in avg!) a == null ? null : out(a)] : [for (final e in inRange) out(e.value(_m)!)],
+            line: isWeight
+                ? [for (final a in avg!) a == null ? null : out(a)]
+                : [for (final e in inRange) out(e.value(_m)!)],
             dots: isWeight ? [for (final e in inRange) out(e.weight!)] : null,
             xLabels: [DateFmt.dayMonth(inRange.first.day), DateFmt.dayMonth(inRange.last.day)],
           )
@@ -61,7 +74,12 @@ class _BodyScreenState extends ConsumerState<BodyScreen> {
           ]),
         Padding(
           padding: const EdgeInsets.only(top: 14),
-          child: Seg<int>(values: const [30, 90, 365], selected: _days, label: (d) => d == 365 ? '1Y' : '${d ~/ 30}M', onChanged: (d) => setState(() => _days = d)),
+          child: Seg<int>(
+            values: const [30, 90, 365],
+            selected: _days,
+            label: (d) => d == 365 ? '1Y' : '${d ~/ 30}M',
+            onChanged: (d) => setState(() => _days = d),
+          ),
         ),
         const SectionLabel('Entries'),
         Hairlines(
@@ -72,11 +90,17 @@ class _BodyScreenState extends ConsumerState<BodyScreen> {
                 title: DateFmt.dayLong(e.day),
                 subtitle: [
                   for (final m in Measure.values)
-                    if (e.value(m) != null) '${m.label.toLowerCase()} ${(m == Measure.weight ? u.weightOut(e.value(m)!) : u.lengthOut(e.value(m)!)).roundTo(0.1).trim}',
+                    if (e.value(m) != null)
+                      '${m.label.toLowerCase()} ${(m == Measure.weight ? u.weightOut(e.value(m)!) : u.lengthOut(e.value(m)!)).roundTo(0.1).trim}',
                   if (e.source != 'manual') 'from ${e.source}',
                 ].join(' · '),
                 onLongPress: () async {
-                  if (await confirm(context, title: 'Delete entry of ${DateFmt.dayLong(e.day)}?', confirmLabel: 'Delete', destructive: true)) {
+                  if (await confirm(
+                    context,
+                    title: 'Delete entry of ${DateFmt.dayLong(e.day)}?',
+                    confirmLabel: 'Delete',
+                    destructive: true,
+                  )) {
                     await ref.read(deleteBodyEntryProvider)(e.id!);
                   }
                 },
@@ -89,8 +113,7 @@ class _BodyScreenState extends ConsumerState<BodyScreen> {
 
   Future<void> _log(BuildContext context, {Measure? only}) async {
     final u = ref.read(unitsProvider);
-    final m = only ??
-        await pickOne<Measure>(context, title: 'Log', values: Measure.values, label: (m) => m.label);
+    final m = only ?? await pickOne<Measure>(context, title: 'Log', values: Measure.values, label: (m) => m.label);
     if (m == null || !context.mounted) return;
     final isW = m == Measure.weight;
     final v = await promptNumber(context, title: '${m.label} today', unit: isW ? u.w : u.l);

@@ -98,9 +98,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
         SubText(_planLine(plan, today)),
         CalmTimeline(
           top: 22,
-          children: [
-            for (var i = 0; i < 7; i++) ..._dayEvents(plan, weekStart.addDays(i), sessions, c),
-          ],
+          children: [for (var i = 0; i < 7; i++) ..._dayEvents(plan, weekStart.addDays(i), sessions, c)],
         ),
       ],
       SectionLabel(
@@ -133,7 +131,12 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
   String _planLine(Plan plan, DateTime today) {
     final w = plan.weekOf(today);
     final parts = [
-      if (w != null) 'Week $w of ${plan.weeks}' else if (today.isBefore(plan.startDate)) 'Starts ${DateFmt.dayMonth(plan.startDate)}' else 'Finished',
+      if (w != null)
+        'Week $w of ${plan.weeks}'
+      else if (today.isBefore(plan.startDate))
+        'Starts ${DateFmt.dayMonth(plan.startDate)}'
+      else
+        'Finished',
       plan.weekdaysLabel,
       if (plan.goal.isNotEmpty) plan.goal,
     ];
@@ -163,12 +166,19 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
       out.add(
         TimelineEvent(
           kind: isToday ? EventKind.now : EventKind.future,
-          time: '${DateFmt.dayShort(d)}${p.timeOfDay == null ? '' : ' · ${DateFmt.minutesOfDay(p.timeOfDay!)}'}${past ? ' · missed' : isToday ? ' · today' : ''}',
+          time:
+              '${DateFmt.dayShort(d)}${p.timeOfDay == null ? '' : ' · ${DateFmt.minutesOfDay(p.timeOfDay!)}'}${past
+                  ? ' · missed'
+                  : isToday
+                  ? ' · today'
+                  : ''}',
           timeColor: past ? c.warn : null,
           title: '${p.workout.name} · ~${p.workout.estimatedMinutes} min',
           trailing: isToday || past ? 'Start →' : null,
           trailingLink: true,
-          onTap: () => isToday || past ? _start(p.workout, plan.id) : Routes.push(context, WorkoutEditorScreen(workout: p.workout)),
+          onTap: () => isToday || past
+              ? _start(p.workout, plan.id)
+              : Routes.push(context, WorkoutEditorScreen(workout: p.workout)),
         ),
       );
     }
@@ -176,7 +186,12 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
   }
 
   Future<void> _askPlan(BuildContext context) async {
-    final req = await promptText(context, title: 'What should the plan do?', hint: '4 days, strength + some cardio, 60 min', maxLines: 3);
+    final req = await promptText(
+      context,
+      title: 'What should the plan do?',
+      hint: '4 days, strength + some cardio, 60 min',
+      maxLines: 3,
+    );
     if (req == null || req.trim().isEmpty || !context.mounted) return;
     await askClaude(context, ref, HandoffKind.plan, params: {'request': req.trim()});
   }

@@ -26,7 +26,12 @@ final class ParseImportUseCase {
     if (p == null) throw const ImportException('This file format is not supported for direct import.');
     final r = p.parse(s);
     // Same validation as Claude's proposals.
-    return ParsedImport(kind: r.kind, payload: ProposalPayloads.normalize(r.kind, r.payload), label: r.label, warnings: r.warnings);
+    return ParsedImport(
+      kind: r.kind,
+      payload: ProposalPayloads.normalize(r.kind, r.payload),
+      label: r.label,
+      warnings: r.warnings,
+    );
   }
 }
 

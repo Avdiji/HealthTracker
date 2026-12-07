@@ -34,7 +34,12 @@ final class WorkoutLogCsvParser implements ImportParser {
   ParsedImport parse(ImportSource s) {
     final t = CsvTable.parse(s.text!);
     final cDate = t.col(_date), cEnd = t.col(_end), cWorkout = t.col(_workout), cEx = t.col(_exercise);
-    final cW = t.col(_weight), cR = t.col(_reps), cD = t.col(_dist), cS = t.col(_secs), cDur = t.col(_durMin), cType = t.col(_setType);
+    final cW = t.col(_weight),
+        cR = t.col(_reps),
+        cD = t.col(_dist),
+        cS = t.col(_secs),
+        cDur = t.col(_durMin),
+        cType = t.col(_setType);
     final warnings = <String>[];
     var skipped = 0;
 
@@ -53,7 +58,12 @@ final class WorkoutLogCsvParser implements ImportParser {
       final session = sessions.putIfAbsent(key, () {
         final end = CsvTable.date(row, cEnd);
         final dur = end != null ? end.difference(at).inMinutes : _parseDuration(CsvTable.str(row, cDur));
-        return {'name': name, 'started_at': at.toIso8601String(), 'duration_min': dur ?? 60, 'exercises': <Map<String, dynamic>>[]};
+        return {
+          'name': name,
+          'started_at': at.toIso8601String(),
+          'duration_min': dur ?? 60,
+          'exercises': <Map<String, dynamic>>[],
+        };
       });
       final exercises = session['exercises'] as List<Map<String, dynamic>>;
       var e = exercises.where((x) => x['name'] == ex).firstOrNull;
@@ -83,7 +93,9 @@ final class WorkoutLogCsvParser implements ImportParser {
         if ((secs ?? 0) > 0) 'duration_sec': secs,
       });
     }
-    if (sessions.isEmpty) throw const ImportException('No workouts found. The file needs a date and an exercise column.');
+    if (sessions.isEmpty) {
+      throw const ImportException('No workouts found. The file needs a date and an exercise column.');
+    }
     if (skipped > 0) warnings.add('$skipped rows without date or exercise were skipped.');
     if (t.has(['weight_lbs', 'lbs'])) warnings.add('Weights in lb were not converted; check the preview.');
     for (final s in sessions.values) {

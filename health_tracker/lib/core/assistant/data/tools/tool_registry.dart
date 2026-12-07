@@ -64,7 +64,11 @@ final class ToolRegistry implements McpToolProvider {
     if (tool == null) return _log(name, ToolKind.read, McpToolResult('Unknown tool "$name".', isError: true));
     final policy = await _repo.getPolicy();
     if (tool.kind == ToolKind.proposal && !policy.proposalsEnabled) {
-      return _log(name, tool.kind, const McpToolResult('The user turned off proposals in HealthTracker.', isError: true));
+      return _log(
+        name,
+        tool.kind,
+        const McpToolResult('The user turned off proposals in HealthTracker.', isError: true),
+      );
     }
     if (tool.category != null && !policy.allows(tool.category!)) {
       return _log(
@@ -109,6 +113,7 @@ final toolRegistryProvider = Provider<ToolRegistry>(
   (ref) => ToolRegistry(
     ref,
     ref.watch(assistantRepoProvider),
-    onProposal: (p) => ref.read(notificationServiceProvider).showProposal(id: p.id!, title: p.title, summary: p.summary),
+    onProposal: (p) =>
+        ref.read(notificationServiceProvider).showProposal(id: p.id!, title: p.title, summary: p.summary),
   ),
 );

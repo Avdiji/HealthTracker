@@ -24,8 +24,9 @@ final class BodyRepoImpl implements BodyRepo {
   );
 
   @override
-  Stream<List<BodyEntry>> watchAll() =>
-      (_db.select(_db.bodyEntries)..orderBy([(t) => OrderingTerm.asc(t.day)])).watch().map((r) => r.map(toEntity).toList());
+  Stream<List<BodyEntry>> watchAll() => (_db.select(
+    _db.bodyEntries,
+  )..orderBy([(t) => OrderingTerm.asc(t.day)])).watch().map((r) => r.map(toEntity).toList());
 
   @override
   Future<List<BodyEntry>> getRange(DateTime from, DateTime to) async =>

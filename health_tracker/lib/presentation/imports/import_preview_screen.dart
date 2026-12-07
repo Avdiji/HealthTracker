@@ -51,19 +51,31 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
         ScreenTitle(title, size: 24),
         SubText('${p.label} · ${widget.source.name}'),
         SubText(summary, top: 6),
-        for (final w in p.warnings) Padding(padding: const EdgeInsets.only(top: 10), child: Text(w, style: AppText.small(c).copyWith(color: c.warn))),
-        Hairlines(top: 20, children: [for (final (t, s) in lines.take(200)) ListRow(title: t, subtitle: s)]),
+        for (final w in p.warnings)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(w, style: AppText.small(c).copyWith(color: c.warn)),
+          ),
+        Hairlines(
+          top: 20,
+          children: [for (final (t, s) in lines.take(200)) ListRow(title: t, subtitle: s)],
+        ),
         if (lines.length > 200) SubText('… and ${lines.length - 200} more', top: 10),
         Padding(
           padding: const EdgeInsets.only(top: 14),
-          child: Text('Unknown exercises and foods are created; known ones are matched by name.', style: AppText.tiny(c)),
+          child: Text(
+            'Unknown exercises and foods are created; known ones are matched by name.',
+            style: AppText.tiny(c),
+          ),
         ),
       ],
     );
   }
 
   List<(String, String)> _lines(ParsedImport p) {
-    List<Map<String, dynamic>> l(Object? x) => [for (final e in (x as List? ?? const [])) (e as Map).cast<String, dynamic>()];
+    List<Map<String, dynamic>> l(Object? x) => [
+      for (final e in (x as List? ?? const [])) (e as Map).cast<String, dynamic>(),
+    ];
     final d = p.payload;
     return switch (d) {
       {'sessions': final List<dynamic> s} => [
@@ -75,10 +87,20 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
       ],
       {'entries': final List<dynamic> e} => [
         for (final x in l(e))
-          (x['date'] as String, [for (final k in ['weight_kg', 'waist_cm', 'chest_cm', 'arm_cm', 'hips_cm']) if (x[k] != null) '$k ${x[k]}'].join(' · ')),
+          (
+            x['date'] as String,
+            [
+              for (final k in ['weight_kg', 'waist_cm', 'chest_cm', 'arm_cm', 'hips_cm'])
+                if (x[k] != null) '$k ${x[k]}',
+            ].join(' · '),
+          ),
       ],
-      {'days': final List<dynamic> days} => [for (final x in l(days)) ('Weekday ${x['weekday']}', '${x['workout'] ?? x['workout_id']}')],
-      {'exercises': final List<dynamic> e} => [for (final x in l(e)) (x['name'] as String, '${x['sets'] is int ? '${x['sets']} sets' : x['tracking_type']}')],
+      {'days': final List<dynamic> days} => [
+        for (final x in l(days)) ('Weekday ${x['weekday']}', '${x['workout'] ?? x['workout_id']}'),
+      ],
+      {'exercises': final List<dynamic> e} => [
+        for (final x in l(e)) (x['name'] as String, '${x['sets'] is int ? '${x['sets']} sets' : x['tracking_type']}'),
+      ],
       {'ingredients': final List<dynamic> i} => [for (final x in l(i)) (x['name'] as String, '${x['grams']} g')],
       {'items': final List<dynamic> i} => [for (final x in l(i)) (x['name'] as String, '${x['grams']} g')],
       _ => const [],

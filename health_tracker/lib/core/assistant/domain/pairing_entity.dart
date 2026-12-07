@@ -1,6 +1,11 @@
 /// Result of pairing this phone with a relay (F-AI-06).
 final class Pairing {
-  const Pairing({required this.relayUrl, required this.deviceId, required this.deviceSecret, required this.connectorToken});
+  const Pairing({
+    required this.relayUrl,
+    required this.deviceId,
+    required this.deviceSecret,
+    required this.connectorToken,
+  });
 
   final String relayUrl;
   final String deviceId;

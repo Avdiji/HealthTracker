@@ -90,7 +90,12 @@ class _ExerciseEditorScreenState extends ConsumerState<ExerciseEditorScreen> {
         FieldInput(label: 'Muscle groups', controller: _muscles, hint: 'quads, glutes'),
         FieldInput(label: 'Equipment', controller: _equipment, hint: 'barbell'),
         const SectionLabel('Tracked as'),
-        RadioList<TrackingType>(values: TrackingType.values, selected: _type, label: (t) => t.label, onChanged: (t) => setState(() => _type = t)),
+        RadioList<TrackingType>(
+          values: TrackingType.values,
+          selected: _type,
+          label: (t) => t.label,
+          onChanged: (t) => setState(() => _type = t),
+        ),
         const SectionLabel('Category'),
         Padding(
           padding: const EdgeInsets.only(top: 12),
@@ -103,7 +108,11 @@ class _ExerciseEditorScreenState extends ConsumerState<ExerciseEditorScreen> {
                   onTap: () => setState(() => _cat = k),
                   child: Text(
                     k.label,
-                    style: TextStyle(fontSize: 14, color: k == _cat ? c.text : c.mute, fontWeight: k == _cat ? FontWeight.w500 : FontWeight.w400),
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: k == _cat ? c.text : c.mute,
+                      fontWeight: k == _cat ? FontWeight.w500 : FontWeight.w400,
+                    ),
                   ),
                 ),
             ],

@@ -13,9 +13,12 @@ final class WorkoutRepoImpl implements WorkoutRepo {
 
   Future<List<Workout>> _load(List<WorkoutRow> rows) async {
     if (rows.isEmpty) return [];
-    final q = _db.select(_db.workoutExercises).join([
-      innerJoin(_db.exercises, _db.exercises.id.equalsExp(_db.workoutExercises.exerciseId)),
-    ])..where(_db.workoutExercises.workoutId.isIn(rows.map((r) => r.id)))..orderBy([OrderingTerm.asc(_db.workoutExercises.position)]);
+    final q =
+        _db.select(_db.workoutExercises).join([
+            innerJoin(_db.exercises, _db.exercises.id.equalsExp(_db.workoutExercises.exerciseId)),
+          ])
+          ..where(_db.workoutExercises.workoutId.isIn(rows.map((r) => r.id)))
+          ..orderBy([OrderingTerm.asc(_db.workoutExercises.position)]);
     final byWorkout = <int, List<WorkoutExercise>>{};
     for (final r in await q.get()) {
       final we = r.readTable(_db.workoutExercises);

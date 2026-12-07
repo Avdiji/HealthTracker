@@ -10,7 +10,8 @@ final class SettingsRepoImpl implements SettingsRepo {
   final KvStore _kv;
 
   @override
-  Stream<UserProfile?> watchProfile() => _kv.watch(KvKeys.profile).map((j) => j == null ? null : UserProfile.fromJson(j));
+  Stream<UserProfile?> watchProfile() =>
+      _kv.watch(KvKeys.profile).map((j) => j == null ? null : UserProfile.fromJson(j));
 
   @override
   Future<UserProfile?> getProfile() async {

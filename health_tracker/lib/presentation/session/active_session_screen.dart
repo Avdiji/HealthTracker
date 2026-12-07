@@ -109,7 +109,13 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
               final e = await Routes.push<Exercise>(context, const ExercisePickerScreen());
               if (e != null) await n.addExercise(e);
             } else if (a == 'discard' &&
-                await confirm(context, title: 'Discard this workout?', message: 'All logged sets are deleted.', confirmLabel: 'Discard', destructive: true)) {
+                await confirm(
+                  context,
+                  title: 'Discard this workout?',
+                  message: 'All logged sets are deleted.',
+                  confirmLabel: 'Discard',
+                  destructive: true,
+                )) {
               await n.discard();
               if (context.mounted) Navigator.pop(context);
             }
@@ -145,7 +151,11 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                     onTap: () => _pickExercise(st, session.sets),
                     child: Column(
                       children: [
-                        Text(item.exercise.name, style: AppText.heading(c).copyWith(fontSize: 20), textAlign: TextAlign.center),
+                        Text(
+                          item.exercise.name,
+                          style: AppText.heading(c).copyWith(fontSize: 20),
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: 4),
                         Text(
                           '${st.index + 1} of ${st.items.length} · ${item.summary(weightUnit: u.w, weightOut: u.weightOut)}',
@@ -200,12 +210,24 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (s.isPr) const Padding(padding: EdgeInsets.only(right: 8), child: Tag('PR', tone: TagTone.amber)),
-                        Text(s.label(w: u.fmtWeight, unit: u.w, distanceUnit: item.exercise.unit), style: AppText.body(c)),
+                        if (s.isPr)
+                          const Padding(
+                            padding: EdgeInsets.only(right: 8),
+                            child: Tag('PR', tone: TagTone.amber),
+                          ),
+                        Text(
+                          s.label(w: u.fmtWeight, unit: u.w, distanceUnit: item.exercise.unit),
+                          style: AppText.body(c),
+                        ),
                       ],
                     ),
                     onLongPress: () async {
-                      if (await confirm(context, title: 'Delete set ${s.setIndex + 1}?', confirmLabel: 'Delete', destructive: true)) {
+                      if (await confirm(
+                        context,
+                        title: 'Delete set ${s.setIndex + 1}?',
+                        confirmLabel: 'Delete',
+                        destructive: true,
+                      )) {
                         await n.deleteSet(s);
                       }
                     },

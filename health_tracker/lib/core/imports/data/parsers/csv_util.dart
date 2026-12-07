@@ -21,11 +21,14 @@ final class CsvTable {
   final List<String> header;
   final List<List<dynamic>> rows;
 
-  static String _norm(String h) => h.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_|_$'), '');
+  static String _norm(String h) =>
+      h.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_|_$'), '');
 
   static String _guessDelimiter(String text) {
     final first = text.split('\n').first;
-    final counts = {for (final d in [',', ';', '\t']) d: d.allMatches(first).length};
+    final counts = {
+      for (final d in [',', ';', '\t']) d: d.allMatches(first).length,
+    };
     return counts.entries.reduce((a, b) => b.value > a.value ? b : a).key;
   }
 

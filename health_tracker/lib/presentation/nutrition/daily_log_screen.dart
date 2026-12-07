@@ -63,7 +63,12 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
             TopLabel(
               _day.isToday ? 'Today · ${DateFmt.dayLong(_day)}' : DateFmt.dayLong(_day),
               onTap: () async {
-                final d = await showDatePicker(context: context, initialDate: _day, firstDate: DateTime(2020), lastDate: Days.today);
+                final d = await showDatePicker(
+                  context: context,
+                  initialDate: _day,
+                  firstDate: DateTime(2020),
+                  lastDate: Days.today,
+                );
                 if (d != null) setState(() => _day = d);
               },
             ),
@@ -79,7 +84,10 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
         ),
         right: TextLink('＋ Activity', size: 13, onTap: () => showActivitySheet(context, day: _day)),
       ),
-      bottom: PillButton('Add food', onPressed: () => Routes.push(context, AddFoodScreen(meal: nextMeal, day: _day))),
+      bottom: PillButton(
+        'Add food',
+        onPressed: () => Routes.push(context, AddFoodScreen(meal: nextMeal, day: _day)),
+      ),
       children: [
         HeroNumber(u.fmtEnergy(eaten.kcal)),
         HeroLabel(
@@ -100,7 +108,9 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
         MacroBar(
           label: 'Carbs',
           fraction: goal?.carbs == null ? null : eaten.carbs / goal!.carbs!,
-          value: goal?.carbs == null ? '${eaten.carbs.round()} g' : '${eaten.carbs.round()} / ${goal!.carbs!.round()} g',
+          value: goal?.carbs == null
+              ? '${eaten.carbs.round()} g'
+              : '${eaten.carbs.round()} / ${goal!.carbs!.round()} g',
         ),
         if (settings?.showFat ?? false) MacroBar(label: 'Fat', fraction: null, value: '${eaten.fat.round()} g'),
         if (s.out != null)
@@ -157,7 +167,8 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
     final kcal = entries.fold<double>(0, (a, e) => a + e.macros.kcal);
     return ListRow(
       title: meal.label,
-      subtitle: '${names.length == 1 ? names.first : '${names.first} +${names.length - 1}'} · ${macroLine(p, cb, fat ? f : null)}',
+      subtitle:
+          '${names.length == 1 ? names.first : '${names.first} +${names.length - 1}'} · ${macroLine(p, cb, fat ? f : null)}',
       trailingText: u.fmtEnergy(kcal),
       onTap: () => showMealSheet(context, day: _day, meal: meal),
     );

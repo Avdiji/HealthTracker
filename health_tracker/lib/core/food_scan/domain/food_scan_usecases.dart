@@ -14,6 +14,10 @@ final class LookupBarcodeUseCase {
     final remote = await _scan.remoteLookup(barcode);
     if (remote == null) return ScanResult(barcode: barcode, source: ScanSource.notFound);
     final id = await _foods.save(remote);
-    return ScanResult(barcode: barcode, food: remote.copyWith(id: id), source: ScanSource.openFoodFacts);
+    return ScanResult(
+      barcode: barcode,
+      food: remote.copyWith(id: id),
+      source: ScanSource.openFoodFacts,
+    );
   }
 }

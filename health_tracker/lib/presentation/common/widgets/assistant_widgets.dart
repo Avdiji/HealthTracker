@@ -37,7 +37,9 @@ Future<void> askClaude(
   }
   try {
     final h = await ref.read(createHandoffProvider)(kind, filePath: filePath, params: params);
-    final ok = await ref.read(handoffIntentServiceProvider).share(instruction: h.instruction, filePath: filePath, mimeType: mimeType);
+    final ok = await ref
+        .read(handoffIntentServiceProvider)
+        .share(instruction: h.instruction, filePath: filePath, mimeType: mimeType);
     if (context.mounted) {
       context.toast(
         ok
@@ -57,8 +59,7 @@ class AskClaudeLink extends ConsumerWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      AssistantGate(child: TextLink(label, size: 13, onTap: onTap));
+  Widget build(BuildContext context, WidgetRef ref) => AssistantGate(child: TextLink(label, size: 13, onTap: onTap));
 }
 
 /// Small "from Claude" marker.
@@ -66,5 +67,6 @@ class AssistantBadge extends StatelessWidget {
   const AssistantBadge({super.key});
 
   @override
-  Widget build(BuildContext context) => Text('from Claude', style: AppText.tiny(context.c).copyWith(color: context.c.warn));
+  Widget build(BuildContext context) =>
+      Text('from Claude', style: AppText.tiny(context.c).copyWith(color: context.c.warn));
 }

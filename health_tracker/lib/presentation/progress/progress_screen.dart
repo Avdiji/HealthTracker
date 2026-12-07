@@ -64,7 +64,12 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     return [
       Padding(
         padding: const EdgeInsets.only(top: 16),
-        child: Seg<ProgressRange>(values: ProgressRange.values, selected: _range, label: (r) => r.label, onChanged: (r) => setState(() => _range = r)),
+        child: Seg<ProgressRange>(
+          values: ProgressRange.values,
+          selected: _range,
+          label: (r) => r.label,
+          onChanged: (r) => setState(() => _range = r),
+        ),
       ),
       AsyncView(
         ref.watch(exerciseTrendsProvider(_range)),
@@ -129,7 +134,10 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final bal = avgIn == null || avgOut == null ? null : avgIn - avgOut;
     return [
       HeroNumber(bal == null ? '–' : bal.signedGrouped, unit: u.e, top: 26),
-      HeroLabel(['average daily balance · 4 weeks'], right: [if (bal != null) '≈ ${(bal * 7 / 7700).signed(2)} kg / week']),
+      HeroLabel(
+        ['average daily balance · 4 weeks'],
+        right: [if (bal != null) '≈ ${(bal * 7 / 7700).signed(2)} kg / week'],
+      ),
       ThinLineChart(
         line: [for (final d in days) d.entries.isEmpty ? null : u.energyOut(d.eaten.kcal)],
         line2: [for (final d in days) d.out == null ? null : u.energyOut(d.out!.total)],
@@ -143,7 +151,10 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       ]),
       Padding(
         padding: const EdgeInsets.only(top: 18),
-        child: Text('Burned = BMR × activity + workouts + logged activities. An estimate, not a measurement.', style: AppText.tiny(c)),
+        child: Text(
+          'Burned = BMR × activity + workouts + logged activities. An estimate, not a measurement.',
+          style: AppText.tiny(c),
+        ),
       ),
     ];
   }

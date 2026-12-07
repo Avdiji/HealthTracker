@@ -18,10 +18,18 @@ void main() {
     final (c, db) = testContainer();
     addTearDown(() => disposeAll(c, db));
 
-    final p = await c.read(createProposalProvider)(kind: ProposalKind.mealLog, payload: meal, origin: 'propose_meal_log');
+    final p = await c.read(createProposalProvider)(
+      kind: ProposalKind.mealLog,
+      payload: meal,
+      origin: 'propose_meal_log',
+    );
     expect(await db.select(db.foodLog).get(), isEmpty, reason: 'proposal alone must not write');
 
-    final rejected = await c.read(createProposalProvider)(kind: ProposalKind.mealLog, payload: meal, origin: 'propose_meal_log');
+    final rejected = await c.read(createProposalProvider)(
+      kind: ProposalKind.mealLog,
+      payload: meal,
+      origin: 'propose_meal_log',
+    );
     await c.read(rejectProposalProvider)(rejected.id!);
     expect(await db.select(db.foodLog).get(), isEmpty);
 

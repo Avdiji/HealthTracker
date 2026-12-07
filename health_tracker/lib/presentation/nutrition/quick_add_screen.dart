@@ -69,10 +69,22 @@ class _QuickAddScreenState extends ConsumerState<QuickAddScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 28),
-          child: Seg<Meal>(values: Meal.values, selected: _meal, label: (m) => m.label, onChanged: (m) => setState(() => _meal = m)),
+          child: Seg<Meal>(
+            values: Meal.values,
+            selected: _meal,
+            label: (m) => m.label,
+            onChanged: (m) => setState(() => _meal = m),
+          ),
         ),
         const SizedBox(height: 26),
-        FieldInput(label: u.e, controller: _kcal, number: true, decimal: false, autofocus: true, onChanged: (_) => setState(() {})),
+        FieldInput(
+          label: u.e,
+          controller: _kcal,
+          number: true,
+          decimal: false,
+          autofocus: true,
+          onChanged: (_) => setState(() {}),
+        ),
         const HeroLabel(['no food is created']),
         const SizedBox(height: 14),
         FieldInput(label: 'Protein', controller: _p, number: true, unit: 'g'),

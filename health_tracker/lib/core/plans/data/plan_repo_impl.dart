@@ -58,7 +58,9 @@ final class PlanRepoImpl implements PlanRepo {
 
   @override
   Future<List<Plan>> getAll() async => _load(
-    await (_db.select(_db.plans)..orderBy([(t) => OrderingTerm.desc(t.isActive), (t) => OrderingTerm.desc(t.startDate)])).get(),
+    await (_db.select(
+      _db.plans,
+    )..orderBy([(t) => OrderingTerm.desc(t.isActive), (t) => OrderingTerm.desc(t.startDate)])).get(),
   );
 
   @override

@@ -177,7 +177,13 @@ final class BuildDailySummariesUseCase {
     ];
   }
 
-  EnergyOut _out(DateTime day, UserProfile p, List<BodyEntry> weights, List<Session> sessions, List<ActivityEntry> acts) {
+  EnergyOut _out(
+    DateTime day,
+    UserProfile p,
+    List<BodyEntry> weights,
+    List<Session> sessions,
+    List<ActivityEntry> acts,
+  ) {
     double? w;
     for (final b in weights) {
       if (b.day.isAfter(day)) break;

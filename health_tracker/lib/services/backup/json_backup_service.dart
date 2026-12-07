@@ -156,7 +156,10 @@ final class JsonBackupService {
 
   /// The parent a child row belongs to. Children of a parent that was matched (not inserted) are skipped on merge.
   static bool _isOwner(String table, String column) => switch ((table, column)) {
-    ('workout_exercises', 'workout_id') || ('plan_days', 'plan_id') || ('set_logs', 'session_id') || ('dish_ingredients', 'dish_id') => true,
+    ('workout_exercises', 'workout_id') ||
+    ('plan_days', 'plan_id') ||
+    ('set_logs', 'session_id') ||
+    ('dish_ingredients', 'dish_id') => true,
     _ => false,
   };
 
@@ -171,7 +174,10 @@ final class JsonBackupService {
     final where = keys.map((k) => row[k] == null ? '"$k" IS NULL' : 'lower("$k") = lower(?)').join(' AND ');
     final args = [for (final k in keys) ?row[k]];
     final r = await _db
-        .customSelect('SELECT id FROM "$t" WHERE $where LIMIT 1', variables: [for (final a in args) Variable<Object>(a)])
+        .customSelect(
+          'SELECT id FROM "$t" WHERE $where LIMIT 1',
+          variables: [for (final a in args) Variable<Object>(a)],
+        )
         .getSingleOrNull();
     return r?.read<int>('id');
   }
@@ -180,9 +186,13 @@ final class JsonBackupService {
     final cols = row.keys.toList();
     return _db.customInsert(
       'INSERT ${orIgnore ? 'OR IGNORE ' : ''}INTO "$t" (${cols.map((c) => '"$c"').join(',')}) VALUES (${cols.map((_) => '?').join(',')})',
-      variables: [for (final c in cols) row[c] == null ? const Variable<Object>(null) : Variable<Object>(row[c] as Object)],
+      variables: [
+        for (final c in cols) row[c] == null ? const Variable<Object>(null) : Variable<Object>(row[c] as Object),
+      ],
     );
   }
 }
 
-final jsonBackupServiceProvider = Provider<JsonBackupService>((ref) => JsonBackupService(ref.watch(appDatabaseProvider)));
+final jsonBackupServiceProvider = Provider<JsonBackupService>(
+  (ref) => JsonBackupService(ref.watch(appDatabaseProvider)),
+);

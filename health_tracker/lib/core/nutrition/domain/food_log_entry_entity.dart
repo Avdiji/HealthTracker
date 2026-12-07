@@ -74,22 +74,28 @@ final class FoodLogEntry {
 
   static String _trim(double v) => v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1);
 
-  FoodLogEntry copyWith({Meal? meal, double? grams, double? servings, Macros? macros, String? name, DateTime? loggedAt}) =>
-      FoodLogEntry(
-        id: id,
-        day: day,
-        loggedAt: loggedAt ?? this.loggedAt,
-        meal: meal ?? this.meal,
-        name: name ?? this.name,
-        foodId: foodId,
-        dishId: dishId,
-        grams: grams ?? this.grams,
-        servings: servings ?? this.servings,
-        macros: macros ?? this.macros,
-        source: source,
-        note: note,
-        groupTitle: groupTitle,
-      );
+  FoodLogEntry copyWith({
+    Meal? meal,
+    double? grams,
+    double? servings,
+    Macros? macros,
+    String? name,
+    DateTime? loggedAt,
+  }) => FoodLogEntry(
+    id: id,
+    day: day,
+    loggedAt: loggedAt ?? this.loggedAt,
+    meal: meal ?? this.meal,
+    name: name ?? this.name,
+    foodId: foodId,
+    dishId: dishId,
+    grams: grams ?? this.grams,
+    servings: servings ?? this.servings,
+    macros: macros ?? this.macros,
+    source: source,
+    note: note,
+    groupTitle: groupTitle,
+  );
 
   Map<String, dynamic> toJson() => {
     'id': id,

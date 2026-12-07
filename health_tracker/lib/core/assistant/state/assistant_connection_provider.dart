@@ -11,7 +11,9 @@ import '../data/tools/tool_registry.dart';
 import '../domain/assistant_connection_entity.dart';
 import '../domain/assistant_usecases.dart';
 
-final assistantConfigProvider = StreamProvider<AssistantConfig>((ref) => ref.watch(assistantRepoProvider).watchConfig());
+final assistantConfigProvider = StreamProvider<AssistantConfig>(
+  (ref) => ref.watch(assistantRepoProvider).watchConfig(),
+);
 
 /// Claude features are offered when the phone is paired and "Connect to Claude" is on (F-AI-01).
 final assistantAvailableProvider = Provider<bool>((ref) {

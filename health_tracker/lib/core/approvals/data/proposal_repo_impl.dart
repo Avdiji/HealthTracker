@@ -35,10 +35,9 @@ final class ProposalRepoImpl implements ProposalRepo {
           .watch()
           .map((r) => r.map(toEntity).toList());
 
-  SimpleSelectStatement<$ProposalsTable, ProposalRow> get _pending =>
-      _db.select(_db.proposals)
-        ..where((t) => t.status.equals(ProposalStatus.pending.name))
-        ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]);
+  SimpleSelectStatement<$ProposalsTable, ProposalRow> get _pending => _db.select(_db.proposals)
+    ..where((t) => t.status.equals(ProposalStatus.pending.name))
+    ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]);
 
   @override
   Stream<List<Proposal>> watchPending() => _pending.watch().map((r) => r.map(toEntity).toList());
@@ -71,9 +70,8 @@ final class ProposalRepoImpl implements ProposalRepo {
       );
 
   @override
-  Future<void> setStatus(int id, ProposalStatus status) => (_db.update(_db.proposals)..where((t) => t.id.equals(id))).write(
-    ProposalsCompanion(status: Value(status.name), resolvedAt: Value(DateTime.now())),
-  );
+  Future<void> setStatus(int id, ProposalStatus status) => (_db.update(_db.proposals)..where((t) => t.id.equals(id)))
+      .write(ProposalsCompanion(status: Value(status.name), resolvedAt: Value(DateTime.now())));
 }
 
 final proposalRepoProvider = Provider<ProposalRepo>((ref) => ProposalRepoImpl(ref.watch(appDatabaseProvider)));

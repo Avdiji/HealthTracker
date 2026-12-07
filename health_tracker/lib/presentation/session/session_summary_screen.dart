@@ -51,7 +51,13 @@ class SessionSummaryScreen extends ConsumerWidget {
         value: s.kcalBurned == null ? '–' : u.fmtEnergy(s.kcalBurned!),
         unit: u.e,
         onTap: () async {
-          final v = await promptNumber(context, title: 'Burned', initial: s.kcalBurned == null ? null : u.energyOut(s.kcalBurned!), unit: u.e, decimal: false);
+          final v = await promptNumber(
+            context,
+            title: 'Burned',
+            initial: s.kcalBurned == null ? null : u.energyOut(s.kcalBurned!),
+            unit: u.e,
+            decimal: false,
+          );
           if (v != null) await ref.read(updateSessionProvider)(s.copyWith(kcalBurned: u.energyIn(v), kcalManual: true));
         },
       ),
@@ -66,7 +72,8 @@ class SessionSummaryScreen extends ConsumerWidget {
               for (final set in g)
                 Text(
                   set.label(w: u.fmtWeight, unit: u.w),
-                  style: AppText.body(c).copyWith(color: set.isPr ? c.amber : c.text, fontWeight: set.isPr ? FontWeight.w500 : null),
+                  style: AppText.body(c)
+                      .copyWith(color: set.isPr ? c.amber : c.text, fontWeight: set.isPr ? FontWeight.w500 : null),
                 ),
             ],
           ),

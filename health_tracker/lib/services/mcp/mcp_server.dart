@@ -27,7 +27,11 @@ final class McpServer {
             'capabilities': {
               'tools': {'listChanged': false},
             },
-            'serverInfo': {'name': AppConstants.mcpServerName, 'title': AppConstants.appName, 'version': AppConstants.appVersion},
+            'serverInfo': {
+              'name': AppConstants.mcpServerName,
+              'title': AppConstants.appName,
+              'version': AppConstants.appVersion,
+            },
             'instructions': _tools.instructions,
           });
         case 'ping':

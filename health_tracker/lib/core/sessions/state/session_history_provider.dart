@@ -17,7 +17,9 @@ final recentSessionsProvider = StreamProvider<List<Session>>((ref) {
   return ref.watch(sessionRepoProvider).watchRange(DateTime(today.year - 1, today.month - 1), today.addDays(1));
 });
 
-final sessionByIdProvider = StreamProvider.family<Session?, int>((ref, id) => ref.watch(sessionRepoProvider).watchById(id));
+final sessionByIdProvider = StreamProvider.family<Session?, int>(
+  (ref, id) => ref.watch(sessionRepoProvider).watchById(id),
+);
 
 final updateSessionProvider = Provider((ref) => UpdateSessionUseCase(ref.watch(sessionRepoProvider)));
 final deleteSessionProvider = Provider((ref) => DeleteSessionUseCase(ref.watch(sessionRepoProvider)));

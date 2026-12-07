@@ -14,13 +14,16 @@ final class DishRepoImpl implements DishRepo {
   Future<List<Dish>> _load(List<DishRow> rows) async {
     if (rows.isEmpty) return [];
     final ids = rows.map((r) => r.id).toList();
-    final q = _db.select(_db.dishIngredients).join([
-      innerJoin(_db.foods, _db.foods.id.equalsExp(_db.dishIngredients.foodId)),
-    ])..where(_db.dishIngredients.dishId.isIn(ids))..orderBy([OrderingTerm.asc(_db.dishIngredients.position)]);
+    final q =
+        _db.select(_db.dishIngredients).join([innerJoin(_db.foods, _db.foods.id.equalsExp(_db.dishIngredients.foodId))])
+          ..where(_db.dishIngredients.dishId.isIn(ids))
+          ..orderBy([OrderingTerm.asc(_db.dishIngredients.position)]);
     final byDish = <int, List<DishIngredient>>{};
     for (final r in await q.get()) {
       final ing = r.readTable(_db.dishIngredients);
-      (byDish[ing.dishId] ??= []).add(DishIngredient(food: FoodRepoImpl.toEntity(r.readTable(_db.foods)), grams: ing.grams));
+      (byDish[ing.dishId] ??= []).add(
+        DishIngredient(food: FoodRepoImpl.toEntity(r.readTable(_db.foods)), grams: ing.grams),
+      );
     }
     return [
       for (final r in rows)
@@ -99,9 +102,8 @@ final class DishRepoImpl implements DishRepo {
   Future<void> delete(int id) => (_db.delete(_db.dishes)..where((t) => t.id.equals(id))).go();
 
   @override
-  Future<void> markUsed(int id) => (_db.update(
-    _db.dishes,
-  )..where((t) => t.id.equals(id))).write(DishesCompanion(lastUsedAt: Value(DateTime.now())));
+  Future<void> markUsed(int id) =>
+      (_db.update(_db.dishes)..where((t) => t.id.equals(id))).write(DishesCompanion(lastUsedAt: Value(DateTime.now())));
 }
 
 final dishRepoProvider = Provider<DishRepo>((ref) => DishRepoImpl(ref.watch(appDatabaseProvider)));

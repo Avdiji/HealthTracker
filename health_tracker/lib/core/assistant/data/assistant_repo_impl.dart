@@ -123,5 +123,6 @@ final class AssistantRepoImpl implements AssistantRepo {
 }
 
 final assistantRepoProvider = Provider<AssistantRepo>(
-  (ref) => AssistantRepoImpl(ref.watch(appDatabaseProvider), ref.watch(kvStoreProvider), ref.watch(secureStorageProvider)),
+  (ref) =>
+      AssistantRepoImpl(ref.watch(appDatabaseProvider), ref.watch(kvStoreProvider), ref.watch(secureStorageProvider)),
 );

@@ -14,7 +14,12 @@ final class StartSessionUseCase {
     final running = await _repo.getRunning();
     if (running != null) return running.id!;
     return _repo.insert(
-      Session(name: workout?.name ?? name ?? 'Workout', workoutId: workout?.id, planId: planId, startedAt: DateTime.now()),
+      Session(
+        name: workout?.name ?? name ?? 'Workout',
+        workoutId: workout?.id,
+        planId: planId,
+        startedAt: DateTime.now(),
+      ),
     );
   }
 }
@@ -42,7 +47,9 @@ final class EstimateSessionKcalUseCase {
   double call(Session s, {required double bmr, DateTime? end}) {
     final minutes = (end ?? s.endedAt ?? DateTime.now()).difference(s.startedAt).inMinutes;
     if (minutes <= 0) return 0;
-    final cardio = s.sets.where((x) => x.trackingType == TrackingType.time || x.trackingType == TrackingType.distance).length;
+    final cardio = s.sets
+        .where((x) => x.trackingType == TrackingType.time || x.trackingType == TrackingType.distance)
+        .length;
     final share = s.sets.isEmpty ? 0 : cardio / s.sets.length;
     final met = share > 0.6
         ? EnergyCalculator.metCardio

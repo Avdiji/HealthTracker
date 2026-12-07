@@ -19,7 +19,9 @@ final class ProposalReviewNotifier extends Notifier<Map<String, dynamic>> {
 
   void setField(String key, Object? value) => state = {...state, key: value};
 
-  List<Map<String, dynamic>> _list(String key) => [for (final e in state[key] as List) (e as Map).cast<String, dynamic>()];
+  List<Map<String, dynamic>> _list(String key) => [
+    for (final e in state[key] as List) (e as Map).cast<String, dynamic>(),
+  ];
 
   void setItemField(String listKey, int index, String key, Object? value) {
     final l = _list(listKey);

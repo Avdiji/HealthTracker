@@ -18,8 +18,10 @@ final class DataAccessPolicy {
 
   bool allows(DataCategory c) => shared.contains(c);
 
-  DataAccessPolicy toggle(DataCategory c) =>
-      DataAccessPolicy(shared: allows(c) ? ({...shared}..remove(c)) : {...shared, c}, proposalsEnabled: proposalsEnabled);
+  DataAccessPolicy toggle(DataCategory c) => DataAccessPolicy(
+    shared: allows(c) ? ({...shared}..remove(c)) : {...shared, c},
+    proposalsEnabled: proposalsEnabled,
+  );
 
   DataAccessPolicy withProposals(bool v) => DataAccessPolicy(shared: shared, proposalsEnabled: v);
 

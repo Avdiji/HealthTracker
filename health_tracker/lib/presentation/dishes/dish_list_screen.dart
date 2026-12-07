@@ -62,7 +62,9 @@ class _DishListScreenState extends ConsumerState<DishListScreen> {
             ref.watch(dishesListProvider),
             builder: (all) {
               final list = all.where((d) => q.isEmpty || d.name.toLowerCase().contains(q)).toList();
-              if (list.isEmpty) return const EmptyState('No dishes yet. Build one from your foods, e.g. your usual chili.');
+              if (list.isEmpty) {
+                return const EmptyState('No dishes yet. Build one from your foods, e.g. your usual chili.');
+              }
               return Hairlines(top: 12, children: [for (final d in list) _dishRow(d, u)]);
             },
           )
@@ -81,7 +83,8 @@ class _DishListScreenState extends ConsumerState<DishListScreen> {
 
   Widget _dishRow(Dish d, Units u) => ListRow(
     title: '${d.favorite ? '★ ' : ''}${d.name}',
-    subtitle: '${d.ingredients.length} ingredients · ${d.servings.round()} servings · ${macroLine(d.perServing.protein, d.perServing.carbs)}',
+    subtitle:
+        '${d.ingredients.length} ingredients · ${d.servings.round()} servings · ${macroLine(d.perServing.protein, d.perServing.carbs)}',
     trailingText: u.fmtEnergy(d.perServing.kcal),
     onTap: () => Routes.push(context, DishEditorScreen(dish: d)),
   );

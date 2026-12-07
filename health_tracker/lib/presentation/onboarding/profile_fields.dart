@@ -37,7 +37,9 @@ class AboutYouFields extends ConsumerWidget {
         ),
         Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
           child: Row(
             children: [
               Expanded(child: Text('Sex', style: AppText.body(c))),

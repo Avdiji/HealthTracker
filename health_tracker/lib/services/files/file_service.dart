@@ -39,7 +39,11 @@ final class FileService {
 
   /// Lets the user choose where to save. Returns false when cancelled.
   Future<bool> saveText(String fileName, String content, {String mimeType = 'application/json'}) async {
-    final uri = await FilePicker.saveFile(fileName: fileName, bytes: Uint8List.fromList(utf8.encode(content)), mimeType: mimeType);
+    final uri = await FilePicker.saveFile(
+      fileName: fileName,
+      bytes: Uint8List.fromList(utf8.encode(content)),
+      mimeType: mimeType,
+    );
     return uri != null;
   }
 }

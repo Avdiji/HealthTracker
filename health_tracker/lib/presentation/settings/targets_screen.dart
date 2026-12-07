@@ -45,7 +45,13 @@ class _TargetsScreenState extends ConsumerState<TargetsScreen> {
         const ScreenTitle('Daily targets'),
         GestureDetector(
           onTap: () async {
-            final v = await promptNumber(context, title: 'Daily ${u.e}', initial: u.energyOut(g.kcal), unit: u.e, decimal: false);
+            final v = await promptNumber(
+              context,
+              title: 'Daily ${u.e}',
+              initial: u.energyOut(g.kcal),
+              unit: u.e,
+              decimal: false,
+            );
             if (v != null && v > 0) set(NutritionGoal(kcal: u.energyIn(v), protein: g.protein, carbs: g.carbs));
           },
           child: HeroNumber(u.fmtEnergy(g.kcal), unit: u.e, top: 26),

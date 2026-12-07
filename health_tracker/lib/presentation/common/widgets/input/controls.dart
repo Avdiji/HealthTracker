@@ -28,7 +28,10 @@ class PillButton extends StatelessWidget {
             child: Center(
               child: busy
                   ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 1.5, color: c.bg))
-                  : Text(label, style: TextStyle(color: c.bg, fontSize: 15, fontWeight: FontWeight.w500)),
+                  : Text(
+                      label,
+                      style: TextStyle(color: c.bg, fontSize: 15, fontWeight: FontWeight.w500),
+                    ),
             ),
           ),
         ),
@@ -92,7 +95,10 @@ class StepButton extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.line)),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: c.line),
+        ),
         alignment: Alignment.center,
         child: Text(
           symbol,
@@ -229,7 +235,11 @@ class RadioDot extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: on ? c.accent : c.mute, width: 1.5),
       ),
-      child: on ? DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: c.accent)) : null,
+      child: on
+          ? DecoratedBox(
+              decoration: BoxDecoration(shape: BoxShape.circle, color: c.accent),
+            )
+          : null,
     );
   }
 }
@@ -264,7 +274,9 @@ class FieldRow extends StatelessWidget {
       child: Container(
         margin: EdgeInsets.only(top: top),
         padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(border: border ? Border(bottom: BorderSide(color: c.line)) : null),
+        decoration: BoxDecoration(
+          border: border ? Border(bottom: BorderSide(color: c.line)) : null,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -319,7 +331,9 @@ class FieldInput extends StatelessWidget {
     final c = context.c;
     return Container(
       padding: const EdgeInsets.only(top: 12, bottom: 4),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -358,7 +372,14 @@ class FieldInput extends StatelessWidget {
 
 /// "⌕ Search exercises" line input.
 class SearchInput extends StatelessWidget {
-  const SearchInput({super.key, required this.controller, required this.hint, this.onChanged, this.autofocus = false, this.top = 24});
+  const SearchInput({
+    super.key,
+    required this.controller,
+    required this.hint,
+    this.onChanged,
+    this.autofocus = false,
+    this.top = 24,
+  });
   final TextEditingController controller;
   final String hint;
   final ValueChanged<String>? onChanged;
@@ -370,7 +391,9 @@ class SearchInput extends StatelessWidget {
     final c = context.c;
     return Container(
       margin: EdgeInsets.only(top: top),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
       child: Row(
         children: [
           Text('⌕', style: TextStyle(fontSize: 15, color: c.mute)),
@@ -425,7 +448,9 @@ class RadioList<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.c;
     return Container(
-      decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.line)),
+      ),
       child: Column(
         children: [
           for (final v in values)
@@ -434,7 +459,9 @@ class RadioList<T> extends StatelessWidget {
               onTap: () => onChanged(v),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: c.line)),
+                ),
                 child: Row(
                   children: [
                     RadioDot(on: v == selected),

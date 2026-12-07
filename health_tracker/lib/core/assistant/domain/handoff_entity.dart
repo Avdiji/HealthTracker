@@ -11,7 +11,13 @@ enum HandoffKind {
 
 /// A task handed to the Claude app with a file and an instruction (F-AI-08).
 final class Handoff {
-  const Handoff({required this.id, required this.kind, this.filePath, required this.instruction, required this.createdAt});
+  const Handoff({
+    required this.id,
+    required this.kind,
+    this.filePath,
+    required this.instruction,
+    required this.createdAt,
+  });
   final String id;
   final HandoffKind kind;
   final String? filePath;

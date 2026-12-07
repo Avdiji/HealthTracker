@@ -29,11 +29,7 @@ class HeroNumber extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.fade,
               softWrap: false,
-              style: AppText.hero(c).copyWith(
-                fontSize: size,
-                letterSpacing: size >= 60 ? -2.5 : -1.5,
-                color: color,
-              ),
+              style: AppText.hero(c).copyWith(fontSize: size, letterSpacing: size >= 60 ? -2.5 : -1.5, color: color),
             ),
           ),
           if (cursor) Container(width: 2, height: size * 0.8, color: c.accent, margin: const EdgeInsets.only(left: 4)),
@@ -77,10 +73,15 @@ class HeroLabel extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text.rich(TextSpan(style: style, children: spans(context, left)))),
+          Expanded(
+            child: Text.rich(TextSpan(style: style, children: spans(context, left))),
+          ),
           if (right != null)
             Text.rich(
-              TextSpan(style: style.copyWith(color: rightColor), children: spans(context, right!)),
+              TextSpan(
+                style: style.copyWith(color: rightColor),
+                children: spans(context, right!),
+              ),
               textAlign: TextAlign.right,
             ),
         ],
@@ -142,11 +143,12 @@ class MacroBar extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12),
       child: Row(
         children: [
-          SizedBox(width: 62, child: Text(label, style: TextStyle(fontSize: 13, color: c.mute))),
-          const SizedBox(width: 10),
-          Expanded(
-            child: HairlineProgress(fraction ?? 0, top: 0, color: (fraction ?? 0) > 1.1 ? c.amber : null),
+          SizedBox(
+            width: 62,
+            child: Text(label, style: TextStyle(fontSize: 13, color: c.mute)),
           ),
+          const SizedBox(width: 10),
+          Expanded(child: HairlineProgress(fraction ?? 0, top: 0, color: (fraction ?? 0) > 1.1 ? c.amber : null)),
           const SizedBox(width: 10),
           SizedBox(
             width: valueWidth,
@@ -212,7 +214,10 @@ class Tag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
-      child: Text(text, style: TextStyle(fontSize: 11, color: fg, fontWeight: FontWeight.w500)),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 11, color: fg, fontWeight: FontWeight.w500),
+      ),
     );
   }
 }

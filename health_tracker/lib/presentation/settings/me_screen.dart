@@ -45,20 +45,36 @@ class MeScreen extends ConsumerWidget {
           child: HeroNumber(weight == null ? '–' : u.fmtWeight(weight), unit: u.w),
         ),
         HeroLabel([
-          if (profile != null) '${profile.age} y · ${u.fmtLength(profile.heightCm)} ${u.l} · ${profile.goal.label.toLowerCase()}',
+          if (profile != null)
+            '${profile.age} y · ${u.fmtLength(profile.heightCm)} ${u.l} · ${profile.goal.label.toLowerCase()}',
         ]),
         Hairlines(
           top: 30,
           children: [
-            ListRow(title: 'Progress', subtitle: 'Exercises, records, energy', trailingText: '›', onTap: () => Routes.push(context, const ProgressScreen())),
-            ListRow(title: 'Body', subtitle: 'Weight and measurements', trailingText: '›', onTap: () => Routes.push(context, const BodyScreen())),
+            ListRow(
+              title: 'Progress',
+              subtitle: 'Exercises, records, energy',
+              trailingText: '›',
+              onTap: () => Routes.push(context, const ProgressScreen()),
+            ),
+            ListRow(
+              title: 'Body',
+              subtitle: 'Weight and measurements',
+              trailingText: '›',
+              onTap: () => Routes.push(context, const BodyScreen()),
+            ),
             ListRow(
               title: 'Daily targets',
               subtitle: goal == null ? 'not set' : '${u.energyWithUnit(goal.kcal)} · ${goal.protein.round()} g protein',
               trailingText: '›',
               onTap: () => Routes.push(context, const TargetsScreen()),
             ),
-            ListRow(title: 'Profile', subtitle: 'Used to estimate burned energy', trailingText: '›', onTap: () => Routes.push(context, const ProfileScreen())),
+            ListRow(
+              title: 'Profile',
+              subtitle: 'Used to estimate burned energy',
+              trailingText: '›',
+              onTap: () => Routes.push(context, const ProfileScreen()),
+            ),
           ],
         ),
         Hairlines(
@@ -80,7 +96,10 @@ class MeScreen extends ConsumerWidget {
                   ? Container(
                       width: 7,
                       height: 7,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: status == ConnectionStatus.connected ? c.accent : c.mute),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: status == ConnectionStatus.connected ? c.accent : c.mute,
+                      ),
                     )
                   : Text('Set up', style: AppText.link(c).copyWith(fontSize: 13)),
               onTap: () => Routes.push(context, paired ? const AssistantSettingsScreen() : const SetupWizardScreen()),
@@ -98,8 +117,18 @@ class MeScreen extends ConsumerWidget {
         Hairlines(
           top: 26,
           children: [
-            ListRow(title: 'Backup & import', subtitle: 'JSON export, CSV and file import', trailingText: '›', onTap: () => Routes.push(context, const BackupScreen())),
-            ListRow(title: 'Settings', subtitle: 'Units, theme, rest timer', trailingText: '›', onTap: () => Routes.push(context, const AppSettingsScreen())),
+            ListRow(
+              title: 'Backup & import',
+              subtitle: 'JSON export, CSV and file import',
+              trailingText: '›',
+              onTap: () => Routes.push(context, const BackupScreen()),
+            ),
+            ListRow(
+              title: 'Settings',
+              subtitle: 'Units, theme, rest timer',
+              trailingText: '›',
+              onTap: () => Routes.push(context, const AppSettingsScreen()),
+            ),
           ],
         ),
         const SizedBox(height: 24),

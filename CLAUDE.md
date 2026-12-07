@@ -44,7 +44,10 @@ These two docs are the source of truth. Keep them in sync when decisions change.
 - Dart 3.13: no `final` on parameters.
 - Android: compileSdk 37 (flutter_local_notifications 23); `kotlin.incremental=false` because the pub cache (C:) and
   the project (E:) are on different drives.
-- Checks: `fvm flutter analyze`, `fvm flutter test`; relay: `npm test`, `npx tsc --noEmit` in `tools/mcp_relay`.
+- Checks: `fvm dart format lib test`, `fvm flutter analyze`, `fvm flutter test`; relay: `npm test`, `npx tsc --noEmit`
+  in `tools/mcp_relay`. CI enforces all of them (format, analyze infos included).
+- Releases: pushing tag `vX.Y.Z` runs `.github/workflows/release.yml` (checks → APK → GitHub release). Version comes
+  from the tag. Release signing via `android/key.properties` / repo secrets, see `docs/Filestructure.md` §6b.
 
 ## Suggested next steps (each needs user approval)
 1. Run on a device: onboarding, logging, session logger, backup round trip.

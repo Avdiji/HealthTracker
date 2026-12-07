@@ -108,9 +108,8 @@ final class FoodRepoImpl implements FoodRepo {
   Future<void> delete(int id) => (_db.delete(_db.foods)..where((t) => t.id.equals(id))).go();
 
   @override
-  Future<void> markUsed(int id) => (_db.update(
-    _db.foods,
-  )..where((t) => t.id.equals(id))).write(FoodsCompanion(lastUsedAt: Value(DateTime.now())));
+  Future<void> markUsed(int id) =>
+      (_db.update(_db.foods)..where((t) => t.id.equals(id))).write(FoodsCompanion(lastUsedAt: Value(DateTime.now())));
 }
 
 final foodRepoProvider = Provider<FoodRepo>((ref) => FoodRepoImpl(ref.watch(appDatabaseProvider)));

@@ -26,5 +26,8 @@ final class ProgressPoint {
   final DateTime at;
   final double value;
 
-  Map<String, dynamic> toJson() => {'date': at.toIso8601String().substring(0, 10), 'value': double.parse(value.toStringAsFixed(2))};
+  Map<String, dynamic> toJson() => {
+    'date': at.toIso8601String().substring(0, 10),
+    'value': double.parse(value.toStringAsFixed(2)),
+  };
 }

@@ -42,7 +42,11 @@ List<McpTool> progressTools(Ref ref) => [
       if (ex == null) throw const NotFoundException('Exercise not found. Use list_exercises.');
       final metric = ProgressMetric.values.asNameMap()[a['metric']] ?? ProgressMetric.max;
       final range = ProgressRange.values.firstWhere((r) => r.label == a['range'], orElse: () => ProgressRange.m3);
-      final p = await GetExerciseProgressUseCase(ref.read(sessionRepoProvider))(ex.id!, metric, from: range.from(DateTime.now()));
+      final p = await GetExerciseProgressUseCase(ref.read(sessionRepoProvider))(
+        ex.id!,
+        metric,
+        from: range.from(DateTime.now()),
+      );
       return {
         'exercise': ex.toJson(),
         'metric': metric.name,

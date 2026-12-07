@@ -31,11 +31,17 @@ abstract final class ProposalPayloads {
         final items = included(p['items']);
         final kcal = items.fold<double>(0, (a, i) => a + itemKcal(i));
         final meal = _cap(p['meal'] as String);
-        return ('$meal · ${p['title']}', 'Meal · ${items.length} item${items.length == 1 ? '' : 's'} · ${kcal.grouped} kcal');
+        return (
+          '$meal · ${p['title']}',
+          'Meal · ${items.length} item${items.length == 1 ? '' : 's'} · ${kcal.grouped} kcal',
+        );
       case ProposalKind.food:
         return (p['name'] as String, 'Food · ${(p['kcal_per_100g'] as num).grouped} kcal / 100 g');
       case ProposalKind.dish:
-        return (p['name'] as String, 'Dish · ${(p['ingredients'] as List).length} ingredients · ${(p['servings'] as num).trim} servings');
+        return (
+          p['name'] as String,
+          'Dish · ${(p['ingredients'] as List).length} ingredients · ${(p['servings'] as num).trim} servings',
+        );
       case ProposalKind.exercises:
         final ex = included(p['exercises']);
         return (
@@ -64,10 +70,13 @@ abstract final class ProposalPayloads {
 
   /// Items whose `include` flag is not false (partial approval, F-AP-03).
   static List<Map<String, dynamic>> included(Object? list) =>
-      [for (final e in (list as List? ?? const [])) (e as Map).cast<String, dynamic>()].where((e) => e['include'] != false).toList();
+      [for (final e in (list as List? ?? const [])) (e as Map).cast<String, dynamic>()]
+          .where((e) => e['include'] != false)
+          .toList();
 
   static double itemKcal(Map<String, dynamic> i) => (i['kcal_per_100g'] as num) * (i['grams'] as num) / 100;
-  static double itemMacro(Map<String, dynamic> i, String key) => (i['${key}_per_100g'] as num) * (i['grams'] as num) / 100;
+  static double itemMacro(Map<String, dynamic> i, String key) =>
+      (i['${key}_per_100g'] as num) * (i['grams'] as num) / 100;
 
   // ---------------------------------------------------------------- kinds
 
@@ -158,7 +167,8 @@ abstract final class ProposalPayloads {
     if (list.isEmpty) throw const ValidationException('"exercises" must not be empty.');
     return {
       'exercises': [
-        for (var i = 0; i < list.length; i++) {..._exercise(list[i], 'exercises[$i]'), 'include': list[i]['include'] != false},
+        for (var i = 0; i < list.length; i++)
+          {..._exercise(list[i], 'exercises[$i]'), 'include': list[i]['include'] != false},
       ],
     };
   }
@@ -209,8 +219,15 @@ abstract final class ProposalPayloads {
             final id = d['workout_id'] is num ? (d['workout_id'] as num).toInt() : null;
             final name = _optStr(d['workout']);
             // A name matches one of "workouts" or an existing template at approval time.
-            if (id == null && name == null) throw ValidationException('plan.days[$i]: give "workout" (name) or "workout_id".');
-            return {'weekday': wd, 'workout_id': id, 'workout': name, 'time': d['time'] == null ? null : _time(d['time'], 'plan.days[$i]')};
+            if (id == null && name == null) {
+              throw ValidationException('plan.days[$i]: give "workout" (name) or "workout_id".');
+            }
+            return {
+              'weekday': wd,
+              'workout_id': id,
+              'workout': name,
+              'time': d['time'] == null ? null : _time(d['time'], 'plan.days[$i]'),
+            };
           }(),
       ],
     };
@@ -275,7 +292,12 @@ abstract final class ProposalPayloads {
     final kcal = _num(raw, 'kcal', 'targets');
     final protein = _num(raw, 'protein_g', 'targets');
     if (kcal < 800 || kcal > 8000) throw const ValidationException('targets: "kcal" must be 800 – 8000.');
-    return {'kcal': kcal, 'protein_g': protein, 'carbs_g': _optNum(raw['carbs_g']), 'rationale': _optStr(raw['rationale']) ?? ''};
+    return {
+      'kcal': kcal,
+      'protein_g': protein,
+      'carbs_g': _optNum(raw['carbs_g']),
+      'rationale': _optStr(raw['rationale']) ?? '',
+    };
   }
 
   // ---------------------------------------------------------------- helpers
@@ -308,7 +330,9 @@ abstract final class ProposalPayloads {
 
   static String _enum(Map<String, dynamic> m, String key, List<String> allowed, String where) {
     final v = m[key]?.toString().toLowerCase();
-    if (v == null || !allowed.contains(v)) throw ValidationException('$where: "$key" must be one of ${allowed.join(', ')}.');
+    if (v == null || !allowed.contains(v)) {
+      throw ValidationException('$where: "$key" must be one of ${allowed.join(', ')}.');
+    }
     return v;
   }
 

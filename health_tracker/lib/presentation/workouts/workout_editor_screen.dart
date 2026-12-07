@@ -60,9 +60,7 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
       top: TopRow(
         left: const CloseLink(),
         center: Text(existing ? 'Workout' : 'New workout'),
-        right: existing
-            ? TextLink('···', size: 16, onTap: () => _more(w))
-            : const SizedBox(width: 12),
+        right: existing ? TextLink('···', size: 16, onTap: () => _more(w)) : const SizedBox(width: 12),
       ),
       bottom: Row(
         children: [
@@ -73,14 +71,18 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
                 onPressed: () async {
                   final id = await _save(pop: false);
                   if (id == null || !context.mounted) return;
-                  await ref.read(activeSessionProvider.notifier).start(workout: ref.read(workoutEditorProvider).copyWith(id: id));
+                  await ref
+                      .read(activeSessionProvider.notifier)
+                      .start(workout: ref.read(workoutEditorProvider).copyWith(id: id));
                   if (context.mounted) await Routes.replace(context, const ActiveSessionScreen());
                 },
               ),
             ),
             const SizedBox(width: 12),
           ],
-          Expanded(child: PillButton('Save', onPressed: w.name.trim().isEmpty ? null : () => _save(), busy: _busy)),
+          Expanded(
+            child: PillButton('Save', onPressed: w.name.trim().isEmpty ? null : () => _save(), busy: _busy),
+          ),
         ],
       ),
       children: [
@@ -91,15 +93,26 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
           },
           child: Padding(
             padding: const EdgeInsets.only(top: 30),
-            child: Text(w.name.isEmpty ? 'Name this workout' : w.name, style: AppText.title(c).copyWith(color: w.name.isEmpty ? c.mute : c.text)),
+            child: Text(
+              w.name.isEmpty ? 'Name this workout' : w.name,
+              style: AppText.title(c).copyWith(color: w.name.isEmpty ? c.mute : c.text),
+            ),
           ),
         ),
         GestureDetector(
           onTap: () async {
-            final v = await promptNumber(context, title: 'Default rest', initial: w.defaultRestSec.toDouble(), unit: 'sec', decimal: false);
+            final v = await promptNumber(
+              context,
+              title: 'Default rest',
+              initial: w.defaultRestSec.toDouble(),
+              unit: 'sec',
+              decimal: false,
+            );
             if (v != null && v >= 0) n.setDefaultRest(v.round());
           },
-          child: SubText('${w.exercises.length} exercises · ~${w.estimatedMinutes} min · rest ${formatDuration(w.defaultRestSec)}'),
+          child: SubText(
+            '${w.exercises.length} exercises · ~${w.estimatedMinutes} min · rest ${formatDuration(w.defaultRestSec)}',
+          ),
         ),
         SectionLabel('Exercises', trailing: TextLink('＋ Add', size: 13, onTap: () => _add(n))),
         Expanded(
@@ -133,13 +146,24 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
   }
 
   Future<void> _more(Workout w) async {
-    final a = await pickOne<String>(context, title: w.name, values: const ['dup', 'del'], label: (a) => a == 'dup' ? 'Duplicate' : 'Delete');
+    final a = await pickOne<String>(
+      context,
+      title: w.name,
+      values: const ['dup', 'del'],
+      label: (a) => a == 'dup' ? 'Duplicate' : 'Delete',
+    );
     if (!mounted) return;
     if (a == 'dup') {
       await ref.read(duplicateWorkoutProvider)(w);
       if (mounted) Navigator.pop(context);
     } else if (a == 'del') {
-      if (await confirm(context, title: 'Delete ${w.name}?', message: 'Logged sessions stay.', confirmLabel: 'Delete', destructive: true)) {
+      if (await confirm(
+        context,
+        title: 'Delete ${w.name}?',
+        message: 'Logged sessions stay.',
+        confirmLabel: 'Delete',
+        destructive: true,
+      )) {
         await ref.read(deleteWorkoutProvider)(w.id!);
         if (mounted) Navigator.pop(context);
       }
@@ -147,7 +171,10 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
   }
 
   Future<void> _edit(int i, WorkoutExercise we, WorkoutEditorNotifier n, Units u) async {
-    await showCalmSheet<void>(context, builder: (_) => _TargetSheet(we: we, units: u, onSave: (x) => n.replaceAt(i, x), onRemove: () => n.removeAt(i)));
+    await showCalmSheet<void>(
+      context,
+      builder: (_) => _TargetSheet(we: we, units: u, onSave: (x) => n.replaceAt(i, x), onRemove: () => n.removeAt(i)),
+    );
   }
 }
 
@@ -218,8 +245,16 @@ class _TargetSheetState extends State<_TargetSheet> {
             _ => null,
           },
         ),
-        if (_t == TrackingType.repsWeight) FieldInput(label: 'Weight · optional', controller: _weight, number: true, unit: u.w),
-        FieldInput(label: 'Rest · optional', controller: _rest, number: true, decimal: false, unit: 'sec', hint: 'workout default'),
+        if (_t == TrackingType.repsWeight)
+          FieldInput(label: 'Weight · optional', controller: _weight, number: true, unit: u.w),
+        FieldInput(
+          label: 'Rest · optional',
+          controller: _rest,
+          number: true,
+          decimal: false,
+          unit: 'sec',
+          hint: 'workout default',
+        ),
         const SizedBox(height: 20),
         Row(
           children: [

@@ -25,7 +25,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   String get _label => switch (_period) {
     Period.day => _anchor.isToday ? DateFmt.dayLong(_anchor) : DateFmt.dayLong(_anchor),
     Period.week => DateFmt.range(_anchor.weekStart, _anchor.weekStart.addDays(6)),
-    Period.month => _anchor.year == Days.today.year ? DateFmt.month(_anchor) : '${DateFmt.month(_anchor)} ${_anchor.year}',
+    Period.month =>
+      _anchor.year == Days.today.year ? DateFmt.month(_anchor) : '${DateFmt.month(_anchor)} ${_anchor.year}',
   };
 
   void _shift(int dir) => setState(() {

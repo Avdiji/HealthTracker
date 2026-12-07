@@ -191,8 +191,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
     carbs100: (p['carbs_per_100g'] as num).toDouble(),
     fat100: (p['fat_per_100g'] as num).toDouble(),
     servings: [
-      for (final s in p['servings'] as List)
-        Serving((s as Map)['label'] as String, (s['grams'] as num).toDouble()),
+      for (final s in p['servings'] as List) Serving((s as Map)['label'] as String, (s['grams'] as num).toDouble()),
     ],
     source: FoodSource.values.asNameMap()[source] ?? FoodSource.claude,
   );

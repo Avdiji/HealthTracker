@@ -79,7 +79,11 @@ class _DishEditorScreenState extends ConsumerState<DishEditorScreen> {
                 },
               ),
       ),
-      bottom: PillButton('Save dish', onPressed: d.name.trim().isEmpty || d.ingredients.isEmpty ? null : _save, busy: _busy),
+      bottom: PillButton(
+        'Save dish',
+        onPressed: d.name.trim().isEmpty || d.ingredients.isEmpty ? null : _save,
+        busy: _busy,
+      ),
       children: [
         GestureDetector(
           onTap: () async {
@@ -99,7 +103,10 @@ class _DishEditorScreenState extends ConsumerState<DishEditorScreen> {
             Expanded(child: SubText('${d.totalGrams.round()} g in total · ${u.energyWithUnit(d.total.kcal)}')),
             GestureDetector(
               onTap: n.toggleFavorite,
-              child: Text(d.favorite ? '★ favorite' : '☆ favorite', style: AppText.small(c).copyWith(color: d.favorite ? c.accent : c.mute)),
+              child: Text(
+                d.favorite ? '★ favorite' : '☆ favorite',
+                style: AppText.small(c).copyWith(color: d.favorite ? c.accent : c.mute),
+              ),
             ),
           ],
         ),
@@ -138,7 +145,8 @@ class _DishEditorScreenState extends ConsumerState<DishEditorScreen> {
               ),
           ],
         ),
-        if (d.ingredients.isEmpty) const EmptyState('Add the foods that go into it. Tap a row to change grams, enter 0 to remove.', top: 12),
+        if (d.ingredients.isEmpty)
+          const EmptyState('Add the foods that go into it. Tap a row to change grams, enter 0 to remove.', top: 12),
       ],
     );
   }

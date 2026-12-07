@@ -13,8 +13,14 @@ import '../common/widgets/widgets.dart';
 
 /// Portion picker for a food (grams + serving presets) or a dish (servings). Pops `true` after logging.
 class PortionScreen extends ConsumerStatefulWidget {
-  const PortionScreen.food({super.key, required Food this.food, required this.meal, required this.day, this.header, this.source = LogSource.food})
-    : dish = null;
+  const PortionScreen.food({
+    super.key,
+    required Food this.food,
+    required this.meal,
+    required this.day,
+    this.header,
+    this.source = LogSource.food,
+  }) : dish = null;
   const PortionScreen.dish({super.key, required Dish this.dish, required this.meal, required this.day})
     : food = null,
       header = null,
@@ -47,7 +53,13 @@ class _PortionScreenState extends ConsumerState<PortionScreen> {
       if (_isDish) {
         await ref.read(logDishProvider)(dish: widget.dish!, servings: _amount, meal: widget.meal, day: widget.day);
       } else {
-        await ref.read(logFoodProvider)(food: widget.food!, grams: _amount, meal: widget.meal, day: widget.day, source: widget.source);
+        await ref.read(logFoodProvider)(
+          food: widget.food!,
+          grams: _amount,
+          meal: widget.meal,
+          day: widget.day,
+          source: widget.source,
+        );
       }
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
@@ -90,7 +102,12 @@ class _PortionScreenState extends ConsumerState<PortionScreen> {
           onMinus: () => setState(() => _amount = (_amount - (_isDish ? 0.5 : 10)).clamp(_isDish ? 0.5 : 5, 5000)),
           onPlus: () => setState(() => _amount = _amount + (_isDish ? 0.5 : 10)),
           onTapValue: () async {
-            final v = await promptNumber(context, title: _isDish ? 'Servings' : 'Grams', initial: _amount, unit: _isDish ? 'servings' : 'g');
+            final v = await promptNumber(
+              context,
+              title: _isDish ? 'Servings' : 'Grams',
+              initial: _amount,
+              unit: _isDish ? 'servings' : 'g',
+            );
             if (v != null && v > 0) setState(() => _amount = v);
           },
         ),

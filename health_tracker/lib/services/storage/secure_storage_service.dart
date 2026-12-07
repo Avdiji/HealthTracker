@@ -21,4 +21,6 @@ final class SecureStorageService {
   }
 }
 
-final secureStorageProvider = Provider<SecureStorageService>((ref) => const SecureStorageService(FlutterSecureStorage()));
+final secureStorageProvider = Provider<SecureStorageService>(
+  (ref) => const SecureStorageService(FlutterSecureStorage()),
+);

@@ -12,7 +12,8 @@ void main() {
   const parsers = [JsonPayloadParser(), WorkoutLogCsvParser(), BodyCsvParser()];
 
   test('Strong-style workout CSV becomes a session log', () {
-    const csv = 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds\n'
+    const csv =
+        'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds\n'
         '2026-11-02 18:00:00,Lower A,1h 5m,Back Squat,1,100,5,0,0\n'
         '2026-11-02 18:00:00,Lower A,1h 5m,Back Squat,2,105,5,0,0\n'
         '2026-11-02 18:00:00,Lower A,1h 5m,Plank,1,0,0,0,60\n'
@@ -41,9 +42,14 @@ void main() {
   });
 
   test('backups and unknown files are routed elsewhere', () {
-    expect(const RouteImportUseCase(parsers)(_src('b.json', '{"format":"healthtracker-backup","tables":{}}')), ImportRoute.backup);
     expect(
-      const RouteImportUseCase(parsers)(const ImportSource(name: 'plan.pdf', path: '/x/plan.pdf', mimeType: 'application/pdf')),
+      const RouteImportUseCase(parsers)(_src('b.json', '{"format":"healthtracker-backup","tables":{}}')),
+      ImportRoute.backup,
+    );
+    expect(
+      const RouteImportUseCase(parsers)(
+        const ImportSource(name: 'plan.pdf', path: '/x/plan.pdf', mimeType: 'application/pdf'),
+      ),
       ImportRoute.handoff,
     );
   });

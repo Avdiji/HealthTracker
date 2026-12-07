@@ -127,7 +127,9 @@ final class ActiveSessionNotifier extends Notifier<LoggerState> {
     final s = session ?? await ref.read(sessionRepoProvider).byId(state.sessionId!);
     final last = await ref.read(sessionRepoProvider).lastSetsFor(item.exercise.id!, excludeSessionId: state.sessionId);
     final doneHere = s?.sets.where((x) => x.exerciseId == item.exercise.id).toList() ?? const <SetLog>[];
-    final ref0 = doneHere.isNotEmpty ? doneHere.last : (last.isNotEmpty ? last[doneHere.length.clamp(0, last.length - 1)] : null);
+    final ref0 = doneHere.isNotEmpty
+        ? doneHere.last
+        : (last.isNotEmpty ? last[doneHere.length.clamp(0, last.length - 1)] : null);
     state = state.copyWith(
       index: index,
       lastSets: last,
@@ -168,7 +170,10 @@ final class ActiveSessionNotifier extends Notifier<LoggerState> {
         ),
       );
       final rest = _restFor(item, _workout);
-      state = state.copyWith(restEndsAt: DateTime.now().add(Duration(seconds: rest)), restTotalSec: rest);
+      state = state.copyWith(
+        restEndsAt: DateTime.now().add(Duration(seconds: rest)),
+        restTotalSec: rest,
+      );
       return set;
     } finally {
       state = state.copyWith(busy: false);

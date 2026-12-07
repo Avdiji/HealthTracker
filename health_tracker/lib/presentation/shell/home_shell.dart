@@ -56,7 +56,9 @@ class HomeShell extends ConsumerWidget {
                   onTap: () => Routes.push(context, const ActiveSessionScreen()),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
-                    decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: c.line)),
+                    ),
                     child: Row(
                       children: [
                         Container(

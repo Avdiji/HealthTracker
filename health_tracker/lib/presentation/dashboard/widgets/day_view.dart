@@ -130,7 +130,8 @@ class DayView extends ConsumerWidget {
           minutes,
           TimelineEvent(
             kind: isPast ? EventKind.future : EventKind.now,
-            time: '${pd.timeOfDay == null ? '' : '${DateFmt.minutesOfDay(pd.timeOfDay!)} · '}${isPast ? 'Missed' : 'Planned'}',
+            time:
+                '${pd.timeOfDay == null ? '' : '${DateFmt.minutesOfDay(pd.timeOfDay!)} · '}${isPast ? 'Missed' : 'Planned'}',
             timeColor: isPast ? c.warn : null,
             title: '${pd.workout.name} · ${pd.workout.estimatedMinutes} min',
             trailing: isToday ? 'Start →' : null,

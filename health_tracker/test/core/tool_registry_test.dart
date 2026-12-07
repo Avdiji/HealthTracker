@@ -15,13 +15,22 @@ void main() {
     addTearDown(() => disposeAll(c, db));
     final server = McpServer(c.read(_registry));
 
-    final init = await server.handle({'jsonrpc': '2.0', 'id': 1, 'method': 'initialize', 'params': {'protocolVersion': '2025-06-18'}});
+    final init = await server.handle({
+      'jsonrpc': '2.0',
+      'id': 1,
+      'method': 'initialize',
+      'params': {'protocolVersion': '2025-06-18'},
+    });
     expect(init!['result']['protocolVersion'], '2025-06-18');
 
     final list = await server.handle({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'});
     final names = [for (final t in list!['result']['tools'] as List) (t as Map)['name']];
     expect(names, containsAll(['get_profile', 'search_foods', 'propose_meal_log']));
-    expect(names.where((n) => (n as String).startsWith('set_') || n.startsWith('delete_')), isEmpty, reason: 'tools only read or propose');
+    expect(
+      names.where((n) => (n as String).startsWith('set_') || n.startsWith('delete_')),
+      isEmpty,
+      reason: 'tools only read or propose',
+    );
 
     final unknown = await server.handle({'jsonrpc': '2.0', 'id': 3, 'method': 'resources/list'});
     expect(unknown!['error']['code'], -32601);

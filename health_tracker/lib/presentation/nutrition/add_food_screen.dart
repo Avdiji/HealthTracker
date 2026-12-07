@@ -52,7 +52,13 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
         left: const CloseLink(),
         center: GestureDetector(
           onTap: () async {
-            final m = await pickOne<Meal>(context, title: 'Add to', values: Meal.values, label: (m) => m.label, selected: _meal);
+            final m = await pickOne<Meal>(
+              context,
+              title: 'Add to',
+              values: Meal.values,
+              label: (m) => m.label,
+              selected: _meal,
+            );
             if (m != null) setState(() => _meal = m);
           },
           child: Text('Add to ${_meal.label.toLowerCase()} ▾', style: AppText.body(c).copyWith(fontSize: 14)),
@@ -61,7 +67,9 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
       ),
       bottom: Container(
         padding: const EdgeInsets.only(top: 14),
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: c.line)),
+        ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -131,7 +139,8 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
             ],
           ),
         ),
-        if (results.value?.isEmpty ?? false) const EmptyState('No match. Try another word, scan the barcode or create the food.', top: 12),
+        if (results.value?.isEmpty ?? false)
+          const EmptyState('No match. Try another word, scan the barcode or create the food.', top: 12),
       ],
     );
   }

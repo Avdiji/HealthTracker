@@ -12,7 +12,8 @@ List<McpTool> profileTools(Ref ref) => [
   McpTool(
     name: 'get_profile',
     title: 'Get profile',
-    description: 'Age, sex, height, current weight, activity level, goal (cut/maintain/bulk, target weight, rate) and BMR.',
+    description:
+        'Age, sex, height, current weight, activity level, goal (cut/maintain/bulk, target weight, rate) and BMR.',
     kind: ToolKind.read,
     category: DataCategory.profile,
     run: (_) async {

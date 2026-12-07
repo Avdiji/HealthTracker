@@ -19,14 +19,7 @@ enum WizardStep {
 }
 
 final class WizardState {
-  const WizardState({
-    this.relayUrl = '',
-    this.pingMs,
-    this.error,
-    this.busy = false,
-    this.connectorUrl,
-    this.pairedAt,
-  });
+  const WizardState({this.relayUrl = '', this.pingMs, this.error, this.busy = false, this.connectorUrl, this.pairedAt});
 
   final String relayUrl;
   final int? pingMs;
@@ -35,15 +28,22 @@ final class WizardState {
   final String? connectorUrl;
   final DateTime? pairedAt;
 
-  WizardState copyWith({String? relayUrl, int? pingMs, String? error, bool clearError = false, bool? busy, String? connectorUrl, DateTime? pairedAt}) =>
-      WizardState(
-        relayUrl: relayUrl ?? this.relayUrl,
-        pingMs: pingMs ?? this.pingMs,
-        error: clearError ? null : error ?? this.error,
-        busy: busy ?? this.busy,
-        connectorUrl: connectorUrl ?? this.connectorUrl,
-        pairedAt: pairedAt ?? this.pairedAt,
-      );
+  WizardState copyWith({
+    String? relayUrl,
+    int? pingMs,
+    String? error,
+    bool clearError = false,
+    bool? busy,
+    String? connectorUrl,
+    DateTime? pairedAt,
+  }) => WizardState(
+    relayUrl: relayUrl ?? this.relayUrl,
+    pingMs: pingMs ?? this.pingMs,
+    error: clearError ? null : error ?? this.error,
+    busy: busy ?? this.busy,
+    connectorUrl: connectorUrl ?? this.connectorUrl,
+    pairedAt: pairedAt ?? this.pairedAt,
+  );
 }
 
 final class SetupWizardNotifier extends Notifier<WizardState> {
@@ -60,7 +60,8 @@ final class SetupWizardNotifier extends Notifier<WizardState> {
     state = state.copyWith(relayUrl: cfg.relayUrl ?? state.relayUrl, connectorUrl: url);
   }
 
-  void setRelayUrl(String v) => state = WizardState(relayUrl: v, connectorUrl: state.connectorUrl, pairedAt: state.pairedAt);
+  void setRelayUrl(String v) =>
+      state = WizardState(relayUrl: v, connectorUrl: state.connectorUrl, pairedAt: state.pairedAt);
 
   Future<bool> check() async {
     state = state.copyWith(busy: true, clearError: true);
@@ -77,7 +78,10 @@ final class SetupWizardNotifier extends Notifier<WizardState> {
   Future<bool> pair({String? pairKey}) async {
     state = state.copyWith(busy: true, clearError: true);
     try {
-      final p = await PairUseCase(ref.read(assistantRepoProvider), ref.read(relayClientProvider))(state.relayUrl, pairKey: pairKey);
+      final p = await PairUseCase(ref.read(assistantRepoProvider), ref.read(relayClientProvider))(
+        state.relayUrl,
+        pairKey: pairKey,
+      );
       state = state.copyWith(busy: false, connectorUrl: p.connectorUrl, pairedAt: DateTime.now());
       return true;
     } catch (e) {

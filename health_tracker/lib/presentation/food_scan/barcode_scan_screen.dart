@@ -23,7 +23,9 @@ class BarcodeScanScreen extends ConsumerStatefulWidget {
 }
 
 class _BarcodeScanScreenState extends ConsumerState<BarcodeScanScreen> {
-  final _controller = MobileScannerController(formats: const [BarcodeFormat.ean13, BarcodeFormat.ean8, BarcodeFormat.upcA, BarcodeFormat.upcE]);
+  final _controller = MobileScannerController(
+    formats: const [BarcodeFormat.ean13, BarcodeFormat.ean8, BarcodeFormat.upcA, BarcodeFormat.upcE],
+  );
   bool _busy = false;
   String? _message;
 
@@ -52,10 +54,7 @@ class _BarcodeScanScreenState extends ConsumerState<BarcodeScanScreen> {
         ),
       );
       final added = r.food == null
-          ? await Routes.push<bool>(
-              context,
-              FoodEditorScreen(initialBarcode: code, logTo: (widget.meal, widget.day)),
-            )
+          ? await Routes.push<bool>(context, FoodEditorScreen(initialBarcode: code, logTo: (widget.meal, widget.day)))
           : await Routes.push<bool>(
               context,
               PortionScreen.food(food: r.food!, meal: widget.meal, day: widget.day, header: header),
@@ -110,8 +109,22 @@ class _BarcodeScanScreenState extends ConsumerState<BarcodeScanScreen> {
             ),
           ),
         ),
-        SubText(_message ?? 'Point the camera at the barcode. Looked up on Open Food Facts, no account needed.', top: 16, align: TextAlign.center),
-        if (_busy) Padding(padding: const EdgeInsets.only(top: 12), child: Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 1.5, color: c.accent)))),
+        SubText(
+          _message ?? 'Point the camera at the barcode. Looked up on Open Food Facts, no account needed.',
+          top: 16,
+          align: TextAlign.center,
+        ),
+        if (_busy)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Center(
+              child: SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 1.5, color: c.accent),
+              ),
+            ),
+          ),
       ],
     );
   }

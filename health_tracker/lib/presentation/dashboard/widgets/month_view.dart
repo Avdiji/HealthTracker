@@ -73,7 +73,8 @@ class MonthView extends ConsumerWidget {
         HeatRow(
           label: '${inMonth.first.day} – ${inMonth.last.day}',
           cells: cells,
-          value: '${doneCount(weekSessions)}/${math.max(plannedCount(plan, inMonth.first, inMonth.last), doneCount(weekSessions))}',
+          value:
+              '${doneCount(weekSessions)}/${math.max(plannedCount(plan, inMonth.first, inMonth.last), doneCount(weekSessions))}',
           sub: '${avg == null ? '—' : u.fmtEnergy(avg)} ${u.e}',
         ),
       );
@@ -109,4 +110,3 @@ class MonthView extends ConsumerWidget {
     );
   }
 }
-

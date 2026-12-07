@@ -91,7 +91,9 @@ class Hairlines extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     margin: EdgeInsets.only(top: top),
-    decoration: BoxDecoration(border: Border(top: BorderSide(color: context.c.line))),
+    decoration: BoxDecoration(
+      border: Border(top: BorderSide(color: context.c.line)),
+    ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
   );
 }
@@ -132,9 +134,7 @@ class Seg<T> extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.only(bottom: 2),
               decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: v == selected ? c.accent : Colors.transparent, width: 1.5),
-                ),
+                border: Border(bottom: BorderSide(color: v == selected ? c.accent : Colors.transparent, width: 1.5)),
               ),
               child: Text(
                 label(v),

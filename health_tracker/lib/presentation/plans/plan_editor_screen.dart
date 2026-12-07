@@ -51,7 +51,13 @@ class _PlanEditorScreenState extends ConsumerState<PlanEditorScreen> {
                 'Delete',
                 size: 13,
                 onTap: () async {
-                  if (await confirm(context, title: 'Delete ${_p.name}?', message: 'Logged sessions stay.', confirmLabel: 'Delete', destructive: true)) {
+                  if (await confirm(
+                    context,
+                    title: 'Delete ${_p.name}?',
+                    message: 'Logged sessions stay.',
+                    confirmLabel: 'Delete',
+                    destructive: true,
+                  )) {
                     await ref.read(deletePlanProvider)(_p.id!);
                     if (context.mounted) Navigator.pop(context);
                   }
@@ -68,7 +74,10 @@ class _PlanEditorScreenState extends ConsumerState<PlanEditorScreen> {
           },
           child: Padding(
             padding: const EdgeInsets.only(top: 30),
-            child: Text(_p.name.isEmpty ? 'Name this plan' : _p.name, style: AppText.title(c).copyWith(color: _p.name.isEmpty ? c.mute : c.text)),
+            child: Text(
+              _p.name.isEmpty ? 'Name this plan' : _p.name,
+              style: AppText.title(c).copyWith(color: _p.name.isEmpty ? c.mute : c.text),
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -85,7 +94,12 @@ class _PlanEditorScreenState extends ConsumerState<PlanEditorScreen> {
           label: 'Starts',
           value: DateFmt.full(_p.startDate),
           onTap: () async {
-            final d = await showDatePicker(context: context, initialDate: _p.startDate, firstDate: DateTime(2020), lastDate: DateTime(2100));
+            final d = await showDatePicker(
+              context: context,
+              initialDate: _p.startDate,
+              firstDate: DateTime(2020),
+              lastDate: DateTime(2100),
+            );
             if (d != null) setState(() => _p = _p.copyWith(startDate: d));
           },
         ),
@@ -94,22 +108,26 @@ class _PlanEditorScreenState extends ConsumerState<PlanEditorScreen> {
           value: '${_p.weeks}',
           unit: 'weeks',
           onTap: () async {
-            final v = await promptNumber(context, title: 'Weeks', initial: _p.weeks.toDouble(), unit: 'weeks', decimal: false);
+            final v = await promptNumber(
+              context,
+              title: 'Weeks',
+              initial: _p.weeks.toDouble(),
+              unit: 'weeks',
+              decimal: false,
+            );
             if (v != null && v >= 1) setState(() => _p = _p.copyWith(weeks: v.round()));
           },
         ),
         ListRow(
           title: 'Active plan',
           subtitle: 'Shows on Today and in the week overview',
-          trailing: CalmSwitch(value: _p.isActive, onChanged: (v) => setState(() => _p = _p.copyWith(isActive: v))),
+          trailing: CalmSwitch(
+            value: _p.isActive,
+            onChanged: (v) => setState(() => _p = _p.copyWith(isActive: v)),
+          ),
         ),
         const SectionLabel('Week'),
-        Hairlines(
-          top: 6,
-          children: [
-            for (var wd = 1; wd <= 7; wd++) _dayRow(wd, workouts),
-          ],
-        ),
+        Hairlines(top: 6, children: [for (var wd = 1; wd <= 7; wd++) _dayRow(wd, workouts)]),
         if (workouts.isEmpty) const EmptyState('Create a workout template first (Train → Workouts).', top: 12),
       ],
     );
@@ -119,7 +137,9 @@ class _PlanEditorScreenState extends ConsumerState<PlanEditorScreen> {
     final day = _p.days.where((d) => d.weekday == wd).firstOrNull;
     return ListRow(
       title: DateFmt.weekdayLong(wd),
-      subtitle: day == null ? 'rest' : '${day.workout.name}${day.timeOfDay == null ? '' : ' · ${DateFmt.minutesOfDay(day.timeOfDay!)}'}',
+      subtitle: day == null
+          ? 'rest'
+          : '${day.workout.name}${day.timeOfDay == null ? '' : ' · ${DateFmt.minutesOfDay(day.timeOfDay!)}'}',
       muted: day == null,
       trailingText: day == null ? '＋' : null,
       trailingAccent: true,
@@ -139,7 +159,9 @@ class _PlanEditorScreenState extends ConsumerState<PlanEditorScreen> {
         }
         final t = await showTimePicker(
           context: context,
-          initialTime: day?.timeOfDay == null ? const TimeOfDay(hour: 17, minute: 30) : TimeOfDay(hour: day!.timeOfDay! ~/ 60, minute: day.timeOfDay! % 60),
+          initialTime: day?.timeOfDay == null
+              ? const TimeOfDay(hour: 17, minute: 30)
+              : TimeOfDay(hour: day!.timeOfDay! ~/ 60, minute: day.timeOfDay! % 60),
           helpText: 'Time · optional',
         );
         setState(() {

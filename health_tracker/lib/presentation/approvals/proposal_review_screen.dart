@@ -64,24 +64,34 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
     final c = context.c;
     return CalmScaffold(
       scroll: true,
-      top: TopRow(left: const BackLink('Back'), right: Text('from Claude', style: AppText.tiny(c).copyWith(color: c.warn))),
+      top: TopRow(
+        left: const BackLink('Back'),
+        right: Text('from Claude', style: AppText.tiny(c).copyWith(color: c.warn)),
+      ),
       bottom: p.isPending
           ? Row(
               children: [
-                Expanded(child: OutlinePill('Reject', color: c.mute, onPressed: _busy ? null : _reject)),
+                Expanded(
+                  child: OutlinePill('Reject', color: c.mute, onPressed: _busy ? null : _reject),
+                ),
                 const SizedBox(width: 12),
-                Expanded(flex: 2, child: PillButton('Approve', onPressed: data.isEmpty ? null : _approve, busy: _busy)),
+                Expanded(
+                  flex: 2,
+                  child: PillButton('Approve', onPressed: data.isEmpty ? null : _approve, busy: _busy),
+                ),
               ],
             )
           : null,
       children: [
         ScreenTitle(p.title, size: 24),
-        SubText([
-          p.kind.label,
-          '${DateFmt.relativeDays(p.createdAt)} ${DateFmt.time(p.createdAt)}',
-          if (!p.isPending) p.status.name,
-          if (p.sourceFile != null) p.sourceFile!,
-        ].join(' · ')),
+        SubText(
+          [
+            p.kind.label,
+            '${DateFmt.relativeDays(p.createdAt)} ${DateFmt.time(p.createdAt)}',
+            if (!p.isPending) p.status.name,
+            if (p.sourceFile != null) p.sourceFile!,
+          ].join(' · '),
+        ),
         if (p.summary.isNotEmpty && p.kind == ProposalKind.intakeTargets) SubText(p.summary, top: 10),
         if (data.isNotEmpty) ..._body(p, data, u, c, editable: p.isPending),
       ],
@@ -100,7 +110,9 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
     if (v != null && v.trim().isNotEmpty) set(v.trim());
   }
 
-  List<Map<String, dynamic>> _items(Object? l) => [for (final e in (l as List? ?? const [])) (e as Map).cast<String, dynamic>()];
+  List<Map<String, dynamic>> _items(Object? l) => [
+    for (final e in (l as List? ?? const [])) (e as Map).cast<String, dynamic>(),
+  ];
 
   List<Widget> _body(Proposal p, Map<String, dynamic> d, Units u, AppColors c, {required bool editable}) {
     switch (p.kind) {
@@ -111,7 +123,12 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
         final prot = inc.fold<double>(0, (a, i) => a + ProposalPayloads.itemMacro(i, 'protein'));
         return [
           HeroNumber(u.fmtEnergy(kcal), unit: u.e, top: 22),
-          HeroLabel(['${prot.round()} g protein'], right: ['${d['day'] == Days.today.dayKey ? 'today' : d['day']}${d['time'] == null ? '' : ' · ${d['time']}'}']),
+          HeroLabel(
+            ['${prot.round()} g protein'],
+            right: [
+              '${d['day'] == Days.today.dayKey ? 'today' : d['day']}${d['time'] == null ? '' : ' · ${d['time']}'}',
+            ],
+          ),
           Padding(
             padding: const EdgeInsets.only(top: 18),
             child: Seg<String>(
@@ -122,21 +139,37 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
             ),
           ),
           Hairlines(top: 14, children: [for (final (i, it) in items.indexed) _itemRow('items', i, it, u, editable)]),
-          if (editable) Padding(padding: const EdgeInsets.only(top: 10), child: Text('Tap grams to change, the dot to leave an item out.', style: AppText.tiny(c))),
+          if (editable)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text('Tap grams to change, the dot to leave an item out.', style: AppText.tiny(c)),
+            ),
         ];
       case ProposalKind.food:
         return [
           const SizedBox(height: 16),
-          FieldRow(label: 'Name', value: d['name'] as String, onTap: editable ? () => _text('Name', d['name'] as String, (v) => _n.setField('name', v)) : null),
+          FieldRow(
+            label: 'Name',
+            value: d['name'] as String,
+            onTap: editable ? () => _text('Name', d['name'] as String, (v) => _n.setField('name', v)) : null,
+          ),
           if ((d['brand'] as String).isNotEmpty) FieldRow(label: 'Brand', value: d['brand'] as String),
-          for (final (k, label) in const [('kcal_per_100g', 'Energy / 100 g'), ('protein_per_100g', 'Protein / 100 g'), ('carbs_per_100g', 'Carbs / 100 g'), ('fat_per_100g', 'Fat / 100 g')])
+          for (final (k, label) in const [
+            ('kcal_per_100g', 'Energy / 100 g'),
+            ('protein_per_100g', 'Protein / 100 g'),
+            ('carbs_per_100g', 'Carbs / 100 g'),
+            ('fat_per_100g', 'Fat / 100 g'),
+          ])
             FieldRow(
               label: label,
               value: (d[k] as num).trim,
               unit: k.startsWith('kcal') ? 'kcal' : 'g',
-              onTap: editable ? () => _num(label, d[k] as num, k.startsWith('kcal') ? 'kcal' : 'g', (v) => _n.setField(k, v)) : null,
+              onTap: editable
+                  ? () => _num(label, d[k] as num, k.startsWith('kcal') ? 'kcal' : 'g', (v) => _n.setField(k, v))
+                  : null,
             ),
-          for (final s in _items(d['servings'])) FieldRow(label: 'Serving', value: '${s['label']} · ${(s['grams'] as num).trim} g'),
+          for (final s in _items(d['servings']))
+            FieldRow(label: 'Serving', value: '${s['label']} · ${(s['grams'] as num).trim} g'),
         ];
       case ProposalKind.dish:
         final ings = _items(d['ingredients']);
@@ -152,7 +185,10 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
             onMinus: editable && servings > 1 ? () => _n.setField('servings', servings - 1) : null,
             onPlus: editable ? () => _n.setField('servings', servings + 1) : null,
           ),
-          Hairlines(top: 14, children: [for (final (i, it) in ings.indexed) _itemRow('ingredients', i, it, u, editable)]),
+          Hairlines(
+            top: 14,
+            children: [for (final (i, it) in ings.indexed) _itemRow('ingredients', i, it, u, editable)],
+          ),
         ];
       case ProposalKind.exercises:
         final ex = _items(d['exercises']);
@@ -162,7 +198,10 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
             children: [
               for (final (i, e) in ex.indexed)
                 ListRow(
-                  leading: CheckDot(on: e['include'] != false, onTap: editable ? () => _n.toggleItem('exercises', i) : null),
+                  leading: CheckDot(
+                    on: e['include'] != false,
+                    onTap: editable ? () => _n.toggleItem('exercises', i) : null,
+                  ),
                   title: e['name'] as String,
                   subtitle: [
                     if ((e['muscle_groups'] as List).isNotEmpty) (e['muscle_groups'] as List).join(', '),
@@ -180,10 +219,16 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
       case ProposalKind.plan:
         final workouts = _items(d['workouts']);
         return [
-          SubText('${d['weeks']} weeks from ${d['start_date']}${(d['goal'] as String).isEmpty ? '' : ' · ${d['goal']}'}', top: 10),
+          SubText(
+            '${d['weeks']} weeks from ${d['start_date']}${(d['goal'] as String).isEmpty ? '' : ' · ${d['goal']}'}',
+            top: 10,
+          ),
           ListRow(
             title: 'Make it the active plan',
-            trailing: CalmSwitch(value: d['make_active'] != false, onChanged: editable ? (v) => _n.setField('make_active', v) : null),
+            trailing: CalmSwitch(
+              value: d['make_active'] != false,
+              onChanged: editable ? (v) => _n.setField('make_active', v) : null,
+            ),
           ),
           const SectionLabel('Week'),
           Hairlines(
@@ -192,7 +237,8 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
               for (final day in _items(d['days']))
                 ListRow(
                   title: DateFmt.weekdayLong(day['weekday'] as int),
-                  subtitle: '${day['workout'] ?? 'workout #${day['workout_id']}'}${day['time'] == null ? '' : ' · ${day['time']}'}',
+                  subtitle:
+                      '${day['workout'] ?? 'workout #${day['workout_id']}'}${day['time'] == null ? '' : ' · ${day['time']}'}',
                 ),
             ],
           ),
@@ -200,7 +246,9 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
             SectionLabel(w['name'] as String),
             Hairlines(
               top: 6,
-              children: [for (final e in _items(w['exercises'])) ListRow(title: e['name'] as String, subtitle: _target(e, u))],
+              children: [
+                for (final e in _items(w['exercises'])) ListRow(title: e['name'] as String, subtitle: _target(e, u)),
+              ],
             ),
           ],
         ];
@@ -212,7 +260,10 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
             children: [
               for (final (i, s) in ss.indexed)
                 ListRow(
-                  leading: CheckDot(on: s['include'] != false, onTap: editable ? () => _n.toggleItem('sessions', i) : null),
+                  leading: CheckDot(
+                    on: s['include'] != false,
+                    onTap: editable ? () => _n.toggleItem('sessions', i) : null,
+                  ),
                   title: s['name'] as String,
                   subtitle:
                       '${DateFmt.dayLong(DateTime.parse(s['started_at'] as String))} · ${s['duration_min']} min · '
@@ -230,7 +281,10 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
             children: [
               for (final (i, e) in es.indexed)
                 ListRow(
-                  leading: CheckDot(on: e['include'] != false, onTap: editable ? () => _n.toggleItem('entries', i) : null),
+                  leading: CheckDot(
+                    on: e['include'] != false,
+                    onTap: editable ? () => _n.toggleItem('entries', i) : null,
+                  ),
                   title: e['date'] as String,
                   subtitle: [
                     if (e['weight_kg'] != null) u.weightWithUnit((e['weight_kg'] as num).toDouble()),
@@ -254,7 +308,9 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
             label: 'Protein',
             value: '${(d['protein_g'] as num).round()}',
             unit: 'g',
-            onTap: editable ? () => _num('Protein', d['protein_g'] as num, 'g', (v) => _n.setField('protein_g', v)) : null,
+            onTap: editable
+                ? () => _num('Protein', d['protein_g'] as num, 'g', (v) => _n.setField('protein_g', v))
+                : null,
           ),
           FieldRow(
             label: 'Carbs · optional',
@@ -271,7 +327,11 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
     if (editable)
       Padding(
         padding: const EdgeInsets.only(top: 6),
-        child: TextLink('Rename', size: 13, onTap: () => _text('Workout name', w[nameKey] as String, (v) => _n.setField(nameKey, v))),
+        child: TextLink(
+          'Rename',
+          size: 13,
+          onTap: () => _text('Workout name', w[nameKey] as String, (v) => _n.setField(nameKey, v)),
+        ),
       ),
     SubText('Rest ${formatDuration(w['default_rest_sec'] as int)} by default', top: 10),
     Hairlines(
@@ -292,11 +352,19 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
     return ListRow(
       leading: CheckDot(on: on, onTap: editable ? () => _n.toggleItem(key, i) : null),
       title: it['name'] as String,
-      subtitle: '${(it['grams'] as num).round()} g · ${macroLine(ProposalPayloads.itemMacro(it, 'protein'), ProposalPayloads.itemMacro(it, 'carbs'))}'
+      subtitle:
+          '${(it['grams'] as num).round()} g · ${macroLine(ProposalPayloads.itemMacro(it, 'protein'), ProposalPayloads.itemMacro(it, 'carbs'))}'
           '${it['food_id'] != null ? ' · my food' : ''}',
       trailingText: u.fmtEnergy(ProposalPayloads.itemKcal(it)),
       muted: !on,
-      onTap: editable ? () => _num(it['name'] as String, it['grams'] as num, 'g', (v) => v > 0 ? _n.setItemField(key, i, 'grams', v) : null) : null,
+      onTap: editable
+          ? () => _num(
+              it['name'] as String,
+              it['grams'] as num,
+              'g',
+              (v) => v > 0 ? _n.setItemField(key, i, 'grams', v) : null,
+            )
+          : null,
     );
   }
 }

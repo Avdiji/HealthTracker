@@ -11,8 +11,10 @@ import '../../common/widgets/widgets.dart';
 import '../add_food_screen.dart';
 
 /// Entries of one meal: change the amount, move to another meal, delete.
-Future<void> showMealSheet(BuildContext context, {required DateTime day, required Meal meal}) =>
-    showCalmSheet(context, builder: (_) => _MealSheet(day: day, meal: meal));
+Future<void> showMealSheet(BuildContext context, {required DateTime day, required Meal meal}) => showCalmSheet(
+  context,
+  builder: (_) => _MealSheet(day: day, meal: meal),
+);
 
 class _MealSheet extends ConsumerWidget {
   const _MealSheet({required this.day, required this.meal});
@@ -45,9 +47,11 @@ class _MealSheet extends ConsumerWidget {
                   for (final e in entries)
                     ListRow(
                       title: e.name,
-                      subtitle: [e.amountLabel, macroLine(e.macros.protein, e.macros.carbs), if (e.source == LogSource.claude) 'from Claude']
-                          .where((x) => x.isNotEmpty)
-                          .join(' · '),
+                      subtitle: [
+                        e.amountLabel,
+                        macroLine(e.macros.protein, e.macros.carbs),
+                        if (e.source == LogSource.claude) 'from Claude',
+                      ].where((x) => x.isNotEmpty).join(' · '),
                       trailingText: u.fmtEnergy(e.macros.kcal),
                       onTap: () => _edit(context, ref, e),
                     ),
@@ -91,10 +95,20 @@ class _MealSheet extends ConsumerWidget {
           unit: e.servings != null ? 'servings' : 'g',
         );
         if (v != null && v > 0) {
-          await ref.read(updateLogEntryProvider)(e, grams: e.servings == null ? v : null, servings: e.servings != null ? v : null);
+          await ref.read(updateLogEntryProvider)(
+            e,
+            grams: e.servings == null ? v : null,
+            servings: e.servings != null ? v : null,
+          );
         }
       case 'move':
-        final m = await pickOne<Meal>(context, title: 'Move to', values: Meal.values, label: (m) => m.label, selected: e.meal);
+        final m = await pickOne<Meal>(
+          context,
+          title: 'Move to',
+          values: Meal.values,
+          label: (m) => m.label,
+          selected: e.meal,
+        );
         if (m != null) await ref.read(updateLogEntryProvider)(e, meal: m);
       default:
         await ref.read(deleteLogEntryProvider)(e.id!);

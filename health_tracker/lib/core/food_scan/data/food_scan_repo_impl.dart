@@ -23,7 +23,10 @@ final class FoodScanRepoImpl implements FoodScanRepo {
       source: FoodSource.off,
       servings: [
         if (p.servingGrams != null && p.servingGrams! > 0)
-          Serving(p.servingLabel == null ? '1 serving · ${p.servingGrams!.round()} g' : '${p.servingLabel}', p.servingGrams!),
+          Serving(
+            p.servingLabel == null ? '1 serving · ${p.servingGrams!.round()} g' : '${p.servingLabel}',
+            p.servingGrams!,
+          ),
       ],
     );
   }

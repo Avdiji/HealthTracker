@@ -45,12 +45,13 @@ final class SetLog {
   };
 
   /// "107.5 kg × 5" / "9 reps" / "1:30" / "2 km". Weight passes through [w] for unit conversion.
-  String label({String Function(double kg)? w, String unit = 'kg', String distanceUnit = 'km'}) => switch (trackingType) {
-    TrackingType.repsWeight => '${w?.call(weight ?? 0) ?? (weight ?? 0).trim} $unit × ${reps ?? 0}',
-    TrackingType.reps => '${reps ?? 0} reps',
-    TrackingType.time => formatDuration(durationSec ?? 0),
-    TrackingType.distance => '${(distance ?? 0).trim} $distanceUnit',
-  };
+  String label({String Function(double kg)? w, String unit = 'kg', String distanceUnit = 'km'}) =>
+      switch (trackingType) {
+        TrackingType.repsWeight => '${w?.call(weight ?? 0) ?? (weight ?? 0).trim} $unit × ${reps ?? 0}',
+        TrackingType.reps => '${reps ?? 0} reps',
+        TrackingType.time => formatDuration(durationSec ?? 0),
+        TrackingType.distance => '${(distance ?? 0).trim} $distanceUnit',
+      };
 
   /// Compact form for summaries: "105×5".
   String get compact => switch (trackingType) {
@@ -60,21 +61,28 @@ final class SetLog {
     TrackingType.distance => (distance ?? 0).trim,
   };
 
-  SetLog copyWith({int? id, double? weight, int? reps, int? durationSec, double? distance, bool? isPr, int? setIndex}) =>
-      SetLog(
-        id: id ?? this.id,
-        exerciseId: exerciseId,
-        exerciseName: exerciseName,
-        trackingType: trackingType,
-        exerciseOrder: exerciseOrder,
-        setIndex: setIndex ?? this.setIndex,
-        weight: weight ?? this.weight,
-        reps: reps ?? this.reps,
-        durationSec: durationSec ?? this.durationSec,
-        distance: distance ?? this.distance,
-        isPr: isPr ?? this.isPr,
-        loggedAt: loggedAt,
-      );
+  SetLog copyWith({
+    int? id,
+    double? weight,
+    int? reps,
+    int? durationSec,
+    double? distance,
+    bool? isPr,
+    int? setIndex,
+  }) => SetLog(
+    id: id ?? this.id,
+    exerciseId: exerciseId,
+    exerciseName: exerciseName,
+    trackingType: trackingType,
+    exerciseOrder: exerciseOrder,
+    setIndex: setIndex ?? this.setIndex,
+    weight: weight ?? this.weight,
+    reps: reps ?? this.reps,
+    durationSec: durationSec ?? this.durationSec,
+    distance: distance ?? this.distance,
+    isPr: isPr ?? this.isPr,
+    loggedAt: loggedAt,
+  );
 
   Map<String, dynamic> toJson() => {
     if (weight != null) 'weight_kg': weight,

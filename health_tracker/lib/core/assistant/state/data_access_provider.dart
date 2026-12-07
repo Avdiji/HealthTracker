@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/assistant_repo_impl.dart';
 import '../domain/data_access_policy_entity.dart';
 
-final dataAccessPolicyProvider = StreamProvider<DataAccessPolicy>((ref) => ref.watch(assistantRepoProvider).watchPolicy());
+final dataAccessPolicyProvider = StreamProvider<DataAccessPolicy>(
+  (ref) => ref.watch(assistantRepoProvider).watchPolicy(),
+);
 
 final class DataAccessActions {
   const DataAccessActions(this._ref);

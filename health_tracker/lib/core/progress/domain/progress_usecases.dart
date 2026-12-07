@@ -47,7 +47,8 @@ final class GetExerciseProgressUseCase {
       if (best == null || d.set.score >= best.set.score) best = d;
     }
     final records = [
-      for (final d in all.reversed.where((d) => d.set.isPr)) PersonalRecord(set: d.set, at: d.at, sessionName: d.sessionName),
+      for (final d in all.reversed.where((d) => d.set.isPr))
+        PersonalRecord(set: d.set, at: d.at, sessionName: d.sessionName),
     ];
     final change = points.length < 2 ? 0.0 : points.last.value - points.first.value;
     return ExerciseProgress(points: points, records: records, best: best?.set, bestAt: best?.at, change: change);

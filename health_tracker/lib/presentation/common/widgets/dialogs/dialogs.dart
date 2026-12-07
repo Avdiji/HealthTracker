@@ -26,7 +26,10 @@ Future<bool> confirm(
         ),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(confirmLabel, style: TextStyle(color: destructive ? c.warn : c.accent, fontWeight: FontWeight.w500)),
+          child: Text(
+            confirmLabel,
+            style: TextStyle(color: destructive ? c.warn : c.accent, fontWeight: FontWeight.w500),
+          ),
         ),
       ],
     ),
@@ -72,7 +75,13 @@ Future<double?> promptNumber(
 }
 
 /// Asks for a line of text. Returns null when cancelled.
-Future<String?> promptText(BuildContext context, {required String title, String initial = '', String? hint, int maxLines = 1}) async {
+Future<String?> promptText(
+  BuildContext context, {
+  required String title,
+  String initial = '',
+  String? hint,
+  int maxLines = 1,
+}) async {
   final ctrl = TextEditingController(text: initial);
   final c = context.c;
   final v = await showDialog<String>(
@@ -104,10 +113,8 @@ Future<T?> showCalmSheet<T>(BuildContext context, {required WidgetBuilder builde
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
-  builder: (ctx) => Padding(
-    padding: EdgeInsets.fromLTRB(28, 0, 28, MediaQuery.of(ctx).viewInsets.bottom + 16),
-    child: builder(ctx),
-  ),
+  builder: (ctx) =>
+      Padding(padding: EdgeInsets.fromLTRB(28, 0, 28, MediaQuery.of(ctx).viewInsets.bottom + 16), child: builder(ctx)),
 );
 
 /// Picks one value from a list in a sheet.

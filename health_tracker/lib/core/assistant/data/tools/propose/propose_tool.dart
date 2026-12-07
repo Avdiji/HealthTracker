@@ -22,7 +22,8 @@ McpTool proposeTool(
 }) => McpTool(
   name: name,
   title: title,
-  description: '$description Creates a proposal that the user reviews and approves in HealthTracker; nothing is saved before.',
+  description:
+      '$description Creates a proposal that the user reviews and approves in HealthTracker; nothing is saved before.',
   kind: ToolKind.proposal,
   inputSchema: schema,
   run: (args) async {

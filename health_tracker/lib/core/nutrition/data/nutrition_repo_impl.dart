@@ -48,10 +48,9 @@ final class NutritionRepoImpl implements NutritionRepo {
     groupTitle: Value(e.groupTitle),
   );
 
-  SimpleSelectStatement<$FoodLogTable, FoodLogRow> _range(DateTime from, DateTime to) =>
-      _db.select(_db.foodLog)
-        ..where((t) => t.day.isBetweenValues(from.dayKey, to.dayKey))
-        ..orderBy([(t) => OrderingTerm.asc(t.loggedAt)]);
+  SimpleSelectStatement<$FoodLogTable, FoodLogRow> _range(DateTime from, DateTime to) => _db.select(_db.foodLog)
+    ..where((t) => t.day.isBetweenValues(from.dayKey, to.dayKey))
+    ..orderBy([(t) => OrderingTerm.asc(t.loggedAt)]);
 
   @override
   Stream<List<FoodLogEntry>> watchRange(DateTime from, DateTime to) =>
@@ -65,7 +64,8 @@ final class NutritionRepoImpl implements NutritionRepo {
   Future<int> add(FoodLogEntry e) => _db.into(_db.foodLog).insert(toCompanion(e));
 
   @override
-  Future<void> addAll(List<FoodLogEntry> entries) => _db.batch((b) => b.insertAll(_db.foodLog, entries.map(toCompanion)));
+  Future<void> addAll(List<FoodLogEntry> entries) =>
+      _db.batch((b) => b.insertAll(_db.foodLog, entries.map(toCompanion)));
 
   @override
   Future<void> update(FoodLogEntry e) =>
@@ -75,7 +75,8 @@ final class NutritionRepoImpl implements NutritionRepo {
   Future<void> delete(int id) => (_db.delete(_db.foodLog)..where((t) => t.id.equals(id))).go();
 
   @override
-  Stream<NutritionGoal?> watchGoal() => _kv.watch(KvKeys.targets).map((j) => j == null ? null : NutritionGoal.fromJson(j));
+  Stream<NutritionGoal?> watchGoal() =>
+      _kv.watch(KvKeys.targets).map((j) => j == null ? null : NutritionGoal.fromJson(j));
 
   @override
   Future<NutritionGoal?> getGoal() async {
@@ -86,19 +87,18 @@ final class NutritionRepoImpl implements NutritionRepo {
   @override
   Future<void> saveGoal(NutritionGoal goal) => _kv.write(KvKeys.targets, goal.toJson());
 
-  static ActivityEntry _act(ActivityRow r) => ActivityEntry(id: r.id, day: Days.parse(r.day), name: r.name, kcal: r.kcal);
+  static ActivityEntry _act(ActivityRow r) =>
+      ActivityEntry(id: r.id, day: Days.parse(r.day), name: r.name, kcal: r.kcal);
 
   @override
-  Stream<List<ActivityEntry>> watchActivities(DateTime from, DateTime to) =>
-      (_db.select(_db.activities)..where((t) => t.day.isBetweenValues(from.dayKey, to.dayKey))).watch().map(
-        (r) => r.map(_act).toList(),
-      );
+  Stream<List<ActivityEntry>> watchActivities(DateTime from, DateTime to) => (_db.select(
+    _db.activities,
+  )..where((t) => t.day.isBetweenValues(from.dayKey, to.dayKey))).watch().map((r) => r.map(_act).toList());
 
   @override
-  Future<List<ActivityEntry>> getActivities(DateTime from, DateTime to) async =>
-      (await (_db.select(_db.activities)..where((t) => t.day.isBetweenValues(from.dayKey, to.dayKey))).get())
-          .map(_act)
-          .toList();
+  Future<List<ActivityEntry>> getActivities(DateTime from, DateTime to) async => (await (_db.select(
+    _db.activities,
+  )..where((t) => t.day.isBetweenValues(from.dayKey, to.dayKey))).get()).map(_act).toList();
 
   @override
   Future<void> addActivity(ActivityEntry a) =>

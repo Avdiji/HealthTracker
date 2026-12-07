@@ -13,8 +13,12 @@ final class DishEditorNotifier extends Notifier<Dish> {
   void rename(String n) => state = state.copyWith(name: n);
   void setServings(double s) => state = state.copyWith(servings: s <= 0 ? 1 : s);
   void toggleFavorite() => state = state.copyWith(favorite: !state.favorite);
-  void add(Food f, double grams) =>
-      state = state.copyWith(ingredients: [...state.ingredients, DishIngredient(food: f, grams: grams)]);
+  void add(Food f, double grams) => state = state.copyWith(
+    ingredients: [
+      ...state.ingredients,
+      DishIngredient(food: f, grams: grams),
+    ],
+  );
   void setGrams(int i, double g) =>
       state = state.copyWith(ingredients: [...state.ingredients]..[i] = state.ingredients[i].copyWith(grams: g));
   void removeAt(int i) => state = state.copyWith(ingredients: [...state.ingredients]..removeAt(i));

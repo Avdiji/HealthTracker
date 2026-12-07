@@ -37,7 +37,8 @@ class AssistantSettingsScreen extends ConsumerWidget {
           !cfg.enabled
               ? 'Off'
               : switch (status) {
-                  ConnectionStatus.connected => 'Connected${cfg.lastCallAt == null ? '' : ' · last call ${DateFmt.relativeDays(cfg.lastCallAt!)} ${DateFmt.time(cfg.lastCallAt!)}'}',
+                  ConnectionStatus.connected =>
+                    'Connected${cfg.lastCallAt == null ? '' : ' · last call ${DateFmt.relativeDays(cfg.lastCallAt!)} ${DateFmt.time(cfg.lastCallAt!)}'}',
                   ConnectionStatus.connecting => 'Connecting …',
                   ConnectionStatus.error => 'Can\'t reach the relay – retrying',
                   ConnectionStatus.offline => 'No internet',
@@ -47,7 +48,10 @@ class AssistantSettingsScreen extends ConsumerWidget {
         ListRow(
           title: 'Connect to Claude',
           subtitle: 'Off = Claude can\'t reach this phone',
-          trailing: CalmSwitch(value: cfg.enabled, onChanged: (v) => upd((x) => x.copyWith(enabled: v))),
+          trailing: CalmSwitch(
+            value: cfg.enabled,
+            onChanged: (v) => upd((x) => x.copyWith(enabled: v)),
+          ),
         ),
         const SectionLabel('Keep the connection'),
         RadioList<ConnectionMode>(
@@ -61,7 +65,10 @@ class AssistantSettingsScreen extends ConsumerWidget {
         ),
         const SectionLabel('What Claude may read'),
         for (final cat in DataCategory.values)
-          ListRow(title: cat.label, trailing: CalmSwitch(value: policy.allows(cat), onChanged: (_) => access.toggle(cat))),
+          ListRow(
+            title: cat.label,
+            trailing: CalmSwitch(value: policy.allows(cat), onChanged: (_) => access.toggle(cat)),
+          ),
         ListRow(
           title: 'Allow proposals',
           subtitle: 'Claude can suggest changes. You approve each one.',
@@ -71,7 +78,12 @@ class AssistantSettingsScreen extends ConsumerWidget {
         Hairlines(
           top: 6,
           children: [
-            ListRow(title: 'Activity', subtitle: 'Every request Claude made', trailingText: '›', onTap: () => Routes.push(context, const ActivityLogScreen())),
+            ListRow(
+              title: 'Activity',
+              subtitle: 'Every request Claude made',
+              trailingText: '›',
+              onTap: () => Routes.push(context, const ActivityLogScreen()),
+            ),
             ListRow(
               title: 'Copy connector URL',
               trailingText: 'Copy',
@@ -86,19 +98,36 @@ class AssistantSettingsScreen extends ConsumerWidget {
               title: 'New connector URL',
               subtitle: 'The old URL stops working. Update it in Claude.',
               onTap: () async {
-                if (!await confirm(context, title: 'Create a new connector URL?', message: 'The current one stops working right away.', confirmLabel: 'Create')) return;
+                if (!await confirm(
+                  context,
+                  title: 'Create a new connector URL?',
+                  message: 'The current one stops working right away.',
+                  confirmLabel: 'Create',
+                )) {
+                  return;
+                }
                 await ref.read(setupWizardProvider.notifier).rotate();
                 final url = ref.read(setupWizardProvider).connectorUrl;
                 await Clipboard.setData(ClipboardData(text: url ?? ''));
                 if (context.mounted) context.toast('New URL copied');
               },
             ),
-            ListRow(title: 'Setup guide', trailingText: '›', onTap: () => Routes.push(context, const SetupWizardScreen())),
+            ListRow(
+              title: 'Setup guide',
+              trailingText: '›',
+              onTap: () => Routes.push(context, const SetupWizardScreen()),
+            ),
             ListRow(
               titleWidget: Text('Disconnect and forget', style: TextStyle(color: c.warn, fontSize: 15)),
               title: '',
               onTap: () async {
-                if (!await confirm(context, title: 'Forget this pairing?', message: 'Claude loses access at once. You can pair again later.', confirmLabel: 'Forget', destructive: true)) {
+                if (!await confirm(
+                  context,
+                  title: 'Forget this pairing?',
+                  message: 'Claude loses access at once. You can pair again later.',
+                  confirmLabel: 'Forget',
+                  destructive: true,
+                )) {
                   return;
                 }
                 await ForgetPairingUseCase(ref.read(assistantRepoProvider))();

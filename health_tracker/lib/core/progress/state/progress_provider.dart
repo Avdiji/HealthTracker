@@ -7,17 +7,18 @@ import '../domain/personal_record_entity.dart';
 import '../domain/progress_point_entity.dart';
 import '../domain/progress_usecases.dart';
 
-final exerciseProgressProvider = FutureProvider.autoDispose.family<ExerciseProgress, (int, ProgressMetric, ProgressRange)>((
-  ref,
-  a,
-) {
-  ref.watch(recentSessionsProvider); // recompute after new sets
-  return GetExerciseProgressUseCase(ref.watch(sessionRepoProvider))(a.$1, a.$2, from: a.$3.from(DateTime.now()));
-});
+final exerciseProgressProvider = FutureProvider.autoDispose
+    .family<ExerciseProgress, (int, ProgressMetric, ProgressRange)>((ref, a) {
+      ref.watch(recentSessionsProvider); // recompute after new sets
+      return GetExerciseProgressUseCase(ref.watch(sessionRepoProvider))(a.$1, a.$2, from: a.$3.from(DateTime.now()));
+    });
 
 final exerciseTrendsProvider = FutureProvider.autoDispose.family<List<ExerciseTrend>, ProgressRange>((ref, r) {
   ref.watch(recentSessionsProvider);
-  return GetExerciseTrendsUseCase(ref.watch(sessionRepoProvider))(r.from(DateTime.now()) ?? DateTime(2000), Days.today.addDays(1));
+  return GetExerciseTrendsUseCase(ref.watch(sessionRepoProvider))(
+    r.from(DateTime.now()) ?? DateTime(2000),
+    Days.today.addDays(1),
+  );
 });
 
 final personalRecordsProvider = FutureProvider.autoDispose<List<PersonalRecord>>((ref) {

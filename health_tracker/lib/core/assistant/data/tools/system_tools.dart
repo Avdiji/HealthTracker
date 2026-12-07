@@ -35,7 +35,10 @@ List<McpTool> systemTools(Ref ref) => [
         'ok': true,
         'app': AppConstants.appName,
         'version': AppConstants.appVersion,
-        'shared_categories': [for (final c in DataCategory.values) if (policy.allows(c)) c.name],
+        'shared_categories': [
+          for (final c in DataCategory.values)
+            if (policy.allows(c)) c.name,
+        ],
         'proposals_enabled': policy.proposalsEnabled,
         'phone_time': DateTime.now().toIso8601String(),
       };

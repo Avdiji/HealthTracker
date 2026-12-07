@@ -33,7 +33,11 @@ class _FoodPickerScreenState extends ConsumerState<FoodPickerScreen> {
       top: TopRow(
         left: const CloseLink(),
         center: const Text('Add ingredient'),
-        right: TextLink('＋ New', size: 13, onTap: () => Routes.push(context, FoodEditorScreen(initialName: _q.text.trim()))),
+        right: TextLink(
+          '＋ New',
+          size: 13,
+          onTap: () => Routes.push(context, FoodEditorScreen(initialName: _q.text.trim())),
+        ),
       ),
       children: [
         SearchInput(controller: _q, hint: 'Search foods', autofocus: true, onChanged: (_) => setState(() {})),

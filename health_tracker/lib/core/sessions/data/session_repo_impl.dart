@@ -28,9 +28,10 @@ final class SessionRepoImpl implements SessionRepo {
 
   Future<List<Session>> _load(List<SessionRow> rows) async {
     if (rows.isEmpty) return [];
-    final q = _db.select(_db.setLogs).join([innerJoin(_db.exercises, _db.exercises.id.equalsExp(_db.setLogs.exerciseId))])
-      ..where(_db.setLogs.sessionId.isIn(rows.map((r) => r.id)))
-      ..orderBy([OrderingTerm.asc(_db.setLogs.exerciseOrder), OrderingTerm.asc(_db.setLogs.setIndex)]);
+    final q =
+        _db.select(_db.setLogs).join([innerJoin(_db.exercises, _db.exercises.id.equalsExp(_db.setLogs.exerciseId))])
+          ..where(_db.setLogs.sessionId.isIn(rows.map((r) => r.id)))
+          ..orderBy([OrderingTerm.asc(_db.setLogs.exerciseOrder), OrderingTerm.asc(_db.setLogs.setIndex)]);
     final bySession = <int, List<SetLog>>{};
     for (final r in await q.get()) {
       final s = r.readTable(_db.setLogs);
@@ -56,10 +57,9 @@ final class SessionRepoImpl implements SessionRepo {
 
   List<ResultSetImplementation<dynamic, dynamic>> get _tables => [_db.sessions, _db.setLogs, _db.exercises];
 
-  SimpleSelectStatement<$SessionsTable, SessionRow> _range(DateTime from, DateTime to) =>
-      _db.select(_db.sessions)
-        ..where((t) => t.startedAt.isBiggerOrEqualValue(from) & t.startedAt.isSmallerThanValue(to))
-        ..orderBy([(t) => OrderingTerm.desc(t.startedAt)]);
+  SimpleSelectStatement<$SessionsTable, SessionRow> _range(DateTime from, DateTime to) => _db.select(_db.sessions)
+    ..where((t) => t.startedAt.isBiggerOrEqualValue(from) & t.startedAt.isSmallerThanValue(to))
+    ..orderBy([(t) => OrderingTerm.desc(t.startedAt)]);
 
   @override
   Stream<List<Session>> watchRange(DateTime from, DateTime to) => _db.watchOn(_tables, () => getRange(from, to));
@@ -170,28 +170,32 @@ final class SessionRepoImpl implements SessionRepo {
 
   @override
   Future<List<SetLog>> lastSetsFor(int exerciseId, {int? excludeSessionId}) async {
-    final q =
-        _db.select(_db.sessions).join([innerJoin(_db.setLogs, _db.setLogs.sessionId.equalsExp(_db.sessions.id))])
-          ..where(
-            _db.setLogs.exerciseId.equals(exerciseId) &
-                _db.sessions.endedAt.isNotNull() &
-                (excludeSessionId == null ? const Constant(true) : _db.sessions.id.equals(excludeSessionId).not()),
-          )
-          ..orderBy([OrderingTerm.desc(_db.sessions.startedAt)])
-          ..limit(1);
+    final q = _db.select(_db.sessions).join([innerJoin(_db.setLogs, _db.setLogs.sessionId.equalsExp(_db.sessions.id))])
+      ..where(
+        _db.setLogs.exerciseId.equals(exerciseId) &
+            _db.sessions.endedAt.isNotNull() &
+            (excludeSessionId == null ? const Constant(true) : _db.sessions.id.equals(excludeSessionId).not()),
+      )
+      ..orderBy([OrderingTerm.desc(_db.sessions.startedAt)])
+      ..limit(1);
     final row = await q.getSingleOrNull();
     if (row == null) return [];
     final sessionId = row.readTable(_db.sessions).id;
-    final sets = await (_db.select(_db.setLogs).join([innerJoin(_db.exercises, _db.exercises.id.equalsExp(_db.setLogs.exerciseId))])
-          ..where(_db.setLogs.sessionId.equals(sessionId) & _db.setLogs.exerciseId.equals(exerciseId))
-          ..orderBy([OrderingTerm.asc(_db.setLogs.setIndex)]))
-        .get();
+    final sets =
+        await (_db.select(_db.setLogs).join([
+                innerJoin(_db.exercises, _db.exercises.id.equalsExp(_db.setLogs.exerciseId)),
+              ])
+              ..where(_db.setLogs.sessionId.equals(sessionId) & _db.setLogs.exerciseId.equals(exerciseId))
+              ..orderBy([OrderingTerm.asc(_db.setLogs.setIndex)]))
+            .get();
     return [for (final r in sets) _set(r.readTable(_db.setLogs), r.readTable(_db.exercises))];
   }
 
   @override
   Future<Map<int, SetLog>> bestSets() async {
-    final q = _db.select(_db.setLogs).join([innerJoin(_db.exercises, _db.exercises.id.equalsExp(_db.setLogs.exerciseId))]);
+    final q = _db.select(_db.setLogs).join([
+      innerJoin(_db.exercises, _db.exercises.id.equalsExp(_db.setLogs.exerciseId)),
+    ]);
     final best = <int, SetLog>{};
     for (final r in await q.get()) {
       final s = _set(r.readTable(_db.setLogs), r.readTable(_db.exercises));

@@ -19,7 +19,8 @@ List<McpTool> trainingProposalTools(Ref ref, ProposalCreated? onCreated) => [
     ref,
     name: 'propose_workout',
     title: 'Propose a workout template',
-    description: 'Propose a workout template. Reference existing exercises by exercise_id; unknown names become new exercises.',
+    description:
+        'Propose a workout template. Reference existing exercises by exercise_id; unknown names become new exercises.',
     kind: ProposalKind.workout,
     schema: ProposalSchemas.workoutTool,
     onCreated: onCreated,
@@ -28,8 +29,7 @@ List<McpTool> trainingProposalTools(Ref ref, ProposalCreated? onCreated) => [
     ref,
     name: 'propose_plan',
     title: 'Propose a fitness plan',
-    description:
-        'Propose a weekly plan: new templates in "workouts", and "days" that map weekdays to a workout name or an existing workout_id.',
+    description: 'Propose a weekly plan: new templates in "workouts", and "days" that map weekdays to a workout name or an existing workout_id.',
     kind: ProposalKind.plan,
     schema: ProposalSchemas.plan,
     onCreated: onCreated,

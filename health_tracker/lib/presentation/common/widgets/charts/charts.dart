@@ -150,7 +150,10 @@ class _LinePainter extends CustomPainter {
       final gy = y(g);
       canvas.drawLine(Offset(0, gy), Offset(w, gy), gridPaint);
       final tp = TextPainter(
-        text: TextSpan(text: gridLabel(g), style: TextStyle(color: c.mute, fontSize: 10, fontFamily: AppText.family)),
+        text: TextSpan(
+          text: gridLabel(g),
+          style: TextStyle(color: c.mute, fontSize: 10, fontFamily: AppText.family),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, Offset(w - tp.width, gy - tp.height - 1));
@@ -194,7 +197,10 @@ class _LinePainter extends CustomPainter {
 
     final main = pathOf(line);
     if (fill) {
-      final idx = [for (var i = 0; i < line.length; i++) if (line[i] != null) i];
+      final idx = [
+        for (var i = 0; i < line.length; i++)
+          if (line[i] != null) i,
+      ];
       if (idx.length > 1) {
         final f = Path.from(main)
           ..lineTo(x(idx.last), h)
@@ -212,10 +218,15 @@ class _LinePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
     for (final i in prIndices) {
-      if (i < line.length && line[i] != null) canvas.drawCircle(Offset(x(i), y(line[i]!)), 3, Paint()..color = c.accent);
+      if (i < line.length && line[i] != null) {
+        canvas.drawCircle(Offset(x(i), y(line[i]!)), 3, Paint()..color = c.accent);
+      }
     }
     if (markLast) {
-      final last = [for (var i = 0; i < line.length; i++) if (line[i] != null) i].lastOrNull;
+      final last = [
+        for (var i = 0; i < line.length; i++)
+          if (line[i] != null) i,
+      ].lastOrNull;
       if (last != null) {
         final o = Offset(x(last), y(line[last]!));
         canvas.drawCircle(o, 4, Paint()..color = c.bg);
@@ -280,7 +291,10 @@ class WeekColumns extends StatelessWidget {
                     left: -4,
                     right: -4,
                     bottom: footer + barArea * target! * scale,
-                    child: CustomPaint(size: const Size(double.infinity, 1), painter: _DashPainter(c.mute.withValues(alpha: 0.55))),
+                    child: CustomPaint(
+                      size: const Size(double.infinity, 1),
+                      painter: _DashPainter(c.mute.withValues(alpha: 0.55)),
+                    ),
                   ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -312,7 +326,9 @@ class WeekColumns extends StatelessWidget {
                                                 if (col.parts[j] > 0)
                                                   Expanded(
                                                     flex: (col.parts[j] / tot * 1000).round().clamp(1, 1000),
-                                                    child: Container(color: c.accent.withValues(alpha: opacities[j.clamp(0, 2)])),
+                                                    child: Container(
+                                                      color: c.accent.withValues(alpha: opacities[j.clamp(0, 2)]),
+                                                    ),
                                                   ),
                                             ],
                                           ),
@@ -326,7 +342,9 @@ class WeekColumns extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: columns[i].workout == WorkoutMark.done ? c.text : null,
-                                  border: columns[i].workout == WorkoutMark.planned ? Border.all(color: c.accent) : null,
+                                  border: columns[i].workout == WorkoutMark.planned
+                                      ? Border.all(color: c.accent)
+                                      : null,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -445,7 +463,11 @@ class MonthHeat extends StatelessWidget {
                 if (i > 0) const SizedBox(width: 5),
                 SizedBox(
                   width: 16,
-                  child: Text(d, textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: c.mute)),
+                  child: Text(
+                    d,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 10, color: c.mute),
+                  ),
                 ),
               ],
             ],
@@ -462,7 +484,10 @@ class MonthHeat extends StatelessWidget {
             ),
             child: Row(
               children: [
-                SizedBox(width: 46, child: Text(r.label, style: TextStyle(fontSize: 12, color: c.mute))),
+                SizedBox(
+                  width: 46,
+                  child: Text(r.label, style: TextStyle(fontSize: 12, color: c.mute)),
+                ),
                 const SizedBox(width: 12),
                 for (final (j, cell) in r.cells.indexed) ...[if (j > 0) const SizedBox(width: 5), tile(cell)],
                 const Spacer(),

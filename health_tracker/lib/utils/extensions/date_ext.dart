@@ -44,7 +44,8 @@ abstract final class DateFmt {
   static String month(DateTime d) => DateFormat('MMMM').format(d);
   static String monthShort(DateTime d) => DateFormat('MMM').format(d);
   static String time(DateTime d) => DateFormat('HH:mm').format(d);
-  static String weekdayLong(int weekday) => DateFormat('EEEE').format(DateTime(2024, 1, weekday)); // 2024-01-01 is a Monday
+  static String weekdayLong(int weekday) =>
+      DateFormat('EEEE').format(DateTime(2024, 1, weekday)); // 2024-01-01 is a Monday
   static String weekdayShort(int weekday) => DateFormat('EEE').format(DateTime(2024, 1, weekday));
   static String weekdayLetter(int weekday) => 'MTWTFSS'[weekday - 1];
 
