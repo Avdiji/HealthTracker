@@ -134,8 +134,7 @@ lib/
 │   │
 │   ├── progress/                     # read-only aggregations for charts (and get_progress tool)
 │   │   ├── domain/   progress_point_entity.dart, personal_record_entity.dart,
-│   │   │             progress_repo.dart, progress_usecases.dart   # volume, est. 1RM, PRs, streaks, trends
-│   │   ├── data/     progress_repo_impl.dart
+│   │   │             progress_usecases.dart   # volume, est. 1RM, PRs, trends (reads SessionRepo; no own data/)
 │   │   └── state/    progress_provider.dart
 │   │
 │   ├── foods/                        # food items (per-100 g macros, barcode, source)
@@ -275,8 +274,9 @@ lib/
 │   │   ├── tables/                   # exercises, workouts, plans, sessions, set_logs, body_entries, foods,
 │   │   │                             # dishes, dish_ingredients, food_log, proposals, import_sources,
 │   │   │                             # tool_call_log, handoffs, ...
-│   │   ├── daos/                     # one DAO per aggregate
-│   │   └── migrations/               # schema steps per version
+│   │   ├── kv_store.dart             # JSON key-value table: profile, settings, targets, assistant config/policy
+│   │   └── seed_service.dart         # default exercise library + common foods on first start
+│   │                                 # (no DAOs: repo impls query Drift directly; migrations start at schema 2)
 │   ├── mcp/                          # transport + protocol (no feature knowledge)
 │   │   ├── mcp_server.dart           # JSON-RPC 2.0 dispatch: initialize, tools/list, tools/call, errors
 │   │   ├── relay_connection_service.dart  # WebSocket to the relay: auth with device secret, heartbeat, backoff reconnect
@@ -295,15 +295,11 @@ lib/
 │   │       ├── off_client_service.dart
 │   │       └── models/       off_product_in.dart
 │   ├── files/
-│   │   ├── file_picker_service.dart          # pick files
-│   │   ├── share_intent_service.dart         # receive files shared into the app (Android share sheet)
-│   │   └── file_store_service.dart           # keep originals / scan photos in app storage
+│   │   └── file_service.dart                 # pick a file (text decoded for JSON/CSV), save via system dialog
+│   │                                         # (later: receive files shared into the app)
 │   ├── storage/
-│   │   ├── secure_storage_service.dart       # device secret, connector token (flutter_secure_storage)
-│   │   └── preferences_service.dart          # small settings (shared_preferences)
-│   ├── device/
-│   │   ├── camera_service.dart
-│   │   └── barcode_scanner_service.dart
+│   │   └── secure_storage_service.dart       # device secret, connector token (flutter_secure_storage)
+│   │                                         # (camera / barcode: image_picker and mobile_scanner used from the screens)
 │   ├── backup/
 │   │   └── json_backup_service.dart          # serialize / deserialize full DB (secrets excluded)
 │   └── health/                               # (later) Health Connect import
@@ -322,17 +318,15 @@ Mirrors `lib/`:
 
 ```
 test/
-├── core/<feature>/domain/   # use-case unit tests (fake repos)
-├── core/<feature>/data/     # repo tests against in-memory Drift
-├── core/approvals/          # approve/reject/commit routing; nothing persisted before approval
-├── core/assistant/          # every tool: schema validation, access-policy filtering, propose_* → proposal only
-├── core/imports/            # JSON/CSV parser tests with fixture files
-├── services/mcp/            # JSON-RPC dispatch, reconnect logic (fake WebSocket)
-├── services/                # OFF client (mocked Dio), backup service
-├── presentation/            # widget tests per screen (incl. setup wizard steps)
-├── fixtures/                # sample json/csv, recorded tools/call requests from Claude
-└── helpers/                 # fake_relay.dart, test_database.dart, provider_overrides.dart
+├── core/approvals_test.dart          # nothing persisted before approval; unchecked items skipped; no double approve
+├── core/tool_registry_test.dart      # MCP dispatch; access policy blocks categories / proposals; calls logged
+├── core/proposal_payloads_test.dart  # normalisation (totals → per 100 g) and validation errors
+├── core/energy_calculator_test.dart  # Mifflin-St Jeor, goal adjustment, rounding
+├── core/import_parsers_test.dart     # Strong-style workout CSV, body CSV (; and decimal commas), routing
+├── services/backup_test.dart         # export → replace restores; merge adds no duplicates
+└── helpers/test_container.dart       # ProviderContainer on an in-memory Drift database
 ```
+Planned: widget tests per screen, OFF client with mocked Dio, reconnect logic with a fake WebSocket.
 
 Relay tests live in `tools/mcp_relay/test/`.
 
@@ -343,21 +337,21 @@ Relay tests live in `tools/mcp_relay/test/`.
 | Purpose                     | Package(s)                                                        |
 |-----------------------------|-------------------------------------------------------------------|
 | State / DI                  | `flutter_riverpod`                                                |
-| Local DB                    | `drift`, `drift_flutter`, `sqlite3_flutter_libs`, `build_runner`, `drift_dev` |
+| Local DB                    | `drift`, `drift_flutter`, `build_runner`, `drift_dev` (sqlite3 3.x bundles the native lib; `sqlite3_flutter_libs` is EOL) |
 | HTTP (Open Food Facts, pairing) | `dio`                                                         |
 | Relay connection            | `web_socket_channel`                                              |
-| MCP protocol                | `dart_mcp` (if it fits a custom transport) or a small JSON-RPC layer of our own |
+| MCP protocol                | own small JSON-RPC layer (`services/mcp/`)                        |
 | Foreground service / notifications | `flutter_foreground_task`, `flutter_local_notifications`   |
-| Hand-off / links            | `share_plus`, `android_intent_plus`, `url_launcher`               |
-| Charts                      | `fl_chart`                                                        |
+| Hand-off / links            | `share_plus`, `url_launcher`                                      |
+| Charts                      | own `CustomPainter`s (thin line, week columns, month heat map)    |
 | Barcode / camera / gallery  | `mobile_scanner`, `image_picker`                                  |
-| Files                       | `file_picker`, `receive_sharing_intent`, `path_provider`          |
-| JSON schema validation      | `json_schema`                                                     |
-| Secrets / prefs             | `flutter_secure_storage`, `shared_preferences`                    |
-| Serialization (optional)    | `freezed`, `json_serializable`                                    |
+| Files / CSV                 | `file_picker`, `path_provider`, `csv`                             |
+| Payload validation          | `ProposalPayloads.normalize` (hand-written, shared by MCP proposals and file import) |
+| Secrets / prefs             | `flutter_secure_storage`; settings live in the Drift `key_values` table |
+| Hashing                     | `crypto`                                                          |
 | i18n / formatting           | `intl`                                                            |
 | Lints                       | `flutter_lints`                                                   |
-| Relay (`tools/mcp_relay`)   | TypeScript, `wrangler`, `vitest` + `@cloudflare/vitest-pool-workers` |
+| Relay (`tools/mcp_relay`)   | TypeScript, `wrangler`, `vitest`, `@cloudflare/workers-types`     |
 
 ---
 
@@ -366,7 +360,8 @@ Relay tests live in `tools/mcp_relay/test/`.
 - **File suffixes:** `*_entity.dart`, `*_repo.dart` (interface), `*_repo_impl.dart`, `*_usecases.dart`,
   `*_provider.dart` (Notifier + provider), `*_in.dart` (service DTO), `*_screen.dart`, `*_service.dart`,
   `*_client.dart`, `*_tools.dart` (MCP tool adapters).
-- Use `final class` by default, `abstract interface class` for repo/client contracts, and `final` parameters.
+- Use `final class` by default and `abstract interface class` for repo/client contracts.
+  (Dart 3.13 does not allow `final` on parameters, so parameters are plain.)
 - Use cases are small callable classes (`call(...)`), as in the reference's `LoginUseCase`.
 - Screens only `watch` providers and call notifier methods. They hold no business logic.
 - MCP tool names use `snake_case`, with the verb first (`get_`, `list_`, `search_`, `propose_`). Write-like tools are always `propose_*`.
@@ -386,6 +381,24 @@ Relay tests live in `tools/mcp_relay/test/`.
   npx wrangler dev      # local
   npx wrangler deploy   # to the user's Cloudflare account
   ```
+
+---
+
+## 6a. Relay protocol (implemented in `tools/mcp_relay`, see its README)
+
+- `GET /health` → `{"service":"healthtracker-relay"}`. `POST /pair` (optional `X-Pair-Key` = `PAIR_KEY`) →
+  `{device_id, device_secret}` with `device_secret = HMAC-SHA256(RELAY_SECRET, device_id)`: the relay stores nothing.
+- Phone: WebSocket `/device/<device_id>`, `Authorization: Bearer <device_secret>`. Wrong secret → close code `4401`.
+  Heartbeat `{"type":"ping"}` → `{"type":"pong"}` (answered without waking the Durable Object).
+- Claude: `POST /mcp/<device_id>.<connector_token>` (Streamable HTTP, JSON responses, stateless; `GET` → 405,
+  notifications → 202). Relay → phone `{"type":"mcp","rid","token","message"}`, phone → relay
+  `{"type":"mcp_result","rid","message"|null}`. The **phone** checks the connector token (constant time);
+  rotating it revokes the old connector URL immediately.
+- Phone offline → `tools/call` gets an `isError` result "HealthTracker is offline …", other methods a JSON-RPC error.
+- Connection modes: *app open* keeps a 10-minute grace period after leaving the app (foreground service), so
+  hand-offs to the Claude app work; *always* keeps the foreground service running. The socket itself runs in the
+  main isolate; the foreground service keeps the process alive.
+- File import (JSON/CSV) reuses the approvals committer with `source: "import"` after a preview. It is not a proposal.
 
 ---
 

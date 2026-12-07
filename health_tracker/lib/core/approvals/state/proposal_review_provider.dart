@@ -1,0 +1,54 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../domain/proposal_entity.dart';
+import '../domain/proposal_payloads.dart';
+
+/// Editable working copy of one proposal's payload (F-AP-02). Nothing is stored until approval.
+final class ProposalReviewNotifier extends Notifier<Map<String, dynamic>> {
+  @override
+  Map<String, dynamic> build() => const {};
+
+  ProposalKind? _kind;
+
+  void load(ProposalKind kind, Map<String, dynamic> payload) {
+    _kind = kind;
+    state = (jsonDecode(jsonEncode(payload)) as Map).cast<String, dynamic>(); // deep copy
+  }
+
+  void setField(String key, Object? value) => state = {...state, key: value};
+
+  List<Map<String, dynamic>> _list(String key) => [for (final e in state[key] as List) (e as Map).cast<String, dynamic>()];
+
+  void setItemField(String listKey, int index, String key, Object? value) {
+    final l = _list(listKey);
+    l[index] = {...l[index], key: value};
+    state = {...state, listKey: l};
+  }
+
+  void toggleItem(String listKey, int index) {
+    final l = _list(listKey);
+    l[index] = {...l[index], 'include': l[index]['include'] == false};
+    state = {...state, listKey: l};
+  }
+
+  void removeItem(String listKey, int index) {
+    final l = _list(listKey)..removeAt(index);
+    state = {...state, listKey: l};
+  }
+
+  /// Validates the working copy; returns an error message or null.
+  String? validate() {
+    try {
+      ProposalPayloads.normalize(_kind!, state);
+      return null;
+    } catch (e) {
+      return e.toString();
+    }
+  }
+}
+
+final proposalReviewProvider = NotifierProvider.autoDispose<ProposalReviewNotifier, Map<String, dynamic>>(
+  ProposalReviewNotifier.new,
+);

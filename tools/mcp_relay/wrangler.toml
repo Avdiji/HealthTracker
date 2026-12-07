@@ -1,0 +1,16 @@
+# HealthTracker MCP relay. Deploy into your own Cloudflare account (free plan is enough).
+name = "health-relay"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+
+[[durable_objects.bindings]]
+name = "DEVICE"
+class_name = "DeviceSession"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DeviceSession"]
+
+# Secrets (set with `npx wrangler secret put …`, never commit them):
+#   RELAY_SECRET  required · any long random string; device secrets are derived from it
+#   PAIR_KEY      optional · if set, pairing a phone needs this key

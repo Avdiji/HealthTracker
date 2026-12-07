@@ -1,6 +1,7 @@
 # CLAUDE.md – HealthTracker
 
-Fitness & nutrition tracker written in Flutter. **Status: planning only. No code exists yet.**
+Fitness & nutrition tracker written in Flutter. **Status: v0.1 implemented** (app in `health_tracker/`, relay in
+`tools/mcp_relay/`). Not yet tested on a device.
 
 ## Read first
 - `docs/Featurelist.md`: every feature, with IDs (F-WO, F-PR, F-NU, F-FS, F-DI, F-IM, F-AI, F-DS, F-AP) and priorities (MVP / v1.x / Later)
@@ -38,7 +39,14 @@ These two docs are the source of truth. Keep them in sync when decisions change.
   Sparse screens, light + dark themes, Day/Week/Month overview. Don't re-propose other styles.
 - **File import:** JSON/CSV are parsed in the app. PDF/HTML/images go to Claude through the hand-off.
 
+## Toolchain notes
+- fvm lives in `C:\ProgramData\chocolatey\bin` (not on PATH in every shell). Flutter 3.47.8 / Dart 3.13 (`.fvmrc`).
+- Dart 3.13: no `final` on parameters.
+- Android: compileSdk 37 (flutter_local_notifications 23); `kotlin.incremental=false` because the pub cache (C:) and
+  the project (E:) are on different drives.
+- Checks: `fvm flutter analyze`, `fvm flutter test`; relay: `npm test`, `npx tsc --noEmit` in `tools/mcp_relay`.
+
 ## Suggested next steps (each needs user approval)
-1. Scaffold `health_tracker/` with fvm (Android only) and the folder skeleton from `docs/Filestructure.md`.
-2. Core MVP without AI: exercises → workouts → plans → session logger → nutrition/foods/dishes → progress → backup.
-3. Approvals module, then the MCP server + `tools/mcp_relay`, then the setup wizard.
+1. Run on a device: onboarding, logging, session logger, backup round trip.
+2. Deploy the relay to the user's Cloudflare account and test the connector with Claude end to end.
+3. Widget tests, share-into-app (receive files), Health Connect import (later).

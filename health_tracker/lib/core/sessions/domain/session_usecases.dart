@@ -1,0 +1,108 @@
+import '../../exercises/domain/exercise_entity.dart';
+import '../../nutrition/domain/energy_calculator.dart';
+import '../../workouts/domain/workout_entity.dart';
+import 'session_entity.dart';
+import 'session_repo.dart';
+import 'set_log_entity.dart';
+
+/// Starts a session from a template, a plan day or empty. Returns the running session if one exists.
+final class StartSessionUseCase {
+  const StartSessionUseCase(this._repo);
+  final SessionRepo _repo;
+
+  Future<int> call({Workout? workout, int? planId, String? name}) async {
+    final running = await _repo.getRunning();
+    if (running != null) return running.id!;
+    return _repo.insert(
+      Session(name: workout?.name ?? name ?? 'Workout', workoutId: workout?.id, planId: planId, startedAt: DateTime.now()),
+    );
+  }
+}
+
+/// Logs a set and flags it as a personal record if it beats every earlier set (F-PR-02).
+final class LogSetUseCase {
+  const LogSetUseCase(this._repo);
+  final SessionRepo _repo;
+
+  Future<SetLog> call(int sessionId, SetLog set) async {
+    final history = await _repo.setsForExercise(set.exerciseId);
+    final best = history.isEmpty ? null : history.map((d) => d.set.score).reduce((a, b) => a > b ? a : b);
+    // The very first set of an exercise is a baseline, not a record.
+    final isPr = best != null && set.score > best;
+    final logged = set.copyWith(isPr: isPr);
+    final id = await _repo.addSet(sessionId, logged);
+    return logged.copyWith(id: id);
+  }
+}
+
+/// MET-based burn estimate, personalised with the BMR (F-WO-06).
+final class EstimateSessionKcalUseCase {
+  const EstimateSessionKcalUseCase();
+
+  double call(Session s, {required double bmr, DateTime? end}) {
+    final minutes = (end ?? s.endedAt ?? DateTime.now()).difference(s.startedAt).inMinutes;
+    if (minutes <= 0) return 0;
+    final cardio = s.sets.where((x) => x.trackingType == TrackingType.time || x.trackingType == TrackingType.distance).length;
+    final share = s.sets.isEmpty ? 0 : cardio / s.sets.length;
+    final met = share > 0.6
+        ? EnergyCalculator.metCardio
+        : share > 0.2
+        ? EnergyCalculator.metMixed
+        : EnergyCalculator.metStrength;
+    return EnergyCalculator.workoutKcal(bmr: bmr, minutes: minutes, met: met);
+  }
+}
+
+final class FinishSessionUseCase {
+  const FinishSessionUseCase(this._repo, this._estimate);
+  final SessionRepo _repo;
+  final EstimateSessionKcalUseCase _estimate;
+
+  Future<Session> call(int sessionId, {required double bmr, String? notes}) async {
+    final s = await _repo.byId(sessionId);
+    if (s == null) throw StateError('Session $sessionId not found');
+    final end = DateTime.now();
+    final done = s.copyWith(
+      endedAt: end,
+      notes: notes ?? s.notes,
+      kcalBurned: s.kcalManual ? s.kcalBurned : _estimate(s, bmr: bmr, end: end).roundToDouble(),
+    );
+    await _repo.update(done);
+    return done;
+  }
+}
+
+final class UpdateSessionUseCase {
+  const UpdateSessionUseCase(this._repo);
+  final SessionRepo _repo;
+
+  Future<void> call(Session s) => _repo.update(s);
+}
+
+final class DeleteSessionUseCase {
+  const DeleteSessionUseCase(this._repo);
+  final SessionRepo _repo;
+
+  Future<void> call(int id) => _repo.delete(id);
+}
+
+/// Saves a complete, already finished session (imports and approved proposals) and recomputes PR flags.
+final class SaveCompletedSessionUseCase {
+  const SaveCompletedSessionUseCase(this._repo, this._estimate);
+  final SessionRepo _repo;
+  final EstimateSessionKcalUseCase _estimate;
+
+  Future<int> call(Session s, {required double bmr}) async {
+    final best = await _repo.bestSets();
+    final scores = {for (final e in best.entries) e.key: e.value.score};
+    final sets = <SetLog>[];
+    for (final set in s.sets) {
+      final prev = scores[set.exerciseId];
+      final pr = prev != null && set.score > prev;
+      if (prev == null || set.score > prev) scores[set.exerciseId] = set.score;
+      sets.add(set.copyWith(isPr: pr));
+    }
+    final kcal = s.kcalBurned ?? _estimate(s.copyWith(sets: sets), bmr: bmr).roundToDouble();
+    return _repo.insert(s.copyWith(sets: sets, kcalBurned: kcal));
+  }
+}
