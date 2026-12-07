@@ -1,43 +1,49 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../config/constants.dart';
 
-/// How a hand-off reached Claude.
-enum HandoffDelivery { direct, chooser, cancelled }
+/// Outcome of a hand-off. [detail] carries the file type or error for unsupported/failed.
+final class HandoffResult {
+  const HandoffResult(this.status, [this.detail]);
 
-/// Sends a file plus a prefilled instruction straight to the Claude app (F-AI-08).
-/// Falls back to the share sheet only when Claude can't be opened directly (e.g. not installed).
-/// The instruction is also copied, because the Claude app may not prefill text sent together with a file.
+  final HandoffStatus status;
+  final String? detail;
+}
+
+enum HandoffStatus { sent, notInstalled, unsupported, failed }
+
+/// Sends a file plus a prefilled instruction straight to the Claude app (F-AI-08), never via the share sheet.
+/// HTML is converted to plain text when Claude doesn't accept it. The instruction is also copied, because
+/// Claude may not put text sent together with a file into the prompt box.
 final class HandoffIntentService {
   const HandoffIntentService();
 
   static const _channel = MethodChannel('app.healthtracker/handoff');
 
-  Future<HandoffDelivery> share({required String instruction, String? filePath, String? mimeType}) async {
+  Future<HandoffResult> share({required String instruction, String? filePath, String? mimeType}) async {
     await Clipboard.setData(ClipboardData(text: instruction));
+    final String? r;
     try {
-      final ok = await _channel.invokeMethod<bool>('send', {
+      r = await _channel.invokeMethod<String>('send', {
         'package': AppConstants.claudeAndroidPackage,
         'text': instruction,
         'path': filePath,
         'mimeType': mimeType,
       });
-      if (ok ?? false) return HandoffDelivery.direct;
-    } on PlatformException {
-      // fall through to the share sheet
+    } on PlatformException catch (e) {
+      return HandoffResult(HandoffStatus.failed, e.message);
     } on MissingPluginException {
-      // not on Android (tests)
+      return const HandoffResult(HandoffStatus.failed, 'Only available on Android');
     }
-    final result = await SharePlus.instance.share(
-      ShareParams(
-        text: instruction,
-        subject: 'HealthTracker',
-        files: filePath == null ? null : [XFile(filePath, mimeType: mimeType)],
-      ),
-    );
-    return result.status == ShareResultStatus.dismissed ? HandoffDelivery.cancelled : HandoffDelivery.chooser;
+    return switch (r) {
+      'ok' => const HandoffResult(HandoffStatus.sent),
+      'not_installed' => const HandoffResult(HandoffStatus.notInstalled),
+      'missing_file' => const HandoffResult(HandoffStatus.failed, 'The file could not be read'),
+      final s? when s.startsWith('unsupported:') => HandoffResult(HandoffStatus.unsupported, s.substring(12)),
+      final s? when s.startsWith('failed:') => HandoffResult(HandoffStatus.failed, s.substring(7)),
+      _ => HandoffResult(HandoffStatus.failed, r),
+    };
   }
 }
 

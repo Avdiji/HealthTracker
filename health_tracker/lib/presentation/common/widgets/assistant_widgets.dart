@@ -37,14 +37,18 @@ Future<void> askClaude(
   }
   try {
     final h = await ref.read(createHandoffProvider)(kind, filePath: filePath, params: params);
-    final delivery = await ref
+    final r = await ref
         .read(handoffIntentServiceProvider)
         .share(instruction: h.instruction, filePath: filePath, mimeType: mimeType);
     if (context.mounted) {
-      context.toast(switch (delivery) {
-        HandoffDelivery.direct => 'Sent to Claude (instruction also copied). The result shows up here for review.',
-        HandoffDelivery.chooser => 'Instruction copied. Pick Claude, paste if needed – the result shows up here.',
-        HandoffDelivery.cancelled => 'Sharing was cancelled.',
+      context.toast(switch (r.status) {
+        HandoffStatus.sent =>
+          filePath == null
+              ? 'Opened Claude. If the prompt is empty, paste – the result shows up here for review.'
+              : 'File attached in Claude. Long-press the prompt box and paste the instruction.',
+        HandoffStatus.notInstalled => 'The Claude app isn\'t installed. Install it from the Play Store.',
+        HandoffStatus.unsupported => 'Claude doesn\'t accept this file type (${r.detail}).',
+        HandoffStatus.failed => 'Couldn\'t open Claude: ${r.detail}',
       });
     }
   } catch (e) {

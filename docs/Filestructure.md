@@ -288,7 +288,7 @@ lib/
 │   │   ├── foreground_service.dart   # keeps the relay connection alive, ongoing notification + quick toggle (F-AI-05)
 │   │   ├── notification_service.dart # new-proposal notifications (F-AI-13)
 │   │   └── handoff_intent_service.dart    # direct intent to the Claude app (MethodChannel in MainActivity.kt,
-│   │                                      #   FileProvider); share sheet + clipboard fallback (F-AI-08)
+│   │                                      #   FileProvider, HTML→text); instruction also on clipboard (F-AI-08)
 │   ├── client/
 │   │   ├── rest/
 │   │   │   └── endpoints.dart
