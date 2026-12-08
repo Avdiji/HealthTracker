@@ -5,7 +5,8 @@ backups are JSON files you export yourself.
 
 - **Train:** exercise library, workout templates, weekly plans, a live session logger with rest timer and PR detection,
   progress charts.
-- **Food:** daily log by meal, food search, barcode lookup via Open Food Facts (no account), dishes, quick add,
+- **Food:** daily log by meal where every entry stands alone, an optional "Saved" list you fill yourself, barcode
+  lookup via Open Food Facts (no account),
   kcal / protein targets prefilled with Mifflin-St Jeor.
 - **Today:** Day / Week / Month overview in the "Calm Timeline" design (light and dark).
 - **Claude (optional, off by default):** the app runs an MCP server. A small relay in **your own** Cloudflare account

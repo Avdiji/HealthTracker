@@ -50,14 +50,14 @@ assistant app.
 
 | ID       | Feature | Prio | Notes / Acceptance |
 |----------|---------|------|--------------------|
-| F-NU-01  | Daily food log | MVP | Grouped by meal (breakfast, lunch, dinner, snacks). Entries come from foods, dishes, scans, assistant proposals or quick-add |
+| F-NU-01  | Daily food log | MVP | Grouped by meal (breakfast, lunch, dinner, snacks). **Every entry stands alone** (schema 3): name, optional grams, total kcal/macros and a note, linked to nothing. There is no food vs dish distinction; eating the same thing twice gives two independent entries. Entries come from the entry form, Saved, barcode scans or assistant proposals. The meal sheet can change grams, move, "Save for later" or delete an entry |
 | F-NU-02  | Macro totals | MVP | Calories, protein and carbs, plus fat (optional), per meal and per day |
 | F-NU-03  | Intake targets | MVP | The user is **asked** for a daily calorie and protein target (carbs optional) during onboarding, and can change it any time in settings. Fields are prefilled from the calculator (F-NU-09) as an editable default. With an assistant connected, "Ask assistant" (🤖 ✅) leads to `propose_intake_targets`, and the suggestion replaces the prefill once the user accepts or edits it |
 | F-NU-04  | Energy out | MVP | BMR (from height, age, weight, sex) plus everyday activity (activity level) plus logged workout kcal (F-WO-06) plus manual activity entries. Activities are added on the **Train** tab ("＋ Activity", any past day) and listed in Train → History. Recalculated whenever the profile or weight changes |
 | F-NU-05  | Energy balance view | MVP | In vs out per day, with remaining macros shown as rings or bars |
-| F-NU-06  | Quick add | MVP | Enter raw kcal and macros without creating a food |
+| F-NU-06  | New entry | MVP | One form for everything: name, amount in g (optional), kcal, protein, carbs, fat, note. When the values are known per gram (barcode, Saved item with grams), changing the amount scales them. A **"Save for later"** switch (off by default) also keeps a copy in Saved |
 | F-NU-07  | Copy meal / previous day | v1.x | |
-| F-NU-08  | Food database (local) | MVP | User foods with per-100 g macros, serving sizes, barcode and source (manual / Open Food Facts / assistant / import). **My foods** (Food tab, top right) manages dishes and foods without logging anything: "＋ New" → dish, food or barcode scan; "Log" on a row adds it to today. In Add food, "＋ Create food" offers *Save* (library only) or *Save and add*, and "＋ Create dish" opens the dish builder |
+| F-NU-08  | Saved | MVP | One flat list of what the **user** chose to keep: name, portion grams (optional), totals for that portion, note, barcode, favorite. Only the user's "Save for later" switch (entry form, review screen, meal sheet) or "＋ New" in Saved puts things there; Claude can neither read nor write it. **Saved** (Food tab, top right) edits/deletes items and "Log" adds a new entry to today. Add food searches Saved. Logging copies the values, so editing or deleting a saved item never changes logged entries. Schema 3 converted old foods (one portion: first serving or 100 g) and dishes (one serving, ingredients as note) into saved items |
 | F-NU-09  | Energy calculator | MVP | BMR with the Mifflin-St Jeor formula, TDEE = BMR × activity factor, and a goal adjustment (cut / maintain / bulk, plus a rate in kg per week). Protein default in g per kg of body weight. Used for F-NU-04 and as the default for F-NU-03 |
 | F-NU-10  | Weight-driven updates | v1.x | When a new body weight is logged (F-PR-03), BMR and the burn estimates update. The app offers (never forces) adjusted intake targets |
 
@@ -67,30 +67,26 @@ assistant app.
 |----------|---------|------|--------------------|
 | F-FS-01  | Barcode scan | MVP | Scan, then look up in the local DB, then Open Food Facts. Pick a portion and log it. The product is cached as a food. Works without AI |
 | F-FS-02  | Manual fallback | MVP | If the product is not found, create the food from the scanned barcode by hand |
-| F-FS-03  | 🤖 ✅ Photo macro estimate | MVP (when connected) | Send a meal photo to Claude ("log this as lunch"), directly or through the in-app hand-off from the camera screen. The assistant estimates items, grams and macros and calls `propose_meal_log`. The user reviews and edits, then approves. Can also be saved as a food or dish |
-| F-FS-04  | 🤖 ✅ Nutrition label | v1.x | Photo of a nutrition label sent to the assistant leads to `propose_food` |
+| F-FS-03  | 🤖 ✅ Photo macro estimate | MVP (when connected) | Send a meal photo to Claude ("log this as lunch"), directly or through the in-app hand-off from the camera screen. The assistant estimates **one dish per dish or drink** (never per ingredient) with total macros and the ingredients as a text note, and calls `propose_meal_log`. The user reviews and edits, then approves; each dish becomes its own entry. Per dish, the user may switch on "Save for later" |
+| F-FS-04  | 🤖 ✅ Nutrition label | v1.x | Photo of a nutrition label sent to the assistant leads to `propose_meal_log` with one serving as one dish |
 | F-FS-05  | Keep scan photo | v1.x | For hand-offs started in the app, the photo stays on the phone and is attached to the approved log entry |
 
-## 5. Dishes (F-DI)
+## 5. Dishes (F-DI) – removed in schema 3
 
-| ID       | Feature | Prio | Notes / Acceptance |
-|----------|---------|------|--------------------|
-| F-DI-01  | Create dishes | MVP | Built from foods plus grams. Macros are computed per serving and per 100 g. Has a servings count |
-| F-DI-02  | Log a dish | MVP | One tap, adjustable portion size |
-| F-DI-03  | Manage dishes | MVP | Edit, duplicate, delete, favorites, search |
-| F-DI-04  | 🤖 ✅ Dish from recipe | v1.x | Recipe text, link or photo in the assistant leads to `propose_dish`. Ingredients are matched against `search_foods` and missing foods are proposed alongside |
+There is no dish builder or food library any more. Everything eaten is a standalone entry (F-NU-01); things worth
+repeating live in Saved (F-NU-08). F-DI-01 … F-DI-04 (`propose_dish`, `search_foods`, `list_dishes`) are gone.
 
 ## 6. File Import (F-IM)
 
-Bring external files into the app: workout routines, health/nutrition plans, tracked workouts, dishes and more.
+Bring external files into the app: workout routines, health/nutrition plans, tracked workouts, meal logs and more.
 
 | ID       | Feature | Prio | Notes / Acceptance |
 |----------|---------|------|--------------------|
 | F-IM-01  | Pick files | MVP | Pick any file. Structured files (app JSON, CSV) are imported directly. Everything else (PDF, HTML, images, text) goes to the assistant hand-off (F-IM-06) |
 | F-IM-02  | Share into app | v1.x | Receive files from the Android share sheet (e.g. a PDF from a coach or an email attachment) |
 | F-IM-03  | Non-AI import | MVP | App JSON export format and CSV (workout logs, foods, body entries) with a column-mapping step. The result is shown as a preview before saving |
-| F-IM-04  | Kind selection | MVP | Workout routine · workout · tracked workout log · health/nutrition plan · meal log · dish/recipe · body measurements · own backup. Detected for JSON/CSV and chosen by the user for hand-offs (it becomes part of the instruction) |
-| F-IM-05  | Import via the assistant | MVP | Share a PDF/HTML/image straight to Claude ("import this into HealthTracker"). The assistant reads it and calls the matching `propose_*` tools. Unknown exercises/foods are matched through read tools or proposed as new |
+| F-IM-04  | Kind selection | MVP | Workout routine · workout · tracked workout log · health/nutrition plan · meal log · body measurements · own backup. Detected for JSON/CSV and chosen by the user for hand-offs (it becomes part of the instruction) |
+| F-IM-05  | Import via the assistant | MVP | Share a PDF/HTML/image straight to Claude ("import this into HealthTracker"). The assistant reads it and calls the matching `propose_*` tools. Unknown exercises are matched through read tools or proposed as new; food goes in as eaten dishes |
 | F-IM-06  | 🤖 ✅ In-app hand-off | MVP (when connected) | From the import screen, "Send to Claude" shares the file with the assistant plus an instruction that includes the kind and a hand-off ID. The resulting proposal is linked back to the original file. Train → "Import a routine →" does the same for a workout routine (HTML, PDF, photo): Claude reuses matching exercises, creates the rest and proposes one workout per training day (no schedule) |
 | F-IM-07  | Keep original | v1.x | The original file is stored locally and linked from the created records ("imported from …") |
 | F-IM-08  | Duplicate detection | v1.x | Warns if a session with the same date and content already exists |
@@ -133,12 +129,11 @@ Claude app ─► Anthropic cloud ─► Cloudflare Worker relay (user's own acc
 | `list_sessions` (date range) | read | Logged workouts with sets |
 | `get_progress` (exercise, metric, range) | read | Max weight / volume / est. 1RM series, PRs |
 | `get_nutrition_log` (date range), `get_energy_balance` | read | Food log, totals, kcal in vs out |
-| `search_foods`, `list_dishes` | read | Match ingredients to existing foods and dishes |
 | `get_body_entries` | read | Weight and measurements |
 | `list_pending_proposals` | read | Avoid duplicate proposals |
 | `propose_exercises`, `propose_workout` | proposal | Training changes (one `propose_workout` per workout) |
 | `propose_session_log` | proposal | Tracked workouts (e.g. from an imported file) |
-| `propose_meal_log`, `propose_food`, `propose_dish` | proposal | Nutrition |
+| `propose_meal_log` | proposal | Nutrition: one entry per dish with totals, ingredients as text. There are no food or dish tools |
 | `propose_body_entry`, `propose_intake_targets` | proposal | Body and targets |
 
 Every `propose_*` tool validates its payload against a JSON schema, creates a **pending proposal only**, and returns
@@ -163,7 +158,7 @@ Every `propose_*` tool validates its payload against a JSON schema, creates a **
 | ID       | Feature | Prio | Notes / Acceptance |
 |----------|---------|------|--------------------|
 | F-AP-01  | Proposals | MVP | Every `propose_*` tool call becomes a `Proposal`: payload, origin (Claude, tool), optional hand-off ID and source file/photo, timestamp, status |
-| F-AP-02  | Review screen | MVP | Editable, typed preview per kind (workout, session, meal, dish, food, body entry, targets). The user can edit any field, remove items and fix exercise/food matches |
+| F-AP-02  | Review screen | MVP | Editable, typed preview per kind (workout, session, meal, body entry, targets). The user can edit any field, remove items and fix exercise matches. Meal dishes have a per-dish "Save for later" switch that only the user can set |
 | F-AP-03  | Approve / reject | MVP | **Approve** saves the edited payload in one transaction. **Reject** discards it. Partial approval is possible (e.g. approve 3 of 4 imported sessions) |
 | F-AP-04  | Approvals inbox | MVP | Pending proposals survive app restarts. A badge appears in the navigation and on the dashboard, plus a notification (F-AI-13) |
 | F-AP-05  | AI provenance | v1.x | Approved records keep an "added by Claude" marker and a link to the source |

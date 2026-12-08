@@ -1,5 +1,4 @@
 import '../../../config/constants.dart';
-import '../../foods/domain/food_entity.dart';
 import 'food_log_entry_entity.dart';
 import 'nutrition_goal_entity.dart';
 

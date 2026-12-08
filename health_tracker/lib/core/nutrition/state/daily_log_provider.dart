@@ -2,8 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../utils/extensions/date_ext.dart';
 import '../../body/state/body_provider.dart';
-import '../../dishes/data/dish_repo_impl.dart';
-import '../../foods/data/food_repo_impl.dart';
+import '../../saved_foods/data/saved_food_repo_impl.dart';
 import '../../sessions/state/session_history_provider.dart';
 import '../../settings/state/profile_provider.dart';
 import '../data/nutrition_repo_impl.dart';
@@ -40,13 +39,10 @@ final daySummaryProvider = Provider.family<DailySummary, DateTime>((ref, day) {
   return ref.watch(summariesProvider((d, d))).first;
 });
 
-final logFoodProvider = Provider(
-  (ref) => LogFoodUseCase(ref.watch(nutritionRepoProvider), ref.watch(foodRepoProvider)),
+final addEntryProvider = Provider(
+  (ref) => AddEntryUseCase(ref.watch(nutritionRepoProvider), ref.watch(savedFoodRepoProvider)),
 );
-final logDishProvider = Provider(
-  (ref) => LogDishUseCase(ref.watch(nutritionRepoProvider), ref.watch(dishRepoProvider)),
-);
-final quickAddProvider = Provider((ref) => QuickAddUseCase(ref.watch(nutritionRepoProvider)));
+final saveEntryForLaterProvider = Provider((ref) => SaveEntryForLaterUseCase(ref.watch(savedFoodRepoProvider)));
 final updateLogEntryProvider = Provider((ref) => UpdateLogEntryUseCase(ref.watch(nutritionRepoProvider)));
 final deleteLogEntryProvider = Provider((ref) => DeleteLogEntryUseCase(ref.watch(nutritionRepoProvider)));
 final addActivityProvider = Provider((ref) => AddActivityUseCase(ref.watch(nutritionRepoProvider)));

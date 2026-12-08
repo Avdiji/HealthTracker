@@ -15,9 +15,7 @@ part 'app_database.g.dart';
     WorkoutExercises,
     Sessions,
     SetLogs,
-    Foods,
-    Dishes,
-    DishIngredients,
+    SavedFoods,
     FoodLog,
     Activities,
     BodyEntries,
@@ -34,7 +32,7 @@ final class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -56,11 +54,71 @@ final class AppDatabase extends _$AppDatabase {
         await customStatement('CREATE INDEX IF NOT EXISTS sessions_started ON sessions (started_at)');
         await customStatement("DELETE FROM proposals WHERE kind = 'plan'");
       }
+      if (from < 3) await _toSchema3(m);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  /// v3: no foods or dishes. Every log entry stands alone; foods and dishes become saved items, so nothing is lost.
+  Future<void> _toSchema3(Migrator m) async {
+    await m.createTable(savedFoods);
+    // A food becomes one portion: its first serving, else 100 g.
+    await customStatement('''
+      INSERT INTO saved_foods (name, grams, kcal, protein, carbs, fat, barcode, source, favorite, created_at, last_used_at)
+      SELECT CASE WHEN brand = '' THEN name ELSE name || ' · ' || brand END, g,
+             kcal100 * g / 100, protein100 * g / 100, carbs100 * g / 100, fat100 * g / 100,
+             barcode, CASE WHEN source = 'seed' THEN 'manual' ELSE source END, favorite, created_at, last_used_at
+      FROM (SELECT *, COALESCE(json_extract(servings_json, '\$[0].grams'), 100) AS g FROM foods)
+    ''');
+    // A dish becomes one serving; its ingredients are kept as text in the note, in their order.
+    final dishes = await customSelect('SELECT * FROM dishes ORDER BY id').get();
+    for (final d in dishes) {
+      final ings = await customSelect(
+        '''
+        SELECT f.name, di.grams, f.kcal100, f.protein100, f.carbs100, f.fat100
+        FROM dish_ingredients di JOIN foods f ON f.id = di.food_id
+        WHERE di.dish_id = ? ORDER BY di.position
+        ''',
+        variables: [Variable<int>(d.read<int>('id'))],
+      ).get();
+      final raw = d.read<double>('servings');
+      final servings = raw <= 0 ? 1.0 : raw;
+      double sum(String col) => ings.fold(0.0, (a, i) => a + i.read<double>(col) * i.read<double>('grams') / 100);
+      final grams = ings.fold(0.0, (a, i) => a + i.read<double>('grams'));
+      final note = [
+        d.read<String>('notes'),
+        ings.map((i) => '${i.read<String>('name')} ${i.read<double>('grams').round()} g').join(', '),
+      ].where((x) => x.trim().isNotEmpty).join('\n');
+      await customStatement(
+        '''
+        INSERT INTO saved_foods (name, grams, kcal, protein, carbs, fat, note, source, favorite, created_at, last_used_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''',
+        [
+          d.read<String>('name'),
+          grams <= 0 ? null : grams / servings,
+          sum('kcal100') / servings,
+          sum('protein100') / servings,
+          sum('carbs100') / servings,
+          sum('fat100') / servings,
+          note,
+          d.read<String>('source'),
+          d.data['favorite'],
+          d.data['created_at'],
+          d.data['last_used_at'],
+        ],
+      );
+    }
+    // Rebuilding drops food_log.food_id / dish_id; entries already carry their own values.
+    await m.alterTable(TableMigration(foodLog));
+    await customStatement('DROP TABLE IF EXISTS dish_ingredients');
+    await customStatement('DROP TABLE IF EXISTS dishes');
+    await customStatement('DROP TABLE IF EXISTS foods');
+    await customStatement('CREATE INDEX IF NOT EXISTS food_log_day ON food_log (day)');
+    await customStatement("DELETE FROM proposals WHERE kind IN ('food', 'dish')");
+  }
 
   /// Emits [load] now and again after every write to one of [tables].
   /// Used by repos whose entities span several tables (aggregates).
@@ -78,9 +136,7 @@ final class AppDatabase extends _$AppDatabase {
     workoutExercises,
     sessions,
     setLogs,
-    foods,
-    dishes,
-    dishIngredients,
+    savedFoods,
     foodLog,
     activities,
     bodyEntries,

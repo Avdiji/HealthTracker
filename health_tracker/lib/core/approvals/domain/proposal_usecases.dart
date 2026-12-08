@@ -52,7 +52,7 @@ final class ApproveProposalUseCase {
     final p = await _repo.byId(id);
     if (p == null) throw StateError('Proposal $id not found');
     if (!p.isPending) throw StateError('Proposal $id is already ${p.status.name}');
-    final payload = ProposalPayloads.normalize(p.kind, editedPayload ?? p.payload);
+    final payload = ProposalPayloads.normalize(p.kind, editedPayload ?? p.payload, byUser: editedPayload != null);
     final msg = await _committer.commit(p.kind, payload, sourceFile: p.sourceFile);
     await _repo.setStatus(id, ProposalStatus.approved);
     return msg;

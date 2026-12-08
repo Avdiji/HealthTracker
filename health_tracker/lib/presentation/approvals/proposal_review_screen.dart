@@ -117,10 +117,10 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
   List<Widget> _body(Proposal p, Map<String, dynamic> d, Units u, AppColors c, {required bool editable}) {
     switch (p.kind) {
       case ProposalKind.mealLog:
-        final items = _items(d['items']);
-        final inc = ProposalPayloads.included(d['items']);
-        final kcal = inc.fold<double>(0, (a, i) => a + ProposalPayloads.itemKcal(i));
-        final prot = inc.fold<double>(0, (a, i) => a + ProposalPayloads.itemMacro(i, 'protein'));
+        final dishes = _items(d['dishes']);
+        final inc = ProposalPayloads.included(d['dishes']);
+        final kcal = inc.fold<double>(0, (a, i) => a + (i['kcal'] as num));
+        final prot = inc.fold<double>(0, (a, i) => a + (i['protein_g'] as num));
         return [
           HeroNumber(u.fmtEnergy(kcal), unit: u.e, top: 22),
           HeroLabel(
@@ -138,57 +138,15 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
               onChanged: editable ? (m) => _n.setField('meal', m) : (_) {},
             ),
           ),
-          Hairlines(top: 14, children: [for (final (i, it) in items.indexed) _itemRow('items', i, it, u, editable)]),
+          Hairlines(top: 14, children: [for (final (i, it) in dishes.indexed) _dishRow(i, it, u, c, editable)]),
           if (editable)
             Padding(
               padding: const EdgeInsets.only(top: 10),
-              child: Text('Tap grams to change, the dot to leave an item out.', style: AppText.tiny(c)),
+              child: Text(
+                'Each dish becomes its own entry. Tap one to change it, the dot to leave it out.',
+                style: AppText.tiny(c),
+              ),
             ),
-        ];
-      case ProposalKind.food:
-        return [
-          const SizedBox(height: 16),
-          FieldRow(
-            label: 'Name',
-            value: d['name'] as String,
-            onTap: editable ? () => _text('Name', d['name'] as String, (v) => _n.setField('name', v)) : null,
-          ),
-          if ((d['brand'] as String).isNotEmpty) FieldRow(label: 'Brand', value: d['brand'] as String),
-          for (final (k, label) in const [
-            ('kcal_per_100g', 'Energy / 100 g'),
-            ('protein_per_100g', 'Protein / 100 g'),
-            ('carbs_per_100g', 'Carbs / 100 g'),
-            ('fat_per_100g', 'Fat / 100 g'),
-          ])
-            FieldRow(
-              label: label,
-              value: (d[k] as num).trim,
-              unit: k.startsWith('kcal') ? 'kcal' : 'g',
-              onTap: editable
-                  ? () => _num(label, d[k] as num, k.startsWith('kcal') ? 'kcal' : 'g', (v) => _n.setField(k, v))
-                  : null,
-            ),
-          for (final s in _items(d['servings']))
-            FieldRow(label: 'Serving', value: '${s['label']} · ${(s['grams'] as num).trim} g'),
-        ];
-      case ProposalKind.dish:
-        final ings = _items(d['ingredients']);
-        final inc = ProposalPayloads.included(d['ingredients']);
-        final total = inc.fold<double>(0, (a, i) => a + ProposalPayloads.itemKcal(i));
-        final servings = (d['servings'] as num).toDouble();
-        return [
-          HeroNumber(u.fmtEnergy(total / servings), unit: '${u.e} / serving', top: 22),
-          StepperValue(
-            top: 18,
-            value: servings.trim,
-            unit: 'servings',
-            onMinus: editable && servings > 1 ? () => _n.setField('servings', servings - 1) : null,
-            onPlus: editable ? () => _n.setField('servings', servings + 1) : null,
-          ),
-          Hairlines(
-            top: 14,
-            children: [for (final (i, it) in ings.indexed) _itemRow('ingredients', i, it, u, editable)],
-          ),
         ];
       case ProposalKind.exercises:
         final ex = _items(d['exercises']);
@@ -309,24 +267,74 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
     if (e['exercise_id'] == null) 'new exercise',
   ].join(' · ');
 
-  Widget _itemRow(String key, int i, Map<String, dynamic> it, Units u, bool editable) {
+  /// One proposed dish: include dot, values, and the user's own "Save for later" switch (Claude can't set it).
+  Widget _dishRow(int i, Map<String, dynamic> it, Units u, AppColors c, bool editable) {
     final on = it['include'] != false;
-    return ListRow(
-      leading: CheckDot(on: on, onTap: editable ? () => _n.toggleItem(key, i) : null),
-      title: it['name'] as String,
-      subtitle:
-          '${(it['grams'] as num).round()} g · ${macroLine(ProposalPayloads.itemMacro(it, 'protein'), ProposalPayloads.itemMacro(it, 'carbs'))}'
-          '${it['food_id'] != null ? ' · my food' : ''}',
-      trailingText: u.fmtEnergy(ProposalPayloads.itemKcal(it)),
-      muted: !on,
-      onTap: editable
-          ? () => _num(
-              it['name'] as String,
-              it['grams'] as num,
-              'g',
-              (v) => v > 0 ? _n.setItemField(key, i, 'grams', v) : null,
-            )
-          : null,
+    final grams = it['grams'] as num?;
+    final ingredients = it['ingredients'] as String? ?? '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListRow(
+          leading: CheckDot(on: on, onTap: editable ? () => _n.toggleItem('dishes', i) : null),
+          title: it['name'] as String,
+          subtitle: [
+            if (grams != null) '${grams.round()} g',
+            macroLine((it['protein_g'] as num).toDouble(), (it['carbs_g'] as num).toDouble()),
+            if (ingredients.isNotEmpty) ingredients,
+          ].join(' · '),
+          trailingText: u.fmtEnergy((it['kcal'] as num).toDouble()),
+          muted: !on,
+          onTap: editable ? () => _editDish(i, it) : null,
+        ),
+        if (on && editable)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _n.setItemField('dishes', i, 'save', it['save'] != true),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 32, top: 8, bottom: 10),
+              child: Row(
+                children: [
+                  Expanded(child: Text('Save for later', style: AppText.tiny(c))),
+                  CalmSwitch(value: it['save'] == true, onChanged: (v) => _n.setItemField('dishes', i, 'save', v)),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
+  }
+
+  Future<void> _editDish(int i, Map<String, dynamic> it) async {
+    final grams = it['grams'] as num?;
+    final a = await pickOne<String>(
+      context,
+      title: it['name'] as String,
+      values: [if (grams != null) 'grams', 'kcal', 'protein', 'name'],
+      label: (a) => switch (a) {
+        'grams' => 'Change amount · values follow',
+        'kcal' => 'Change energy',
+        'protein' => 'Change protein',
+        _ => 'Rename',
+      },
+    );
+    if (!mounted || a == null) return;
+    switch (a) {
+      case 'grams':
+        await _num(it['name'] as String, grams, 'g', (v) {
+          if (v <= 0) return;
+          final f = v / grams!;
+          for (final k in const ['kcal', 'protein_g', 'carbs_g', 'fat_g']) {
+            _n.setItemField('dishes', i, k, (it[k] as num) * f);
+          }
+          _n.setItemField('dishes', i, 'grams', v);
+        });
+      case 'kcal':
+        await _num('Energy', it['kcal'] as num, 'kcal', (v) => _n.setItemField('dishes', i, 'kcal', v));
+      case 'protein':
+        await _num('Protein', it['protein_g'] as num, 'g', (v) => _n.setItemField('dishes', i, 'protein_g', v));
+      default:
+        await _text('Name', it['name'] as String, (v) => _n.setItemField('dishes', i, 'name', v));
+    }
   }
 }

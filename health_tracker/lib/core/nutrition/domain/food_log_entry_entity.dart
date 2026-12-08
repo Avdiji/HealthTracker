@@ -1,4 +1,6 @@
-import '../../foods/domain/food_entity.dart';
+import 'macros.dart';
+
+export 'macros.dart';
 
 enum Meal {
   breakfast('Breakfast', 7 * 60 + 30),
@@ -30,9 +32,10 @@ enum Meal {
   }
 }
 
-enum LogSource { food, dish, quick, scan, claude, import }
+/// `food`, `dish` and `quick` are only read from entries logged before schema 3.
+enum LogSource { manual, saved, scan, claude, import, food, dish, quick }
 
-/// One line in the daily food log (F-NU-01). Macros are a snapshot taken when logging.
+/// One thing eaten (F-NU-01). Stands alone: it keeps its own values and links to nothing.
 final class FoodLogEntry {
   const FoodLogEntry({
     this.id,
@@ -40,12 +43,10 @@ final class FoodLogEntry {
     required this.loggedAt,
     required this.meal,
     required this.name,
-    this.foodId,
-    this.dishId,
     this.grams,
     this.servings,
     required this.macros,
-    this.source = LogSource.food,
+    this.source = LogSource.manual,
     this.note = '',
     this.groupTitle,
   });
@@ -57,8 +58,6 @@ final class FoodLogEntry {
   final DateTime loggedAt;
   final Meal meal;
   final String name;
-  final int? foodId;
-  final int? dishId;
   final double? grams;
   final double? servings;
   final Macros macros;
@@ -69,7 +68,7 @@ final class FoodLogEntry {
   String get amountLabel {
     if (servings != null) return '${_trim(servings!)} serving${servings == 1 ? '' : 's'}';
     if (grams != null) return '${grams!.round()} g';
-    return source == LogSource.quick ? 'quick add' : '';
+    return '';
   }
 
   static String _trim(double v) => v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1);
@@ -80,6 +79,7 @@ final class FoodLogEntry {
     double? servings,
     Macros? macros,
     String? name,
+    String? note,
     DateTime? loggedAt,
   }) => FoodLogEntry(
     id: id,
@@ -87,13 +87,11 @@ final class FoodLogEntry {
     loggedAt: loggedAt ?? this.loggedAt,
     meal: meal ?? this.meal,
     name: name ?? this.name,
-    foodId: foodId,
-    dishId: dishId,
     grams: grams ?? this.grams,
     servings: servings ?? this.servings,
     macros: macros ?? this.macros,
     source: source,
-    note: note,
+    note: note ?? this.note,
     groupTitle: groupTitle,
   );
 

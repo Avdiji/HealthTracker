@@ -1,23 +1,21 @@
-import '../../foods/domain/food_repo.dart';
+import '../../saved_foods/domain/saved_food_repo.dart';
 import 'food_scan_repo.dart';
 import 'scan_result_entity.dart';
 
-/// Barcode → my foods → Open Food Facts; remote hits are cached as foods (F-FS-01).
+/// Barcode → saved items → Open Food Facts (F-FS-01). Nothing is cached: the result only prefills one entry.
 final class LookupBarcodeUseCase {
-  const LookupBarcodeUseCase(this._foods, this._scan);
-  final FoodRepo _foods;
+  const LookupBarcodeUseCase(this._saved, this._scan);
+  final SavedFoodRepo _saved;
   final FoodScanRepo _scan;
 
   Future<ScanResult> call(String barcode) async {
-    final local = await _foods.byBarcode(barcode);
-    if (local != null) return ScanResult(barcode: barcode, food: local, source: ScanSource.myFoods);
-    final remote = await _scan.remoteLookup(barcode);
-    if (remote == null) return ScanResult(barcode: barcode, source: ScanSource.notFound);
-    final id = await _foods.save(remote);
+    final saved = await _saved.byBarcode(barcode);
+    if (saved != null) return ScanResult(barcode: barcode, saved: saved, source: ScanSource.saved);
+    final product = await _scan.remoteLookup(barcode);
     return ScanResult(
       barcode: barcode,
-      food: remote.copyWith(id: id),
-      source: ScanSource.openFoodFacts,
+      product: product,
+      source: product == null ? ScanSource.notFound : ScanSource.openFoodFacts,
     );
   }
 }

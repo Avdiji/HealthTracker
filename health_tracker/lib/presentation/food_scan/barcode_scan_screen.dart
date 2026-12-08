@@ -9,12 +9,11 @@ import '../../core/food_scan/state/food_scan_provider.dart';
 import '../../core/nutrition/domain/food_log_entry_entity.dart';
 import '../../utils/exceptions/exception_mapper.dart';
 import '../common/widgets/widgets.dart';
-import '../dishes/food_editor_screen.dart';
-import '../nutrition/portion_screen.dart';
+import '../nutrition/entry_screen.dart';
 
-/// Barcode → my foods → Open Food Facts. Works without Claude (F-FS-01). Pops `true` after logging.
-/// Without [logTo] (opened from my foods) the food is only saved: found foods open for review, unknown ones
-/// open an empty food with the barcode.
+/// Barcode → Saved → Open Food Facts. Works without Claude (F-FS-01). The product only prefills one entry; it is
+/// kept only when the user switches on "Save for later". Pops `true` after logging.
+/// Without [logTo] (opened from Saved) the result opens as a new saved item.
 class BarcodeScanScreen extends ConsumerStatefulWidget {
   const BarcodeScanScreen({super.key, this.logTo});
   final (Meal, DateTime)? logTo;
@@ -50,29 +49,37 @@ class _BarcodeScanScreenState extends ConsumerState<BarcodeScanScreen> {
       final header = Padding(
         padding: const EdgeInsets.only(top: 18),
         child: Text(
-          '▥ $code · ${r.source == ScanSource.myFoods ? 'my foods' : 'Open Food Facts'}',
+          '▥ $code · ${switch (r.source) {
+            ScanSource.saved => 'saved',
+            ScanSource.openFoodFacts => 'Open Food Facts',
+            ScanSource.notFound => 'not found, enter the values',
+          }}',
           style: AppText.tiny(context.c),
         ),
       );
+      final p = r.product;
+      final draft = r.saved != null
+          ? EntryDraft.fromSaved(r.saved!)
+          : EntryDraft(
+              name: p?.displayName ?? '',
+              grams: p?.defaultGrams,
+              per100: p?.per100,
+              barcode: code,
+              source: LogSource.scan,
+            );
       final logTo = widget.logTo;
       if (logTo == null) {
         await Routes.replace<void>(
           context,
-          r.food == null ? FoodEditorScreen(initialBarcode: code) : FoodEditorScreen(food: r.food),
+          r.saved != null ? EntryScreen.saved(saved: r.saved) : EntryScreen.saved(draft: draft),
         );
         return;
       }
-      final added = r.food == null
-          ? await Routes.push<bool>(context, FoodEditorScreen(initialBarcode: code, logTo: logTo))
-          : await Routes.push<bool>(
-              context,
-              PortionScreen.food(food: r.food!, meal: logTo.$1, day: logTo.$2, header: header),
-            );
+      final added = await Routes.push<bool>(context, EntryScreen(logTo: logTo, draft: draft, header: header));
       if (added == true && mounted) {
         Navigator.pop(context, true);
         return;
       }
-      if (r.food == null && mounted) setState(() => _message = 'Not found on Open Food Facts.');
     } catch (e) {
       if (mounted) setState(() => _message = ExceptionMapper.message(e));
     }
@@ -91,10 +98,10 @@ class _BarcodeScanScreenState extends ConsumerState<BarcodeScanScreen> {
         'Enter manually',
         onPressed: () async {
           if (widget.logTo == null) {
-            await Routes.replace<void>(context, const FoodEditorScreen());
+            await Routes.replace<void>(context, const EntryScreen.saved());
             return;
           }
-          final added = await Routes.push<bool>(context, FoodEditorScreen(logTo: widget.logTo));
+          final added = await Routes.push<bool>(context, EntryScreen(logTo: widget.logTo!));
           if (added == true && context.mounted) Navigator.pop(context, true);
         },
       ),

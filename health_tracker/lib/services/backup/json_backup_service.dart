@@ -26,8 +26,6 @@ final class JsonBackupService {
     'workout_exercises': {'workout_id': 'workouts', 'exercise_id': 'exercises'},
     'sessions': {'workout_id': 'workouts'},
     'set_logs': {'session_id': 'sessions', 'exercise_id': 'exercises'},
-    'dish_ingredients': {'dish_id': 'dishes', 'food_id': 'foods'},
-    'food_log': {'food_id': 'foods', 'dish_id': 'dishes'},
   };
 
   /// Natural keys used to find an existing row when merging. Rows of a matched parent keep the existing children.
@@ -35,8 +33,7 @@ final class JsonBackupService {
     'exercises': ['name'],
     'workouts': ['name'],
     'sessions': ['started_at'],
-    'foods': ['name', 'brand'],
-    'dishes': ['name'],
+    'saved_foods': ['name'],
     'food_log': ['logged_at', 'name'],
     'activities': ['day', 'name'],
     'body_entries': ['day'],
@@ -86,9 +83,80 @@ final class JsonBackupService {
     if ((j['schema_version'] as num? ?? 0) > AppConstants.backupSchemaVersion) {
       throw const ImportException('This backup was made by a newer version of the app. Update the app first.');
     }
-    return {
+    return _savedFromFoodsAndDishes({
       for (final e in (j['tables'] as Map).entries)
         e.key as String: [for (final r in e.value as List) (r as Map).cast<String, dynamic>()],
+    });
+  }
+
+  /// Backups from before schema 3 have foods and dishes instead of saved items. They are converted the same way
+  /// as the database migration: a food becomes one portion, a dish one serving with its ingredients as a note.
+  static Map<String, List<Map<String, dynamic>>> _savedFromFoodsAndDishes(Map<String, List<Map<String, dynamic>>> t) {
+    final foods = t.remove('foods') ?? const [];
+    final dishes = t.remove('dishes') ?? const [];
+    final ingredients = t.remove('dish_ingredients') ?? const [];
+    if (foods.isEmpty && dishes.isEmpty) return t;
+    double n(Object? v) => (v as num?)?.toDouble() ?? 0;
+    final byId = {for (final f in foods) (f['id'] as num?)?.toInt(): f};
+    final saved = <Map<String, dynamic>>[];
+    for (final f in foods) {
+      double g = 100;
+      try {
+        final s = jsonDecode(f['servings_json'] as String? ?? '[]') as List;
+        if (s.isNotEmpty) g = n((s.first as Map)['grams']);
+      } on Object {
+        g = 100;
+      }
+      if (g <= 0) g = 100;
+      final brand = f['brand'] as String? ?? '';
+      saved.add({
+        'name': brand.isEmpty ? f['name'] : '${f['name']} · $brand',
+        'grams': g,
+        'kcal': n(f['kcal100']) * g / 100,
+        'protein': n(f['protein100']) * g / 100,
+        'carbs': n(f['carbs100']) * g / 100,
+        'fat': n(f['fat100']) * g / 100,
+        'barcode': f['barcode'],
+        'source': f['source'] == 'seed' ? 'manual' : f['source'] ?? 'manual',
+        'favorite': f['favorite'] ?? 0,
+        'created_at': ?f['created_at'],
+        'last_used_at': f['last_used_at'],
+      });
+    }
+    for (final d in dishes) {
+      final servings = n(d['servings']) <= 0 ? 1.0 : n(d['servings']);
+      final ings = ingredients.where((i) => i['dish_id'] == d['id']).toList()
+        ..sort((a, b) => n(a['position']).compareTo(n(b['position'])));
+      var grams = 0.0, kcal = 0.0, protein = 0.0, carbs = 0.0, fat = 0.0;
+      final labels = <String>[];
+      for (final i in ings) {
+        final f = byId[(i['food_id'] as num?)?.toInt()];
+        if (f == null) continue;
+        final g = n(i['grams']);
+        grams += g;
+        kcal += n(f['kcal100']) * g / 100;
+        protein += n(f['protein100']) * g / 100;
+        carbs += n(f['carbs100']) * g / 100;
+        fat += n(f['fat100']) * g / 100;
+        labels.add('${f['name']} ${g.round()} g');
+      }
+      saved.add({
+        'name': d['name'],
+        'grams': grams <= 0 ? null : grams / servings,
+        'kcal': kcal / servings,
+        'protein': protein / servings,
+        'carbs': carbs / servings,
+        'fat': fat / servings,
+        'note': [d['notes'] as String? ?? '', labels.join(', ')].where((x) => x.trim().isNotEmpty).join('\n'),
+        'source': d['source'] ?? 'manual',
+        'favorite': d['favorite'] ?? 0,
+        'created_at': ?d['created_at'],
+        'last_used_at': d['last_used_at'],
+      });
+    }
+    return {
+      ...t,
+      'saved_foods': [...?t['saved_foods'], ...saved],
     };
   }
 
@@ -116,8 +184,8 @@ final class JsonBackupService {
         var n = 0;
         for (final raw in rows) {
           final row = Map<String, dynamic>.of(raw)..removeWhere((k, _) => !columns[t]!.contains(k));
-          // Plans were removed in v2; their proposals can't be approved any more.
-          if (t == 'proposals' && row['kind'] == 'plan') continue;
+          // Plans (v2), foods and dishes (v3) were removed; their proposals can't be approved any more.
+          if (t == 'proposals' && const {'plan', 'food', 'dish'}.contains(row['kind'])) continue;
           if (t == 'key_values') {
             if (_skipKeys.contains(row['key'])) continue;
             await _insert(t, row, orIgnore: mode == ImportMode.merge);
@@ -163,7 +231,7 @@ final class JsonBackupService {
 
   /// The parent a child row belongs to. Children of a parent that was matched (not inserted) are skipped on merge.
   static bool _isOwner(String table, String column) => switch ((table, column)) {
-    ('workout_exercises', 'workout_id') || ('set_logs', 'session_id') || ('dish_ingredients', 'dish_id') => true,
+    ('workout_exercises', 'workout_id') || ('set_logs', 'session_id') => true,
     _ => false,
   };
 

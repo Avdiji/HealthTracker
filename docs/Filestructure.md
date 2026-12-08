@@ -134,25 +134,21 @@ lib/
 │   │   │             progress_usecases.dart   # volume, est. 1RM, PRs, trends (reads SessionRepo; no own data/)
 │   │   └── state/    progress_provider.dart
 │   │
-│   ├── foods/                        # food items (per-100 g macros, barcode, source)
-│   │   ├── domain/   food_entity.dart, food_repo.dart, food_usecases.dart
-│   │   ├── data/     food_repo_impl.dart
-│   │   └── state/    food_search_provider.dart
+│   ├── saved_foods/                  # "Saved": what the user chose to keep (one flat list, no foods vs dishes,
+│   │   │                             #   no ingredients). Only the user writes it; no MCP tool reads or writes it
+│   │   ├── domain/   saved_food_entity.dart, saved_food_repo.dart, saved_food_usecases.dart
+│   │   ├── data/     saved_food_repo_impl.dart
+│   │   └── state/    saved_food_provider.dart
 │   │
-│   ├── dishes/                       # saved dishes = foods + portions, computed macros
-│   │   ├── domain/   dish_entity.dart, dish_ingredient_entity.dart, dish_repo.dart, dish_usecases.dart
-│   │   ├── data/     dish_repo_impl.dart
-│   │   └── state/    dish_provider.dart, dish_editor_provider.dart
-│   │
-│   ├── nutrition/                    # daily log, goals, energy balance (in vs out)
-│   │   ├── domain/   food_log_entry_entity.dart, daily_summary_entity.dart, nutrition_goal_entity.dart,
+│   ├── nutrition/                    # daily log (standalone entries), goals, energy balance (in vs out)
+│   │   ├── domain/   macros.dart, food_log_entry_entity.dart, daily_summary_entity.dart, nutrition_goal_entity.dart,
 │   │   │             nutrition_repo.dart, nutrition_usecases.dart,
 │   │   │             energy_calculator.dart     # BMR (Mifflin-St Jeor), TDEE, goal adjustment, protein g/kg,
 │   │   │                                        #   profile-corrected workout kcal (used by sessions/ too)
 │   │   ├── data/     nutrition_repo_impl.dart
 │   │   └── state/    daily_log_provider.dart, nutrition_goal_provider.dart
 │   │
-│   ├── food_scan/                    # barcode → local DB → Open Food Facts (no AI)
+│   ├── food_scan/                    # barcode → Saved → Open Food Facts (no AI, nothing cached)
 │   │   ├── domain/   scan_result_entity.dart, food_scan_repo.dart, food_scan_usecases.dart
 │   │   ├── data/     food_scan_repo_impl.dart
 │   │   └── state/    food_scan_provider.dart
@@ -160,7 +156,7 @@ lib/
 │   ├── imports/                      # structured file import (JSON / CSV); other files → assistant hand-off
 │   │   ├── domain/
 │   │   │   ├── import_source_entity.dart     # file meta: name, mime type, size, local copy path
-│   │   │   ├── import_kind.dart              # workout routine | workout | workout log | health plan | meal plan | dish | body | backup
+│   │   │   ├── import_kind.dart              # workout routine | workout | workout log | health plan | meal log | body | backup
 │   │   │   ├── import_repo.dart
 │   │   │   └── import_usecases.dart          # Pick/Receive file → route (parse | hand off) → preview → save
 │   │   ├── data/
@@ -180,7 +176,7 @@ lib/
 │   │   │   └── proposal_usecases.dart        # Create (from tools), List pending, Edit, Approve (commit), Reject
 │   │   ├── data/
 │   │   │   ├── proposal_repo_impl.dart       # pending proposals stored as JSON in DB (survive restarts)
-│   │   │   └── proposal_committer.dart       # routes approved payloads to workout/session/food/dish/body/goal repos
+│   │   │   └── proposal_committer.dart       # routes approved payloads to workout/session/food log/saved/body/goal repos
 │   │   └── state/
 │   │       ├── pending_proposals_provider.dart  # inbox badge count + list
 │   │       └── proposal_review_provider.dart    # editable working copy of one proposal
@@ -204,12 +200,12 @@ lib/
 │   │   │   │   │   ├── profile_tools.dart        # get_profile, get_intake_targets
 │   │   │   │   │   ├── training_tools.dart       # list_exercises, list_workouts, list_sessions
 │   │   │   │   │   ├── progress_tools.dart       # get_progress
-│   │   │   │   │   ├── nutrition_tools.dart      # get_nutrition_log, get_energy_balance, search_foods, list_dishes
+│   │   │   │   │   ├── nutrition_tools.dart      # get_nutrition_log, get_energy_balance
 │   │   │   │   │   ├── body_tools.dart           # get_body_entries
 │   │   │   │   │   └── proposal_read_tools.dart  # list_pending_proposals
 │   │   │   │   └── propose/
 │   │   │   │       ├── training_proposal_tools.dart   # propose_exercises, propose_workout, propose_session_log
-│   │   │   │       ├── nutrition_proposal_tools.dart  # propose_meal_log, propose_food, propose_dish
+│   │   │   │       ├── nutrition_proposal_tools.dart  # propose_meal_log (one entry per dish, totals)
 │   │   │   │       └── body_proposal_tools.dart       # propose_body_entry, propose_intake_targets
 │   │   │   ├── schemas/                          # JSON schemas per proposal payload (shared with validation)
 │   │   │   └── handoff/
@@ -250,13 +246,13 @@ lib/
 │   │                                 #   activity_sheet.dart ("＋ Activity"). No plans, no schedule
 │   ├── session/                      # active_session_screen.dart (logger, no clock or rest timer), session_summary_screen.dart
 │   ├── progress/                     # progress_screen.dart, exercise_progress_screen.dart, body_screen.dart, widgets/
-│   ├── nutrition/                    # daily_log_screen.dart, add_food_screen.dart, goals_screen.dart, widgets/
+│   ├── nutrition/                    # daily_log_screen.dart, add_food_screen.dart (search Saved), entry_screen.dart
+│   │                                 #   (new entry | saved item; "Save for later" switch), goals_screen.dart, widgets/
 │   ├── food_scan/                    # barcode_scan_screen.dart, photo_capture_screen.dart (→ hand-off), widgets/
-│   ├── dishes/                       # dish_list_screen.dart ("My foods": manage without logging), dish_editor_screen.dart,
-│   │                                 #   food_editor_screen.dart (Save | Save and add), food_picker_screen.dart
+│   ├── saved_foods/                  # saved_list_screen.dart ("Saved": edit/delete without logging, "Log" per row)
 │   ├── imports/                      # import_screen.dart (pick/share-in, JSON/CSV preview, or hand-off), widgets/
 │   ├── approvals/                    # approvals_inbox_screen.dart, proposal_review_screen.dart,
-│   │                                 # widgets/ (per-kind editable previews: workout, session, meal, dish, body, targets)
+│   │                                 # widgets/ (per-kind editable previews: workout, session, meal, body, targets)
 │   ├── assistant/                    # F-AI-07 / F-AI-09 / F-AI-10 / F-AI-11
 │   │   ├── setup_wizard_screen.dart          # guided Claude connector steps → connection test
 │   │   ├── assistant_settings_screen.dart    # status, connect toggle, mode, rotate/revoke, privacy notice
@@ -269,13 +265,15 @@ lib/
 ├── services/
 │   ├── db/
 │   │   ├── app_database.dart         # Drift database + provider (overridden in main.dart)
-│   │   ├── tables/                   # exercises, workouts, sessions, set_logs, body_entries, foods,
-│   │   │                             # dishes, dish_ingredients, food_log, proposals, import_sources,
+│   │   ├── tables/                   # exercises, workouts, sessions, set_logs, body_entries, saved_foods,
+│   │   │                             # food_log, proposals, import_sources,
 │   │   │                             # tool_call_log, handoffs, ...
 │   │   └── kv_store.dart             # JSON key-value table: profile, settings, targets, assistant config/policy
 │   │                                 # (no seed data: the app starts with an empty library)
 │   │                                 # (no DAOs: repo impls query Drift directly; schema 2 dropped plans and rest
-│   │                                 #  times: onUpgrade rebuilds sessions/workouts/workout_exercises)
+│   │                                 #  times: onUpgrade rebuilds sessions/workouts/workout_exercises; schema 3
+│   │                                 #  dropped foods/dishes/dish_ingredients and food_log.food_id/dish_id, after
+│   │                                 #  converting foods and dishes into saved_foods)
 │   ├── mcp/                          # transport + protocol (no feature knowledge)
 │   │   ├── mcp_server.dart           # JSON-RPC 2.0 dispatch: initialize, tools/list, tools/call, errors
 │   │   ├── relay_connection_service.dart  # WebSocket to the relay: auth with device secret, heartbeat, backoff reconnect
@@ -324,7 +322,7 @@ test/
 ├── core/session_kcal_test.dart       # workout kcal from sets (not time), timed/distance sets
 ├── core/import_parsers_test.dart     # Strong-style workout CSV, body CSV (; and decimal commas), routing
 ├── services/backup_test.dart         # export → replace restores; merge adds no duplicates; pre-v2 backups import
-├── services/migration_test.dart      # schema v1 → v2 (fixtures/schema_v1.dart): plans and rest columns dropped
+├── services/migration_test.dart      # schema v1 → v3 (fixtures/schema_v1.dart): plans and rest columns dropped, foods/dishes → saved_foods
 └── helpers/test_container.dart       # ProviderContainer on an in-memory Drift database
 ```
 Planned: widget tests per screen, OFF client with mocked Dio, reconnect logic with a fake WebSocket.
@@ -443,7 +441,7 @@ Screen mockups in the same style share `mockups/07-kit.css` and `07-kit.js`:
 
 | File | Screens |
 |---|---|
-| `07-food.html` | Food log · add food (search) · barcode → portion · quick add · dish |
+| `07-food.html` | Food log · add food (search) · barcode → portion · quick add · dish (pre schema 3: now one entry form and Saved) |
 | `07-claude.html` | Photo hand-off · approvals inbox · meal review · edit item · plan review |
 | `07-train.html` | Exercise library · workout editor · history · session summary (the plan week is no longer used) |
 | `07-progress.html` | Progress overview · exercise chart + PRs · body weight & measurements · energy trend |
@@ -472,5 +470,5 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
   - **Month:** weight change as the main number, then a **heat map with one row per week** (teal = on target, amber = over, pale = under, dot = workout). Each row shows that week's workouts and average kcal. Summary at the bottom: workouts, days on target, average protein.
 - **Workout logger:** completed sets, the current set with large − / + steppers for kg and reps, and one full-width "Log set" button. No clock and no rest timer.
 - **Train tab:** `Workouts | Exercises | History` text tabs, "＋ Activity" top right. Workouts are started from the list; History groups workouts and activities by day.
-- **Food tab:** "My foods" top right opens the dish/food library (create without logging, "Log" per row).
+- **Food tab:** "Saved" top right opens the saved list (edit without logging, "Log" per row). Every log entry stands alone; there is no food vs dish distinction.
 - **Navigation:** 4 text tabs (Today, Train, Food, Me). No icon-heavy chrome.

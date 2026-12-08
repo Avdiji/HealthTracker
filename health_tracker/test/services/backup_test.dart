@@ -93,6 +93,49 @@ void main() {
     expect(await db.select(db.proposals).get(), isEmpty);
   });
 
+  test('a backup from before v3 (foods, dishes) imports them as saved items; log entries stand alone', () async {
+    final (c, db) = testContainer();
+    addTearDown(() => disposeAll(c, db));
+    final tables = JsonBackupService.parse(
+      jsonEncode({
+        'format': JsonBackupService.format,
+        'schema_version': 1,
+        'tables': {
+          'foods': [
+            {'id': 4, 'name': 'Rice', 'brand': '', 'kcal100': 130, 'protein100': 2.7, 'servings_json': '[]'},
+          ],
+          'dishes': [
+            {'id': 2, 'name': 'Rice bowl', 'servings': 2, 'notes': ''},
+          ],
+          'dish_ingredients': [
+            {'id': 1, 'dish_id': 2, 'food_id': 4, 'grams': 300, 'position': 0},
+          ],
+          'food_log': [
+            {
+              'id': 1,
+              'day': '2026-11-02',
+              'logged_at': 1700000000,
+              'meal': 'lunch',
+              'name': 'Rice',
+              'food_id': 4,
+              'grams': 200,
+              'kcal': 260,
+            },
+          ],
+          'proposals': [
+            {'id': 1, 'kind': 'dish', 'payload_json': '{}', 'title': 'D', 'origin': 'claude'},
+          ],
+        },
+      }),
+    );
+    await c.read(jsonBackupServiceProvider).import(tables, ImportMode.replace);
+    final saved = {for (final s in await db.select(db.savedFoods).get()) s.name: s};
+    expect((saved['Rice']!.grams, saved['Rice']!.kcal), (100, 130));
+    expect((saved['Rice bowl']!.grams, saved['Rice bowl']!.kcal, saved['Rice bowl']!.note), (150, 195, 'Rice 300 g'));
+    expect((await db.select(db.foodLog).getSingle()).kcal, 260);
+    expect(await db.select(db.proposals).get(), isEmpty);
+  });
+
   test('not a backup → readable error', () {
     expect(() => JsonBackupService.parse('{"tables":{}}'), throwsA(anything));
   });
