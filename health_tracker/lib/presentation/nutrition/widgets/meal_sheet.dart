@@ -10,7 +10,7 @@ import '../../../utils/formatters/units.dart';
 import '../../common/widgets/widgets.dart';
 import '../add_food_screen.dart';
 
-/// Entries of one meal: change the amount, move to another meal, delete.
+/// Entries of one meal: change the amount, move to another meal, save for later, delete.
 Future<void> showMealSheet(BuildContext context, {required DateTime day, required Meal meal}) => showCalmSheet(
   context,
   builder: (_) => _MealSheet(day: day, meal: meal),
@@ -51,6 +51,7 @@ class _MealSheet extends ConsumerWidget {
                         e.amountLabel,
                         macroLine(e.macros.protein, e.macros.carbs),
                         if (e.source == LogSource.claude) 'from Claude',
+                        if (e.note.isNotEmpty) e.note,
                       ].where((x) => x.isNotEmpty).join(' · '),
                       trailingText: u.fmtEnergy(e.macros.kcal),
                       onTap: () => _edit(context, ref, e),
@@ -78,10 +79,11 @@ class _MealSheet extends ConsumerWidget {
     final action = await pickOne<String>(
       context,
       title: e.name,
-      values: [if (e.grams != null || e.servings != null) 'amount', 'move', 'delete'],
+      values: [if (e.grams != null || e.servings != null) 'amount', 'move', 'save', 'delete'],
       label: (a) => switch (a) {
         'amount' => e.servings != null ? 'Change servings' : 'Change grams',
         'move' => 'Move to another meal',
+        'save' => 'Save for later',
         _ => 'Delete',
       },
     );
@@ -110,6 +112,9 @@ class _MealSheet extends ConsumerWidget {
           selected: e.meal,
         );
         if (m != null) await ref.read(updateLogEntryProvider)(e, meal: m);
+      case 'save':
+        await ref.read(saveEntryForLaterProvider)(e);
+        if (context.mounted) context.toast('Saved ${e.name} for later');
       default:
         await ref.read(deleteLogEntryProvider)(e.id!);
     }

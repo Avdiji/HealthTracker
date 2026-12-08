@@ -5,7 +5,7 @@ import '../../../approvals/domain/proposal_entity.dart';
 import '../../domain/import_kind.dart';
 import '../../domain/import_parser.dart';
 
-/// JSON in the same shape as the `propose_*` tools (workouts, dishes, meals, logs …).
+/// JSON in the same shape as the `propose_*` tools (workouts, meals, logs …).
 /// The kind is taken from a "kind" field or guessed from the keys.
 final class JsonPayloadParser implements ImportParser {
   const JsonPayloadParser();
@@ -25,11 +25,9 @@ final class JsonPayloadParser implements ImportParser {
     final k = ProposalKind.values.asNameMap()[j['kind']];
     if (k != null) return k;
     if (j['sessions'] is List) return ProposalKind.sessionLog;
-    if (j['ingredients'] is List) return ProposalKind.dish;
-    if (j['items'] is List && j['meal'] != null) return ProposalKind.mealLog;
+    if ((j['dishes'] is List || j['items'] is List) && j['meal'] != null) return ProposalKind.mealLog;
     if (j['exercises'] is List) return j['name'] != null ? ProposalKind.workout : ProposalKind.exercises;
     if (j['entries'] is List) return ProposalKind.bodyEntry;
-    if (j['kcal_per_100g'] != null) return ProposalKind.food;
     return null;
   }
 

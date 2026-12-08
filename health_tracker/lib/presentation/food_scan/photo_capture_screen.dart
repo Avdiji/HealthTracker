@@ -67,9 +67,11 @@ class _PhotoCaptureScreenState extends ConsumerState<PhotoCaptureScreen> {
         const ScreenTitle('Claude estimates, you approve', top: 36, size: 22),
         SubText(
           _kind == HandoffKind.mealPhoto
-              ? 'The photo goes to the Claude app with a short instruction. Claude estimates items and grams '
-                    'and sends a proposal for ${widget.meal.label.toLowerCase()}. Nothing is logged until you approve it.'
-              : 'Claude reads the label and proposes a new food with values per 100 g. You check it before it is saved.',
+              ? 'The photo goes to the Claude app with a short instruction. Claude estimates each dish with its '
+                    'portion and sends a proposal for ${widget.meal.label.toLowerCase()}: one entry per dish, '
+                    'ingredients only as a note. Nothing is logged until you approve it.'
+              : 'Claude reads the label and proposes one serving as an entry for '
+                    '${widget.meal.label.toLowerCase()}. You check the amount before it is logged.',
           top: 10,
         ),
         Padding(

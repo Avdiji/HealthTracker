@@ -63,10 +63,7 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
         if (lines.length > 200) SubText('… and ${lines.length - 200} more', top: 10),
         Padding(
           padding: const EdgeInsets.only(top: 14),
-          child: Text(
-            'Unknown exercises and foods are created; known ones are matched by name.',
-            style: AppText.tiny(c),
-          ),
+          child: Text('Unknown exercises are created; known ones are matched by name.', style: AppText.tiny(c)),
         ),
       ],
     );

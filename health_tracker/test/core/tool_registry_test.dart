@@ -25,7 +25,14 @@ void main() {
 
     final list = await server.handle({'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'});
     final names = [for (final t in list!['result']['tools'] as List) (t as Map)['name']];
-    expect(names, containsAll(['get_profile', 'search_foods', 'propose_meal_log']));
+    expect(names, containsAll(['get_profile', 'get_nutrition_log', 'propose_meal_log']));
+    expect(
+      names,
+      isNot(
+        anyOf(contains('propose_food'), contains('propose_dish'), contains('search_foods'), contains('list_dishes')),
+      ),
+      reason: 'Claude can only log dishes; it has no food or dish library',
+    );
     expect(
       names.where((n) => (n as String).startsWith('set_') || n.startsWith('delete_')),
       isEmpty,
@@ -50,7 +57,12 @@ void main() {
     expect(blocked.isError, isTrue);
     expect(blocked.text, contains('Not shared'));
 
-    final proposal = await reg.callTool('propose_food', {'name': 'X', 'kcal_per_100g': 100});
+    final proposal = await reg.callTool('propose_meal_log', {
+      'meal': 'lunch',
+      'dishes': [
+        {'name': 'X', 'kcal': 100},
+      ],
+    });
     expect(proposal.isError, isTrue);
     final tools = await reg.listTools();
     expect(tools.where((t) => (t['name'] as String).startsWith('propose_')), isEmpty);

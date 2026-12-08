@@ -12,34 +12,29 @@ abstract final class ProposalPayloads {
   static const trackingTypes = ['repsWeight', 'reps', 'time', 'distance'];
   static const categories = ['legs', 'push', 'pull', 'core', 'cardio', 'other'];
 
-  static Map<String, dynamic> normalize(ProposalKind kind, Map<String, dynamic> raw) => switch (kind) {
-    ProposalKind.mealLog => _meal(raw),
-    ProposalKind.food => _food(raw, 'food'),
-    ProposalKind.dish => _dish(raw),
-    ProposalKind.exercises => _exercises(raw),
-    ProposalKind.workout => _workout(raw, 'workout'),
-    ProposalKind.sessionLog => _sessions(raw),
-    ProposalKind.bodyEntry => _body(raw),
-    ProposalKind.intakeTargets => _targets(raw),
-  };
+  /// [byUser] is true only for the payload the user edited and approved in the app. Flags that only the user may
+  /// set (a dish's `save`, "keep for later") are dropped from everything else, so Claude can never set them.
+  static Map<String, dynamic> normalize(ProposalKind kind, Map<String, dynamic> raw, {bool byUser = false}) =>
+      switch (kind) {
+        ProposalKind.mealLog => _meal(raw, byUser),
+        ProposalKind.exercises => _exercises(raw),
+        ProposalKind.workout => _workout(raw, 'workout'),
+        ProposalKind.sessionLog => _sessions(raw),
+        ProposalKind.bodyEntry => _body(raw),
+        ProposalKind.intakeTargets => _targets(raw),
+      };
 
   /// Title and one-line summary for the inbox.
   static (String, String) describe(ProposalKind kind, Map<String, dynamic> p) {
     switch (kind) {
       case ProposalKind.mealLog:
-        final items = included(p['items']);
-        final kcal = items.fold<double>(0, (a, i) => a + itemKcal(i));
-        final meal = _cap(p['meal'] as String);
+        final dishes = included(p['dishes']);
+        final all = p['dishes'] as List;
+        final kcal = dishes.fold<double>(0, (a, d) => a + (d['kcal'] as num));
+        final first = (all.first as Map)['name'] as String;
         return (
-          '$meal · ${p['title']}',
-          'Meal · ${items.length} item${items.length == 1 ? '' : 's'} · ${kcal.grouped} kcal',
-        );
-      case ProposalKind.food:
-        return (p['name'] as String, 'Food · ${(p['kcal_per_100g'] as num).grouped} kcal / 100 g');
-      case ProposalKind.dish:
-        return (
-          p['name'] as String,
-          'Dish · ${(p['ingredients'] as List).length} ingredients · ${(p['servings'] as num).trim} servings',
+          '${_cap(p['meal'] as String)} · $first${all.length > 1 ? ' +${all.length - 1}' : ''}',
+          'Meal · ${dishes.length} dish${dishes.length == 1 ? '' : 'es'} · ${kcal.grouped} kcal',
         );
       case ProposalKind.exercises:
         final ex = included(p['exercises']);
@@ -70,83 +65,68 @@ abstract final class ProposalPayloads {
           .where((e) => e['include'] != false)
           .toList();
 
-  static double itemKcal(Map<String, dynamic> i) => (i['kcal_per_100g'] as num) * (i['grams'] as num) / 100;
-  static double itemMacro(Map<String, dynamic> i, String key) =>
-      (i['${key}_per_100g'] as num) * (i['grams'] as num) / 100;
-
   // ---------------------------------------------------------------- kinds
 
-  static Map<String, dynamic> _meal(Map<String, dynamic> raw) {
+  /// One meal: a list of dishes, each logged as its own entry. Older payloads used "items" with per-100 g values;
+  /// they are read the same way.
+  static Map<String, dynamic> _meal(Map<String, dynamic> raw, bool byUser) {
     final meal = _enum(raw, 'meal', meals, 'meal log');
-    final items = _list(raw, 'items', 'meal log');
-    if (items.isEmpty) throw const ValidationException('meal log: "items" must not be empty.');
+    final key = raw['dishes'] == null && raw['items'] != null ? 'items' : 'dishes';
+    final dishes = _list(raw, key, 'meal log');
+    if (dishes.isEmpty) throw const ValidationException('meal log: "dishes" must not be empty.');
     final day = _day(raw['day'] ?? raw['date']) ?? Days.today;
     final time = raw['time'] == null ? null : _time(raw['time'], 'meal log');
     return {
       'day': day.dayKey,
       'time': time,
       'meal': meal,
-      'title': _optStr(raw['title']) ?? (items.first['name']?.toString() ?? _cap(meal)),
-      'items': [for (var i = 0; i < items.length; i++) _item(items[i], 'items[$i]')],
+      'dishes': [for (var i = 0; i < dishes.length; i++) _dish(dishes[i], 'dishes[$i]', byUser)],
     };
   }
 
-  /// A food amount. Accepts per-100 g values or totals for the amount (kcal, protein_g, …).
-  static Map<String, dynamic> _item(Map<String, dynamic> raw, String where) {
+  /// One dish with totals for the amount eaten. Accepts totals (kcal, protein_g, …) or per-100 g values with grams.
+  static Map<String, dynamic> _dish(Map<String, dynamic> raw, String where, bool byUser) {
     final name = _str(raw, 'name', where);
-    final grams = _num(raw, 'grams', where);
-    if (grams <= 0) throw ValidationException('$where: "grams" must be > 0.');
-    double per(String key) {
+    final grams = _optNum(raw['grams']);
+    if (grams != null && grams <= 0) throw ValidationException('$where: "grams" must be > 0.');
+    double total(String key) {
+      final t = raw[key == 'kcal' ? 'kcal' : '${key}_g'];
+      if (t is num) return t.toDouble();
       final p = raw['${key}_per_100g'];
-      if (p is num) return p.toDouble();
-      final total = raw[key == 'kcal' ? 'kcal' : '${key}_g'];
-      if (total is num) return total.toDouble() * 100 / grams;
-      if (key == 'kcal') throw ValidationException('$where: give "kcal_per_100g" or "kcal".');
+      if (p is num && grams != null) return p.toDouble() * grams / 100;
+      if (key == 'kcal') throw ValidationException('$where: give "kcal" (or "kcal_per_100g" with "grams").');
       return 0;
     }
 
+    final values = [total('kcal'), total('protein'), total('carbs'), total('fat')];
+    if (values.any((v) => v < 0)) throw ValidationException('$where: values can not be negative.');
     return {
       'name': name,
       'grams': grams,
-      'kcal_per_100g': per('kcal'),
-      'protein_per_100g': per('protein'),
-      'carbs_per_100g': per('carbs'),
-      'fat_per_100g': per('fat'),
-      'food_id': raw['food_id'] is num ? (raw['food_id'] as num).toInt() : null,
+      'kcal': values[0],
+      'protein_g': values[1],
+      'carbs_g': values[2],
+      'fat_g': values[3],
+      'ingredients': _ingredients(raw['ingredients'] ?? raw['note']),
       'include': raw['include'] != false,
+      'save': byUser && raw['save'] == true,
     };
   }
 
-  static Map<String, dynamic> _food(Map<String, dynamic> raw, String where) {
-    final servings = <Map<String, dynamic>>[];
-    for (final s in raw['servings'] as List? ?? const []) {
-      final m = (s as Map).cast<String, dynamic>();
-      servings.add({'label': _str(m, 'label', '$where.servings'), 'grams': _num(m, 'grams', '$where.servings')});
-    }
-    return {
-      'name': _str(raw, 'name', where),
-      'brand': _optStr(raw['brand']) ?? '',
-      'barcode': _optStr(raw['barcode']),
-      'kcal_per_100g': _num(raw, 'kcal_per_100g', where),
-      'protein_per_100g': _optNum(raw['protein_per_100g']) ?? 0,
-      'carbs_per_100g': _optNum(raw['carbs_per_100g']) ?? 0,
-      'fat_per_100g': _optNum(raw['fat_per_100g']) ?? 0,
-      'servings': servings,
-    };
-  }
-
-  static Map<String, dynamic> _dish(Map<String, dynamic> raw) {
-    final ings = _list(raw, 'ingredients', 'dish');
-    if (ings.isEmpty) throw const ValidationException('dish: "ingredients" must not be empty.');
-    final servings = _optNum(raw['servings']) ?? 1;
-    if (servings <= 0) throw const ValidationException('dish: "servings" must be > 0.');
-    return {
-      'name': _str(raw, 'name', 'dish'),
-      'servings': servings,
-      'notes': _optStr(raw['notes']) ?? '',
-      'ingredients': [for (var i = 0; i < ings.length; i++) _item(ings[i], 'ingredients[$i]')],
-    };
-  }
+  /// Ingredients are kept as plain text only, e.g. "rice ~150 g, chicken ~120 g".
+  static String _ingredients(Object? v) => switch (v) {
+    final List<Object?> l =>
+      l
+          .map(
+            (e) => e is Map
+                ? [e['name'], if (e['grams'] is num) '${(e['grams'] as num).round()} g'].whereType<Object>().join(' ')
+                : e?.toString() ?? '',
+          )
+          .where((s) => s.trim().isNotEmpty)
+          .join(', '),
+    null => '',
+    _ => v.toString().trim(),
+  };
 
   static Map<String, dynamic> _exercise(Map<String, dynamic> raw, String where) => {
     'exercise_id': raw['exercise_id'] is num ? (raw['exercise_id'] as num).toInt() : null,

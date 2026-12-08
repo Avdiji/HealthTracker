@@ -13,12 +13,16 @@ final class HandoffInstructionBuilderImpl implements HandoffInstructionBuilder {
     return switch (kind) {
       HandoffKind.mealPhoto =>
         'Log this as ${p['meal'] ?? 'a meal'}${p['day'] == null ? '' : ' on ${p['day']}'}${p['time'] == null ? '' : ' at ${p['time']}'} in HealthTracker. '
-            'Estimate the items and portions, match foods with search_foods, then call propose_meal_log. $tail',
+            'Estimate each dish or drink with its portion and total kcal/macros, note the ingredients as text, then call '
+            'propose_meal_log with one entry per dish (never per ingredient). $tail',
       HandoffKind.nutritionLabel =>
-        'Read this nutrition label and add it to HealthTracker with propose_food (values per 100 g). $tail',
+        'Read this nutrition label and log it in HealthTracker with propose_meal_log as one dish. '
+            'Use the amount ${p['grams'] == null ? 'of one serving from the label' : '${p['grams']} g'} and give totals '
+            'for that amount${p['meal'] == null ? '' : ' as ${p['meal']}'}. $tail',
       HandoffKind.import =>
-        'Import this ${p['kind'] ?? 'file'} into HealthTracker. Match exercises and foods with the read tools, '
-            'propose missing ones, then call the matching propose_* tool. $tail',
+        'Import this ${p['kind'] ?? 'file'} into HealthTracker. Match exercises with the read tools, '
+            'propose missing ones, then call the matching propose_* tool. Food goes in as eaten dishes with '
+            'propose_meal_log, one entry per dish. $tail',
       HandoffKind.workout =>
         'Create workouts for me in HealthTracker: ${p['request'] ?? ''}. Read my profile, list_exercises and '
             'list_workouts first, then call propose_workout once per workout. $tail',

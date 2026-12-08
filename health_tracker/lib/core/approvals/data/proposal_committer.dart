@@ -5,21 +5,17 @@ import '../../../utils/extensions/date_ext.dart';
 import '../../body/data/body_repo_impl.dart';
 import '../../body/domain/body_entry_entity.dart';
 import '../../body/domain/body_repo.dart';
-import '../../dishes/data/dish_repo_impl.dart';
-import '../../dishes/domain/dish_entity.dart';
-import '../../dishes/domain/dish_ingredient_entity.dart';
-import '../../dishes/domain/dish_repo.dart';
 import '../../exercises/data/exercise_repo_impl.dart';
 import '../../exercises/domain/exercise_entity.dart';
 import '../../exercises/domain/exercise_repo.dart';
-import '../../foods/data/food_repo_impl.dart';
-import '../../foods/domain/food_entity.dart';
-import '../../foods/domain/food_repo.dart';
 import '../../nutrition/data/nutrition_repo_impl.dart';
 import '../../nutrition/domain/energy_calculator.dart';
 import '../../nutrition/domain/food_log_entry_entity.dart';
 import '../../nutrition/domain/nutrition_goal_entity.dart';
 import '../../nutrition/domain/nutrition_repo.dart';
+import '../../saved_foods/data/saved_food_repo_impl.dart';
+import '../../saved_foods/domain/saved_food_entity.dart';
+import '../../saved_foods/domain/saved_food_repo.dart';
 import '../../sessions/data/session_repo_impl.dart';
 import '../../sessions/domain/session_entity.dart';
 import '../../sessions/domain/session_repo.dart';
@@ -39,8 +35,7 @@ import '../domain/proposal_repo.dart';
 final class ProposalCommitterImpl implements ProposalCommitter {
   ProposalCommitterImpl({
     required this._db,
-    required this.foods,
-    required this.dishes,
+    required this.saved,
     required this.exercises,
     required this.workouts,
     required this.sessions,
@@ -50,8 +45,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
   });
 
   final AppDatabase _db;
-  final FoodRepo foods;
-  final DishRepo dishes;
+  final SavedFoodRepo saved;
   final ExerciseRepo exercises;
   final WorkoutRepo workouts;
   final SessionRepo sessions;
@@ -65,12 +59,6 @@ final class ProposalCommitterImpl implements ProposalCommitter {
         switch (kind) {
           case ProposalKind.mealLog:
             return _meal(p, source);
-          case ProposalKind.food:
-            await foods.save(_foodFrom(p, source));
-            return 'Saved ${p['name']} to my foods';
-          case ProposalKind.dish:
-            await dishes.save(await _dishFrom(p, source));
-            return 'Saved dish ${p['name']}';
           case ProposalKind.exercises:
             var n = 0;
             for (final e in ProposalPayloads.included(p['exercises'])) {
@@ -116,6 +104,8 @@ final class ProposalCommitterImpl implements ProposalCommitter {
 
   // ------------------------------------------------------------ nutrition
 
+  /// Every dish becomes its own entry. Nothing else is created; a dish goes to the saved list only when the user
+  /// switched "Save for later" on while reviewing.
   Future<String> _meal(Map<String, dynamic> p, String source) async {
     final meal = Meal.values.byName(p['meal'] as String);
     final day = Days.parse(p['day'] as String);
@@ -123,81 +113,47 @@ final class ProposalCommitterImpl implements ProposalCommitter {
     final at = time == null
         ? (day.isToday ? DateTime.now() : day.add(Duration(minutes: meal.defaultMinutes)))
         : day.add(Duration(hours: int.parse(time.substring(0, 2)), minutes: int.parse(time.substring(3, 5))));
-    final items = ProposalPayloads.included(p['items']);
+    final dishes = ProposalPayloads.included(p['dishes']);
     final entries = <FoodLogEntry>[];
-    for (final i in items) {
-      final food = await _resolveFood(i, source);
-      final grams = (i['grams'] as num).toDouble();
+    var kept = 0;
+    for (final d in dishes) {
+      final grams = (d['grams'] as num?)?.toDouble();
+      final macros = Macros(
+        kcal: (d['kcal'] as num).toDouble(),
+        protein: (d['protein_g'] as num).toDouble(),
+        carbs: (d['carbs_g'] as num).toDouble(),
+        fat: (d['fat_g'] as num).toDouble(),
+      );
+      final note = d['ingredients'] as String? ?? '';
       entries.add(
         FoodLogEntry(
           day: day,
           loggedAt: at,
           meal: meal,
-          name: i['name'] as String,
-          foodId: food.id,
+          name: d['name'] as String,
           grams: grams,
-          macros: _per100(i).scale(grams / 100),
+          macros: macros,
           source: source == 'import' ? LogSource.import : LogSource.claude,
-          groupTitle: items.length > 1 ? p['title'] as String : null,
+          note: note,
         ),
       );
+      if (d['save'] == true) {
+        await saved.save(
+          SavedFood(
+            name: d['name'] as String,
+            grams: grams,
+            macros: macros,
+            note: note,
+            source: source == 'import' ? SavedFoodSource.import : SavedFoodSource.claude,
+          ),
+        );
+        kept++;
+      }
     }
     await nutrition.addAll(entries);
-    return 'Logged ${entries.length} item${entries.length == 1 ? '' : 's'} to ${meal.label.toLowerCase()}';
+    final n = entries.length;
+    return 'Logged $n dish${n == 1 ? '' : 'es'} to ${meal.label.toLowerCase()}${kept == 0 ? '' : ', saved $kept for later'}';
   }
-
-  static Macros _per100(Map<String, dynamic> i) => Macros(
-    kcal: (i['kcal_per_100g'] as num).toDouble(),
-    protein: (i['protein_per_100g'] as num).toDouble(),
-    carbs: (i['carbs_per_100g'] as num).toDouble(),
-    fat: (i['fat_per_100g'] as num).toDouble(),
-  );
-
-  /// Existing food by id or name, otherwise a new food with the item's per-100 g values.
-  Future<Food> _resolveFood(Map<String, dynamic> i, String source) async {
-    final id = i['food_id'] as int?;
-    if (id != null) {
-      final f = await foods.byId(id);
-      if (f != null) return f;
-    }
-    final byName = await foods.byName(i['name'] as String);
-    if (byName != null) return byName;
-    final m = _per100(i);
-    final food = Food(
-      name: i['name'] as String,
-      kcal100: m.kcal,
-      protein100: m.protein,
-      carbs100: m.carbs,
-      fat100: m.fat,
-      source: FoodSource.values.asNameMap()[source] ?? FoodSource.claude,
-    );
-    return food.copyWith(id: await foods.save(food));
-  }
-
-  static Food _foodFrom(Map<String, dynamic> p, String source) => Food(
-    name: p['name'] as String,
-    brand: p['brand'] as String? ?? '',
-    barcode: p['barcode'] as String?,
-    kcal100: (p['kcal_per_100g'] as num).toDouble(),
-    protein100: (p['protein_per_100g'] as num).toDouble(),
-    carbs100: (p['carbs_per_100g'] as num).toDouble(),
-    fat100: (p['fat_per_100g'] as num).toDouble(),
-    servings: [
-      for (final s in p['servings'] as List) Serving((s as Map)['label'] as String, (s['grams'] as num).toDouble()),
-    ],
-    source: FoodSource.values.asNameMap()[source] ?? FoodSource.claude,
-  );
-
-  Future<Dish> _dishFrom(Map<String, dynamic> p, String source) async => Dish(
-    name: p['name'] as String,
-    servings: (p['servings'] as num).toDouble(),
-    notes: p['notes'] as String? ?? '',
-    source: source,
-    ingredients: [
-      for (final i in ProposalPayloads.included(p['ingredients']))
-        DishIngredient(food: await _resolveFood(i, source), grams: (i['grams'] as num).toDouble()),
-    ],
-  );
 
   // ------------------------------------------------------------ training
 
@@ -282,8 +238,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
 final proposalCommitterProvider = Provider<ProposalCommitter>(
   (ref) => ProposalCommitterImpl(
     db: ref.watch(appDatabaseProvider),
-    foods: ref.watch(foodRepoProvider),
-    dishes: ref.watch(dishRepoProvider),
+    saved: ref.watch(savedFoodRepoProvider),
     exercises: ref.watch(exerciseRepoProvider),
     workouts: ref.watch(workoutRepoProvider),
     sessions: ref.watch(sessionRepoProvider),

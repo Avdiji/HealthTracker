@@ -1,7 +1,5 @@
 enum ProposalKind {
   mealLog('Meal'),
-  food('Food'),
-  dish('Dish'),
   exercises('Exercises'),
   workout('Workout'),
   sessionLog('Workout log'),

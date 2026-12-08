@@ -37,7 +37,13 @@ These two docs are the source of truth. Keep them in sync when decisions change.
   sets. Manual activities live on the Train tab. Removed in DB schema 2 (`plans`, `plan_days`, rest columns).
 - **Calories & targets:** burned kcal uses profile data (height, age, weight, sex). Onboarding asks for kcal/protein
   targets, prefilled by the Mifflin-St Jeor calculator, and "Ask Claude" can propose different values.
-- **Food scan:** barcode lookup through Open Food Facts works without AI. Photo and label scans go through Claude.
+- **Food log (DB schema 3):** no food vs dish distinction and no food/dish library. Every entry stands alone (name,
+  optional grams, totals, note). The user decides per entry with "Save for later" whether a copy goes to **Saved**
+  (`core/saved_foods/`). Claude can't read or write Saved: it only has `propose_meal_log`, one entry per dish with
+  totals and ingredients as plain text, never per-ingredient entries. Its `save` flag is dropped; only the user's
+  review edit can set it.
+- **Food scan:** barcode lookup through Open Food Facts works without AI and caches nothing. Photo and label scans
+  go through Claude.
 - **UI design:** locked to "07 · Calm Timeline" (`mockups/07-calm-timeline.html`, spec in `docs/Filestructure.md` §7).
   Sparse screens, light + dark themes, Day/Week/Month overview. Don't re-propose other styles.
 - **File import:** JSON/CSV are parsed in the app. PDF/HTML/images go to Claude through the hand-off.

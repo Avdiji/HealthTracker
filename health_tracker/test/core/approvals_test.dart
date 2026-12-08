@@ -7,14 +7,13 @@ import '../helpers/test_container.dart';
 void main() {
   const meal = {
     'meal': 'dinner',
-    'title': 'Chili',
-    'items': [
-      {'name': 'Chili con carne', 'grams': 400, 'kcal_per_100g': 120, 'protein_per_100g': 9},
-      {'name': 'Rice', 'grams': 150, 'kcal_per_100g': 130},
+    'dishes': [
+      {'name': 'Chili con carne with rice', 'grams': 550, 'kcal': 675, 'protein_g': 40, 'ingredients': 'beef, beans'},
+      {'name': 'Beer', 'kcal': 210, 'save': true},
     ],
   };
 
-  test('nothing is saved before approval; approve writes, reject does not', () async {
+  test('nothing is saved before approval; approve writes one entry per dish, reject does not', () async {
     final (c, db) = testContainer();
     addTearDown(() => disposeAll(c, db));
 
@@ -33,18 +32,40 @@ void main() {
     await c.read(rejectProposalProvider)(rejected.id!);
     expect(await db.select(db.foodLog).get(), isEmpty);
 
-    // The user unchecks the rice before approving.
-    final edited = Map<String, dynamic>.of(p.payload);
-    edited['items'] = [
-      (p.payload['items'] as List)[0],
-      {...((p.payload['items'] as List)[1] as Map).cast<String, dynamic>(), 'include': false},
-    ];
-    await c.read(approveProposalProvider)(p.id!, editedPayload: edited);
+    // Approved unchanged: Claude's "save" is ignored, so nothing goes to the saved list.
+    await c.read(approveProposalProvider)(p.id!);
     final rows = await db.select(db.foodLog).get();
-    expect(rows, hasLength(1));
-    expect(rows.single.kcal, 480);
-    expect(rows.single.source, 'claude');
+    expect(rows.map((r) => r.name), ['Chili con carne with rice', 'Beer']);
+    expect(rows.first.kcal, 675);
+    expect(rows.first.note, 'beef, beans');
+    expect(rows.first.source, 'claude');
+    expect(await db.select(db.savedFoods).get(), isEmpty);
 
     await expectLater(c.read(approveProposalProvider)(p.id!), throwsStateError, reason: 'approving twice is refused');
+  });
+
+  test('the user leaves a dish out and saves another for later', () async {
+    final (c, db) = testContainer();
+    addTearDown(() => disposeAll(c, db));
+    final p = await c.read(createProposalProvider)(
+      kind: ProposalKind.mealLog,
+      payload: meal,
+      origin: 'propose_meal_log',
+    );
+    final dishes = (p.payload['dishes'] as List).cast<Map<String, dynamic>>();
+    final edited = {
+      ...p.payload,
+      'dishes': [
+        {...dishes[0], 'save': true},
+        {...dishes[1], 'include': false},
+      ],
+    };
+    await c.read(approveProposalProvider)(p.id!, editedPayload: edited);
+    final rows = await db.select(db.foodLog).get();
+    expect(rows.single.name, 'Chili con carne with rice');
+    final saved = await db.select(db.savedFoods).getSingle();
+    expect(saved.name, 'Chili con carne with rice');
+    expect(saved.grams, 550);
+    expect(saved.source, 'claude');
   });
 }

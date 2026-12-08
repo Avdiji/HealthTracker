@@ -4,19 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/routes.dart';
 import '../../config/theme.dart';
 import '../../core/assistant/state/assistant_connection_provider.dart';
-import '../../core/foods/domain/food_entity.dart';
-import '../../core/foods/state/food_search_provider.dart';
 import '../../core/nutrition/domain/food_log_entry_entity.dart';
+import '../../core/saved_foods/domain/saved_food_entity.dart';
+import '../../core/saved_foods/state/saved_food_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
+import '../../utils/formatters/units.dart';
 import '../common/widgets/widgets.dart';
-import '../dishes/dish_editor_screen.dart';
-import '../dishes/food_editor_screen.dart';
 import '../food_scan/barcode_scan_screen.dart';
 import '../food_scan/photo_capture_screen.dart';
-import 'portion_screen.dart';
-import 'quick_add_screen.dart';
+import 'entry_screen.dart';
 
-/// Search foods and dishes, or add by barcode, photo (Claude) or quick add.
+/// Add one entry: from Saved, a new entry, a barcode or a photo (Claude). Every entry stands alone.
 class AddFoodScreen extends ConsumerStatefulWidget {
   const AddFoodScreen({super.key, required this.meal, required this.day});
   final Meal meal;
@@ -45,9 +43,9 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   Widget build(BuildContext context) {
     final c = context.c;
     final u = ref.watch(unitsProvider);
-    final search = ref.watch(foodSearchProvider);
-    final results = ref.watch(foodSearchResultsProvider);
     final claude = ref.watch(assistantAvailableProvider);
+    final q = _q.text.trim();
+    final logTo = (_meal, widget.day);
     return CalmScaffold(
       top: TopRow(
         left: const CloseLink(),
@@ -74,82 +72,67 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _Act('▥', 'Barcode', () => _open(BarcodeScanScreen(logTo: (_meal, widget.day)))),
+            _Act('▥', 'Barcode', () => _open(BarcodeScanScreen(logTo: logTo))),
             if (claude) _Act('◎', 'Photo → Claude', () => _open(PhotoCaptureScreen(meal: _meal, day: widget.day))),
-            _Act('＋', 'Quick add', () => _open(QuickAddScreen(meal: _meal, day: widget.day))),
+            _Act('＋', 'New entry', () => _open(EntryScreen(logTo: logTo))),
           ],
         ),
       ),
       children: [
-        SearchInput(
-          controller: _q,
-          hint: 'Search foods and dishes',
-          autofocus: false,
-          onChanged: (v) {
-            ref.read(foodSearchProvider.notifier).setQuery(v);
-            setState(() {});
+        SearchInput(controller: _q, hint: 'Search saved', autofocus: false, onChanged: (_) => setState(() {})),
+        AsyncView(
+          ref.watch(savedFoodsProvider),
+          builder: (all) {
+            final lq = q.toLowerCase();
+            final hits = all.where((s) => lq.isEmpty || s.name.toLowerCase().contains(lq)).toList();
+            // Names that start with the query first, keeping the repo order (favorites, recent) inside each group.
+            final sorted = [
+              ...hits.where((s) => s.name.toLowerCase().startsWith(lq)),
+              ...hits.where((s) => !s.name.toLowerCase().startsWith(lq)),
+            ];
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Hairlines(
+                  top: 12,
+                  children: [
+                    for (final s in sorted.take(100)) _row(s, u, logTo),
+                    ListRow(
+                      title: '',
+                      titleWidget: Text(
+                        q.isEmpty ? '＋ New entry' : '＋ New entry “$q”',
+                        style: TextStyle(color: c.accent, fontSize: 15),
+                      ),
+                      onTap: () => _open(
+                        EntryScreen(
+                          logTo: logTo,
+                          draft: EntryDraft(name: q),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (all.isEmpty)
+                  const EmptyState(
+                    'Nothing saved yet. Switch on “Save for later” on an entry to find it here next time.',
+                    top: 12,
+                  )
+                else if (sorted.isEmpty)
+                  const EmptyState('No match in Saved. Add it as a new entry or scan the barcode.', top: 12),
+              ],
+            );
           },
         ),
-        Padding(
-          padding: const EdgeInsets.only(top: 18),
-          child: Seg<SearchTab>(
-            values: SearchTab.values,
-            selected: search.tab,
-            label: (t) => switch (t) {
-              SearchTab.all => 'All',
-              SearchTab.recent => 'Recent',
-              SearchTab.foods => 'Foods',
-              SearchTab.dishes => 'Dishes',
-            },
-            onChanged: ref.read(foodSearchProvider.notifier).setTab,
-          ),
-        ),
-        AsyncView(
-          results,
-          builder: (hits) => Hairlines(
-            top: 12,
-            children: [
-              for (final h in hits)
-                if (h.food != null)
-                  ListRow(
-                    title: h.food!.name,
-                    subtitle: [
-                      h.food!.servings.isEmpty ? '100 g' : h.food!.servings.first.label,
-                      if (h.food!.brand.isNotEmpty) h.food!.brand,
-                      if (h.food!.source == FoodSource.off) 'Open Food Facts',
-                      if (h.food!.source == FoodSource.claude) 'from Claude',
-                    ].join(' · '),
-                    trailingText: u.fmtEnergy(h.food!.forGrams(h.food!.defaultGrams).kcal),
-                    onTap: () => _open(PortionScreen.food(food: h.food!, meal: _meal, day: widget.day)),
-                  )
-                else
-                  ListRow(
-                    title: h.dish!.name,
-                    subtitle: 'dish · 1 serving${h.dish!.favorite ? ' · ★' : ''}',
-                    trailingText: u.fmtEnergy(h.dish!.perServing.kcal),
-                    onTap: () => _open(PortionScreen.dish(dish: h.dish!, meal: _meal, day: widget.day)),
-                  ),
-              ListRow(
-                title: '',
-                titleWidget: Text(
-                  _q.text.trim().isEmpty ? '＋ Create food' : '＋ Create food “${_q.text.trim()}”',
-                  style: TextStyle(color: c.accent, fontSize: 15),
-                ),
-                onTap: () => _open(FoodEditorScreen(initialName: _q.text.trim(), logTo: (_meal, widget.day))),
-              ),
-              ListRow(
-                title: '',
-                titleWidget: Text('＋ Create dish', style: TextStyle(color: c.accent, fontSize: 15)),
-                onTap: () => Routes.push<void>(context, DishEditorScreen(initialName: _q.text.trim())),
-              ),
-            ],
-          ),
-        ),
-        if (results.value?.isEmpty ?? false)
-          const EmptyState('No match. Try another word, scan the barcode or create the food.', top: 12),
       ],
     );
   }
+
+  Widget _row(SavedFood s, Units u, (Meal, DateTime) logTo) => ListRow(
+    title: '${s.favorite ? '★ ' : ''}${s.name}',
+    subtitle: [if (s.grams != null) '${s.grams!.round()} g', macroLine(s.macros.protein, s.macros.carbs)].join(' · '),
+    trailingText: u.fmtEnergy(s.macros.kcal),
+    onTap: () => _open(EntryScreen(logTo: logTo, draft: EntryDraft.fromSaved(s))),
+  );
 }
 
 class _Act extends StatelessWidget {

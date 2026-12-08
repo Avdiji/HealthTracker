@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../services/db/app_database.dart';
 import '../../../services/db/kv_store.dart';
 import '../../../utils/extensions/date_ext.dart';
-import '../../foods/domain/food_entity.dart';
 import '../domain/food_log_entry_entity.dart';
 import '../domain/nutrition_goal_entity.dart';
 import '../domain/nutrition_repo.dart';
@@ -20,12 +19,10 @@ final class NutritionRepoImpl implements NutritionRepo {
     loggedAt: r.loggedAt,
     meal: Meal.values.asNameMap()[r.meal] ?? Meal.snack,
     name: r.name,
-    foodId: r.foodId,
-    dishId: r.dishId,
     grams: r.grams,
     servings: r.servings,
     macros: Macros(kcal: r.kcal, protein: r.protein, carbs: r.carbs, fat: r.fat),
-    source: LogSource.values.asNameMap()[r.source] ?? LogSource.food,
+    source: LogSource.values.asNameMap()[r.source] ?? LogSource.manual,
     note: r.note,
     groupTitle: r.groupTitle,
   );
@@ -35,8 +32,6 @@ final class NutritionRepoImpl implements NutritionRepo {
     loggedAt: Value(e.loggedAt),
     meal: Value(e.meal.name),
     name: Value(e.name),
-    foodId: Value(e.foodId),
-    dishId: Value(e.dishId),
     grams: Value(e.grams),
     servings: Value(e.servings),
     kcal: Value(e.macros.kcal),

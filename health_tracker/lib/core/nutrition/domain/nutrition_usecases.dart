@@ -1,10 +1,8 @@
 import '../../../utils/exceptions/app_exception.dart';
 import '../../../utils/extensions/date_ext.dart';
 import '../../body/domain/body_entry_entity.dart';
-import '../../dishes/domain/dish_entity.dart';
-import '../../dishes/domain/dish_repo.dart';
-import '../../foods/domain/food_entity.dart';
-import '../../foods/domain/food_repo.dart';
+import '../../saved_foods/domain/saved_food_entity.dart';
+import '../../saved_foods/domain/saved_food_repo.dart';
 import '../../sessions/domain/session_entity.dart';
 import '../../settings/domain/user_profile_entity.dart';
 import 'daily_summary_entity.dart';
@@ -20,88 +18,77 @@ DateTime logTimeFor(DateTime day, Meal meal) {
   return day.dateOnly.add(Duration(minutes: meal.defaultMinutes));
 }
 
-final class LogFoodUseCase {
-  const LogFoodUseCase(this._repo, this._foods);
+/// Logs one thing eaten as its own entry (F-NU-01 / F-NU-06). With [save] a copy also goes to the saved list,
+/// which only the user decides; with [savedId] the saved item it came from is marked as used.
+final class AddEntryUseCase {
+  const AddEntryUseCase(this._repo, this._saved);
   final NutritionRepo _repo;
-  final FoodRepo _foods;
+  final SavedFoodRepo _saved;
 
   Future<int> call({
-    required Food food,
-    required double grams,
-    required Meal meal,
-    required DateTime day,
-    LogSource source = LogSource.food,
-  }) async {
-    if (grams <= 0) throw const ValidationException('Enter an amount above 0 g.');
-    final id = await _repo.add(
-      FoodLogEntry(
-        day: day.dateOnly,
-        loggedAt: logTimeFor(day, meal),
-        meal: meal,
-        name: food.name,
-        foodId: food.id,
-        grams: grams,
-        macros: food.forGrams(grams),
-        source: source,
-      ),
-    );
-    if (food.id != null) await _foods.markUsed(food.id!);
-    return id;
-  }
-}
-
-final class LogDishUseCase {
-  const LogDishUseCase(this._repo, this._dishes);
-  final NutritionRepo _repo;
-  final DishRepo _dishes;
-
-  Future<int> call({required Dish dish, required double servings, required Meal meal, required DateTime day}) async {
-    if (servings <= 0) throw const ValidationException('Enter at least a part of a serving.');
-    final id = await _repo.add(
-      FoodLogEntry(
-        day: day.dateOnly,
-        loggedAt: logTimeFor(day, meal),
-        meal: meal,
-        name: dish.name,
-        dishId: dish.id,
-        servings: servings,
-        grams: dish.gramsPerServing * servings,
-        macros: dish.perServing.scale(servings),
-        source: LogSource.dish,
-      ),
-    );
-    if (dish.id != null) await _dishes.markUsed(dish.id!);
-    return id;
-  }
-}
-
-/// Raw kcal and macros without creating a food (F-NU-06).
-final class QuickAddUseCase {
-  const QuickAddUseCase(this._repo);
-  final NutritionRepo _repo;
-
-  Future<int> call({
-    required double kcal,
-    double protein = 0,
-    double carbs = 0,
-    double fat = 0,
+    required String name,
+    double? grams,
+    required Macros macros,
     String note = '',
     required Meal meal,
     required DateTime day,
-  }) {
-    if (kcal <= 0) throw const ValidationException('Enter the calories.');
-    return _repo.add(
+    LogSource source = LogSource.manual,
+    bool save = false,
+    String? barcode,
+    int? savedId,
+  }) async {
+    final n = name.trim();
+    if (n.isEmpty) throw const ValidationException('Give it a name.');
+    if (macros.isNegative) throw const ValidationException('Values can not be negative.');
+    if (grams != null && grams <= 0) throw const ValidationException('Enter an amount above 0 g.');
+    final id = await _repo.add(
       FoodLogEntry(
         day: day.dateOnly,
         loggedAt: logTimeFor(day, meal),
         meal: meal,
-        name: note.trim().isEmpty ? 'Quick add' : note.trim(),
-        macros: Macros(kcal: kcal, protein: protein, carbs: carbs, fat: fat),
-        source: LogSource.quick,
+        name: n,
+        grams: grams,
+        macros: macros,
+        source: source,
         note: note.trim(),
       ),
     );
+    if (save) {
+      await _saved.save(
+        SavedFood(
+          name: n,
+          grams: grams,
+          macros: macros,
+          note: note.trim(),
+          barcode: barcode,
+          source: source == LogSource.scan ? SavedFoodSource.off : SavedFoodSource.manual,
+        ),
+      );
+    }
+    if (savedId != null) await _saved.markUsed(savedId);
+    return id;
   }
+}
+
+/// Keeps a copy of a logged entry for later. The entry itself stays independent.
+final class SaveEntryForLaterUseCase {
+  const SaveEntryForLaterUseCase(this._saved);
+  final SavedFoodRepo _saved;
+
+  Future<int> call(FoodLogEntry e) => _saved.save(
+    SavedFood(
+      name: e.name,
+      grams: e.grams,
+      macros: e.macros,
+      note: e.note,
+      source: switch (e.source) {
+        LogSource.claude => SavedFoodSource.claude,
+        LogSource.import => SavedFoodSource.import,
+        LogSource.scan => SavedFoodSource.off,
+        _ => SavedFoodSource.manual,
+      },
+    ),
+  );
 }
 
 final class UpdateLogEntryUseCase {

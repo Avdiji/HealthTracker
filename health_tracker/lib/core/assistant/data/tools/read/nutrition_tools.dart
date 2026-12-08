@@ -2,10 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../utils/extensions/date_ext.dart';
 import '../../../../body/data/body_repo_impl.dart';
-import '../../../../dishes/data/dish_repo_impl.dart';
-import '../../../../foods/data/food_repo_impl.dart';
-import '../../../../foods/domain/food_entity.dart';
 import '../../../../nutrition/data/nutrition_repo_impl.dart';
+import '../../../../nutrition/domain/macros.dart';
 import '../../../../nutrition/domain/nutrition_usecases.dart';
 import '../../../../sessions/data/session_repo_impl.dart';
 import '../../../../settings/data/settings_repo_impl.dart';
@@ -66,35 +64,6 @@ List<McpTool> nutritionTools(Ref ref) {
         );
         return {'days': summaries.map((s) => s.toJson()).toList()};
       },
-    ),
-    McpTool(
-      name: 'search_foods',
-      title: 'Search foods',
-      description: 'Find the user\'s foods and dishes by name. Use the ids to match meal items and dish ingredients.',
-      kind: ToolKind.read,
-      category: DataCategory.nutrition,
-      inputSchema: const {
-        'type': 'object',
-        'required': ['query'],
-        'properties': {
-          'query': {'type': 'string'},
-        },
-      },
-      run: (a) async {
-        final q = Args.str(a, 'query') ?? '';
-        return {
-          'foods': (await ref.read(foodRepoProvider).search(q, limit: 20)).map((f) => f.toJson()).toList(),
-          'dishes': (await ref.read(dishRepoProvider).search(q)).map((d) => d.toJson()).toList(),
-        };
-      },
-    ),
-    McpTool(
-      name: 'list_dishes',
-      title: 'List dishes',
-      description: 'Saved dishes with ingredients and macros per serving.',
-      kind: ToolKind.read,
-      category: DataCategory.nutrition,
-      run: (_) async => {'dishes': (await ref.read(dishRepoProvider).getAll()).map((d) => d.toJson()).toList()},
     ),
   ];
 }

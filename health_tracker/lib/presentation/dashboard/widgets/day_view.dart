@@ -53,7 +53,7 @@ class DayView extends ConsumerWidget {
           TimelineEvent(
             kind: EventKind.pending,
             time: '${t ?? DateFmt.time(p.createdAt)} · ${meal.label} · from Claude',
-            title: p.payload['title'] as String? ?? p.title,
+            title: p.title.split(' · ').skip(1).join(' · '),
             trailing: 'Review',
             trailingLink: true,
             onTap: () => Routes.push(context, ProposalReviewScreen(id: p.id!)),

@@ -8,21 +8,21 @@ abstract final class ProposalSchemas {
   static const _date = {'type': 'string', 'description': 'YYYY-MM-DD, local date'};
   static const _time = {'type': 'string', 'description': 'HH:mm, local time'};
 
-  static const foodAmount = {
+  /// One dish as eaten: totals for the whole portion. Ingredients are plain text only.
+  static const dish = {
     'type': 'object',
-    'required': ['name', 'grams'],
+    'required': ['name', 'kcal'],
     'properties': {
-      'name': {'type': 'string'},
-      'grams': {'type': 'number', 'description': 'Amount in grams'},
-      'food_id': {'type': 'integer', 'description': 'Id of a matching existing food from search_foods, if any'},
-      'kcal_per_100g': {'type': 'number'},
-      'protein_per_100g': {'type': 'number'},
-      'carbs_per_100g': {'type': 'number'},
-      'fat_per_100g': {'type': 'number'},
-      'kcal': {'type': 'number', 'description': 'Alternative to kcal_per_100g: total kcal of this amount'},
-      'protein_g': {'type': 'number', 'description': 'Alternative: total protein of this amount'},
+      'name': {'type': 'string', 'description': 'What it is, e.g. "Chicken rice bowl"'},
+      'grams': {'type': 'number', 'description': 'Estimated weight of the portion, if known'},
+      'kcal': {'type': 'number', 'description': 'Total kcal of the portion'},
+      'protein_g': {'type': 'number', 'description': 'Total protein of the portion'},
       'carbs_g': {'type': 'number'},
       'fat_g': {'type': 'number'},
+      'ingredients': {
+        'type': 'string',
+        'description': 'Optional plain-text note of what is in it, e.g. "rice ~150 g, chicken ~120 g, teriyaki sauce"',
+      },
     },
   };
 
@@ -80,52 +80,19 @@ abstract final class ProposalSchemas {
 
   static final mealLog = withHandoff({
     'type': 'object',
-    'required': ['meal', 'items'],
+    'required': ['meal', 'dishes'],
     'properties': {
       'meal': {
         'type': 'string',
         'enum': ['breakfast', 'lunch', 'dinner', 'snack'],
       },
-      'title': {'type': 'string', 'description': 'Short name of the meal, e.g. "Chicken rice bowl"'},
       'day': _date,
       'time': _time,
-      'items': {'type': 'array', 'items': foodAmount},
-    },
-  });
-
-  static final food = withHandoff({
-    'type': 'object',
-    'required': ['name', 'kcal_per_100g'],
-    'properties': {
-      'name': {'type': 'string'},
-      'brand': {'type': 'string'},
-      'barcode': {'type': 'string'},
-      'kcal_per_100g': {'type': 'number'},
-      'protein_per_100g': {'type': 'number'},
-      'carbs_per_100g': {'type': 'number'},
-      'fat_per_100g': {'type': 'number'},
-      'servings': {
+      'dishes': {
         'type': 'array',
-        'items': {
-          'type': 'object',
-          'required': ['label', 'grams'],
-          'properties': {
-            'label': {'type': 'string'},
-            'grams': {'type': 'number'},
-          },
-        },
+        'description': 'One element per dish or drink on the plate/photo, never one per ingredient',
+        'items': dish,
       },
-    },
-  });
-
-  static final dish = withHandoff({
-    'type': 'object',
-    'required': ['name', 'ingredients'],
-    'properties': {
-      'name': {'type': 'string'},
-      'servings': {'type': 'number'},
-      'notes': {'type': 'string'},
-      'ingredients': {'type': 'array', 'items': foodAmount},
     },
   });
 

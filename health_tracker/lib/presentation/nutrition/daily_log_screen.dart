@@ -12,7 +12,7 @@ import '../../utils/extensions/date_ext.dart';
 import '../../utils/formatters/units.dart';
 import '../approvals/proposal_review_screen.dart';
 import '../common/widgets/widgets.dart';
-import '../dishes/dish_list_screen.dart';
+import '../saved_foods/saved_list_screen.dart';
 import 'add_food_screen.dart';
 import 'widgets/meal_sheet.dart';
 
@@ -77,7 +77,7 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
               ),
           ],
         ),
-        right: TextLink('My foods', size: 13, onTap: () => Routes.push(context, const DishListScreen())),
+        right: TextLink('Saved', size: 13, onTap: () => Routes.push(context, const SavedListScreen())),
       ),
       bottom: PillButton(
         'Add food',
@@ -125,7 +125,7 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
               for (final p in pending.where((p) => p.payload['meal'] == meal.name))
                 ListRow(
                   title: meal.label,
-                  subtitle: '${p.payload['title']} · from Claude',
+                  subtitle: '${p.title.split(' · ').skip(1).join(' · ')} · from Claude',
                   trailing: const Tag('Review', tone: TagTone.warn),
                   onTap: () => Routes.push(context, ProposalReviewScreen(id: p.id!)),
                 ),
