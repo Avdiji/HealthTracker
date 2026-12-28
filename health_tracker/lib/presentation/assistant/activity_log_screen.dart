@@ -6,7 +6,7 @@ import '../../core/assistant/state/tool_activity_provider.dart';
 import '../../utils/extensions/date_ext.dart';
 import '../common/widgets/widgets.dart';
 
-/// Local log of every MCP tool call (F-AI-10).
+/// Local log of every AI request and tool call (F-AI-10).
 class ActivityLogScreen extends ConsumerWidget {
   const ActivityLogScreen({super.key});
 
@@ -15,7 +15,7 @@ class ActivityLogScreen extends ConsumerWidget {
     return CalmScaffold(
       scroll: true,
       top: TopRow(
-        left: const BackLink('Claude'),
+        left: const BackLink('AI assistant'),
         right: TextLink('Clear', size: 13, onTap: () => ref.read(clearToolLogProvider)()),
       ),
       children: [
@@ -36,7 +36,7 @@ class ActivityLogScreen extends ConsumerWidget {
                       switch (l.kind) {
                         ToolKind.read => 'read',
                         ToolKind.proposal => 'proposal',
-                        ToolKind.system => 'system',
+                        ToolKind.system => 'request',
                       },
                       if (l.bytes > 0) '${(l.bytes / 1024).toStringAsFixed(1)} KB',
                       if (l.message.isNotEmpty) l.message,

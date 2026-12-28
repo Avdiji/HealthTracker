@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../approvals/domain/proposal_entity.dart';
 import '../../schemas/proposal_schemas.dart';
-import '../mcp_tool.dart';
+import '../ai_tool.dart';
 import 'propose_tool.dart';
 
-List<McpTool> trainingProposalTools(Ref ref, ProposalCreated? onCreated) => [
+List<AiTool> trainingProposalTools(Ref ref, ProposalCreated? onCreated) => [
   proposeTool(
     ref,
     name: 'propose_exercises',
@@ -24,7 +24,7 @@ List<McpTool> trainingProposalTools(Ref ref, ProposalCreated? onCreated) => [
         'days, call it once per workout. Reference existing exercises by exercise_id; unknown names become new '
         'exercises. The app has no schedule and no timers: there are no weekdays, durations or rest times.',
     kind: ProposalKind.workout,
-    schema: ProposalSchemas.workoutTool,
+    schema: ProposalSchemas.workout,
     onCreated: onCreated,
   ),
   proposeTool(

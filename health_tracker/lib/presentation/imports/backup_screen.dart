@@ -7,12 +7,13 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../config/routes.dart';
 import '../../config/theme.dart';
-import '../../core/assistant/domain/handoff_entity.dart';
+import '../../core/assistant/domain/ai_task_entity.dart';
 import '../../core/backup/domain/backup_entity.dart';
 import '../../core/backup/state/backup_provider.dart';
 import '../../core/imports/domain/import_kind.dart';
 import '../../core/imports/state/import_provider.dart';
 import '../../services/files/file_service.dart';
+import '../../utils/exceptions/app_exception.dart';
 import '../../utils/exceptions/exception_mapper.dart';
 import '../../utils/extensions/date_ext.dart';
 import '../common/widgets/assistant_widgets.dart';
@@ -67,27 +68,30 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       case ImportRoute.parsed:
         final parsed = ref.read(parseImportProvider)(src);
         if (mounted) await Routes.push(context, ImportPreviewScreen(source: src, parsed: parsed));
-      case ImportRoute.handoff:
+      case ImportRoute.ai:
         if (!mounted) return;
         final go = await confirm(
           context,
-          title: 'Read this file with Claude?',
+          title: 'Read this file with AI?',
           message:
-              '${src.name} can\'t be read directly. Claude can turn it into a proposal you review before anything is saved.',
-          confirmLabel: 'Ask Claude',
+              '${src.name} can\'t be read directly. Your AI can turn it into a proposal you review before anything is saved.',
+          confirmLabel: 'Read file',
         );
         if (go && mounted) {
-          await askClaude(
+          await askAi(
             context,
             ref,
-            HandoffKind.import,
-            filePath: src.path,
-            mimeType: src.mimeType,
+            AiTaskKind.import,
+            label: 'Import ${src.name}',
+            filePath: _path(src),
+            fileName: src.name,
             params: {'kind': src.extension.toUpperCase()},
           );
         }
     }
   });
+
+  static String _path(ImportSource src) => src.path ?? (throw ImportException('${src.name} could not be read.'));
 
   Future<void> _importBackup(ImportSource src) async {
     final preview = ref.read(previewBackupProvider)(src.text!);
@@ -163,8 +167,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Text(
-            'PDF, web pages and photos (e.g. a routine from your coach) go to Claude when it is connected. '
-            'Pairing secrets are never part of a backup.',
+            'PDF, web pages and photos (e.g. a routine from your coach) are read by your AI when it is set up. '
+            'API keys are never part of a backup.',
             style: AppText.tiny(c),
           ),
         ),

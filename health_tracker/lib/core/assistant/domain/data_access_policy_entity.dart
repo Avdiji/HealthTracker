@@ -9,7 +9,7 @@ enum DataCategory {
   final String label;
 }
 
-/// What Claude may read, and whether it may propose changes (F-AI-09).
+/// What the AI may read, and whether it may propose changes (F-AI-09).
 final class DataAccessPolicy {
   const DataAccessPolicy({this.shared = const {...DataCategory.values}, this.proposalsEnabled = true});
 

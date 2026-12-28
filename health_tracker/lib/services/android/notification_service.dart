@@ -1,7 +1,7 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Local notifications, e.g. "Claude proposed: Lunch – 640 kcal" (F-AI-13).
+/// Local notifications, e.g. "Ready for review: Lunch – 640 kcal" (F-AI-13).
 final class NotificationService {
   NotificationService([FlutterLocalNotificationsPlugin? plugin])
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
@@ -13,8 +13,8 @@ final class NotificationService {
 
   static const _channel = AndroidNotificationDetails(
     'proposals',
-    'Claude proposals',
-    channelDescription: 'New entries from Claude that wait for your approval',
+    'AI proposals',
+    channelDescription: 'Suggestions from the AI that wait for your approval',
     importance: Importance.high,
     priority: Priority.high,
   );
@@ -47,7 +47,7 @@ final class NotificationService {
     await init();
     await _plugin.show(
       id: 1000 + id,
-      title: 'Claude proposed: $title',
+      title: 'Ready for review: $title',
       body: '$summary · tap to review',
       notificationDetails: const NotificationDetails(android: _channel),
       payload: 'proposal:$id',

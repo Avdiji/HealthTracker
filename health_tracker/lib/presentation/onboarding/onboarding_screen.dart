@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../config/routes.dart';
 import '../../config/theme.dart';
+import '../../core/assistant/state/assistant_provider.dart';
 import '../../core/body/domain/body_entry_entity.dart';
 import '../../core/body/state/body_provider.dart';
 import '../../core/nutrition/domain/energy_calculator.dart';
@@ -11,14 +11,15 @@ import '../../core/nutrition/state/nutrition_goal_provider.dart';
 import '../../core/settings/domain/user_profile_entity.dart';
 import '../../core/settings/state/profile_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
+import '../../services/android/notification_service.dart';
 import '../../utils/exceptions/exception_mapper.dart';
 import '../../utils/extensions/date_ext.dart';
 import '../../utils/extensions/num_ext.dart';
-import '../assistant/setup_wizard_screen.dart';
+import '../assistant/ai_setup_form.dart';
 import '../common/widgets/widgets.dart';
 import 'profile_fields.dart';
 
-/// Onboarding: about you → activity & goal → daily targets (F-DS-04, F-NU-03).
+/// Onboarding: about you → activity & goal → daily targets → AI (F-DS-04, F-NU-03, F-AI-02).
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -29,7 +30,6 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _step = 0;
   bool _busy = false;
-  bool _setupClaude = false;
   UserProfile _p = UserProfile(
     birthDate: DateTime(DateTime.now().year - 30, 1, 1),
     sex: Sex.male,
@@ -43,7 +43,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   TargetSuggestion get _suggestion => EnergyCalculator.suggest(_p);
 
   void _next() {
-    if (_step < 2) {
+    if (_step < 3) {
       setState(() {
         _step++;
         if (_step == 2) _goal = _suggestion.goal;
@@ -56,13 +56,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _finish() async {
     setState(() => _busy = true);
     try {
+      // First the AI: when its key doesn't work, the user can fix it or go on without.
+      if (!await ref.read(aiSetupProvider.notifier).connect()) {
+        if (mounted) setState(() => _busy = false);
+        return;
+      }
+      if (ref.read(aiSetupProvider).provider != null) {
+        await ref.read(notificationServiceProvider).requestPermission();
+      }
       await ref.read(saveProfileProvider)(_p);
       await ref.read(saveGoalProvider)(_goal!);
       await ref.read(logBodyEntryProvider)(BodyEntry(day: Days.today, weight: _p.weightKg));
       await ref.read(updateSettingsProvider)((s) => s.copyWith(onboarded: true));
-      if (_setupClaude && mounted) {
-        await Routes.push(Routes.navigatorKey.currentContext!, const SetupWizardScreen());
-      }
     } catch (e) {
       if (mounted) context.toast(ExceptionMapper.message(e));
       setState(() => _busy = false);
@@ -72,14 +77,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    final ai = ref.watch(aiSetupProvider).provider;
     return PopScope(
-      canPop: _step == 0,
+      canPop: _step == 0 && !_busy,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _step--);
+        if (!didPop && !_busy) setState(() => _step--);
       },
       child: CalmScaffold(
-        top: StepBars(count: 3, done: _step + 1),
-        bottom: PillButton(_step == 2 ? 'Start tracking' : 'Next', onPressed: _next, busy: _busy),
+        top: StepBars(count: 4, done: _step + 1),
+        bottom: PillButton(
+          _step < 3
+              ? 'Next'
+              : ai == null
+              ? 'Start tracking'
+              : 'Test key & start',
+          onPressed: _next,
+          busy: _busy,
+        ),
         children: switch (_step) {
           0 => [
             const ScreenTitle('About you', top: 40),
@@ -91,7 +105,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             const ScreenTitle('Activity & goal', top: 40),
             ActivityGoalFields(profile: _p, onChanged: (p) => setState(() => _p = p)),
           ],
-          _ => _targets(c),
+          2 => _targets(c),
+          _ => const [
+            ScreenTitle('AI assistant', top: 40),
+            SubText(
+              'Optional. It logs meals from a photo, reads files and answers questions. Change it any time in Me.',
+            ),
+            SizedBox(height: 22),
+            AiSetupForm(offerNone: true),
+          ],
         },
       ),
     );
@@ -143,12 +165,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           final v = await promptNumber(context, title: 'Carbs target', initial: g.carbs, unit: 'g', decimal: false);
           setState(() => _goal = NutritionGoal(kcal: g.kcal, protein: g.protein, carbs: v));
         },
-      ),
-      SwitchRow(
-        title: 'Connect Claude after this',
-        subtitle: 'Optional · you can do it later in Me → Claude',
-        value: _setupClaude,
-        onChanged: (v) => setState(() => _setupClaude = v),
       ),
     ];
   }

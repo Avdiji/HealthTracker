@@ -32,13 +32,13 @@ void main() {
     await c.read(rejectProposalProvider)(rejected.id!);
     expect(await db.select(db.foodLog).get(), isEmpty);
 
-    // Approved unchanged: Claude's "save" is ignored, so nothing goes to the saved list.
+    // Approved unchanged: the AI's "save" is ignored, so nothing goes to the saved list.
     await c.read(approveProposalProvider)(p.id!);
     final rows = await db.select(db.foodLog).get();
     expect(rows.map((r) => r.name), ['Chili con carne with rice', 'Beer']);
     expect(rows.first.kcal, 675);
     expect(rows.first.note, 'beef, beans');
-    expect(rows.first.source, 'claude');
+    expect(rows.first.source, 'ai');
     expect(await db.select(db.savedFoods).get(), isEmpty);
 
     await expectLater(c.read(approveProposalProvider)(p.id!), throwsStateError, reason: 'approving twice is refused');
@@ -66,6 +66,6 @@ void main() {
     final saved = await db.select(db.savedFoods).getSingle();
     expect(saved.name, 'Chili con carne with rice');
     expect(saved.grams, 550);
-    expect(saved.source, 'claude');
+    expect(saved.source, 'ai');
   });
 }

@@ -8,7 +8,7 @@ import '../../utils/extensions/date_ext.dart';
 import '../common/widgets/widgets.dart';
 import 'proposal_review_screen.dart';
 
-/// Inbox: pending proposals from Claude, plus the recent decisions (F-AP-04).
+/// Inbox: pending proposals from the AI, plus the recent decisions (F-AP-04).
 class ApprovalsInboxScreen extends ConsumerWidget {
   const ApprovalsInboxScreen({super.key});
 
@@ -18,7 +18,7 @@ class ApprovalsInboxScreen extends ConsumerWidget {
       scroll: true,
       top: const TopRow(left: BackLink('Back')),
       children: [
-        const ScreenTitle('From Claude'),
+        const ScreenTitle('From AI'),
         const SubText('Nothing is saved until you approve it.'),
         AsyncView(
           ref.watch(allProposalsProvider),

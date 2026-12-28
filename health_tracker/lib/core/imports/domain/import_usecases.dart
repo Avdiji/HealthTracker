@@ -4,7 +4,7 @@ import '../../approvals/domain/proposal_repo.dart';
 import 'import_kind.dart';
 import 'import_parser.dart';
 
-/// Decides how a file is handled: backup, parsed in the app, or handed to Claude.
+/// Decides how a file is handled: backup, parsed in the app, or read by the AI.
 final class RouteImportUseCase {
   const RouteImportUseCase(this._parsers);
   final List<ImportParser> _parsers;
@@ -13,7 +13,7 @@ final class RouteImportUseCase {
     final t = s.text;
     if (t != null && s.extension == 'json' && t.contains('"healthtracker-backup"')) return ImportRoute.backup;
     if (t != null && _parsers.any((p) => p.canParse(s))) return ImportRoute.parsed;
-    return ImportRoute.handoff;
+    return ImportRoute.ai;
   }
 }
 
@@ -25,7 +25,7 @@ final class ParseImportUseCase {
     final p = _parsers.where((p) => p.canParse(s)).firstOrNull;
     if (p == null) throw const ImportException('This file format is not supported for direct import.');
     final r = p.parse(s);
-    // Same validation as Claude's proposals.
+    // Same validation as AI proposals.
     return ParsedImport(
       kind: r.kind,
       payload: ProposalPayloads.normalize(r.kind, r.payload),

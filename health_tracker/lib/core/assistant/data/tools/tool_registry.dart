@@ -1,16 +1,18 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../services/android/notification_service.dart';
-import '../../../../services/mcp/models/json_rpc.dart';
 import '../../../../utils/exceptions/app_exception.dart';
 import '../../../../utils/exceptions/exception_mapper.dart';
+import '../../domain/ai_tools.dart';
 import '../../domain/assistant_repo.dart';
 import '../../domain/tool_call_log_entity.dart';
 import '../assistant_repo_impl.dart';
-import 'mcp_tool.dart';
+import 'ai_tool.dart';
 import 'propose/body_proposal_tools.dart';
+import 'propose/change_proposal_tools.dart';
 import 'propose/nutrition_proposal_tools.dart';
 import 'propose/propose_tool.dart';
 import 'propose/training_proposal_tools.dart';
@@ -22,12 +24,11 @@ import 'read/proposal_read_tools.dart';
 import 'read/training_tools.dart';
 import 'system_tools.dart';
 
-/// All MCP tools, filtered by the user's data access policy (F-AI-09). Logs every call (F-AI-10).
-final class ToolRegistry implements McpToolProvider {
+/// All tools, filtered by the user's data access policy (F-AI-09). Logs every call (F-AI-10).
+final class ToolRegistry implements AiToolProvider {
   ToolRegistry(Ref ref, this._repo, {ProposalCreated? onProposal})
     : _tools = {
         for (final t in [
-          ...systemTools(ref),
           ...profileTools(ref),
           ...trainingTools(ref),
           ...progressTools(ref),
@@ -37,62 +38,67 @@ final class ToolRegistry implements McpToolProvider {
           ...trainingProposalTools(ref, onProposal),
           ...nutritionProposalTools(ref, onProposal),
           ...bodyProposalTools(ref, onProposal),
+          ...changeProposalTools(ref, onProposal),
         ])
           t.name: t,
       };
 
   final AssistantRepo _repo;
-  final Map<String, McpTool> _tools;
+  final Map<String, AiTool> _tools;
 
-  Iterable<McpTool> get all => _tools.values;
-
-  @override
-  String get instructions => serverInstructions;
+  Iterable<AiTool> get all => _tools.values;
 
   @override
-  Future<List<Map<String, dynamic>>> listTools() async {
+  String get instructions => assistantInstructions(DateTime.now());
+
+  @override
+  Future<List<AiToolSpec>> listTools() async {
     final policy = await _repo.getPolicy();
     return [
       for (final t in _tools.values)
-        if (t.kind != ToolKind.proposal || policy.proposalsEnabled) t.describe(),
+        if (t.kind != ToolKind.proposal || policy.proposalsEnabled) t.spec,
     ];
   }
 
   @override
-  Future<McpToolResult> callTool(String name, Map<String, dynamic> args) async {
+  Future<AiToolResult> callTool(String name, Map<String, dynamic> args, {String? sourceFile}) async {
     final tool = _tools[name];
-    if (tool == null) return _log(name, ToolKind.read, McpToolResult('Unknown tool "$name".', isError: true));
+    if (tool == null) return _log(name, ToolKind.read, AiToolResult('Unknown tool "$name".', isError: true));
     final policy = await _repo.getPolicy();
     if (tool.kind == ToolKind.proposal && !policy.proposalsEnabled) {
       return _log(
         name,
         tool.kind,
-        const McpToolResult('The user turned off proposals in HealthTracker.', isError: true),
+        const AiToolResult('The user turned off proposals in HealthTracker.', isError: true),
       );
     }
     if (tool.category != null && !policy.allows(tool.category!)) {
       return _log(
         name,
         tool.kind,
-        McpToolResult('Not shared: the user does not share "${tool.category!.label}" with Claude.', isError: true),
+        AiToolResult('Not shared: the user does not share "${tool.category!.label}" with you.', isError: true),
       );
     }
     try {
-      final result = await tool.run(args);
+      final result = await tool.run({
+        for (final e in args.entries)
+          if (e.key != AiTool.sourceFileArg) e.key: e.value,
+        if (tool.kind == ToolKind.proposal) AiTool.sourceFileArg: ?sourceFile,
+      });
       final text = jsonEncode(result);
       return await _log(
         name,
         tool.kind,
-        McpToolResult(text, structured: result is Map<String, dynamic> ? result : null),
+        AiToolResult(text, proposalId: result is Map ? result['proposal_id'] as int? : null),
       );
     } on AppException catch (e) {
-      return await _log(name, tool.kind, McpToolResult(e.message, isError: true));
+      return await _log(name, tool.kind, AiToolResult(e.message, isError: true));
     } catch (e) {
-      return await _log(name, tool.kind, McpToolResult(ExceptionMapper.message(e), isError: true));
+      return await _log(name, tool.kind, AiToolResult(ExceptionMapper.message(e), isError: true));
     }
   }
 
-  Future<McpToolResult> _log(String tool, ToolKind kind, McpToolResult r) async {
+  Future<AiToolResult> _log(String tool, ToolKind kind, AiToolResult r) async {
     try {
       await _repo.addLog(
         ToolCallLog(
@@ -113,7 +119,13 @@ final toolRegistryProvider = Provider<ToolRegistry>(
   (ref) => ToolRegistry(
     ref,
     ref.watch(assistantRepoProvider),
-    onProposal: (p) =>
-        ref.read(notificationServiceProvider).showProposal(id: p.id!, title: p.title, summary: p.summary),
+    onProposal: (p) async {
+      // In the app the answer links to the proposal; a notification is for when the user left meanwhile. It is only
+      // a bonus: the proposal is stored already, so a failure here must not look like a failed proposal to the AI.
+      try {
+        if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) return;
+        await ref.read(notificationServiceProvider).showProposal(id: p.id!, title: p.title, summary: p.summary);
+      } catch (_) {}
+    },
   ),
 );

@@ -82,7 +82,7 @@ final class SaveEntryForLaterUseCase {
       macros: e.macros,
       note: e.note,
       source: switch (e.source) {
-        LogSource.claude => SavedFoodSource.claude,
+        LogSource.ai || LogSource.claude => SavedFoodSource.ai,
         LogSource.import => SavedFoodSource.import,
         LogSource.scan => SavedFoodSource.off,
         _ => SavedFoodSource.manual,

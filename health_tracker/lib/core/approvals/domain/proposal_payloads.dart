@@ -2,10 +2,11 @@ import '../../../utils/exceptions/app_exception.dart';
 import '../../../utils/extensions/date_ext.dart';
 import '../../../utils/extensions/num_ext.dart';
 import 'proposal_entity.dart';
+import 'record_type.dart';
 
 /// Validation and normalisation of proposal payloads.
 ///
-/// Shared by the MCP `propose_*` tools (input validation), the review UI (editing) and the committer.
+/// Shared by the `propose_*` tools (input validation), the review UI (editing) and the committer.
 /// After [normalize], every documented key exists with the right type, so callers can cast safely.
 abstract final class ProposalPayloads {
   static const meals = ['breakfast', 'lunch', 'dinner', 'snack'];
@@ -13,7 +14,7 @@ abstract final class ProposalPayloads {
   static const categories = ['legs', 'push', 'pull', 'core', 'cardio', 'other'];
 
   /// [byUser] is true only for the payload the user edited and approved in the app. Flags that only the user may
-  /// set (a dish's `save`, "keep for later") are dropped from everything else, so Claude can never set them.
+  /// set (a dish's `save`, "keep for later") are dropped from everything else, so the AI can never set them.
   static Map<String, dynamic> normalize(ProposalKind kind, Map<String, dynamic> raw, {bool byUser = false}) =>
       switch (kind) {
         ProposalKind.mealLog => _meal(raw, byUser),
@@ -22,6 +23,8 @@ abstract final class ProposalPayloads {
         ProposalKind.sessionLog => _sessions(raw),
         ProposalKind.bodyEntry => _body(raw),
         ProposalKind.intakeTargets => _targets(raw),
+        ProposalKind.edit => _changes(raw, isDelete: false),
+        ProposalKind.delete => _changes(raw, isDelete: true),
       };
 
   /// Title and one-line summary for the inbox.
@@ -56,6 +59,22 @@ abstract final class ProposalPayloads {
         return (w == null ? 'Body measurements' : 'Weight $w', 'Body · ${e.length} entr${e.length == 1 ? 'y' : 'ies'}');
       case ProposalKind.intakeTargets:
         return ('Targets ${(p['kcal'] as num).grouped} kcal', 'Targets · ${(p['protein_g'] as num).round()} g protein');
+      case ProposalKind.edit:
+      case ProposalKind.delete:
+        final verb = kind == ProposalKind.edit ? 'Change' : 'Delete';
+        final items = included(p['items']);
+        final types = {for (final i in items) RecordType.byId(i['type'])!};
+        final what = types.length == 1
+            ? items.length == 1
+                  ? types.single.label
+                  : types.single.plural
+            : 'records';
+        return (
+          items.length == 1 ? '$verb ${items.single['label']}' : '$verb ${items.length} $what',
+          items.length == 1
+              ? '${_cap(what)} · ${items.single['detail']}'
+              : '${items.map((i) => i['label']).take(3).join(', ')}${items.length > 3 ? ' …' : ''}',
+        );
     }
   }
 
@@ -233,6 +252,101 @@ abstract final class ProposalPayloads {
       'carbs_g': _optNum(raw['carbs_g']),
       'rationale': _optStr(raw['rationale']) ?? '',
     };
+  }
+
+  // ---------------------------------------------------------------- existing records
+
+  /// Type and id of an existing record.
+  static (RecordType, int) recordRef(Map<String, dynamic> raw, String where) {
+    final type = RecordType.byId(raw['type']);
+    if (type == null) {
+      throw ValidationException('$where: "type" must be one of ${RecordType.values.map((t) => t.id).join(', ')}.');
+    }
+    final id = raw['id'] is int ? raw['id'] as int : _optNum(raw['id'])?.round();
+    if (id == null) throw ValidationException('$where: "id" must be a number.');
+    return (type, id);
+  }
+
+  /// Payload of an edit or deletion, built by `BuildRecordChangeUseCase`. The user can only leave items out.
+  static Map<String, dynamic> _changes(Map<String, dynamic> raw, {required bool isDelete}) {
+    final items = _list(raw, 'items', 'changes');
+    if (items.isEmpty) throw const ValidationException('"items" must not be empty.');
+    return {
+      'items': [
+        for (final (i, e) in items.indexed)
+          () {
+            final (type, id) = recordRef(e, 'items[$i]');
+            if (e['before'] is! Map) throw ValidationException('items[$i]: "before" is missing.');
+            return {
+              'include': e['include'] != false,
+              'type': type.id,
+              'id': id,
+              'label': _str(e, 'label', 'items[$i]'),
+              'detail': _optStr(e['detail']) ?? '',
+              'effect': _optStr(e['effect']) ?? '',
+              'before': e['before'],
+              if (!isDelete) 'set': recordFields(type, e['set'], 'items[$i].set'),
+            };
+          }(),
+      ],
+    };
+  }
+
+  /// Checks the fields to change on a record. Unknown fields are refused, so the AI notices instead of the user.
+  static Map<String, dynamic> recordFields(RecordType type, Object? raw, String where) {
+    if (raw is! Map) throw ValidationException('$where must be an object with the fields to change.');
+    final m = raw.cast<String, dynamic>();
+    double amount(String k, {double min = 0, double max = 100000}) {
+      final v = _num(m, k, where);
+      if (v < min || v > max) throw ValidationException('$where: "$k" is out of range.');
+      return v;
+    }
+
+    String text(String k) => _optStr(m[k]) ?? '';
+    String day(String k) => (_day(m[k]) ?? (throw ValidationException('$where: "$k" can not be empty.'))).dayKey;
+
+    final out = <String, dynamic>{};
+    for (final k in m.keys) {
+      out[k] = switch ((type, k)) {
+        (_, 'name') when type != RecordType.bodyEntry => _str(m, k, where),
+        (RecordType.foodEntry || RecordType.activity, 'day') => day(k),
+        (RecordType.foodEntry, 'time') => _time(m[k], where),
+        (RecordType.foodEntry, 'meal') => _enum(m, k, meals, where),
+        (RecordType.foodEntry, 'grams') => m[k] == null ? null : amount(k, min: 0.1),
+        (RecordType.foodEntry, 'kcal' || 'protein_g' || 'carbs_g' || 'fat_g') => amount(k),
+        (RecordType.activity, 'kcal') => amount(k),
+        (RecordType.foodEntry || RecordType.bodyEntry, 'note') => text(k),
+        (RecordType.exercise || RecordType.workout || RecordType.session, 'notes') => text(k),
+        (RecordType.exercise, 'equipment') => text(k),
+        (RecordType.exercise, 'category') => _enum(m, k, categories, where),
+        (RecordType.exercise, 'muscle_groups') => [for (final g in m[k] as List? ?? const []) g.toString()],
+        (RecordType.workout, 'exercises') => _workout({'name': 'x', 'exercises': m[k]}, where)['exercises'],
+        (RecordType.session, 'started_at') => _dateTime(m[k], '$where.started_at').toIso8601String(),
+        (RecordType.session, 'kcal_burned') => m[k] == null ? null : amount(k),
+        (RecordType.session, 'exercises') => _sessionExercises(m, where),
+        (RecordType.bodyEntry, 'weight_kg' || 'waist_cm' || 'chest_cm' || 'arm_cm' || 'hips_cm') =>
+          m[k] == null ? null : amount(k, min: 1, max: 500),
+        _ => throw ValidationException('$where: "$k" can not be changed on a ${type.id}.'),
+      };
+    }
+    return out;
+  }
+
+  static List<Map<String, dynamic>> _sessionExercises(Map<String, dynamic> m, String where) {
+    final list =
+        ((_sessions({
+                      'sessions': [
+                        {'started_at': '2000-01-01', 'exercises': m['exercises']},
+                      ],
+                    })['sessions']
+                    as List)
+                .single
+            as Map<String, dynamic>)['exercises'];
+    final out = (list as List).cast<Map<String, dynamic>>();
+    if (out.isEmpty || out.any((e) => (e['sets'] as List).isEmpty)) {
+      throw ValidationException('$where: every exercise needs at least one set.');
+    }
+    return out;
   }
 
   // ---------------------------------------------------------------- helpers

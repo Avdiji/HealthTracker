@@ -206,7 +206,7 @@ class ExerciseRow extends DataClass implements Insertable<ExerciseRow> {
   final String unit;
   final String notes;
 
-  /// manual | seed | claude | import
+  /// manual | seed | ai | import
   final String source;
   final DateTime createdAt;
   const ExerciseRow({
@@ -2525,7 +2525,7 @@ class SavedFoodRow extends DataClass implements Insertable<SavedFoodRow> {
   final String note;
   final String? barcode;
 
-  /// manual | off | claude | import
+  /// manual | off | ai | import
   final String source;
   final bool favorite;
   final DateTime createdAt;
@@ -3157,7 +3157,7 @@ class FoodLogRow extends DataClass implements Insertable<FoodLogRow> {
   final double carbs;
   final double fat;
 
-  /// manual | saved | scan | claude | import (food | dish | quick: before schema 3)
+  /// manual | saved | scan | ai | import (food | dish | quick: before schema 3)
   final String source;
   final String note;
 
@@ -4296,15 +4296,6 @@ class $ProposalsTable extends Proposals with TableInfo<$ProposalsTable, Proposal
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _handoffIdMeta = const VerificationMeta('handoffId');
-  @override
-  late final GeneratedColumn<String> handoffId = GeneratedColumn<String>(
-    'handoff_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _sourceFileMeta = const VerificationMeta('sourceFile');
   @override
   late final GeneratedColumn<String> sourceFile = GeneratedColumn<String>(
@@ -4351,7 +4342,6 @@ class $ProposalsTable extends Proposals with TableInfo<$ProposalsTable, Proposal
     title,
     summary,
     origin,
-    handoffId,
     sourceFile,
     createdAt,
     status,
@@ -4392,9 +4382,6 @@ class $ProposalsTable extends Proposals with TableInfo<$ProposalsTable, Proposal
     } else if (isInserting) {
       context.missing(_originMeta);
     }
-    if (data.containsKey('handoff_id')) {
-      context.handle(_handoffIdMeta, handoffId.isAcceptableOrUnknown(data['handoff_id']!, _handoffIdMeta));
-    }
     if (data.containsKey('source_file')) {
       context.handle(_sourceFileMeta, sourceFile.isAcceptableOrUnknown(data['source_file']!, _sourceFileMeta));
     }
@@ -4422,7 +4409,6 @@ class $ProposalsTable extends Proposals with TableInfo<$ProposalsTable, Proposal
       title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
       summary: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}summary'])!,
       origin: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}origin'])!,
-      handoffId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}handoff_id']),
       sourceFile: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source_file']),
       createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
       status: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
@@ -4439,17 +4425,16 @@ class $ProposalsTable extends Proposals with TableInfo<$ProposalsTable, Proposal
 class ProposalRow extends DataClass implements Insertable<ProposalRow> {
   final int id;
 
-  /// mealLog | food | dish | exercises | workout | plan | sessionLog | bodyEntry | intakeTargets
+  /// A `ProposalKind` name
   final String kind;
   final String payloadJson;
   final String title;
   final String summary;
 
-  /// Name of the MCP tool that created it.
+  /// Name of the tool that created it.
   final String origin;
-  final String? handoffId;
 
-  /// Local path of the photo or file the hand-off started from.
+  /// Local path of the photo or file the request came with.
   final String? sourceFile;
   final DateTime createdAt;
 
@@ -4463,7 +4448,6 @@ class ProposalRow extends DataClass implements Insertable<ProposalRow> {
     required this.title,
     required this.summary,
     required this.origin,
-    this.handoffId,
     this.sourceFile,
     required this.createdAt,
     required this.status,
@@ -4478,9 +4462,6 @@ class ProposalRow extends DataClass implements Insertable<ProposalRow> {
     map['title'] = Variable<String>(title);
     map['summary'] = Variable<String>(summary);
     map['origin'] = Variable<String>(origin);
-    if (!nullToAbsent || handoffId != null) {
-      map['handoff_id'] = Variable<String>(handoffId);
-    }
     if (!nullToAbsent || sourceFile != null) {
       map['source_file'] = Variable<String>(sourceFile);
     }
@@ -4500,7 +4481,6 @@ class ProposalRow extends DataClass implements Insertable<ProposalRow> {
       title: Value(title),
       summary: Value(summary),
       origin: Value(origin),
-      handoffId: handoffId == null && nullToAbsent ? const Value.absent() : Value(handoffId),
       sourceFile: sourceFile == null && nullToAbsent ? const Value.absent() : Value(sourceFile),
       createdAt: Value(createdAt),
       status: Value(status),
@@ -4517,7 +4497,6 @@ class ProposalRow extends DataClass implements Insertable<ProposalRow> {
       title: serializer.fromJson<String>(json['title']),
       summary: serializer.fromJson<String>(json['summary']),
       origin: serializer.fromJson<String>(json['origin']),
-      handoffId: serializer.fromJson<String?>(json['handoffId']),
       sourceFile: serializer.fromJson<String?>(json['sourceFile']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       status: serializer.fromJson<String>(json['status']),
@@ -4534,7 +4513,6 @@ class ProposalRow extends DataClass implements Insertable<ProposalRow> {
       'title': serializer.toJson<String>(title),
       'summary': serializer.toJson<String>(summary),
       'origin': serializer.toJson<String>(origin),
-      'handoffId': serializer.toJson<String?>(handoffId),
       'sourceFile': serializer.toJson<String?>(sourceFile),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'status': serializer.toJson<String>(status),
@@ -4549,7 +4527,6 @@ class ProposalRow extends DataClass implements Insertable<ProposalRow> {
     String? title,
     String? summary,
     String? origin,
-    Value<String?> handoffId = const Value.absent(),
     Value<String?> sourceFile = const Value.absent(),
     DateTime? createdAt,
     String? status,
@@ -4561,7 +4538,6 @@ class ProposalRow extends DataClass implements Insertable<ProposalRow> {
     title: title ?? this.title,
     summary: summary ?? this.summary,
     origin: origin ?? this.origin,
-    handoffId: handoffId.present ? handoffId.value : this.handoffId,
     sourceFile: sourceFile.present ? sourceFile.value : this.sourceFile,
     createdAt: createdAt ?? this.createdAt,
     status: status ?? this.status,
@@ -4575,7 +4551,6 @@ class ProposalRow extends DataClass implements Insertable<ProposalRow> {
       title: data.title.present ? data.title.value : this.title,
       summary: data.summary.present ? data.summary.value : this.summary,
       origin: data.origin.present ? data.origin.value : this.origin,
-      handoffId: data.handoffId.present ? data.handoffId.value : this.handoffId,
       sourceFile: data.sourceFile.present ? data.sourceFile.value : this.sourceFile,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       status: data.status.present ? data.status.value : this.status,
@@ -4592,7 +4567,6 @@ class ProposalRow extends DataClass implements Insertable<ProposalRow> {
           ..write('title: $title, ')
           ..write('summary: $summary, ')
           ..write('origin: $origin, ')
-          ..write('handoffId: $handoffId, ')
           ..write('sourceFile: $sourceFile, ')
           ..write('createdAt: $createdAt, ')
           ..write('status: $status, ')
@@ -4603,7 +4577,7 @@ class ProposalRow extends DataClass implements Insertable<ProposalRow> {
 
   @override
   int get hashCode =>
-      Object.hash(id, kind, payloadJson, title, summary, origin, handoffId, sourceFile, createdAt, status, resolvedAt);
+      Object.hash(id, kind, payloadJson, title, summary, origin, sourceFile, createdAt, status, resolvedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4614,7 +4588,6 @@ class ProposalRow extends DataClass implements Insertable<ProposalRow> {
           other.title == this.title &&
           other.summary == this.summary &&
           other.origin == this.origin &&
-          other.handoffId == this.handoffId &&
           other.sourceFile == this.sourceFile &&
           other.createdAt == this.createdAt &&
           other.status == this.status &&
@@ -4628,7 +4601,6 @@ class ProposalsCompanion extends UpdateCompanion<ProposalRow> {
   final Value<String> title;
   final Value<String> summary;
   final Value<String> origin;
-  final Value<String?> handoffId;
   final Value<String?> sourceFile;
   final Value<DateTime> createdAt;
   final Value<String> status;
@@ -4640,7 +4612,6 @@ class ProposalsCompanion extends UpdateCompanion<ProposalRow> {
     this.title = const Value.absent(),
     this.summary = const Value.absent(),
     this.origin = const Value.absent(),
-    this.handoffId = const Value.absent(),
     this.sourceFile = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.status = const Value.absent(),
@@ -4653,7 +4624,6 @@ class ProposalsCompanion extends UpdateCompanion<ProposalRow> {
     required String title,
     this.summary = const Value.absent(),
     required String origin,
-    this.handoffId = const Value.absent(),
     this.sourceFile = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.status = const Value.absent(),
@@ -4669,7 +4639,6 @@ class ProposalsCompanion extends UpdateCompanion<ProposalRow> {
     Expression<String>? title,
     Expression<String>? summary,
     Expression<String>? origin,
-    Expression<String>? handoffId,
     Expression<String>? sourceFile,
     Expression<DateTime>? createdAt,
     Expression<String>? status,
@@ -4682,7 +4651,6 @@ class ProposalsCompanion extends UpdateCompanion<ProposalRow> {
       if (title != null) 'title': title,
       if (summary != null) 'summary': summary,
       if (origin != null) 'origin': origin,
-      if (handoffId != null) 'handoff_id': handoffId,
       if (sourceFile != null) 'source_file': sourceFile,
       if (createdAt != null) 'created_at': createdAt,
       if (status != null) 'status': status,
@@ -4697,7 +4665,6 @@ class ProposalsCompanion extends UpdateCompanion<ProposalRow> {
     Value<String>? title,
     Value<String>? summary,
     Value<String>? origin,
-    Value<String?>? handoffId,
     Value<String?>? sourceFile,
     Value<DateTime>? createdAt,
     Value<String>? status,
@@ -4710,7 +4677,6 @@ class ProposalsCompanion extends UpdateCompanion<ProposalRow> {
       title: title ?? this.title,
       summary: summary ?? this.summary,
       origin: origin ?? this.origin,
-      handoffId: handoffId ?? this.handoffId,
       sourceFile: sourceFile ?? this.sourceFile,
       createdAt: createdAt ?? this.createdAt,
       status: status ?? this.status,
@@ -4739,9 +4705,6 @@ class ProposalsCompanion extends UpdateCompanion<ProposalRow> {
     if (origin.present) {
       map['origin'] = Variable<String>(origin.value);
     }
-    if (handoffId.present) {
-      map['handoff_id'] = Variable<String>(handoffId.value);
-    }
     if (sourceFile.present) {
       map['source_file'] = Variable<String>(sourceFile.value);
     }
@@ -4766,322 +4729,10 @@ class ProposalsCompanion extends UpdateCompanion<ProposalRow> {
           ..write('title: $title, ')
           ..write('summary: $summary, ')
           ..write('origin: $origin, ')
-          ..write('handoffId: $handoffId, ')
           ..write('sourceFile: $sourceFile, ')
           ..write('createdAt: $createdAt, ')
           ..write('status: $status, ')
           ..write('resolvedAt: $resolvedAt')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $HandoffsTable extends Handoffs with TableInfo<$HandoffsTable, HandoffRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $HandoffsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
-  @override
-  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
-    'kind',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _filePathMeta = const VerificationMeta('filePath');
-  @override
-  late final GeneratedColumn<String> filePath = GeneratedColumn<String>(
-    'file_path',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _instructionMeta = const VerificationMeta('instruction');
-  @override
-  late final GeneratedColumn<String> instruction = GeneratedColumn<String>(
-    'instruction',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [id, kind, filePath, instruction, createdAt];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'handoffs';
-  @override
-  VerificationContext validateIntegrity(Insertable<HandoffRow> instance, {bool isInserting = false}) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('kind')) {
-      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
-    } else if (isInserting) {
-      context.missing(_kindMeta);
-    }
-    if (data.containsKey('file_path')) {
-      context.handle(_filePathMeta, filePath.isAcceptableOrUnknown(data['file_path']!, _filePathMeta));
-    }
-    if (data.containsKey('instruction')) {
-      context.handle(_instructionMeta, instruction.isAcceptableOrUnknown(data['instruction']!, _instructionMeta));
-    } else if (isInserting) {
-      context.missing(_instructionMeta);
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  HandoffRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return HandoffRow(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
-      filePath: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}file_path']),
-      instruction: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}instruction'])!,
-      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
-    );
-  }
-
-  @override
-  $HandoffsTable createAlias(String alias) {
-    return $HandoffsTable(attachedDatabase, alias);
-  }
-}
-
-class HandoffRow extends DataClass implements Insertable<HandoffRow> {
-  final String id;
-  final String kind;
-  final String? filePath;
-  final String instruction;
-  final DateTime createdAt;
-  const HandoffRow({
-    required this.id,
-    required this.kind,
-    this.filePath,
-    required this.instruction,
-    required this.createdAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['kind'] = Variable<String>(kind);
-    if (!nullToAbsent || filePath != null) {
-      map['file_path'] = Variable<String>(filePath);
-    }
-    map['instruction'] = Variable<String>(instruction);
-    map['created_at'] = Variable<DateTime>(createdAt);
-    return map;
-  }
-
-  HandoffsCompanion toCompanion(bool nullToAbsent) {
-    return HandoffsCompanion(
-      id: Value(id),
-      kind: Value(kind),
-      filePath: filePath == null && nullToAbsent ? const Value.absent() : Value(filePath),
-      instruction: Value(instruction),
-      createdAt: Value(createdAt),
-    );
-  }
-
-  factory HandoffRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return HandoffRow(
-      id: serializer.fromJson<String>(json['id']),
-      kind: serializer.fromJson<String>(json['kind']),
-      filePath: serializer.fromJson<String?>(json['filePath']),
-      instruction: serializer.fromJson<String>(json['instruction']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'kind': serializer.toJson<String>(kind),
-      'filePath': serializer.toJson<String?>(filePath),
-      'instruction': serializer.toJson<String>(instruction),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-    };
-  }
-
-  HandoffRow copyWith({
-    String? id,
-    String? kind,
-    Value<String?> filePath = const Value.absent(),
-    String? instruction,
-    DateTime? createdAt,
-  }) => HandoffRow(
-    id: id ?? this.id,
-    kind: kind ?? this.kind,
-    filePath: filePath.present ? filePath.value : this.filePath,
-    instruction: instruction ?? this.instruction,
-    createdAt: createdAt ?? this.createdAt,
-  );
-  HandoffRow copyWithCompanion(HandoffsCompanion data) {
-    return HandoffRow(
-      id: data.id.present ? data.id.value : this.id,
-      kind: data.kind.present ? data.kind.value : this.kind,
-      filePath: data.filePath.present ? data.filePath.value : this.filePath,
-      instruction: data.instruction.present ? data.instruction.value : this.instruction,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('HandoffRow(')
-          ..write('id: $id, ')
-          ..write('kind: $kind, ')
-          ..write('filePath: $filePath, ')
-          ..write('instruction: $instruction, ')
-          ..write('createdAt: $createdAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(id, kind, filePath, instruction, createdAt);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is HandoffRow &&
-          other.id == this.id &&
-          other.kind == this.kind &&
-          other.filePath == this.filePath &&
-          other.instruction == this.instruction &&
-          other.createdAt == this.createdAt);
-}
-
-class HandoffsCompanion extends UpdateCompanion<HandoffRow> {
-  final Value<String> id;
-  final Value<String> kind;
-  final Value<String?> filePath;
-  final Value<String> instruction;
-  final Value<DateTime> createdAt;
-  final Value<int> rowid;
-  const HandoffsCompanion({
-    this.id = const Value.absent(),
-    this.kind = const Value.absent(),
-    this.filePath = const Value.absent(),
-    this.instruction = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  HandoffsCompanion.insert({
-    required String id,
-    required String kind,
-    this.filePath = const Value.absent(),
-    required String instruction,
-    this.createdAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       kind = Value(kind),
-       instruction = Value(instruction);
-  static Insertable<HandoffRow> custom({
-    Expression<String>? id,
-    Expression<String>? kind,
-    Expression<String>? filePath,
-    Expression<String>? instruction,
-    Expression<DateTime>? createdAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (kind != null) 'kind': kind,
-      if (filePath != null) 'file_path': filePath,
-      if (instruction != null) 'instruction': instruction,
-      if (createdAt != null) 'created_at': createdAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  HandoffsCompanion copyWith({
-    Value<String>? id,
-    Value<String>? kind,
-    Value<String?>? filePath,
-    Value<String>? instruction,
-    Value<DateTime>? createdAt,
-    Value<int>? rowid,
-  }) {
-    return HandoffsCompanion(
-      id: id ?? this.id,
-      kind: kind ?? this.kind,
-      filePath: filePath ?? this.filePath,
-      instruction: instruction ?? this.instruction,
-      createdAt: createdAt ?? this.createdAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (kind.present) {
-      map['kind'] = Variable<String>(kind.value);
-    }
-    if (filePath.present) {
-      map['file_path'] = Variable<String>(filePath.value);
-    }
-    if (instruction.present) {
-      map['instruction'] = Variable<String>(instruction.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('HandoffsCompanion(')
-          ..write('id: $id, ')
-          ..write('kind: $kind, ')
-          ..write('filePath: $filePath, ')
-          ..write('instruction: $instruction, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -5632,7 +5283,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ActivitiesTable activities = $ActivitiesTable(this);
   late final $BodyEntriesTable bodyEntries = $BodyEntriesTable(this);
   late final $ProposalsTable proposals = $ProposalsTable(this);
-  late final $HandoffsTable handoffs = $HandoffsTable(this);
   late final $ToolCallsTable toolCalls = $ToolCallsTable(this);
   late final $KeyValuesTable keyValues = $KeyValuesTable(this);
   @override
@@ -5649,7 +5299,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     activities,
     bodyEntries,
     proposals,
-    handoffs,
     toolCalls,
     keyValues,
   ];
@@ -8350,7 +7999,6 @@ typedef $$ProposalsTableCreateCompanionBuilder = ProposalsCompanion Function({
   required String title,
   Value<String> summary,
   required String origin,
-  Value<String?> handoffId,
   Value<String?> sourceFile,
   Value<DateTime> createdAt,
   Value<String> status,
@@ -8363,7 +8011,6 @@ typedef $$ProposalsTableUpdateCompanionBuilder = ProposalsCompanion Function({
   Value<String> title,
   Value<String> summary,
   Value<String> origin,
-  Value<String?> handoffId,
   Value<String?> sourceFile,
   Value<DateTime> createdAt,
   Value<String> status,
@@ -8393,9 +8040,6 @@ class $$ProposalsTableFilterComposer extends Composer<_$AppDatabase, $ProposalsT
 
   ColumnFilters<String> get origin =>
       $composableBuilder(column: $table.origin, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get handoffId =>
-      $composableBuilder(column: $table.handoffId, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get sourceFile =>
       $composableBuilder(column: $table.sourceFile, builder: (column) => ColumnFilters(column));
@@ -8435,9 +8079,6 @@ class $$ProposalsTableOrderingComposer extends Composer<_$AppDatabase, $Proposal
   ColumnOrderings<String> get origin =>
       $composableBuilder(column: $table.origin, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get handoffId =>
-      $composableBuilder(column: $table.handoffId, builder: (column) => ColumnOrderings(column));
-
   ColumnOrderings<String> get sourceFile =>
       $composableBuilder(column: $table.sourceFile, builder: (column) => ColumnOrderings(column));
 
@@ -8471,8 +8112,6 @@ class $$ProposalsTableAnnotationComposer extends Composer<_$AppDatabase, $Propos
   GeneratedColumn<String> get summary => $composableBuilder(column: $table.summary, builder: (column) => column);
 
   GeneratedColumn<String> get origin => $composableBuilder(column: $table.origin, builder: (column) => column);
-
-  GeneratedColumn<String> get handoffId => $composableBuilder(column: $table.handoffId, builder: (column) => column);
 
   GeneratedColumn<String> get sourceFile => $composableBuilder(column: $table.sourceFile, builder: (column) => column);
 
@@ -8515,7 +8154,6 @@ class $$ProposalsTableTableManager
                 Value<String> title = const Value.absent(),
                 Value<String> summary = const Value.absent(),
                 Value<String> origin = const Value.absent(),
-                Value<String?> handoffId = const Value.absent(),
                 Value<String?> sourceFile = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String> status = const Value.absent(),
@@ -8527,7 +8165,6 @@ class $$ProposalsTableTableManager
                 title: title,
                 summary: summary,
                 origin: origin,
-                handoffId: handoffId,
                 sourceFile: sourceFile,
                 createdAt: createdAt,
                 status: status,
@@ -8541,7 +8178,6 @@ class $$ProposalsTableTableManager
                 required String title,
                 Value<String> summary = const Value.absent(),
                 required String origin,
-                Value<String?> handoffId = const Value.absent(),
                 Value<String?> sourceFile = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String> status = const Value.absent(),
@@ -8553,7 +8189,6 @@ class $$ProposalsTableTableManager
                 title: title,
                 summary: summary,
                 origin: origin,
-                handoffId: handoffId,
                 sourceFile: sourceFile,
                 createdAt: createdAt,
                 status: status,
@@ -8584,170 +8219,6 @@ typedef $$ProposalsTableProcessedTableManager =
       $$ProposalsTableUpdateCompanionBuilder,
       (ProposalRow, BaseReferences<_$AppDatabase, $ProposalsTable, ProposalRow>),
       ProposalRow,
-      PrefetchHooks Function()
-    >;
-typedef $$HandoffsTableCreateCompanionBuilder = HandoffsCompanion Function({
-  required String id,
-  required String kind,
-  Value<String?> filePath,
-  required String instruction,
-  Value<DateTime> createdAt,
-  Value<int> rowid,
-});
-typedef $$HandoffsTableUpdateCompanionBuilder = HandoffsCompanion Function({
-  Value<String> id,
-  Value<String> kind,
-  Value<String?> filePath,
-  Value<String> instruction,
-  Value<DateTime> createdAt,
-  Value<int> rowid,
-});
-
-class $$HandoffsTableFilterComposer extends Composer<_$AppDatabase, $HandoffsTable> {
-  $$HandoffsTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get filePath =>
-      $composableBuilder(column: $table.filePath, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get instruction =>
-      $composableBuilder(column: $table.instruction, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
-}
-
-class $$HandoffsTableOrderingComposer extends Composer<_$AppDatabase, $HandoffsTable> {
-  $$HandoffsTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get filePath =>
-      $composableBuilder(column: $table.filePath, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<String> get instruction =>
-      $composableBuilder(column: $table.instruction, builder: (column) => ColumnOrderings(column));
-
-  ColumnOrderings<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
-}
-
-class $$HandoffsTableAnnotationComposer extends Composer<_$AppDatabase, $HandoffsTable> {
-  $$HandoffsTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => column);
-
-  GeneratedColumn<String> get filePath => $composableBuilder(column: $table.filePath, builder: (column) => column);
-
-  GeneratedColumn<String> get instruction =>
-      $composableBuilder(column: $table.instruction, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
-}
-
-class $$HandoffsTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $HandoffsTable,
-          HandoffRow,
-          $$HandoffsTableFilterComposer,
-          $$HandoffsTableOrderingComposer,
-          $$HandoffsTableAnnotationComposer,
-          $$HandoffsTableCreateCompanionBuilder,
-          $$HandoffsTableUpdateCompanionBuilder,
-          (HandoffRow, BaseReferences<_$AppDatabase, $HandoffsTable, HandoffRow>),
-          HandoffRow,
-          PrefetchHooks Function()
-        > {
-  $$HandoffsTableTableManager(_$AppDatabase db, $HandoffsTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () => $$HandoffsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$HandoffsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () => $$HandoffsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> kind = const Value.absent(),
-                Value<String?> filePath = const Value.absent(),
-                Value<String> instruction = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => HandoffsCompanion(
-                id: id,
-                kind: kind,
-                filePath: filePath,
-                instruction: instruction,
-                createdAt: createdAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String kind,
-                Value<String?> filePath = const Value.absent(),
-                required String instruction,
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => HandoffsCompanion.insert(
-                id: id,
-                kind: kind,
-                filePath: filePath,
-                instruction: instruction,
-                createdAt: createdAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$HandoffsTable, HandoffRow>(table),
-                  BaseReferences<_$AppDatabase, $HandoffsTable, HandoffRow>(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$HandoffsTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $HandoffsTable,
-      HandoffRow,
-      $$HandoffsTableFilterComposer,
-      $$HandoffsTableOrderingComposer,
-      $$HandoffsTableAnnotationComposer,
-      $$HandoffsTableCreateCompanionBuilder,
-      $$HandoffsTableUpdateCompanionBuilder,
-      (HandoffRow, BaseReferences<_$AppDatabase, $HandoffsTable, HandoffRow>),
-      HandoffRow,
       PrefetchHooks Function()
     >;
 typedef $$ToolCallsTableCreateCompanionBuilder = ToolCallsCompanion Function({
@@ -9049,7 +8520,6 @@ class $AppDatabaseManager {
   $$ActivitiesTableTableManager get activities => $$ActivitiesTableTableManager(_db, _db.activities);
   $$BodyEntriesTableTableManager get bodyEntries => $$BodyEntriesTableTableManager(_db, _db.bodyEntries);
   $$ProposalsTableTableManager get proposals => $$ProposalsTableTableManager(_db, _db.proposals);
-  $$HandoffsTableTableManager get handoffs => $$HandoffsTableTableManager(_db, _db.handoffs);
   $$ToolCallsTableTableManager get toolCalls => $$ToolCallsTableTableManager(_db, _db.toolCalls);
   $$KeyValuesTableTableManager get keyValues => $$KeyValuesTableTableManager(_db, _db.keyValues);
 }

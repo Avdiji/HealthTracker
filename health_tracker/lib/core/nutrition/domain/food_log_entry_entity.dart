@@ -32,8 +32,8 @@ enum Meal {
   }
 }
 
-/// `food`, `dish` and `quick` are only read from entries logged before schema 3.
-enum LogSource { manual, saved, scan, claude, import, food, dish, quick }
+/// `claude` is only read from entries logged before schema 4 (now `ai`); `food`, `dish` and `quick` from before schema 3.
+enum LogSource { manual, saved, scan, ai, import, claude, food, dish, quick }
 
 /// One thing eaten (F-NU-01). Stands alone: it keeps its own values and links to nothing.
 final class FoodLogEntry {
@@ -117,4 +117,11 @@ final class ActivityEntry {
   final DateTime day;
   final String name;
   final double kcal;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'day': day.toIso8601String().substring(0, 10),
+    'name': name,
+    'kcal': kcal,
+  };
 }

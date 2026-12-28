@@ -11,7 +11,7 @@ import '../../utils/exceptions/exception_mapper.dart';
 import '../common/widgets/widgets.dart';
 import '../nutrition/entry_screen.dart';
 
-/// Barcode → Saved → Open Food Facts. Works without Claude (F-FS-01). The product only prefills one entry; it is
+/// Barcode → Saved → Open Food Facts. Works without AI (F-FS-01). The product only prefills one entry; it is
 /// kept only when the user switches on "Save for later". Pops `true` after logging.
 /// Without [logTo] (opened from Saved) the result opens as a new saved item.
 class BarcodeScanScreen extends ConsumerStatefulWidget {

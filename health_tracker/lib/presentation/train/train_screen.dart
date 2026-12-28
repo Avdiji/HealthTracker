@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/routes.dart';
-import '../../core/assistant/domain/handoff_entity.dart';
-import '../../core/assistant/state/assistant_connection_provider.dart';
+import '../../core/assistant/domain/ai_task_entity.dart';
+import '../../core/assistant/state/assistant_provider.dart';
 import '../../core/sessions/state/active_session_provider.dart';
 import '../../core/sessions/state/session_history_provider.dart';
 import '../../core/workouts/domain/workout_entity.dart';
 import '../../core/workouts/state/workout_provider.dart';
 import '../../services/files/file_service.dart';
+import '../../utils/exceptions/app_exception.dart';
 import '../../utils/exceptions/exception_mapper.dart';
 import '../../utils/extensions/date_ext.dart';
 import '../common/widgets/assistant_widgets.dart';
@@ -114,7 +115,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
                 trailing: TextLink('＋ New', size: 13, onTap: () => Routes.push(context, const WorkoutEditorScreen())),
               ),
               if (list.isEmpty)
-                const EmptyState('No workouts yet. Create one, import a routine or ask Claude.', top: 12),
+                const EmptyState('No workouts yet. Create one, import a routine or ask the AI.', top: 12),
               if (rest.isNotEmpty)
                 Hairlines(
                   top: 6,
@@ -135,7 +136,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
       ActionBar(top: 30, [
         if (running == null) ActionBarItem('▷', 'Start empty', () => _start(null)),
         ActionBarItem('↓', 'Import routine', () => _importRoutine(context)),
-        if (ref.watch(assistantAvailableProvider)) ActionBarItem('◎', 'Ask Claude', () => _askWorkout(context)),
+        if (ref.watch(assistantAvailableProvider)) ActionBarItem('◎', 'Ask AI', () => _askWorkout(context)),
       ]),
     ];
   }
@@ -155,15 +156,23 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
       maxLines: 3,
     );
     if (req == null || req.trim().isEmpty || !context.mounted) return;
-    await askClaude(context, ref, HandoffKind.workout, params: {'request': req.trim()});
+    await askAi(context, ref, AiTaskKind.workout, label: req.trim(), params: {'request': req.trim()});
   }
 
-  /// A routine file (HTML, PDF, photo, …) goes to Claude; it comes back as workout proposals (F-IM-02).
+  /// A routine file (HTML, PDF, photo, …) is read by the AI; it comes back as workout proposals (F-IM-02).
   Future<void> _importRoutine(BuildContext context) async {
     try {
       final src = await ref.read(fileServiceProvider).pickOne();
       if (src == null || !context.mounted) return;
-      await askClaude(context, ref, HandoffKind.routine, filePath: src.path, mimeType: src.mimeType);
+      if (src.path == null) throw ImportException('${src.name} could not be read.');
+      await askAi(
+        context,
+        ref,
+        AiTaskKind.routine,
+        label: 'Import ${src.name}',
+        filePath: src.path,
+        fileName: src.name,
+      );
     } catch (e) {
       if (context.mounted) context.toast(ExceptionMapper.message(e));
     }

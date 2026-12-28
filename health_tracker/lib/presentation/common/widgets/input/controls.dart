@@ -315,6 +315,7 @@ class FieldInput extends StatelessWidget {
     this.maxLines = 1,
     this.textInputAction,
     this.onSubmitted,
+    this.secret = false,
   });
 
   final String label;
@@ -328,6 +329,9 @@ class FieldInput extends StatelessWidget {
   final int maxLines;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
+
+  /// Hides the text and keeps it out of the keyboard's suggestions (API keys).
+  final bool secret;
 
   @override
   Widget build(BuildContext context) {
@@ -349,6 +353,9 @@ class FieldInput extends StatelessWidget {
                   autofocus: autofocus,
                   maxLines: maxLines,
                   minLines: 1,
+                  obscureText: secret,
+                  autocorrect: !secret,
+                  enableSuggestions: !secret,
                   onChanged: onChanged,
                   onSubmitted: onSubmitted,
                   textInputAction: textInputAction,

@@ -8,8 +8,8 @@ enum ImportRoute {
   /// Parsed in the app → preview → saved after confirmation.
   parsed,
 
-  /// PDF, HTML, images, unknown formats → hand-off to Claude, result comes back as a proposal.
-  handoff,
+  /// PDF, HTML, images, unknown formats → read by the user's AI provider, result becomes a proposal.
+  ai,
 }
 
 /// A file picked or shared into the app.

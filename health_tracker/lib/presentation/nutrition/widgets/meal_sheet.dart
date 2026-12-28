@@ -50,7 +50,7 @@ class _MealSheet extends ConsumerWidget {
                       subtitle: [
                         e.amountLabel,
                         macroLine(e.macros.protein, e.macros.carbs),
-                        if (e.source == LogSource.claude) 'from Claude',
+                        if (e.source == LogSource.ai || e.source == LogSource.claude) 'from AI',
                         if (e.note.isNotEmpty) e.note,
                       ].where((x) => x.isNotEmpty).join(' · '),
                       trailingText: u.fmtEnergy(e.macros.kcal),

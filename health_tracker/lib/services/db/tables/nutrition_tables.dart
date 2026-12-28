@@ -15,7 +15,7 @@ class SavedFoods extends Table {
   TextColumn get note => text().withDefault(const Constant(''))();
   TextColumn get barcode => text().nullable()();
 
-  /// manual | off | claude | import
+  /// manual | off | ai | import
   TextColumn get source => text().withDefault(const Constant('manual'))();
   BoolColumn get favorite => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
@@ -42,7 +42,7 @@ class FoodLog extends Table {
   RealColumn get carbs => real().withDefault(const Constant(0))();
   RealColumn get fat => real().withDefault(const Constant(0))();
 
-  /// manual | saved | scan | claude | import (food | dish | quick: before schema 3)
+  /// manual | saved | scan | ai | import (food | dish | quick: before schema 3)
   TextColumn get source => text().withDefault(const Constant('food'))();
   TextColumn get note => text().withDefault(const Constant(''))();
 

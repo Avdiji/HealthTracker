@@ -12,11 +12,6 @@ abstract interface class ProposalRepo {
 
 /// Writes an approved payload into the user's data. Implemented in data/ (routes to the feature repos).
 abstract interface class ProposalCommitter {
-  /// Commits in one transaction. [source] tags created records: "claude" or "import".
-  Future<String> commit(
-    ProposalKind kind,
-    Map<String, dynamic> payload, {
-    String source = 'claude',
-    String? sourceFile,
-  });
+  /// Commits in one transaction. [source] tags created records: "ai" or "import".
+  Future<String> commit(ProposalKind kind, Map<String, dynamic> payload, {String source = 'ai', String? sourceFile});
 }

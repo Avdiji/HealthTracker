@@ -4,14 +4,13 @@ import '../../../../approvals/data/proposal_repo_impl.dart';
 import '../../../../approvals/domain/proposal_entity.dart';
 import '../../../../approvals/domain/proposal_usecases.dart';
 import '../../../domain/tool_call_log_entity.dart';
-import '../../assistant_repo_impl.dart';
-import '../mcp_tool.dart';
+import '../ai_tool.dart';
 
 /// Called after a proposal was created, e.g. to show a notification (F-AI-13).
 typedef ProposalCreated = void Function(Proposal p);
 
 /// Builds a `propose_*` tool: validate → pending proposal → "sent for approval". Never writes user data.
-McpTool proposeTool(
+AiTool proposeTool(
   Ref ref, {
   required String name,
   required String title,
@@ -19,7 +18,10 @@ McpTool proposeTool(
   required ProposalKind kind,
   required Map<String, dynamic> schema,
   ProposalCreated? onCreated,
-}) => McpTool(
+
+  /// Turns the arguments into the proposal payload; by default they are the payload.
+  Future<Map<String, dynamic>> Function(Map<String, dynamic> args)? prepare,
+}) => AiTool(
   name: name,
   title: title,
   description:
@@ -27,15 +29,13 @@ McpTool proposeTool(
   kind: ToolKind.proposal,
   inputSchema: schema,
   run: (args) async {
-    final handoffId = Args.str(args, 'handoff_id');
-    final payload = Map<String, dynamic>.of(args)..remove('handoff_id');
-    final handoff = handoffId == null ? null : await ref.read(assistantRepoProvider).handoff(handoffId);
+    final payload = Map<String, dynamic>.of(args);
+    final sourceFile = payload.remove(AiTool.sourceFileArg) as String?;
     final p = await CreateProposalUseCase(ref.read(proposalRepoProvider))(
       kind: kind,
-      payload: payload,
+      payload: prepare == null ? payload : await prepare(payload),
       origin: name,
-      handoffId: handoffId,
-      sourceFile: handoff?.filePath,
+      sourceFile: sourceFile,
     );
     onCreated?.call(p);
     return {
@@ -43,7 +43,7 @@ McpTool proposeTool(
       'proposal_id': p.id,
       'title': p.title,
       'summary': p.summary,
-      'message': 'Sent to HealthTracker for approval. The user reviews it in the app; nothing is saved before.',
+      'message': 'Waiting for the user\'s approval; nothing is saved before.',
     };
   },
 );

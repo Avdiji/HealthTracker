@@ -1,10 +1,5 @@
 /// JSON schemas of the `propose_*` tool inputs. Validation itself happens in `ProposalPayloads.normalize`.
 abstract final class ProposalSchemas {
-  static const _handoff = {
-    'type': 'string',
-    'description': 'The hand-off id from the user\'s message (e.g. "H-a1b2c3"), if there is one.',
-  };
-
   static const _date = {'type': 'string', 'description': 'YYYY-MM-DD, local date'};
   static const _time = {'type': 'string', 'description': 'HH:mm, local time'};
 
@@ -73,12 +68,7 @@ abstract final class ProposalSchemas {
     },
   };
 
-  static Map<String, dynamic> withHandoff(Map<String, dynamic> schema) => {
-    ...schema,
-    'properties': {...(schema['properties'] as Map), 'handoff_id': _handoff},
-  };
-
-  static final mealLog = withHandoff({
+  static const mealLog = <String, dynamic>{
     'type': 'object',
     'required': ['meal', 'dishes'],
     'properties': {
@@ -94,19 +84,17 @@ abstract final class ProposalSchemas {
         'items': dish,
       },
     },
-  });
+  };
 
-  static final exercises = withHandoff({
+  static const exercises = <String, dynamic>{
     'type': 'object',
     'required': ['exercises'],
     'properties': {
       'exercises': {'type': 'array', 'items': exercise},
     },
-  });
+  };
 
-  static final workoutTool = withHandoff(workout);
-
-  static final sessionLog = withHandoff({
+  static final sessionLog = <String, dynamic>{
     'type': 'object',
     'required': ['sessions'],
     'properties': {
@@ -146,9 +134,9 @@ abstract final class ProposalSchemas {
         },
       },
     },
-  });
+  };
 
-  static final bodyEntry = withHandoff({
+  static const bodyEntry = <String, dynamic>{
     'type': 'object',
     'required': ['entries'],
     'properties': {
@@ -169,9 +157,9 @@ abstract final class ProposalSchemas {
         },
       },
     },
-  });
+  };
 
-  static final intakeTargets = withHandoff({
+  static const intakeTargets = <String, dynamic>{
     'type': 'object',
     'required': ['kcal', 'protein_g'],
     'properties': {
@@ -180,5 +168,57 @@ abstract final class ProposalSchemas {
       'carbs_g': {'type': 'number'},
       'rationale': {'type': 'string', 'description': 'One or two sentences shown to the user'},
     },
-  });
+  };
+
+  static const _recordType = {
+    'type': 'string',
+    'enum': ['food_entry', 'activity', 'exercise', 'workout', 'session', 'body_entry'],
+  };
+
+  static const _record = {
+    'type': _recordType,
+    'id': {'type': 'integer', 'description': 'Id from the read tools'},
+  };
+
+  static final edit = <String, dynamic>{
+    'type': 'object',
+    'required': ['changes'],
+    'properties': {
+      'changes': {
+        'type': 'array',
+        'items': {
+          'type': 'object',
+          'required': ['type', 'id', 'set'],
+          'properties': {
+            ..._record,
+            'set': {
+              'type': 'object',
+              'description':
+                  'Only the fields to change, named as in the read tools. food_entry: day, time, meal, name, grams, kcal, '
+                  'protein_g, carbs_g, fat_g, note (totals for the portion: when grams change, give the new totals too). '
+                  'activity: day, name, kcal. exercise: name, muscle_groups, equipment, category, notes. '
+                  'workout: name, notes, exercises. session: name, started_at, notes, kcal_burned, exercises (with all '
+                  'sets). body_entry: weight_kg, waist_cm, chest_cm, arm_cm, hips_cm, note. '
+                  '"exercises" replaces the whole list, so include the ones that stay.',
+            },
+          },
+        },
+      },
+    },
+  };
+
+  static const delete = <String, dynamic>{
+    'type': 'object',
+    'required': ['items'],
+    'properties': {
+      'items': {
+        'type': 'array',
+        'items': {
+          'type': 'object',
+          'required': ['type', 'id'],
+          'properties': _record,
+        },
+      },
+    },
+  };
 }

@@ -12,13 +12,13 @@ import '../db/kv_store.dart';
 enum ImportMode { merge, replace }
 
 /// Serialises the whole database to JSON and back (F-DS-02).
-/// Excluded: pairing secrets (secure storage, never in the DB), the Claude connection, hand-offs and the tool log.
+/// Excluded: API keys (secure storage, never in the DB), the AI provider settings and the tool log.
 final class JsonBackupService {
   const JsonBackupService(this._db);
   final AppDatabase _db;
 
   static const format = 'healthtracker-backup';
-  static const _skipTables = {'handoffs', 'tool_calls'};
+  static const _skipTables = {'tool_calls'};
   static const _skipKeys = {KvKeys.assistantConfig, KvKeys.backupInfo};
 
   /// Foreign keys per table: column → referenced table.

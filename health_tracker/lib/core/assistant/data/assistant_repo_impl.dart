@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../services/db/app_database.dart';
 import '../../../services/db/kv_store.dart';
 import '../../../services/storage/secure_storage_service.dart';
-import '../domain/assistant_connection_entity.dart';
+import '../domain/ai_provider_entity.dart';
+import '../domain/assistant_config_entity.dart';
 import '../domain/assistant_repo.dart';
 import '../domain/data_access_policy_entity.dart';
-import '../domain/handoff_entity.dart';
 import '../domain/tool_call_log_entity.dart';
 
 final class AssistantRepoImpl implements AssistantRepo {
@@ -43,19 +43,10 @@ final class AssistantRepoImpl implements AssistantRepo {
   Future<void> savePolicy(DataAccessPolicy policy) => _kv.write(KvKeys.assistantPolicy, policy.toJson());
 
   @override
-  Future<String?> deviceSecret() => _secure.deviceSecret();
+  Future<String?> apiKey(AiProvider provider) => _secure.apiKey(provider.name);
 
   @override
-  Future<String?> connectorToken() => _secure.connectorToken();
-
-  @override
-  Future<void> saveSecrets({String? deviceSecret, String? connectorToken}) async {
-    if (deviceSecret != null) await _secure.saveDeviceSecret(deviceSecret);
-    if (connectorToken != null) await _secure.saveConnectorToken(connectorToken);
-  }
-
-  @override
-  Future<void> clearSecrets() => _secure.clear();
+  Future<void> saveApiKey(AiProvider provider, String? key) => _secure.saveApiKey(provider.name, key);
 
   @override
   Stream<List<ToolCallLog>> watchLog({int limit = 200}) =>
@@ -94,32 +85,6 @@ final class AssistantRepoImpl implements AssistantRepo {
 
   @override
   Future<void> clearLog() => _db.delete(_db.toolCalls).go();
-
-  @override
-  Future<void> saveHandoff(Handoff h) => _db
-      .into(_db.handoffs)
-      .insertOnConflictUpdate(
-        HandoffsCompanion.insert(
-          id: h.id,
-          kind: h.kind.name,
-          filePath: Value(h.filePath),
-          instruction: h.instruction,
-          createdAt: Value(h.createdAt),
-        ),
-      );
-
-  @override
-  Future<Handoff?> handoff(String id) async {
-    final r = await (_db.select(_db.handoffs)..where((t) => t.id.equals(id))).getSingleOrNull();
-    if (r == null) return null;
-    return Handoff(
-      id: r.id,
-      kind: HandoffKind.values.asNameMap()[r.kind] ?? HandoffKind.import,
-      filePath: r.filePath,
-      instruction: r.instruction,
-      createdAt: r.createdAt,
-    );
-  }
 }
 
 final assistantRepoProvider = Provider<AssistantRepo>(

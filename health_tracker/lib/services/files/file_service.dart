@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/imports/domain/import_kind.dart';
 
 /// Picks and saves files through the Android system picker.
-final class FileService {
+interface class FileService {
   const FileService();
 
   static const _textExt = {'json', 'csv', 'txt'};

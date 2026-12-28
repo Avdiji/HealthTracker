@@ -13,6 +13,7 @@ class CalmScaffold extends StatelessWidget {
     this.scroll = true,
     this.embedded = false,
     this.padding = const EdgeInsets.fromLTRB(28, 14, 28, 0),
+    this.controller,
   });
 
   final Widget? top;
@@ -27,6 +28,7 @@ class CalmScaffold extends StatelessWidget {
   /// Inside the home shell: no own [Scaffold].
   final bool embedded;
   final EdgeInsets padding;
+  final ScrollController? controller;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +40,7 @@ class CalmScaffold extends StatelessWidget {
           ?top,
           Expanded(
             child: scroll
-                ? ListView(padding: const EdgeInsets.only(bottom: 16), children: children)
+                ? ListView(controller: controller, padding: const EdgeInsets.only(bottom: 16), children: children)
                 : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
           ),
           if (bottom != null) Padding(padding: const EdgeInsets.only(top: 10, bottom: 24), child: bottom),

@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a tag like v1.2.3 runs lint + tests for the app and the relay,
+# Pushing a tag like v1.2.3 runs lint + tests,
 # builds a release APK and publishes it as a GitHub release.
 on:
   push:
@@ -45,28 +45,9 @@ jobs:
       - name: Test
         run: flutter test
 
-  relay-checks:
-    name: Relay · typecheck & test
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: tools/mcp_relay
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: tools/mcp_relay/package-lock.json
-
-      - run: npm ci
-      - run: npx tsc --noEmit
-      - run: npm test
-
   build-apk:
     name: Build release APK
-    needs: [app-checks, relay-checks]
+    needs: app-checks
     runs-on: ubuntu-latest
     defaults:
       run:

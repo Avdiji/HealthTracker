@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/theme.dart';
 import '../../core/approvals/domain/proposal_entity.dart';
 import '../../core/approvals/domain/proposal_payloads.dart';
+import '../../core/approvals/domain/record_change_usecases.dart';
 import '../../core/approvals/state/pending_proposals_provider.dart';
 import '../../core/approvals/state/proposal_review_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
@@ -27,11 +28,24 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
   bool _loaded = false;
   bool _busy = false;
 
-  Future<void> _approve() async {
+  Future<void> _approve(ProposalKind kind) async {
     final err = ref.read(proposalReviewProvider.notifier).validate();
     if (err != null) {
       context.toast(err.replaceFirst('ValidationException: ', ''));
       return;
+    }
+    if (kind == ProposalKind.delete) {
+      final items = ProposalPayloads.included(ref.read(proposalReviewProvider)['items']);
+      final effects = items.map((i) => i['effect'] as String).where((e) => e.isNotEmpty);
+      if (items.isNotEmpty &&
+          !await confirmDelete(
+            context,
+            items.length == 1 ? items.single['label'] as String : '${items.length} records',
+            message: ['This can\'t be undone.', ...effects].join('\n'),
+          )) {
+        return;
+      }
+      if (!mounted) return;
     }
     setState(() => _busy = true);
     try {
@@ -66,7 +80,7 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
       scroll: true,
       top: TopRow(
         left: const BackLink('Back'),
-        right: Text('from Claude', style: AppText.tiny(c).copyWith(color: c.warn)),
+        right: Text('from AI', style: AppText.tiny(c).copyWith(color: c.warn)),
       ),
       bottom: p.isPending
           ? Row(
@@ -77,7 +91,12 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   flex: 2,
-                  child: PillButton('Approve', onPressed: data.isEmpty ? null : _approve, busy: _busy),
+                  child: PillButton(
+                    p.kind == ProposalKind.delete ? 'Delete' : 'Approve',
+                    color: p.kind == ProposalKind.delete ? c.warn : null,
+                    onPressed: data.isEmpty ? null : () => _approve(p.kind),
+                    busy: _busy,
+                  ),
                 ),
               ],
             )
@@ -89,7 +108,7 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
             p.kind.label,
             '${DateFmt.relativeDays(p.createdAt)} ${DateFmt.time(p.createdAt)}',
             if (!p.isPending) p.status.name,
-            if (p.sourceFile != null) p.sourceFile!,
+            if (p.sourceFile != null) p.sourceFile!.split(RegExp(r'[/\\]')).last,
           ].join(' · '),
         ),
         if (p.summary.isNotEmpty && p.kind == ProposalKind.intakeTargets) SubText(p.summary, top: 10),
@@ -242,7 +261,46 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
           ),
           if ((d['rationale'] as String).isNotEmpty) SubText(d['rationale'] as String, top: 16),
         ];
+      case ProposalKind.edit:
+      case ProposalKind.delete:
+        return [
+          Hairlines(
+            top: 18,
+            children: [for (final (i, it) in _items(d['items']).indexed) _changeRow(i, it, c, editable)],
+          ),
+        ];
     }
+  }
+
+  /// One record to change (old → new per field) or to delete (with what goes along with it).
+  Widget _changeRow(int i, Map<String, dynamic> it, AppColors c, bool editable) {
+    final on = it['include'] != false;
+    final effect = it['effect'] as String;
+    return ListRow(
+      leading: CheckDot(on: on, onTap: editable ? () => _n.toggleItem('items', i) : null),
+      title: it['label'] as String,
+      subtitle: it['detail'] as String,
+      muted: !on,
+      below: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final f in describeChanges(it)) ...[
+            const SizedBox(height: 8),
+            Text(f.label, style: AppText.tiny(c)),
+            if (f.before.contains('\n') || f.after.contains('\n')) ...[
+              Text(f.before, style: AppText.small(c).copyWith(decoration: TextDecoration.lineThrough)),
+              Text(f.after, style: TextStyle(fontSize: 14, color: c.text)),
+            ] else
+              Text('${f.before} → ${f.after}', style: TextStyle(fontSize: 14, color: c.text)),
+          ],
+          if (effect.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(effect, style: AppText.small(c).copyWith(color: c.warn)),
+            ),
+        ],
+      ),
+    );
   }
 
   List<Widget> _workout(Map<String, dynamic> w, Units u, bool editable, String nameKey) => [
@@ -267,7 +325,7 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
     if (e['exercise_id'] == null) 'new exercise',
   ].join(' · ');
 
-  /// One proposed dish: include dot, values, and the user's own "Save for later" switch (Claude can't set it).
+  /// One proposed dish: include dot, values, and the user's own "Save for later" switch (the AI can't set it).
   Widget _dishRow(int i, Map<String, dynamic> it, Units u, AppColors c, bool editable) {
     final on = it['include'] != false;
     final grams = it['grams'] as num?;

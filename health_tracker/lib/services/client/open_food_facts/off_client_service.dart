@@ -5,7 +5,7 @@ import '../../../utils/exceptions/app_exception.dart';
 import 'models/off_product_in.dart';
 import 'off_client.dart';
 
-/// Barcode lookup on Open Food Facts. The only network call of the app outside Claude (F-FS-01).
+/// Barcode lookup on Open Food Facts. The only network call of the app outside the AI provider (F-FS-01).
 final class OffClientService {
   OffClientService([OffClient? client]) : _client = client ?? OffClient();
   final OffClient _client;
