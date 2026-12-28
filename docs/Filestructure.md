@@ -229,26 +229,30 @@ lib/
 ├── presentation/
 │   ├── common/
 │   │   └── widgets/
-│   │       ├── buttons/              # submit_button.dart, icon_action_button.dart
-│   │       ├── input/                # number_input.dart, macro_input.dart, search_input.dart
-│   │       ├── charts/               # line_chart_card.dart, macro_ring.dart, bar_chart_card.dart
-│   │       ├── cards/                # stat_card.dart, empty_state.dart
-│   │       ├── dialogs/              # confirm_dialog.dart, portion_picker_sheet.dart
-│   │       └── assistant/            # ask_assistant_button.dart (hand-off, F-AI-08), assistant_badge.dart
-│   │                                 #   ("added by Claude"), assistant_gate.dart (hides child if not connected)
+│   │       ├── widgets.dart          # exports all of them except assistant_widgets.dart
+│   │       ├── layout.dart           # CalmScaffold, TopRow, links, titles, SectionLabel, AsyncView, toast
+│   │       ├── lists.dart            # ListRow, Hairlines, Seg, CalmTimeline
+│   │       ├── category.dart         # CategoryMark, WorkoutSplit (look of an exercise category)
+│   │       ├── input/                # controls.dart (pills, steppers, switch, fields), actions.dart (DeleteLink,
+│   │       │                         #   RowAction, AddRow, SwitchRow, ActionBar, ArrowButton)
+│   │       ├── charts/               # charts.dart (line, week, month), mini_charts.dart (SplitBar, Sparkline)
+│   │       ├── cards/                # display.dart (HeroNumber, MacroBar, StatsRow, Tag, StatusDot, EmptyState)
+│   │       ├── dialogs/              # dialogs.dart (confirm, confirmDelete, pickOne, prompts, showCalmSheet)
+│   │       └── assistant_widgets.dart # askClaude() hand-off (F-AI-08), AskClaudeLink, AssistantGate, AssistantBadge
 │   ├── shell/                        # home_shell.dart: bottom navigation + approvals inbox badge
 │   ├── onboarding/                   # onboarding_screen.dart: profile → goal → intake targets (calculator prefill)
 │   │                                 #   → optional "connect assistant now or later"
 │   ├── dashboard/                    # dashboard_screen.dart: today's timeline, kcal balance, macros, pending approvals
-│   ├── exercises/                    # exercise_list_screen.dart, exercise_editor_screen.dart, widgets/
-│   ├── workouts/                     # workout_list_screen.dart, workout_editor_screen.dart, widgets/
+│   ├── exercises/                    # exercise_detail_screen.dart, exercise_editor_screen.dart, exercise_picker_screen.dart,
+│   │                                 #   widgets/exercise_library.dart (shared by the Train tab and the picker)
+│   ├── workouts/                     # workout_editor_screen.dart
 │   ├── train/                        # train_screen.dart: Workouts | Exercises | History (workouts + activities),
-│   │                                 #   activity_sheet.dart ("＋ Activity"). No plans, no schedule
+│   │                                 #   activity_sheet.dart ("＋ Activity"), widgets/workout_views.dart. No plans, no schedule
 │   ├── session/                      # active_session_screen.dart (logger, no clock or rest timer), session_summary_screen.dart
 │   ├── progress/                     # progress_screen.dart, exercise_progress_screen.dart, body_screen.dart, widgets/
 │   ├── nutrition/                    # daily_log_screen.dart, add_food_screen.dart (search Saved), entry_screen.dart
 │   │                                 #   (new entry | saved item; "Save for later" switch), goals_screen.dart, widgets/
-│   ├── food_scan/                    # barcode_scan_screen.dart, photo_capture_screen.dart (→ hand-off), widgets/
+│   ├── food_scan/                    # barcode_scan_screen.dart, ask_claude_food_screen.dart (text and/or photo → hand-off)
 │   ├── saved_foods/                  # saved_list_screen.dart ("Saved": edit/delete without logging, "Log" per row)
 │   ├── imports/                      # import_screen.dart (pick/share-in, JSON/CSV preview, or hand-off), widgets/
 │   ├── approvals/                    # approvals_inbox_screen.dart, proposal_review_screen.dart,
@@ -321,9 +325,12 @@ test/
 ├── core/energy_calculator_test.dart  # Mifflin-St Jeor, goal adjustment, rounding
 ├── core/session_kcal_test.dart       # workout kcal from sets (not time), timed/distance sets
 ├── core/import_parsers_test.dart     # Strong-style workout CSV, body CSV (; and decimal commas), routing
+├── core/train_overview_test.dart     # sets per category, sparkline series
+├── presentation/delete_convention_test.dart  # row menu and DeleteLink, always confirmed
+├── presentation/ask_claude_food_test.dart    # text-only hand-off, label needs a photo, instruction text
 ├── services/backup_test.dart         # export → replace restores; merge adds no duplicates; pre-v2 backups import
 ├── services/migration_test.dart      # schema v1 → v3 (fixtures/schema_v1.dart): plans and rest columns dropped, foods/dishes → saved_foods
-└── helpers/test_container.dart       # ProviderContainer on an in-memory Drift database
+└── helpers/                          # test_container.dart (in-memory Drift database), pump_app.dart (phone-sized widget tests)
 ```
 Planned: widget tests per screen, OFF client with mocked Dio, reconnect logic with a fake WebSocket.
 
@@ -450,6 +457,16 @@ Screen mockups in the same style share `mockups/07-kit.css` and `07-kit.js`:
 
 Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of cards, one accent pill button per screen, a warn dot for pending proposals (also on the Today tab), and timelines for sequences (the day, wizard steps, connection checks).
 
+**Component rules** (use the shared widgets in `presentation/common/widgets/`, don't build one-off versions):
+
+- **Deleting:** a screen or sheet about one item ends with a warn-coloured `DeleteLink`. A list row shows "···"
+  (`ListRow(menu: true)`) and opens its action menu on tap (`pickOne`, delete last through `danger:`). No ✕, no hidden
+  long presses. Every delete of saved data asks through `confirmDelete`; "Discard" and "Forget" use it with `verb:`.
+  Taking something out of an unsaved draft needs no question.
+- **Rows:** `RowAction` for a second action on the right (Start, Log), `AddRow` to grow a list, `SwitchRow` for switches.
+- **Secondary actions of a screen:** `ActionBar` (round symbols with a label).
+- **Exercise categories:** `CategoryMark` and `WorkoutSplit`, tints of the accent colour only.
+
 - **Look:** airy and sparse. Each screen has one large, light-weight number (Inter 300), thin hairline dividers and **no cards**. Single accent colour: **teal**.
 - **Themes:** light and dark are both required, following the system setting by default (F-DS-06). Tokens go in `config/theme.dart`:
 
@@ -469,6 +486,6 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
   - **Week:** average kcal as the main number, **one column per day** split by meal, a dashed target line and a dot for each workout day. Summary at the bottom: workouts done, average protein, weight change.
   - **Month:** weight change as the main number, then a **heat map with one row per week** (teal = on target, amber = over, pale = under, dot = workout). Each row shows that week's workouts and average kcal. Summary at the bottom: workouts, days on target, average protein.
 - **Workout logger:** completed sets, the current set with large − / + steppers for kg and reps, and one full-width "Log set" button. No clock and no rest timer.
-- **Train tab:** `Workouts | Exercises | History` text tabs, "＋ Activity" top right. Workouts are started from the list; History groups workouts and activities by day.
+- **Train tab:** `Workouts | Exercises | History` text tabs, "＋ Activity" top right. Workouts opens with the running or last workout and one big Start/Resume button; the others follow with their exercises, muscle split and when they were last done. Exercises has search, a category filter and groups by category with best set and a small trend line. History groups workouts and activities by day.
 - **Food tab:** "Saved" top right opens the saved list (edit without logging, "Log" per row). Every log entry stands alone; there is no food vs dish distinction.
 - **Navigation:** 4 text tabs (Today, Train, Food, Me). No icon-heavy chrome.

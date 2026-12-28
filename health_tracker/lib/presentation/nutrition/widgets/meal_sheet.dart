@@ -54,6 +54,7 @@ class _MealSheet extends ConsumerWidget {
                         if (e.note.isNotEmpty) e.note,
                       ].where((x) => x.isNotEmpty).join(' · '),
                       trailingText: u.fmtEnergy(e.macros.kcal),
+                      menu: true,
                       onTap: () => _edit(context, ref, e),
                     ),
                 ],
@@ -80,6 +81,7 @@ class _MealSheet extends ConsumerWidget {
       context,
       title: e.name,
       values: [if (e.grams != null || e.servings != null) 'amount', 'move', 'save', 'delete'],
+      danger: 'delete',
       label: (a) => switch (a) {
         'amount' => e.servings != null ? 'Change servings' : 'Change grams',
         'move' => 'Move to another meal',
@@ -116,7 +118,7 @@ class _MealSheet extends ConsumerWidget {
         await ref.read(saveEntryForLaterProvider)(e);
         if (context.mounted) context.toast('Saved ${e.name} for later');
       default:
-        await ref.read(deleteLogEntryProvider)(e.id!);
+        if (await confirmDelete(context, e.name)) await ref.read(deleteLogEntryProvider)(e.id!);
     }
   }
 }

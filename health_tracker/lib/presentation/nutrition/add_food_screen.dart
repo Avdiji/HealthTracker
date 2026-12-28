@@ -10,11 +10,11 @@ import '../../core/saved_foods/state/saved_food_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
 import '../../utils/formatters/units.dart';
 import '../common/widgets/widgets.dart';
+import '../food_scan/ask_claude_food_screen.dart';
 import '../food_scan/barcode_scan_screen.dart';
-import '../food_scan/photo_capture_screen.dart';
 import 'entry_screen.dart';
 
-/// Add one entry: from Saved, a new entry, a barcode or a photo (Claude). Every entry stands alone.
+/// Add one entry: from Saved, a new entry, a barcode, or a description or photo (Claude). Every entry stands alone.
 class AddFoodScreen extends ConsumerStatefulWidget {
   const AddFoodScreen({super.key, required this.meal, required this.day});
   final Meal meal;
@@ -64,20 +64,16 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
         ),
         right: const SizedBox(width: 12),
       ),
-      bottom: Container(
-        padding: const EdgeInsets.only(top: 14),
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: c.line)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _Act('▥', 'Barcode', () => _open(BarcodeScanScreen(logTo: logTo))),
-            if (claude) _Act('◎', 'Photo → Claude', () => _open(PhotoCaptureScreen(meal: _meal, day: widget.day))),
-            _Act('＋', 'New entry', () => _open(EntryScreen(logTo: logTo))),
-          ],
-        ),
-      ),
+      bottom: ActionBar([
+        ActionBarItem('▥', 'Barcode', () => _open(BarcodeScanScreen(logTo: logTo))),
+        if (claude)
+          ActionBarItem(
+            '◎',
+            'Ask Claude',
+            () => _open(AskClaudeFoodScreen(meal: _meal, day: widget.day, initialText: q)),
+          ),
+        ActionBarItem('＋', 'New entry', () => _open(EntryScreen(logTo: logTo))),
+      ]),
       children: [
         SearchInput(controller: _q, hint: 'Search saved', autofocus: false, onChanged: (_) => setState(() {})),
         AsyncView(
@@ -97,12 +93,8 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                   top: 12,
                   children: [
                     for (final s in sorted.take(100)) _row(s, u, logTo),
-                    ListRow(
-                      title: '',
-                      titleWidget: Text(
-                        q.isEmpty ? '＋ New entry' : '＋ New entry “$q”',
-                        style: TextStyle(color: c.accent, fontSize: 15),
-                      ),
+                    AddRow(
+                      q.isEmpty ? 'New entry' : 'New entry “$q”',
                       onTap: () => _open(
                         EntryScreen(
                           logTo: logTo,
@@ -132,25 +124,5 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
     subtitle: [if (s.grams != null) '${s.grams!.round()} g', macroLine(s.macros.protein, s.macros.carbs)].join(' · '),
     trailingText: u.fmtEnergy(s.macros.kcal),
     onTap: () => _open(EntryScreen(logTo: logTo, draft: EntryDraft.fromSaved(s))),
-  );
-}
-
-class _Act extends StatelessWidget {
-  const _Act(this.symbol, this.label, this.onTap);
-  final String symbol;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: onTap,
-    child: Column(
-      children: [
-        StepButton(symbol, onTap: onTap, color: context.c.accent),
-        const SizedBox(height: 6),
-        Text(label, style: TextStyle(fontSize: 13, color: context.c.text)),
-      ],
-    ),
   );
 }

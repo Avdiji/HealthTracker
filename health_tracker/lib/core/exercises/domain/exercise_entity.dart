@@ -46,6 +46,12 @@ final class Exercise {
   final String notes;
   final String source;
 
+  /// "Quads, glutes · barbell"; the tracking type when neither is set.
+  String get shortSubtitle {
+    final parts = [if (muscleGroups.isNotEmpty) _cap(muscleGroups.join(', ')), if (equipment.isNotEmpty) equipment];
+    return parts.isEmpty ? trackingType.label : parts.join(' · ');
+  }
+
   /// "Quads, glutes · barbell · reps × kg"
   String get subtitle => [
     if (muscleGroups.isNotEmpty) _cap(muscleGroups.join(', ')),

@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/routes.dart';
-import '../../config/theme.dart';
 import '../../core/assistant/domain/handoff_entity.dart';
-import '../../core/exercises/state/exercise_provider.dart';
+import '../../core/assistant/state/assistant_connection_provider.dart';
 import '../../core/nutrition/domain/food_log_entry_entity.dart';
 import '../../core/nutrition/state/daily_log_provider.dart';
 import '../../core/sessions/domain/session_entity.dart';
@@ -20,10 +19,12 @@ import '../common/widgets/assistant_widgets.dart';
 import '../common/widgets/widgets.dart';
 import '../exercises/exercise_detail_screen.dart';
 import '../exercises/exercise_editor_screen.dart';
+import '../exercises/widgets/exercise_library.dart';
 import '../session/active_session_screen.dart';
 import '../session/session_summary_screen.dart';
 import '../workouts/workout_editor_screen.dart';
 import 'activity_sheet.dart';
+import 'widgets/workout_views.dart';
 
 enum TrainTab { workouts, exercises, history }
 
@@ -38,6 +39,13 @@ class TrainScreen extends ConsumerStatefulWidget {
 
 class _TrainScreenState extends ConsumerState<TrainScreen> {
   TrainTab _tab = TrainTab.workouts;
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,50 +81,74 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
   }
 
   List<Widget> _workouts(BuildContext context) {
-    final c = context.c;
+    final running = ref.watch(runningSessionProvider).value;
+    final lastDone = ref.watch(workoutLastDoneProvider);
+    void edit(Workout w) => Routes.push(context, WorkoutEditorScreen(workout: w));
     return [
-      SectionLabel(
-        'Workouts',
-        top: 30,
-        trailing: TextLink('＋ New', size: 13, onTap: () => Routes.push(context, const WorkoutEditorScreen())),
-      ),
       AsyncView(
         ref.watch(workoutsProvider),
-        builder: (list) => list.isEmpty
-            ? const EmptyState('No workouts yet. Create one, import a routine or ask Claude.', top: 12)
-            : Hairlines(
-                top: 8,
-                children: [
-                  for (final w in list)
-                    ListRow(
-                      title: w.name,
-                      subtitle: '${w.exercises.length} exercises · ${w.totalSets} sets',
-                      onTap: () => Routes.push(context, WorkoutEditorScreen(workout: w)),
-                      trailing: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => _start(w),
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 16),
-                          child: Text('Start', style: AppText.link(c).copyWith(fontSize: 13)),
-                        ),
-                      ),
-                    ),
-                ],
+        builder: (list) {
+          final featured = running == null ? _featured(list, lastDone) : null;
+          final rest = list.where((w) => w.id != featured?.id).toList();
+          final done = lastDone[featured?.id];
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (running != null)
+                WorkoutHero(
+                  caption: 'Running now',
+                  title: running.name,
+                  subtitle: '${running.sets.length} ${running.sets.length == 1 ? 'set' : 'sets'} logged',
+                  action: 'Resume',
+                  onAction: () => _start(null),
+                )
+              else if (featured != null)
+                WorkoutHero(
+                  caption: done == null ? 'Ready to start' : 'Last workout · ${DateFmt.relativeDays(done)}',
+                  title: featured.name,
+                  subtitle: exerciseNames(featured, max: 4),
+                  workout: featured,
+                  action: 'Start',
+                  onAction: () => _start(featured),
+                  onTap: () => edit(featured),
+                ),
+              SectionLabel(
+                featured != null && rest.isNotEmpty ? 'More workouts' : 'Workouts',
+                top: 30,
+                trailing: TextLink('＋ New', size: 13, onTap: () => Routes.push(context, const WorkoutEditorScreen())),
               ),
+              if (list.isEmpty)
+                const EmptyState('No workouts yet. Create one, import a routine or ask Claude.', top: 12),
+              if (rest.isNotEmpty)
+                Hairlines(
+                  top: 6,
+                  children: [
+                    for (final w in rest)
+                      WorkoutRow(
+                        workout: w,
+                        lastDone: lastDone[w.id],
+                        onTap: () => edit(w),
+                        onStart: running == null ? () => _start(w) : null,
+                      ),
+                  ],
+                ),
+            ],
+          );
+        },
       ),
-      Padding(
-        padding: const EdgeInsets.only(top: 22),
-        child: Wrap(
-          spacing: 18,
-          runSpacing: 10,
-          children: [
-            TextLink('Start empty workout', size: 13, onTap: () => _start(null)),
-            TextLink('Import a routine →', size: 13, onTap: () => _importRoutine(context)),
-            AskClaudeLink(label: 'Ask Claude for a workout →', onTap: () => _askWorkout(context)),
-          ],
-        ),
-      ),
+      ActionBar(top: 30, [
+        if (running == null) ActionBarItem('▷', 'Start empty', () => _start(null)),
+        ActionBarItem('↓', 'Import routine', () => _importRoutine(context)),
+        if (ref.watch(assistantAvailableProvider)) ActionBarItem('◎', 'Ask Claude', () => _askWorkout(context)),
+      ]),
     ];
+  }
+
+  /// The workout done last, else the first one.
+  Workout? _featured(List<Workout> list, Map<int, DateTime> lastDone) {
+    final done = list.where((w) => lastDone[w.id] != null).toList()
+      ..sort((a, b) => lastDone[b.id]!.compareTo(lastDone[a.id]!));
+    return done.firstOrNull ?? list.firstOrNull;
   }
 
   Future<void> _askWorkout(BuildContext context) async {
@@ -141,34 +173,17 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
     }
   }
 
-  List<Widget> _exercises(BuildContext context) {
-    final u = ref.watch(unitsProvider);
-    final best = ref.watch(bestSetsProvider).value ?? const {};
-    return [
-      SectionLabel(
-        'Exercises',
-        top: 30,
-        trailing: TextLink('＋ New', size: 13, onTap: () => Routes.push(context, const ExerciseEditorScreen())),
-      ),
-      AsyncView(
-        ref.watch(exercisesProvider),
-        builder: (list) => list.isEmpty
-            ? const EmptyState('No exercises yet. Add one, or import a routine on the Workouts tab.', top: 12)
-            : Hairlines(
-                top: 8,
-                children: [
-                  for (final e in list)
-                    ListRow(
-                      title: e.name,
-                      subtitle: e.subtitle,
-                      trailingText: best[e.id]?.label(w: u.fmtWeight, unit: u.w),
-                      onTap: () => Routes.push(context, ExerciseDetailScreen(exercise: e)),
-                    ),
-                ],
-              ),
-      ),
-    ];
-  }
+  List<Widget> _exercises(BuildContext context) => [
+    SectionLabel(
+      'Exercises',
+      top: 30,
+      trailing: TextLink('＋ New', size: 13, onTap: () => Routes.push(context, const ExerciseEditorScreen())),
+    ),
+    ExerciseLibrary(
+      search: _search,
+      onTap: (e) => Routes.push(context, ExerciseDetailScreen(exercise: e)),
+    ),
+  ];
 
   /// Logged workouts and manual activities, newest day first.
   List<Widget> _history(BuildContext context) {

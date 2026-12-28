@@ -81,6 +81,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
               context,
               title: session.name,
               values: const ['add', 'discard'],
+              danger: 'discard',
               label: (a) => a == 'add' ? 'Add exercise' : 'Discard workout',
             );
             if (!context.mounted) return;
@@ -88,12 +89,11 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
               final e = await Routes.push<Exercise>(context, const ExercisePickerScreen());
               if (e != null) await n.addExercise(e);
             } else if (a == 'discard' &&
-                await confirm(
+                await confirmDelete(
                   context,
-                  title: 'Discard this workout?',
+                  'this workout',
                   message: 'All logged sets are deleted.',
-                  confirmLabel: 'Discard',
-                  destructive: true,
+                  verb: 'Discard',
                 )) {
               await n.discard();
               if (context.mounted) Navigator.pop(context);
@@ -122,7 +122,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
             padding: const EdgeInsets.only(top: 34),
             child: Row(
               children: [
-                _Arrow('‹', st.index > 0 ? () => n.goTo(st.index - 1) : null),
+                ArrowButton('‹', onTap: st.index > 0 ? () => n.goTo(st.index - 1) : null),
                 Expanded(
                   child: GestureDetector(
                     onTap: () => _pickExercise(st, session.sets),
@@ -143,7 +143,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                     ),
                   ),
                 ),
-                _Arrow('›', st.index < st.items.length - 1 ? () => n.goTo(st.index + 1) : null),
+                ArrowButton('›', onTap: st.index < st.items.length - 1 ? () => n.goTo(st.index + 1) : null),
               ],
             ),
           ),
@@ -198,15 +198,17 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                         ),
                       ],
                     ),
-                    onLongPress: () async {
-                      if (await confirm(
+                    menu: true,
+                    onTap: () async {
+                      final a = await pickOne<String>(
                         context,
-                        title: 'Delete set ${s.setIndex + 1}?',
-                        confirmLabel: 'Delete',
-                        destructive: true,
-                      )) {
-                        await n.deleteSet(s);
-                      }
+                        title: 'Set ${s.setIndex + 1}',
+                        values: const ['delete'],
+                        danger: 'delete',
+                        label: (_) => 'Delete set',
+                      );
+                      if (a == null || !context.mounted) return;
+                      if (await confirmDelete(context, 'set ${s.setIndex + 1}')) await n.deleteSet(s);
                     },
                   ),
               ],
@@ -301,23 +303,4 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     );
     if (i != null) await ref.read(activeSessionProvider.notifier).goTo(i);
   }
-}
-
-class _Arrow extends StatelessWidget {
-  const _Arrow(this.symbol, this.onTap);
-  final String symbol;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: onTap,
-    child: SizedBox(
-      width: 40,
-      height: 40,
-      child: Center(
-        child: Text(symbol, style: TextStyle(fontSize: 24, color: onTap == null ? context.c.line : context.c.mute)),
-      ),
-    ),
-  );
 }

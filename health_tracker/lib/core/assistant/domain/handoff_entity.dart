@@ -1,5 +1,6 @@
 enum HandoffKind {
   mealPhoto('meal photo'),
+  mealText('meal description'),
   nutritionLabel('nutrition label'),
   import('file import'),
   workout('workout request'),

@@ -81,6 +81,14 @@ class SessionSummaryScreen extends ConsumerWidget {
       ],
       if (s.sets.isEmpty) const EmptyState('No sets logged.'),
       if (s.notes.isNotEmpty) ...[const SectionLabel('Notes'), SubText(s.notes, top: 8)],
+      DeleteLink(
+        'Delete logged workout',
+        onTap: () async {
+          if (!await confirmDelete(context, s.name, message: 'Its logged sets are deleted too.')) return;
+          await ref.read(deleteSessionProvider)(s.id!);
+          if (context.mounted) Navigator.pop(context);
+        },
+      ),
     ];
   }
 
@@ -88,12 +96,11 @@ class SessionSummaryScreen extends ConsumerWidget {
     final a = await pickOne<String>(
       context,
       title: s.name,
-      values: const ['rename', 'notes', 'kcal', 'delete'],
+      values: const ['rename', 'notes', 'kcal'],
       label: (a) => switch (a) {
         'rename' => 'Rename',
         'notes' => 'Edit notes',
-        'kcal' => 'Re-estimate burned energy',
-        _ => 'Delete workout',
+        _ => 'Re-estimate burned energy',
       },
     );
     if (!context.mounted || a == null) return;
@@ -104,14 +111,9 @@ class SessionSummaryScreen extends ConsumerWidget {
       case 'notes':
         final t = await promptText(context, title: 'Notes', initial: s.notes, maxLines: 4);
         if (t != null) await ref.read(updateSessionProvider)(s.copyWith(notes: t.trim()));
-      case 'kcal':
+      default:
         final kcal = ref.read(reestimateKcalProvider)(s);
         await ref.read(updateSessionProvider)(s.copyWith(kcalBurned: kcal, kcalManual: false));
-      default:
-        if (await confirm(context, title: 'Delete this workout?', confirmLabel: 'Delete', destructive: true)) {
-          await ref.read(deleteSessionProvider)(s.id!);
-          if (context.mounted) Navigator.pop(context);
-        }
     }
   }
 }

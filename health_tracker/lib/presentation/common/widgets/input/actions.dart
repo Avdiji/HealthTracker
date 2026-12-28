@@ -1,0 +1,168 @@
+import 'package:flutter/material.dart';
+
+import '../../../../config/theme.dart';
+import '../layout.dart';
+import '../lists.dart';
+import 'controls.dart';
+
+/// The one way to delete the thing a screen or sheet is about: a warn-coloured text link at the end of its content.
+/// Pair it with `confirmDelete`.
+class DeleteLink extends StatelessWidget {
+  const DeleteLink(this.label, {super.key, required this.onTap, this.top = 30});
+  final String label;
+  final VoidCallback onTap;
+  final double top;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(top: top),
+    child: Align(
+      alignment: Alignment.centerLeft,
+      child: TextLink(label, size: 13, color: context.c.warn, onTap: onTap),
+    ),
+  );
+}
+
+/// Accent action on the right of a [ListRow] ("Start", "Log"), with its own tap target next to the row's.
+class RowAction extends StatelessWidget {
+  const RowAction(this.label, {super.key, required this.onTap, this.danger = false});
+  final String label;
+  final VoidCallback onTap;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 0, 10),
+      child: Text(label, style: AppText.link(context.c).copyWith(fontSize: 13, color: danger ? context.c.warn : null)),
+    ),
+  );
+}
+
+/// "＋ Add exercise": the last row of a list that can grow.
+class AddRow extends StatelessWidget {
+  const AddRow(this.label, {super.key, required this.onTap, this.topBorder = false});
+  final String label;
+  final VoidCallback onTap;
+  final bool topBorder;
+
+  @override
+  Widget build(BuildContext context) => ListRow(
+    title: '＋ $label',
+    titleWidget: Text('＋ $label', style: TextStyle(fontSize: 15, color: context.c.accent)),
+    topBorder: topBorder,
+    onTap: onTap,
+  );
+}
+
+/// Row with a switch on the right; tapping anywhere on it toggles.
+class SwitchRow extends StatelessWidget {
+  const SwitchRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.value,
+    required this.onChanged,
+    this.padding = const EdgeInsets.symmetric(vertical: 12),
+  });
+  final String title;
+  final String? subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => ListRow(
+    title: title,
+    subtitle: subtitle,
+    padding: padding,
+    trailing: CalmSwitch(value: value, onChanged: onChanged),
+    onTap: () => onChanged(!value),
+  );
+}
+
+/// One entry of an [ActionBar].
+final class ActionBarItem {
+  const ActionBarItem(this.symbol, this.label, this.onTap);
+  final String symbol;
+  final String label;
+  final VoidCallback onTap;
+}
+
+/// Round secondary actions side by side: "▥ Barcode · ◎ Ask Claude · ＋ New entry".
+class ActionBar extends StatelessWidget {
+  const ActionBar(this.items, {super.key, this.top = 0});
+  final List<ActionBarItem> items;
+  final double top;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Container(
+      margin: EdgeInsets.only(top: top),
+      padding: const EdgeInsets.only(top: 14),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.line)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final a in items)
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: a.onTap,
+                child: Column(
+                  children: [
+                    StepButton(a.symbol, onTap: a.onTap, color: c.accent),
+                    const SizedBox(height: 6),
+                    Text(
+                      a.label,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: c.text),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "‹" / "›" to move to the previous or next item; greyed out without [onTap].
+class ArrowButton extends StatelessWidget {
+  const ArrowButton(
+    this.symbol, {
+    super.key,
+    required this.onTap,
+    this.size = 40,
+    this.fontSize = 24,
+    this.alignment = Alignment.center,
+  });
+  final String symbol;
+  final VoidCallback? onTap;
+  final double size;
+  final double fontSize;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: SizedBox(
+      width: size,
+      height: size,
+      child: Align(
+        alignment: alignment,
+        child: Text(
+          symbol,
+          style: TextStyle(fontSize: fontSize, height: 1, color: onTap == null ? context.c.line : context.c.mute),
+        ),
+      ),
+    ),
+  );
+}

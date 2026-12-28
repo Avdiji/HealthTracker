@@ -152,6 +152,7 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
                     ),
                   ),
                   SubText('${w.exercises.length} exercises · ${w.totalSets} sets'),
+                  WorkoutSplit(w, top: 14),
                   FieldInput(
                     label: 'Notes · optional',
                     controller: _notes,
@@ -166,22 +167,10 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
               footer: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ListRow(
-                    title: '＋ Add exercise',
-                    titleWidget: Text('＋ Add exercise', style: AppText.link(c).copyWith(fontWeight: FontWeight.w400)),
-                    topBorder: w.exercises.isEmpty,
-                    onTap: () => _add(n),
-                  ),
+                  AddRow('Add exercise', topBorder: w.exercises.isEmpty, onTap: () => _add(n)),
                   if (w.exercises.isEmpty)
                     const EmptyState('Add exercises from your library. Drag ⋮⋮ to reorder.', top: 16),
-                  if (existing)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 30),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextLink('Delete workout', size: 13, color: c.warn, onTap: () => _delete(w)),
-                      ),
-                    ),
+                  if (existing) DeleteLink('Delete workout', onTap: () => _delete(w)),
                 ],
               ),
               children: [
@@ -225,13 +214,7 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
   }
 
   Future<void> _delete(Workout w) async {
-    if (await confirm(
-      context,
-      title: 'Delete ${w.name}?',
-      message: 'Logged sessions stay.',
-      confirmLabel: 'Delete',
-      destructive: true,
-    )) {
+    if (await confirmDelete(context, w.name, message: 'Logged workouts stay in your history.')) {
       await ref.read(deleteWorkoutProvider)(w.id!);
       if (mounted) Navigator.pop(context);
     }
@@ -408,30 +391,22 @@ class _SlotSheetState extends State<_SlotSheet> {
             padding: const EdgeInsets.only(top: 10),
             child: Text('Tap a number to type it.', style: AppText.tiny(c), textAlign: TextAlign.center),
           ),
-          const SizedBox(height: 22),
-          Row(
-            children: [
-              TextLink(
-                'Remove',
-                color: c.warn,
-                onTap: () {
-                  widget.onRemove();
-                  Navigator.pop(context);
-                },
-              ),
-              const Spacer(),
-              SizedBox(
-                width: 160,
-                child: PillButton(
-                  'Done',
-                  height: 44,
-                  onPressed: () {
-                    widget.onSave(_x);
-                    Navigator.pop(context);
-                  },
-                ),
-              ),
-            ],
+          DeleteLink(
+            'Remove from workout',
+            top: 18,
+            onTap: () {
+              widget.onRemove();
+              Navigator.pop(context);
+            },
+          ),
+          const SizedBox(height: 14),
+          PillButton(
+            'Done',
+            height: 46,
+            onPressed: () {
+              widget.onSave(_x);
+              Navigator.pop(context);
+            },
           ),
         ],
       ),

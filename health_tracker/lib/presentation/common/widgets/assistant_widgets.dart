@@ -22,8 +22,9 @@ class AssistantGate extends ConsumerWidget {
       ref.watch(assistantAvailableProvider) ? child : (fallback ?? const SizedBox.shrink());
 }
 
-/// Hands a file and an instruction to the Claude app (F-AI-08). The result returns as a proposal.
-Future<void> askClaude(
+/// Hands an instruction, with or without a file, to the Claude app (F-AI-08). The result returns as a proposal.
+/// Resolves to true when Claude was opened.
+Future<bool> askClaude(
   BuildContext context,
   WidgetRef ref,
   HandoffKind kind, {
@@ -33,7 +34,7 @@ Future<void> askClaude(
 }) async {
   if (!ref.read(assistantAvailableProvider)) {
     await Routes.push(context, const SetupWizardScreen());
-    return;
+    return false;
   }
   try {
     final h = await ref.read(createHandoffProvider)(kind, filePath: filePath, params: params);
@@ -51,8 +52,10 @@ Future<void> askClaude(
         HandoffStatus.failed => 'Couldn\'t open Claude: ${r.detail}',
       });
     }
+    return r.status == HandoffStatus.sent;
   } catch (e) {
     if (context.mounted) context.toast(ExceptionMapper.message(e));
+    return false;
   }
 }
 

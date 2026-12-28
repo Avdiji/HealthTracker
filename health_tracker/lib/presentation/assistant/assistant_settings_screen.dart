@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/routes.dart';
-import '../../config/theme.dart';
+
 import '../../core/assistant/data/assistant_repo_impl.dart';
 import '../../core/assistant/domain/assistant_connection_entity.dart';
 import '../../core/assistant/domain/assistant_usecases.dart';
@@ -22,7 +22,6 @@ class AssistantSettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.c;
     final cfg = ref.watch(assistantConfigProvider).value ?? const AssistantConfig();
     final status = ref.watch(assistantConnectionProvider);
     final policy = ref.watch(dataAccessPolicyProvider).value ?? const DataAccessPolicy();
@@ -45,13 +44,11 @@ class AssistantSettingsScreen extends ConsumerWidget {
                   _ => 'Not connected',
                 },
         ),
-        ListRow(
+        SwitchRow(
           title: 'Connect to Claude',
           subtitle: 'Off = Claude can\'t reach this phone',
-          trailing: CalmSwitch(
-            value: cfg.enabled,
-            onChanged: (v) => upd((x) => x.copyWith(enabled: v)),
-          ),
+          value: cfg.enabled,
+          onChanged: (v) => upd((x) => x.copyWith(enabled: v)),
         ),
         const SectionLabel('Keep the connection'),
         RadioList<ConnectionMode>(
@@ -65,14 +62,12 @@ class AssistantSettingsScreen extends ConsumerWidget {
         ),
         const SectionLabel('What Claude may read'),
         for (final cat in DataCategory.values)
-          ListRow(
-            title: cat.label,
-            trailing: CalmSwitch(value: policy.allows(cat), onChanged: (_) => access.toggle(cat)),
-          ),
-        ListRow(
+          SwitchRow(title: cat.label, value: policy.allows(cat), onChanged: (_) => access.toggle(cat)),
+        SwitchRow(
           title: 'Allow proposals',
           subtitle: 'Claude can suggest changes. You approve each one.',
-          trailing: CalmSwitch(value: policy.proposalsEnabled, onChanged: access.setProposals),
+          value: policy.proposalsEnabled,
+          onChanged: access.setProposals,
         ),
         const SectionLabel('Connector'),
         Hairlines(
@@ -117,24 +112,22 @@ class AssistantSettingsScreen extends ConsumerWidget {
               trailingText: '›',
               onTap: () => Routes.push(context, const SetupWizardScreen()),
             ),
-            ListRow(
-              titleWidget: Text('Disconnect and forget', style: TextStyle(color: c.warn, fontSize: 15)),
-              title: '',
-              onTap: () async {
-                if (!await confirm(
-                  context,
-                  title: 'Forget this pairing?',
-                  message: 'Claude loses access at once. You can pair again later.',
-                  confirmLabel: 'Forget',
-                  destructive: true,
-                )) {
-                  return;
-                }
-                await ForgetPairingUseCase(ref.read(assistantRepoProvider))();
-                if (context.mounted) Navigator.pop(context);
-              },
-            ),
           ],
+        ),
+        DeleteLink(
+          'Disconnect and forget',
+          onTap: () async {
+            if (!await confirmDelete(
+              context,
+              'this pairing',
+              message: 'Claude loses access at once. You can pair again later.',
+              verb: 'Forget',
+            )) {
+              return;
+            }
+            await ForgetPairingUseCase(ref.read(assistantRepoProvider))();
+            if (context.mounted) Navigator.pop(context);
+          },
         ),
         const SizedBox(height: 20),
       ],

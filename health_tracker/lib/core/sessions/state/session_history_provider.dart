@@ -17,6 +17,15 @@ final recentSessionsProvider = StreamProvider<List<Session>>((ref) {
   return ref.watch(sessionRepoProvider).watchRange(DateTime(today.year - 1, today.month - 1), today.addDays(1));
 });
 
+/// When each saved workout was last done, by workout id (within [recentSessionsProvider]).
+final workoutLastDoneProvider = Provider<Map<int, DateTime>>((ref) {
+  final out = <int, DateTime>{};
+  for (final s in ref.watch(recentSessionsProvider).value ?? const <Session>[]) {
+    if (s.workoutId != null && !s.isRunning) out.putIfAbsent(s.workoutId!, () => s.startedAt);
+  }
+  return out;
+});
+
 final sessionByIdProvider = StreamProvider.family<Session?, int>(
   (ref, id) => ref.watch(sessionRepoProvider).watchById(id),
 );

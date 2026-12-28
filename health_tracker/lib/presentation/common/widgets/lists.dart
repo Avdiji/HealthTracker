@@ -9,12 +9,14 @@ class ListRow extends StatelessWidget {
     this.leading,
     required this.title,
     this.subtitle,
+    this.below,
     this.trailing,
     this.trailingText,
     this.trailingAccent = false,
     this.onTap,
-    this.onLongPress,
     this.muted = false,
+    this.danger = false,
+    this.menu = false,
     this.topBorder = false,
     this.padding = const EdgeInsets.symmetric(vertical: 12),
     this.titleWidget,
@@ -24,14 +26,22 @@ class ListRow extends StatelessWidget {
   final String title;
   final Widget? titleWidget;
   final String? subtitle;
+
+  /// Extra content under the subtitle, e.g. a split bar.
+  final Widget? below;
   final Widget? trailing;
 
   /// Shortcut for a muted (or accent) text on the right.
   final String? trailingText;
   final bool trailingAccent;
   final VoidCallback? onTap;
-  final VoidCallback? onLongPress;
   final bool muted;
+
+  /// Warn-coloured title, for a destructive action.
+  final bool danger;
+
+  /// Shows "···": tapping the row opens its actions.
+  final bool menu;
   final bool topBorder;
   final EdgeInsets padding;
 
@@ -42,7 +52,6 @@ class ListRow extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      onLongPress: onLongPress,
       child: Container(
         padding: padding,
         decoration: BoxDecoration(
@@ -55,12 +64,14 @@ class ListRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  titleWidget ?? Text(title, style: TextStyle(fontSize: 15, color: muted ? c.mute : c.text)),
+                  titleWidget ??
+                      Text(title, style: TextStyle(fontSize: 15, color: danger ? c.warn : (muted ? c.mute : c.text))),
                   if (subtitle != null && subtitle!.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(subtitle!, style: AppText.tiny(c)),
                     ),
+                  ?below,
                 ],
               ),
             ),
@@ -74,6 +85,11 @@ class ListRow extends StatelessWidget {
                   color: trailingAccent ? c.accent : c.mute,
                   fontWeight: trailingAccent ? FontWeight.w500 : FontWeight.w400,
                 ),
+              ),
+            if (menu)
+              Padding(
+                padding: const EdgeInsets.only(left: 12),
+                child: Text('···', style: TextStyle(fontSize: 14, color: c.mute)),
               ),
           ],
         ),

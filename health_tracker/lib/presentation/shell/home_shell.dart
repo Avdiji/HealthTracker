@@ -5,6 +5,7 @@ import '../../config/routes.dart';
 import '../../config/theme.dart';
 import '../../core/approvals/state/pending_proposals_provider.dart';
 import '../../core/sessions/state/active_session_provider.dart';
+import '../common/widgets/widgets.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../nutrition/daily_log_screen.dart';
 import '../session/active_session_screen.dart';
@@ -61,11 +62,7 @@ class HomeShell extends ConsumerWidget {
                     ),
                     child: Row(
                       children: [
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
-                        ),
+                        StatusDot(c.accent),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text('${running.name} · running', style: TextStyle(fontSize: 13, color: c.text)),
@@ -99,12 +96,7 @@ class HomeShell extends ConsumerWidget {
                                   ),
                                 ),
                                 if (i == 0 && pending > 0)
-                                  Container(
-                                    width: 6,
-                                    height: 6,
-                                    margin: const EdgeInsets.only(left: 4),
-                                    decoration: BoxDecoration(color: c.warn, shape: BoxShape.circle),
-                                  ),
+                                  Padding(padding: const EdgeInsets.only(left: 4), child: StatusDot(c.warn, size: 6)),
                               ],
                             ),
                           ),

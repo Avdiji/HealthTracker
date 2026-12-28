@@ -48,12 +48,12 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
       top: TopRow(
         left: Row(
           children: [
-            GestureDetector(
+            ArrowButton(
+              '‹',
+              size: 24,
+              fontSize: 18,
+              alignment: Alignment.centerLeft,
               onTap: () => setState(() => _day = _day.addDays(-1)),
-              child: Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: Text('‹', style: TextStyle(fontSize: 18, color: c.mute)),
-              ),
             ),
             TopLabel(
               _day.isToday ? 'Today · ${DateFmt.dayLong(_day)}' : DateFmt.dayLong(_day),
@@ -68,13 +68,7 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
               },
             ),
             if (!_day.isToday)
-              GestureDetector(
-                onTap: () => setState(() => _day = _day.addDays(1)),
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 10),
-                  child: Text('›', style: TextStyle(fontSize: 18, color: c.mute)),
-                ),
-              ),
+              ArrowButton('›', size: 24, fontSize: 18, onTap: () => setState(() => _day = _day.addDays(1))),
           ],
         ),
         right: TextLink('Saved', size: 13, onTap: () => Routes.push(context, const SavedListScreen())),

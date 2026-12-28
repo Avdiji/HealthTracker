@@ -94,15 +94,18 @@ class _BodyScreenState extends ConsumerState<BodyScreen> {
                       '${m.label.toLowerCase()} ${(m == Measure.weight ? u.weightOut(e.value(m)!) : u.lengthOut(e.value(m)!)).roundTo(0.1).trim}',
                   if (e.source != 'manual') 'from ${e.source}',
                 ].join(' · '),
-                onLongPress: () async {
-                  if (await confirm(
+                menu: true,
+                onTap: () async {
+                  final day = DateFmt.dayLong(e.day);
+                  final a = await pickOne<String>(
                     context,
-                    title: 'Delete entry of ${DateFmt.dayLong(e.day)}?',
-                    confirmLabel: 'Delete',
-                    destructive: true,
-                  )) {
-                    await ref.read(deleteBodyEntryProvider)(e.id!);
-                  }
+                    title: day,
+                    values: const ['delete'],
+                    danger: 'delete',
+                    label: (_) => 'Delete entry',
+                  );
+                  if (a == null || !context.mounted) return;
+                  if (await confirmDelete(context, 'entry of $day')) await ref.read(deleteBodyEntryProvider)(e.id!);
                 },
               ),
           ],

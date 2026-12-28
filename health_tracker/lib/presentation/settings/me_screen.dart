@@ -93,14 +93,7 @@ class MeScreen extends ConsumerWidget {
                       _ => 'Off while the app is closed',
                     },
               trailing: paired && (cfg?.enabled ?? false)
-                  ? Container(
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: status == ConnectionStatus.connected ? c.accent : c.mute,
-                      ),
-                    )
+                  ? StatusDot(status == ConnectionStatus.connected ? c.accent : c.mute)
                   : Text('Set up', style: AppText.link(c).copyWith(fontSize: 13)),
               onTap: () => Routes.push(context, paired ? const AssistantSettingsScreen() : const SetupWizardScreen()),
             ),
@@ -125,7 +118,7 @@ class MeScreen extends ConsumerWidget {
             ),
             ListRow(
               title: 'Settings',
-              subtitle: 'Units, theme, rest timer',
+              subtitle: 'Units, theme',
               trailingText: '›',
               onTap: () => Routes.push(context, const AppSettingsScreen()),
             ),

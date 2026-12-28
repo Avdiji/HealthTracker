@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/routes.dart';
-import '../../config/theme.dart';
+
 import '../../core/nutrition/domain/food_log_entry_entity.dart';
 import '../../core/saved_foods/domain/saved_food_entity.dart';
 import '../../core/saved_foods/state/saved_food_provider.dart';
@@ -95,13 +95,6 @@ class _SavedListScreenState extends ConsumerState<SavedListScreen> {
       if (s.source == SavedFoodSource.off) 'Open Food Facts',
     ].join(' · '),
     onTap: () => Routes.push(context, EntryScreen.saved(saved: s)),
-    trailing: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _log(s),
-      child: Padding(
-        padding: const EdgeInsets.only(left: 16),
-        child: Text('Log', style: AppText.link(context.c).copyWith(fontSize: 13)),
-      ),
-    ),
+    trailing: RowAction('Log', onTap: () => _log(s)),
   );
 }

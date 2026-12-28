@@ -21,6 +21,11 @@ final exerciseTrendsProvider = FutureProvider.autoDispose.family<List<ExerciseTr
   );
 });
 
+/// Short trend per exercise id for the exercise library.
+final exerciseSeriesProvider = Provider<Map<int, List<double>>>(
+  (ref) => exerciseSeries(ref.watch(recentSessionsProvider).value ?? const []),
+);
+
 final personalRecordsProvider = FutureProvider.autoDispose<List<PersonalRecord>>((ref) {
   ref.watch(recentSessionsProvider);
   return GetPersonalRecordsUseCase(ref.watch(sessionRepoProvider))(DateTime(2000), Days.today.addDays(1));
