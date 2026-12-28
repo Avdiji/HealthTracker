@@ -1,6 +1,9 @@
 export 'cards/display.dart';
+export 'category.dart';
 export 'charts/charts.dart';
+export 'charts/mini_charts.dart';
 export 'dialogs/dialogs.dart';
+export 'input/actions.dart';
 export 'input/controls.dart';
 export 'layout.dart';
 export 'lists.dart';

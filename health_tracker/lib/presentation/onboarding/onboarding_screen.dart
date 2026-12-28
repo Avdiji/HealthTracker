@@ -144,10 +144,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           setState(() => _goal = NutritionGoal(kcal: g.kcal, protein: g.protein, carbs: v));
         },
       ),
-      ListRow(
+      SwitchRow(
         title: 'Connect Claude after this',
         subtitle: 'Optional · you can do it later in Me → Claude',
-        trailing: CalmSwitch(value: _setupClaude, onChanged: (v) => setState(() => _setupClaude = v)),
+        value: _setupClaude,
+        onChanged: (v) => setState(() => _setupClaude = v),
       ),
     ];
   }

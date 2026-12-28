@@ -64,13 +64,11 @@ class AppSettingsScreen extends ConsumerWidget {
           (l) => l == LengthUnit.cm ? 'cm' : 'in',
           (l) => s.copyWith(lengthUnit: l),
         ),
-        ListRow(
+        SwitchRow(
           title: 'Show fat',
           subtitle: 'In the food log and macros',
-          trailing: CalmSwitch(
-            value: s.showFat,
-            onChanged: (v) => upd((x) => x.copyWith(showFat: v)),
-          ),
+          value: s.showFat,
+          onChanged: (v) => upd((x) => x.copyWith(showFat: v)),
         ),
         Padding(
           padding: const EdgeInsets.only(top: 30),

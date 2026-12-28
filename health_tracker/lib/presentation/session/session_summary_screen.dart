@@ -26,7 +26,19 @@ class SessionSummaryScreen extends ConsumerWidget {
           scroll: true,
           top: TopRow(
             left: justFinished ? CloseLink(onTap: () => Navigator.pop(context)) : const BackLink('Back'),
-            right: TextLink('···', size: 16, onTap: () => _more(context, ref, s)),
+            right: Row(
+              children: [
+                TextLink('···', size: 16, onTap: () => _more(context, ref, s)),
+                DeleteButton(
+                  'Delete logged workout',
+                  onTap: () async {
+                    if (!await confirmDelete(context, s.name, message: 'Its logged sets are deleted too.')) return;
+                    await ref.read(deleteSessionProvider)(s.id!);
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                ),
+              ],
+            ),
           ),
           bottom: justFinished ? PillButton('Done', onPressed: () => Navigator.pop(context)) : null,
           children: _body(context, ref, s, u),
@@ -88,12 +100,11 @@ class SessionSummaryScreen extends ConsumerWidget {
     final a = await pickOne<String>(
       context,
       title: s.name,
-      values: const ['rename', 'notes', 'kcal', 'delete'],
+      values: const ['rename', 'notes', 'kcal'],
       label: (a) => switch (a) {
         'rename' => 'Rename',
         'notes' => 'Edit notes',
-        'kcal' => 'Re-estimate burned energy',
-        _ => 'Delete workout',
+        _ => 'Re-estimate burned energy',
       },
     );
     if (!context.mounted || a == null) return;
@@ -104,14 +115,9 @@ class SessionSummaryScreen extends ConsumerWidget {
       case 'notes':
         final t = await promptText(context, title: 'Notes', initial: s.notes, maxLines: 4);
         if (t != null) await ref.read(updateSessionProvider)(s.copyWith(notes: t.trim()));
-      case 'kcal':
+      default:
         final kcal = ref.read(reestimateKcalProvider)(s);
         await ref.read(updateSessionProvider)(s.copyWith(kcalBurned: kcal, kcalManual: false));
-      default:
-        if (await confirm(context, title: 'Delete this workout?', confirmLabel: 'Delete', destructive: true)) {
-          await ref.read(deleteSessionProvider)(s.id!);
-          if (context.mounted) Navigator.pop(context);
-        }
     }
   }
 }

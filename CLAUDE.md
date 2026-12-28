@@ -43,9 +43,10 @@ These two docs are the source of truth. Keep them in sync when decisions change.
   totals and ingredients as plain text, never per-ingredient entries. Its `save` flag is dropped; only the user's
   review edit can set it.
 - **Food scan:** barcode lookup through Open Food Facts works without AI and caches nothing. Photo and label scans
-  go through Claude.
+  go through Claude, and so does a dish described in words (the photo is optional).
 - **UI design:** locked to "07 · Calm Timeline" (`mockups/07-calm-timeline.html`, spec in `docs/Filestructure.md` §7).
   Sparse screens, light + dark themes, Day/Week/Month overview. Don't re-propose other styles.
+  Reuse the shared widgets and follow the component rules in §7 (one delete convention, always confirmed).
 - **File import:** JSON/CSV are parsed in the app. PDF/HTML/images go to Claude through the hand-off.
 
 ## Toolchain notes

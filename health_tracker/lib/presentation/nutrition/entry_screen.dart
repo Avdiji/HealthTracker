@@ -183,13 +183,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
 
   Future<void> _delete() async {
     final s = widget.saved!;
-    if (await confirm(
-      context,
-      title: 'Delete ${s.name}?',
-      message: 'Logged entries keep their values.',
-      confirmLabel: 'Delete',
-      destructive: true,
-    )) {
+    if (await confirmDelete(context, s.name, message: 'Logged entries keep their values.')) {
       await ref.read(deleteSavedFoodProvider)(s.id!);
       if (mounted) Navigator.pop(context);
     }
@@ -207,7 +201,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
       top: TopRow(
         left: const CloseLink(),
         center: Text(_logging ? 'New entry' : (editing ? 'Saved item' : 'New saved item')),
-        right: editing ? TextLink('Delete', size: 13, onTap: _delete) : const SizedBox(width: 12),
+        right: editing ? DeleteButton('Delete saved item', onTap: _delete) : const SizedBox(width: 12),
       ),
       bottom: PillButton(
         _logging ? 'Add to $mealName${kcal == null ? '' : ' · ${kcal.grouped} ${u.e}'}' : 'Save',
@@ -241,14 +235,20 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
         FieldInput(label: 'Fat · optional', controller: _f, number: true, unit: 'g', onChanged: _onMacro),
         FieldInput(label: 'Note · optional', controller: _note, hint: 'What was in it', maxLines: 4),
         if (_logging && _d.savedId == null)
-          _SwitchRow(
+          SwitchRow(
             title: 'Save for later',
             subtitle: 'Keeps a copy in Saved, so you can log it again.',
+            padding: const EdgeInsets.only(top: 18, bottom: 12),
             value: _save,
             onChanged: (v) => setState(() => _save = v),
           )
         else if (!_logging)
-          _SwitchRow(title: 'Favorite', value: _favorite, onChanged: (v) => setState(() => _favorite = v)),
+          SwitchRow(
+            title: 'Favorite',
+            padding: const EdgeInsets.only(top: 18, bottom: 12),
+            value: _favorite,
+            onChanged: (v) => setState(() => _favorite = v),
+          ),
         if (_logging)
           Padding(
             padding: const EdgeInsets.only(top: 10),
@@ -257,21 +257,4 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
       ],
     );
   }
-}
-
-class _SwitchRow extends StatelessWidget {
-  const _SwitchRow({required this.title, this.subtitle, required this.value, required this.onChanged});
-  final String title;
-  final String? subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) => ListRow(
-    title: title,
-    subtitle: subtitle,
-    padding: const EdgeInsets.only(top: 18, bottom: 12),
-    trailing: CalmSwitch(value: value, onChanged: onChanged),
-    onTap: () => onChanged(!value),
-  );
 }

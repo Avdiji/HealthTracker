@@ -288,18 +288,11 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
           onTap: editable ? () => _editDish(i, it) : null,
         ),
         if (on && editable)
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => _n.setItemField('dishes', i, 'save', it['save'] != true),
-            child: Padding(
-              padding: const EdgeInsets.only(left: 32, top: 8, bottom: 10),
-              child: Row(
-                children: [
-                  Expanded(child: Text('Save for later', style: AppText.tiny(c))),
-                  CalmSwitch(value: it['save'] == true, onChanged: (v) => _n.setItemField('dishes', i, 'save', v)),
-                ],
-              ),
-            ),
+          SwitchRow(
+            title: 'Save for later',
+            padding: const EdgeInsets.only(left: 32, top: 10, bottom: 10),
+            value: it['save'] == true,
+            onChanged: (v) => _n.setItemField('dishes', i, 'save', v),
           ),
       ],
     );

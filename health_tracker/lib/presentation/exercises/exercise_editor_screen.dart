@@ -77,21 +77,14 @@ class _ExerciseEditorScreenState extends ConsumerState<ExerciseEditorScreen> {
         left: const CloseLink(),
         center: Text(editing ? 'Edit exercise' : 'New exercise'),
         right: editing && widget.canDelete
-            ? TextLink(
-                'Delete',
-                size: 13,
+            ? DeleteButton(
+                'Delete exercise',
                 onTap: () async {
-                  if (await confirm(
-                    context,
-                    title: 'Delete ${widget.exercise!.name}?',
-                    message: 'Logged sets stay in your history.',
-                    confirmLabel: 'Delete',
-                    destructive: true,
-                  )) {
-                    await ref.read(deleteExerciseProvider)(widget.exercise!.id!);
-                    if (context.mounted) Navigator.pop(context);
-                    widget.onDeleted?.call();
-                  }
+                  final e = widget.exercise!;
+                  if (!await confirmDelete(context, e.name, message: 'Logged sets stay in your history.')) return;
+                  await ref.read(deleteExerciseProvider)(e.id!);
+                  if (context.mounted) Navigator.pop(context);
+                  widget.onDeleted?.call();
                 },
               )
             : const SizedBox(width: 12),

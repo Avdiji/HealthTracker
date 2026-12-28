@@ -1,5 +1,6 @@
 import '../../../utils/extensions/iterable_ext.dart';
 import '../../exercises/domain/exercise_entity.dart';
+import '../../sessions/domain/session_entity.dart';
 import '../../sessions/domain/session_repo.dart';
 import '../../sessions/domain/set_log_entity.dart';
 import 'personal_record_entity.dart';
@@ -77,8 +78,17 @@ final class GetExerciseTrendsUseCase {
       }
       final firstDay = list.first.$2;
       final firstBest = list.where((x) => x.$2 == firstDay).map((x) => mainValue(x.$1)).reduce((a, b) => a > b ? a : b);
+      final bySession = list.groupBy((x) => x.$2).entries.toList();
       out.add(
         ExerciseTrend(
+          points: [
+            for (final s in bySession)
+              ProgressPoint(s.key, s.value.map((x) => mainValue(x.$1)).reduce((a, b) => a > b ? a : b)),
+          ],
+          prIndices: {
+            for (final (i, s) in bySession.indexed)
+              if (s.value.any((x) => x.$1.isPr)) i,
+          },
           exerciseId: e.key,
           name: best.$1.exerciseName,
           best: best.$1,
@@ -90,6 +100,18 @@ final class GetExerciseTrendsUseCase {
     out.sort((a, b) => b.bestAt.compareTo(a.bestAt));
     return out;
   }
+}
+
+/// Best value per finished session for every exercise, oldest first, at most [max] points (sparklines).
+Map<int, List<double>> exerciseSeries(Iterable<Session> newestFirst, {int max = 8}) {
+  final out = <int, List<double>>{};
+  for (final s in newestFirst.where((s) => !s.isRunning)) {
+    for (final MapEntry(:key, :value) in s.sets.groupBy((x) => x.exerciseId).entries) {
+      final list = out[key] ??= [];
+      if (list.length < max) list.insert(0, value.map(mainValue).reduce((a, b) => a > b ? a : b));
+    }
+  }
+  return out;
 }
 
 /// All personal records, newest first.

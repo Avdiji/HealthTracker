@@ -1,4 +1,5 @@
 import '../../../utils/extensions/iterable_ext.dart';
+
 import 'set_log_entity.dart';
 
 /// A logged workout (F-WO-04 / F-WO-05).

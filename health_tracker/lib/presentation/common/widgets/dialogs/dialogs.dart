@@ -50,6 +50,10 @@ Future<bool> confirm(
   return ok ?? false;
 }
 
+/// The one question before anything is deleted: "Delete Push day?". Resolves to true when confirmed.
+Future<bool> confirmDelete(BuildContext context, String what, {String? message, String verb = 'Delete'}) =>
+    confirm(context, title: '$verb $what?', message: message, confirmLabel: verb, destructive: true);
+
 /// Asks for one number in a sheet. Returns null when cancelled.
 Future<double?> promptNumber(
   BuildContext context, {
@@ -153,7 +157,7 @@ Future<T?> showCalmSheet<T>(BuildContext context, {required WidgetBuilder builde
       Padding(padding: EdgeInsets.fromLTRB(28, 0, 28, MediaQuery.of(ctx).viewInsets.bottom + 16), child: builder(ctx)),
 );
 
-/// Picks one value from a list in a sheet.
+/// Picks one value from a list in a sheet. In an action menu the [danger] value (discard) is warn-coloured and goes last.
 Future<T?> pickOne<T>(
   BuildContext context, {
   required String title,
@@ -161,6 +165,7 @@ Future<T?> pickOne<T>(
   required String Function(T) label,
   String? Function(T)? subtitle,
   T? selected,
+  T? danger,
 }) => showCalmSheet<T>(
   context,
   builder: (ctx) => ConstrainedBox(
@@ -183,6 +188,7 @@ Future<T?> pickOne<T>(
                       subtitle: subtitle?.call(v),
                       trailingText: v == selected ? '✓' : null,
                       trailingAccent: true,
+                      danger: danger != null && v == danger,
                       onTap: () => Navigator.pop(ctx, v),
                     ),
                 ],

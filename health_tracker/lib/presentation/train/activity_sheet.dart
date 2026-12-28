@@ -83,13 +83,9 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
                 ListRow(
                   title: a.name,
                   trailingText: u.energyWithUnit(a.kcal),
-                  trailing: GestureDetector(
-                    onTap: () => ref.read(nutritionDeleteActivity)(a.id!),
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 12),
-                      child: Text('✕', style: TextStyle(color: c.mute)),
-                    ),
-                  ),
+                  onDelete: () async {
+                    if (await confirmDelete(context, a.name)) await ref.read(nutritionDeleteActivity)(a.id!);
+                  },
                 ),
             ],
           ),
