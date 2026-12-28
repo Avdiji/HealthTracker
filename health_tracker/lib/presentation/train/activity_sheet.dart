@@ -83,16 +83,7 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
                 ListRow(
                   title: a.name,
                   trailingText: u.energyWithUnit(a.kcal),
-                  menu: true,
-                  onTap: () async {
-                    final x = await pickOne<String>(
-                      context,
-                      title: a.name,
-                      values: const ['delete'],
-                      danger: 'delete',
-                      label: (_) => 'Delete activity',
-                    );
-                    if (x == null || !context.mounted) return;
+                  onDelete: () async {
                     if (await confirmDelete(context, a.name)) await ref.read(nutritionDeleteActivity)(a.id!);
                   },
                 ),

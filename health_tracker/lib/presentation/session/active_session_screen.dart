@@ -198,16 +198,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                         ),
                       ],
                     ),
-                    menu: true,
-                    onTap: () async {
-                      final a = await pickOne<String>(
-                        context,
-                        title: 'Set ${s.setIndex + 1}',
-                        values: const ['delete'],
-                        danger: 'delete',
-                        label: (_) => 'Delete set',
-                      );
-                      if (a == null || !context.mounted) return;
+                    onDelete: () async {
                       if (await confirmDelete(context, 'set ${s.setIndex + 1}')) await n.deleteSet(s);
                     },
                   ),

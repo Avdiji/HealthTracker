@@ -105,6 +105,17 @@ Map<int, List<double>> exerciseSeries(Iterable<Session> newestFirst, {int max = 
   return out;
 }
 
+/// Logged sets per calendar week (Monday first) for the last [weeks] weeks, oldest first, this week last.
+List<int> weeklySets(Iterable<Session> sessions, DateTime today, {int weeks = 8}) {
+  DateTime monday(DateTime d) => DateTime(d.year, d.month, d.day - d.weekday + 1);
+  final counts = <DateTime, int>{};
+  for (final s in sessions) {
+    counts.update(monday(s.startedAt), (n) => n + s.sets.length, ifAbsent: () => s.sets.length);
+  }
+  final now = monday(today);
+  return [for (var i = weeks - 1; i >= 0; i--) counts[DateTime(now.year, now.month, now.day - 7 * i)] ?? 0];
+}
+
 /// All personal records, newest first.
 final class GetPersonalRecordsUseCase {
   const GetPersonalRecordsUseCase(this._sessions);

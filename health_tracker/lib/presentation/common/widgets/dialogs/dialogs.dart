@@ -157,7 +157,7 @@ Future<T?> showCalmSheet<T>(BuildContext context, {required WidgetBuilder builde
       Padding(padding: EdgeInsets.fromLTRB(28, 0, 28, MediaQuery.of(ctx).viewInsets.bottom + 16), child: builder(ctx)),
 );
 
-/// Picks one value from a list in a sheet. In an action menu the [danger] value (delete) is warn-coloured and goes last.
+/// Picks one value from a list in a sheet. In an action menu the [danger] value (discard) is warn-coloured and goes last.
 Future<T?> pickOne<T>(
   BuildContext context, {
   required String title,

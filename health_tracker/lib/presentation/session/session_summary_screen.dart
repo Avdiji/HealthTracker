@@ -26,7 +26,19 @@ class SessionSummaryScreen extends ConsumerWidget {
           scroll: true,
           top: TopRow(
             left: justFinished ? CloseLink(onTap: () => Navigator.pop(context)) : const BackLink('Back'),
-            right: TextLink('···', size: 16, onTap: () => _more(context, ref, s)),
+            right: Row(
+              children: [
+                TextLink('···', size: 16, onTap: () => _more(context, ref, s)),
+                DeleteButton(
+                  'Delete logged workout',
+                  onTap: () async {
+                    if (!await confirmDelete(context, s.name, message: 'Its logged sets are deleted too.')) return;
+                    await ref.read(deleteSessionProvider)(s.id!);
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                ),
+              ],
+            ),
           ),
           bottom: justFinished ? PillButton('Done', onPressed: () => Navigator.pop(context)) : null,
           children: _body(context, ref, s, u),
@@ -81,14 +93,6 @@ class SessionSummaryScreen extends ConsumerWidget {
       ],
       if (s.sets.isEmpty) const EmptyState('No sets logged.'),
       if (s.notes.isNotEmpty) ...[const SectionLabel('Notes'), SubText(s.notes, top: 8)],
-      DeleteLink(
-        'Delete logged workout',
-        onTap: () async {
-          if (!await confirmDelete(context, s.name, message: 'Its logged sets are deleted too.')) return;
-          await ref.read(deleteSessionProvider)(s.id!);
-          if (context.mounted) Navigator.pop(context);
-        },
-      ),
     ];
   }
 

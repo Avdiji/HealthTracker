@@ -54,7 +54,9 @@ class _MealSheet extends ConsumerWidget {
                         if (e.note.isNotEmpty) e.note,
                       ].where((x) => x.isNotEmpty).join(' · '),
                       trailingText: u.fmtEnergy(e.macros.kcal),
-                      menu: true,
+                      onDelete: () async {
+                        if (await confirmDelete(context, e.name)) await ref.read(deleteLogEntryProvider)(e.id!);
+                      },
                       onTap: () => _edit(context, ref, e),
                     ),
                 ],
@@ -80,13 +82,11 @@ class _MealSheet extends ConsumerWidget {
     final action = await pickOne<String>(
       context,
       title: e.name,
-      values: [if (e.grams != null || e.servings != null) 'amount', 'move', 'save', 'delete'],
-      danger: 'delete',
+      values: [if (e.grams != null || e.servings != null) 'amount', 'move', 'save'],
       label: (a) => switch (a) {
         'amount' => e.servings != null ? 'Change servings' : 'Change grams',
         'move' => 'Move to another meal',
-        'save' => 'Save for later',
-        _ => 'Delete',
+        _ => 'Save for later',
       },
     );
     if (!context.mounted || action == null) return;
@@ -114,11 +114,9 @@ class _MealSheet extends ConsumerWidget {
           selected: e.meal,
         );
         if (m != null) await ref.read(updateLogEntryProvider)(e, meal: m);
-      case 'save':
+      default:
         await ref.read(saveEntryForLaterProvider)(e);
         if (context.mounted) context.toast('Saved ${e.name} for later');
-      default:
-        if (await confirmDelete(context, e.name)) await ref.read(deleteLogEntryProvider)(e.id!);
     }
   }
 }

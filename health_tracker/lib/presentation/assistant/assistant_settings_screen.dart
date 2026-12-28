@@ -114,7 +114,7 @@ class AssistantSettingsScreen extends ConsumerWidget {
             ),
           ],
         ),
-        DeleteLink(
+        DangerLink(
           'Disconnect and forget',
           onTap: () async {
             if (!await confirmDelete(

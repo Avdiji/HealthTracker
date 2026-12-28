@@ -119,7 +119,7 @@ class _AskClaudeFoodScreenState extends ConsumerState<AskClaudeFoodScreen> {
                   child: Image.file(File(_photo!), width: 56, height: 56, fit: BoxFit.cover, cacheWidth: 168),
                 ),
                 title: 'Photo added',
-                trailing: RowAction('Remove', danger: true, onTap: () => setState(() => _photo = null)),
+                onDelete: () => setState(() => _photo = null),
               )
             else ...[
               AddRow('Take photo', onTap: () => _pick(ImageSource.camera)),

@@ -47,7 +47,7 @@ class WorkoutHero extends StatelessWidget {
             SectionLabel(caption, top: 34),
             Text(title, style: AppText.title(context.c)),
             SubText(subtitle),
-            if (workout != null) WorkoutSplit(workout!, top: 16),
+            if (workout != null) CategorySplit(workout!.setsByCategory, top: 16),
           ],
         ),
       ),
@@ -71,7 +71,7 @@ class WorkoutRow extends StatelessWidget {
   Widget build(BuildContext context) => ListRow(
     title: workout.name,
     subtitle: workout.exercises.isEmpty ? 'No exercises yet' : exerciseNames(workout),
-    below: WorkoutSplit(workout, note: lastDone == null ? null : DateFmt.relativeDays(lastDone!)),
+    below: CategorySplit(workout.setsByCategory, note: lastDone == null ? null : DateFmt.relativeDays(lastDone!)),
     padding: const EdgeInsets.symmetric(vertical: 14),
     trailing: onStart == null ? null : RowAction('Start', onTap: onStart!),
     onTap: onTap,

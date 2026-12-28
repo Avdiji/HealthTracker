@@ -76,7 +76,18 @@ class _ExerciseEditorScreenState extends ConsumerState<ExerciseEditorScreen> {
       top: TopRow(
         left: const CloseLink(),
         center: Text(editing ? 'Edit exercise' : 'New exercise'),
-        right: const SizedBox(width: 12),
+        right: editing && widget.canDelete
+            ? DeleteButton(
+                'Delete exercise',
+                onTap: () async {
+                  final e = widget.exercise!;
+                  if (!await confirmDelete(context, e.name, message: 'Logged sets stay in your history.')) return;
+                  await ref.read(deleteExerciseProvider)(e.id!);
+                  if (context.mounted) Navigator.pop(context);
+                  widget.onDeleted?.call();
+                },
+              )
+            : const SizedBox(width: 12),
       ),
       bottom: PillButton('Save', onPressed: _save, busy: _busy),
       children: [
@@ -112,17 +123,6 @@ class _ExerciseEditorScreenState extends ConsumerState<ExerciseEditorScreen> {
         ),
         const SizedBox(height: 10),
         FieldInput(label: 'Notes · optional', controller: _notes, maxLines: 3),
-        if (editing && widget.canDelete)
-          DeleteLink(
-            'Delete exercise',
-            onTap: () async {
-              final e = widget.exercise!;
-              if (!await confirmDelete(context, e.name, message: 'Logged sets stay in your history.')) return;
-              await ref.read(deleteExerciseProvider)(e.id!);
-              if (context.mounted) Navigator.pop(context);
-              widget.onDeleted?.call();
-            },
-          ),
       ],
     );
   }

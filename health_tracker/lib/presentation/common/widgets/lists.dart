@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../config/theme.dart';
+import 'input/actions.dart';
 
 /// Hairline list row (`.li`): optional leading, title with a small subtitle, and a right value.
 class ListRow extends StatelessWidget {
@@ -16,7 +17,7 @@ class ListRow extends StatelessWidget {
     this.onTap,
     this.muted = false,
     this.danger = false,
-    this.menu = false,
+    this.onDelete,
     this.topBorder = false,
     this.padding = const EdgeInsets.symmetric(vertical: 12),
     this.titleWidget,
@@ -40,8 +41,8 @@ class ListRow extends StatelessWidget {
   /// Warn-coloured title, for a destructive action.
   final bool danger;
 
-  /// Shows "···": tapping the row opens its actions.
-  final bool menu;
+  /// Shows a red bin at the end of the row.
+  final VoidCallback? onDelete;
   final bool topBorder;
   final EdgeInsets padding;
 
@@ -86,11 +87,7 @@ class ListRow extends StatelessWidget {
                   fontWeight: trailingAccent ? FontWeight.w500 : FontWeight.w400,
                 ),
               ),
-            if (menu)
-              Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Text('···', style: TextStyle(fontSize: 14, color: c.mute)),
-              ),
+            if (onDelete != null) DeleteButton('Delete $title', onTap: onDelete!),
           ],
         ),
       ),

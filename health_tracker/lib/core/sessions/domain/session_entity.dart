@@ -1,4 +1,5 @@
 import '../../../utils/extensions/iterable_ext.dart';
+import '../../exercises/domain/exercise_entity.dart';
 import 'set_log_entity.dart';
 
 /// A logged workout (F-WO-04 / F-WO-05).
@@ -36,6 +37,16 @@ final class Session {
     final g = sets.groupBy((s) => s.exerciseOrder);
     final keys = g.keys.toList()..sort();
     return [for (final k in keys) g[k]!..sort((a, b) => a.setIndex.compareTo(b.setIndex))];
+  }
+
+  /// Logged sets per category, in the order of [ExerciseCategory]. [categories] is by exercise id; exercises that
+  /// are gone from the library count as other.
+  List<(ExerciseCategory, int)> setsByCategory(Map<int, ExerciseCategory> categories) {
+    final g = sets.groupBy((s) => categories[s.exerciseId] ?? ExerciseCategory.other);
+    return [
+      for (final k in ExerciseCategory.values)
+        if (g[k] != null) (k, g[k]!.length),
+    ];
   }
 
   Session copyWith({

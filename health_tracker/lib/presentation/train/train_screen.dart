@@ -4,12 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/routes.dart';
 import '../../core/assistant/domain/handoff_entity.dart';
 import '../../core/assistant/state/assistant_connection_provider.dart';
-import '../../core/nutrition/domain/food_log_entry_entity.dart';
-import '../../core/nutrition/state/daily_log_provider.dart';
-import '../../core/sessions/domain/session_entity.dart';
 import '../../core/sessions/state/active_session_provider.dart';
 import '../../core/sessions/state/session_history_provider.dart';
-import '../../core/settings/state/settings_provider.dart';
 import '../../core/workouts/domain/workout_entity.dart';
 import '../../core/workouts/state/workout_provider.dart';
 import '../../services/files/file_service.dart';
@@ -21,9 +17,9 @@ import '../exercises/exercise_detail_screen.dart';
 import '../exercises/exercise_editor_screen.dart';
 import '../exercises/widgets/exercise_library.dart';
 import '../session/active_session_screen.dart';
-import '../session/session_summary_screen.dart';
 import '../workouts/workout_editor_screen.dart';
 import 'activity_sheet.dart';
+import 'widgets/history_view.dart';
 import 'widgets/workout_views.dart';
 
 enum TrainTab { workouts, exercises, history }
@@ -68,7 +64,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
       children: switch (_tab) {
         TrainTab.workouts => _workouts(context),
         TrainTab.exercises => _exercises(context),
-        TrainTab.history => _history(context),
+        TrainTab.history => const [HistoryView()],
       },
     );
   }
@@ -184,49 +180,4 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
       onTap: (e) => Routes.push(context, ExerciseDetailScreen(exercise: e)),
     ),
   ];
-
-  /// Logged workouts and manual activities, newest day first.
-  List<Widget> _history(BuildContext context) {
-    final u = ref.watch(unitsProvider);
-    final today = Days.today;
-    final sessions = (ref.watch(recentSessionsProvider).value ?? const <Session>[]).where((s) => !s.isRunning);
-    final activities =
-        ref.watch(activitiesRangeProvider((DateTime(today.year - 1, today.month - 1), today))).value ??
-        const <ActivityEntry>[];
-    final days = <DateTime, List<Widget>>{};
-    for (final s in sessions) {
-      (days[s.startedAt.dateOnly] ??= []).add(
-        ListRow(
-          title: s.name,
-          subtitle: [
-            '${s.sets.length} sets',
-            if (s.volume > 0) '${u.fmtWeight(s.volume)} ${u.w}',
-            if (s.prCount > 0) '${s.prCount} PR',
-          ].join(' · '),
-          trailingText: s.kcalBurned == null ? null : u.fmtEnergy(s.kcalBurned!),
-          onTap: () => Routes.push(context, SessionSummaryScreen(id: s.id!)),
-        ),
-      );
-    }
-    for (final a in activities) {
-      (days[a.day.dateOnly] ??= []).add(
-        ListRow(
-          title: a.name,
-          subtitle: 'activity',
-          trailingText: u.fmtEnergy(a.kcal),
-          onTap: () => showActivitySheet(context, day: a.day),
-        ),
-      );
-    }
-    if (days.isEmpty) {
-      return const [EmptyState('Nothing logged yet. Start a workout or add an activity.', top: 40)];
-    }
-    final keys = days.keys.toList()..sort((a, b) => b.compareTo(a));
-    return [
-      for (final d in keys) ...[
-        SectionLabel(d.isToday ? 'Today' : DateFmt.dayLong(d), top: 26),
-        Hairlines(top: 6, children: days[d]!),
-      ],
-    ];
-  }
 }

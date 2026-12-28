@@ -98,7 +98,14 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
         top: TopRow(
           left: const CloseLink(),
           center: Text(existing ? 'Workout' : 'New workout', style: AppText.small(c)),
-          right: existing ? TextLink('Duplicate', size: 13, onTap: () => _duplicate(w)) : const SizedBox(width: 12),
+          right: existing
+              ? Row(
+                  children: [
+                    TextLink('Duplicate', size: 13, onTap: () => _duplicate(w)),
+                    DeleteButton('Delete workout', onTap: () => _delete(w)),
+                  ],
+                )
+              : const SizedBox(width: 12),
         ),
         bottom: Row(
           children: [
@@ -152,7 +159,7 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
                     ),
                   ),
                   SubText('${w.exercises.length} exercises · ${w.totalSets} sets'),
-                  WorkoutSplit(w, top: 14),
+                  CategorySplit(w.setsByCategory, top: 14),
                   FieldInput(
                     label: 'Notes · optional',
                     controller: _notes,
@@ -170,7 +177,6 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
                   AddRow('Add exercise', topBorder: w.exercises.isEmpty, onTap: () => _add(n)),
                   if (w.exercises.isEmpty)
                     const EmptyState('Add exercises from your library. Drag ⋮⋮ to reorder.', top: 16),
-                  if (existing) DeleteLink('Delete workout', onTap: () => _delete(w)),
                 ],
               ),
               children: [
@@ -351,7 +357,18 @@ class _SlotSheetState extends State<_SlotSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(_x.exercise.name, style: AppText.heading(c)),
+          Row(
+            children: [
+              Expanded(child: Text(_x.exercise.name, style: AppText.heading(c))),
+              DeleteButton(
+                'Remove from workout',
+                onTap: () {
+                  widget.onRemove();
+                  Navigator.pop(context);
+                },
+              ),
+            ],
+          ),
           SubText(_x.exercise.subtitle),
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -391,15 +408,7 @@ class _SlotSheetState extends State<_SlotSheet> {
             padding: const EdgeInsets.only(top: 10),
             child: Text('Tap a number to type it.', style: AppText.tiny(c), textAlign: TextAlign.center),
           ),
-          DeleteLink(
-            'Remove from workout',
-            top: 18,
-            onTap: () {
-              widget.onRemove();
-              Navigator.pop(context);
-            },
-          ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 22),
           PillButton(
             'Done',
             height: 46,

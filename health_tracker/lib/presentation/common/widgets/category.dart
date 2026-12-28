@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../config/theme.dart';
 import '../../../core/exercises/domain/exercise_entity.dart';
-import '../../../core/workouts/domain/workout_entity.dart';
+
 import 'charts/mini_charts.dart';
 
 /// How an exercise category looks everywhere: one icon and one tint of the accent colour.
@@ -41,10 +41,10 @@ class CategoryMark extends StatelessWidget {
   );
 }
 
-/// Sets per category of a workout: a [SplitBar] with a caption ("Push 9 · Core 3").
-class WorkoutSplit extends StatelessWidget {
-  const WorkoutSplit(this.workout, {super.key, this.note, this.top = 10});
-  final Workout workout;
+/// Sets per category of a saved or logged workout: a [SplitBar] with a caption ("Push 9 · Core 3").
+class CategorySplit extends StatelessWidget {
+  const CategorySplit(this.split, {super.key, this.note, this.top = 10});
+  final List<(ExerciseCategory, int)> split;
 
   /// Muted text on the right of the caption ("3 days ago").
   final String? note;
@@ -53,7 +53,7 @@ class WorkoutSplit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    final split = workout.setsByCategory;
+
     if (split.isEmpty && note == null) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

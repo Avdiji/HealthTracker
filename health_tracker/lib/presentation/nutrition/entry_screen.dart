@@ -201,7 +201,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
       top: TopRow(
         left: const CloseLink(),
         center: Text(_logging ? 'New entry' : (editing ? 'Saved item' : 'New saved item')),
-        right: const SizedBox(width: 12),
+        right: editing ? DeleteButton('Delete saved item', onTap: _delete) : const SizedBox(width: 12),
       ),
       bottom: PillButton(
         _logging ? 'Add to $mealName${kcal == null ? '' : ' · ${kcal.grouped} ${u.e}'}' : 'Save',
@@ -254,7 +254,6 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
             padding: const EdgeInsets.only(top: 10),
             child: Text('Every entry stands alone: changing it later never touches Saved.', style: AppText.tiny(c)),
           ),
-        if (editing) DeleteLink('Delete saved item', onTap: _delete),
       ],
     );
   }

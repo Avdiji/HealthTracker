@@ -33,6 +33,67 @@ class SplitBar extends StatelessWidget {
   }
 }
 
+/// Sets per week as slim columns; the last one is the current week.
+class WeekBars extends StatelessWidget {
+  const WeekBars(this.sets, {super.key, required this.firstLabel, this.top = 26, this.height = 64});
+  final List<int> sets;
+
+  /// Under the first column; the last one says "this week".
+  final String firstLabel;
+  final double top;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final max = sets.fold(1, (a, b) => a > b ? a : b);
+    return Padding(
+      padding: EdgeInsets.only(top: top),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final (i, n) in sets.indexed) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Text(n == 0 ? '' : '$n', style: AppText.caption(c)),
+                      const SizedBox(height: 4),
+                      Container(
+                        height: n == 0 ? 2 : 4 + (height - 4) * n / max,
+                        decoration: BoxDecoration(
+                          color: n == 0
+                              ? c.line
+                              : i == sets.length - 1
+                              ? c.accent
+                              : c.accent.withValues(alpha: 0.4),
+                          borderRadius: BorderRadius.circular(n == 0 ? 1 : 4),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(firstLabel, style: AppText.caption(c)),
+              Text('sets per week', style: AppText.caption(c)),
+              Text('this week', style: AppText.caption(c)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Tiny trend line without axes; the last value gets a dot.
 class Sparkline extends StatelessWidget {
   const Sparkline(this.values, {super.key, this.width = 44, this.height = 18});

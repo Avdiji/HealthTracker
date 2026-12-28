@@ -19,6 +19,38 @@ void main() {
     expect(w.setsByCategory, [(ExerciseCategory.push, 7), (ExerciseCategory.core, 2)]);
   });
 
+  test('history: sets per week incl. empty weeks, and per category', () {
+    Session s(DateTime at, List<int> exerciseIds) => Session(
+      name: 'S',
+      startedAt: at,
+      endedAt: at,
+      sets: [
+        for (final (i, id) in exerciseIds.indexed)
+          SetLog(
+            exerciseId: id,
+            exerciseName: '$id',
+            trackingType: TrackingType.reps,
+            exerciseOrder: 0,
+            setIndex: i,
+            reps: 5,
+          ),
+      ],
+    );
+    // Mon 28 Dec 2026; Sun 27 Dec belongs to the week before.
+    final sessions = [
+      s(DateTime(2026, 12, 28, 18), [1, 1]),
+      s(DateTime(2026, 12, 27, 18), [1]),
+      s(DateTime(2026, 12, 21), [1, 2, 9]),
+      s(DateTime(2026, 12, 7), [1]),
+    ];
+    expect(weeklySets(sessions, DateTime(2026, 12, 28), weeks: 4), [1, 0, 4, 2]);
+    expect(sessions[2].setsByCategory({1: ExerciseCategory.push, 2: ExerciseCategory.legs}), [
+      (ExerciseCategory.legs, 1),
+      (ExerciseCategory.push, 1),
+      (ExerciseCategory.other, 1),
+    ]);
+  });
+
   test('sparkline series: best value per finished session, oldest first, capped', () {
     Session s(int day, List<double> kg, {bool running = false}) => Session(
       name: 'S',

@@ -5,10 +5,36 @@ import '../layout.dart';
 import '../lists.dart';
 import 'controls.dart';
 
-/// The one way to delete the thing a screen or sheet is about: a warn-coloured text link at the end of its content.
-/// Pair it with `confirmDelete`.
-class DeleteLink extends StatelessWidget {
-  const DeleteLink(this.label, {super.key, required this.onTap, this.top = 30});
+/// The one way to delete something: a red bin. On a screen or sheet it sits at the top right, in a list at the end
+/// of the row (`ListRow.onDelete`). Pair it with `confirmDelete`.
+class DeleteButton extends StatelessWidget {
+  const DeleteButton(this.label, {super.key, required this.onTap});
+
+  /// Read by screen readers and shown on long press: "Delete workout".
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: label,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
+        width: 36,
+        height: 30,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Icon(Icons.delete_outline, size: 20, color: context.c.warn),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Warn-coloured text link at the end of a screen, for a destructive action that is not a deletion ("Disconnect").
+class DangerLink extends StatelessWidget {
+  const DangerLink(this.label, {super.key, required this.onTap, this.top = 30});
   final String label;
   final VoidCallback onTap;
   final double top;
@@ -25,10 +51,9 @@ class DeleteLink extends StatelessWidget {
 
 /// Accent action on the right of a [ListRow] ("Start", "Log"), with its own tap target next to the row's.
 class RowAction extends StatelessWidget {
-  const RowAction(this.label, {super.key, required this.onTap, this.danger = false});
+  const RowAction(this.label, {super.key, required this.onTap});
   final String label;
   final VoidCallback onTap;
-  final bool danger;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
@@ -36,7 +61,7 @@ class RowAction extends StatelessWidget {
     onTap: onTap,
     child: Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 0, 10),
-      child: Text(label, style: AppText.link(context.c).copyWith(fontSize: 13, color: danger ? context.c.warn : null)),
+      child: Text(label, style: AppText.link(context.c).copyWith(fontSize: 13)),
     ),
   );
 }

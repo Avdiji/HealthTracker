@@ -13,7 +13,7 @@ import 'package:health_tracker/utils/extensions/date_ext.dart';
 import '../helpers/pump_app.dart';
 
 void main() {
-  testWidgets('a list row deletes through its menu, and only after confirming', (t) async {
+  testWidgets('a list row deletes through its bin, and only after confirming', (t) async {
     final deleted = <int>[];
     await pumpApp(
       t,
@@ -29,11 +29,8 @@ void main() {
     await t.pumpAndSettle();
 
     Future<void> openConfirm() async {
-      await t.tap(find.text('Walk'));
-      await t.pumpAndSettle();
-      final row = t.widget<Text>(find.text('Delete activity'));
-      expect(row.style!.color, AppColors.light.warn);
-      await t.tap(find.text('Delete activity'));
+      expect(t.widget<Icon>(find.byIcon(Icons.delete_outline)).color, AppColors.light.warn);
+      await t.tap(find.byTooltip('Delete Walk'));
       await t.pumpAndSettle();
       expect(find.text('Delete Walk?'), findsOneWidget);
     }
@@ -49,7 +46,7 @@ void main() {
     expect(deleted, [7]);
   });
 
-  testWidgets('a detail screen deletes through the link at its end', (t) async {
+  testWidgets('a detail screen deletes through the bin in its top row', (t) async {
     const w = Workout(id: 1, name: 'Push day');
     await pumpApp(
       t,
@@ -59,8 +56,7 @@ void main() {
       ],
     );
     await t.pumpAndSettle();
-    expect(find.widgetWithText(DeleteLink, 'Delete workout'), findsOneWidget);
-    await t.tap(find.text('Delete workout'));
+    await t.tap(find.byTooltip('Delete workout'));
     await t.pumpAndSettle();
     expect(find.text('Delete Push day?'), findsOneWidget);
   });
