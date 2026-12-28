@@ -58,12 +58,9 @@ void main() {
       (ExerciseCategory.push, 2.0),
       (ExerciseCategory.other, 1.0),
     ]);
-    expect(weeks[2].split(TrainingMetric.energy, categories), [
-      (ExerciseCategory.legs, 30.0),
-      (ExerciseCategory.push, 60.0),
-      (ExerciseCategory.other, 30.0),
-      (null, 100.0),
-    ]);
+    expect(weeks[2].total(TrainingMetric.sets), 4);
+    expect(weeks[2].kcalPerDay, [90, 100, 0, 0, 0, 0, 30]);
+    expect(weeks[2].total(TrainingMetric.energy), 220);
   });
 
   test('sparkline series: best value per finished session, oldest first, capped', () {

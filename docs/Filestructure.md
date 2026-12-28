@@ -465,9 +465,9 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
   "Discard" (menu, `danger:`) and "Disconnect" (`DangerLink`) are not deletions and stay red text.
 - **Rows:** `RowAction` for a second action on the right (Start, Log), `AddRow` to grow a list, `SwitchRow` for switches.
 - **Secondary actions of a screen:** `ActionBar` (round symbols with a label).
-- **Exercise categories:** `CategoryMark` and `CategorySplit`, tints of the accent colour only.
+- **Exercise categories:** `CategoryMark` and `CategorySplit`; each category has its own colour everywhere (below).
 
-- **Look:** airy and sparse. Each screen has one large, light-weight number (Inter 300), thin hairline dividers and **no cards**. Single accent colour: **teal**.
+- **Look:** airy and sparse. Each screen has one large, light-weight number (Inter 300), thin hairline dividers and **no cards**. Single accent colour for actions and progress: **teal**. Only the data on the Train tab has more colours.
 - **Themes:** light and dark are both required, following the system setting by default (F-DS-06). Tokens go in `config/theme.dart`:
 
   | Token  | Light     | Dark      | Use                              |
@@ -481,12 +481,17 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
   | warn   | `#E0684B` | `#FF8A6C` | pending AI proposal, missed      |
   | amber  | `#E3A23B` | `#F0B45A` | over target                      |
 
+- **Train colours** (`AppColors.legs` …, light / dark): legs blue `#257DE0` / `#338CED`, push pink `#EE7FAC` / `#E24D8B`,
+  pull violet `#6A4CE2` / `#9887EF`, core yellow `#F2A600` / `#D28E05`, cardio green `#00B894` / `#00A888`, other = mute.
+  Burned energy is orange `#F47230` / `#E76624`, in shades. The order passes the colour-blindness check for neighbours;
+  legs/pull and push/cardio are too close on colour alone, so always show names with the colours.
+
 - **Overview periods:** a plain-text **Day / Week / Month** switcher (underlined when active) at the top of the overview.
   - **Day:** "kcal left" as the main number, a protein line, then the day as a **timeline** (meals, AI proposals with "Review", workouts done or running, and empty slots with "Add food").
   - **Week:** average kcal as the main number, **one column per day** split by meal, a dashed target line and a dot for each workout day. Summary at the bottom: workouts done, average protein, weight change.
   - **Month:** weight change as the main number, then a **heat map with one row per week** (teal = on target, amber = over, pale = under, dot = workout). Each row shows that week's workouts and average kcal. Summary at the bottom: workouts, days on target, average protein.
 - **Workout logger:** completed sets, the current set with large − / + steppers for kg and reps, and one full-width "Log set" button. No clock and no rest timer.
-- **Train tab:** `Workouts | Exercises | History` text tabs, "＋ Activity" top right. Workouts opens with the running or last workout and one big Start/Resume button; the others follow with their exercises, muscle split and when they were last done. Exercises has search, a category filter and groups by category with best set and a small trend line. History is mainly one chart: 12 weeks as stacked columns per muscle category (Sets | Volume | Burned) with the training days as dots below, ‹ › for older weeks. Tapping a week shows its total and lists only that week's workouts and activities.
+- **Train tab:** `Workouts | Exercises | History` text tabs, "＋ Activity" top right. Workouts opens with the running or last workout and one big Start/Resume button; the others follow with their exercises, muscle split and when they were last done. Exercises has search, a category filter and groups by category with best set and a small trend line. History is mainly one chart over 12 weeks, ‹ › for older ones, with its own type per metric: **Sets** = stacked columns per muscle category with the training days as dots, **Volume** = one line per category, **Burned** = calendar heat map with a square per day. Tapping a week shows its total and lists only that week's workouts and activities.
 - **Progress (Me):** Exercises and Records plot every exercise full width (`TrendPanel`): a curve with amber dots for PRs, and for records the best so far as stairs. Records per month as columns on top.
 - **Food tab:** "Saved" top right opens the saved list (edit without logging, "Log" per row). Every log entry stands alone; there is no food vs dish distinction.
 - **Navigation:** 4 text tabs (Today, Train, Food, Me). No icon-heavy chrome.

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../config/theme.dart';
 import '../../../core/exercises/domain/exercise_entity.dart';
 import '../../../core/exercises/state/exercise_provider.dart';
 import '../../../core/progress/state/progress_provider.dart';
@@ -72,7 +73,12 @@ class _ExerciseLibraryState extends ConsumerState<ExerciseLibrary> {
       leading: CategoryMark(e.category),
       title: e.name,
       subtitle: e.shortSubtitle,
-      trailing: series.length < 3 ? null : Padding(padding: const EdgeInsets.only(right: 10), child: Sparkline(series)),
+      trailing: series.length < 3
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: Sparkline(series, color: e.category.tint(context.c)),
+            ),
       trailingText: ref.watch(bestSetsProvider).value?[e.id]?.label(w: u.fmtWeight, unit: u.w, distanceUnit: e.unit),
       onTap: () => widget.onTap(e),
     );

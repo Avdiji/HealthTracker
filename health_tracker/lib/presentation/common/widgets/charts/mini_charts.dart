@@ -177,15 +177,18 @@ class _TrendPainter extends CustomPainter {
 
 /// Tiny trend line without axes; the last value gets a dot.
 class Sparkline extends StatelessWidget {
-  const Sparkline(this.values, {super.key, this.width = 44, this.height = 18});
+  const Sparkline(this.values, {super.key, this.color, this.width = 44, this.height = 18});
   final List<double> values;
+
+  /// The accent colour when null.
+  final Color? color;
   final double width;
   final double height;
 
   @override
   Widget build(BuildContext context) => values.length < 2
       ? const SizedBox.shrink()
-      : CustomPaint(size: Size(width, height), painter: _SparkPainter(values, context.c.accent));
+      : CustomPaint(size: Size(width, height), painter: _SparkPainter(values, color ?? context.c.accent));
 }
 
 class _SparkPainter extends CustomPainter {

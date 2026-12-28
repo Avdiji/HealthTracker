@@ -24,28 +24,37 @@ final class TrainingWeek {
   /// Workouts per weekday, Monday first.
   List<int> get workoutsPerDay => [for (var d = 1; d <= 7; d++) sessions.where((s) => s.startedAt.weekday == d).length];
 
-  /// The week's total split by category ([categories] is by exercise id), in the order of [ExerciseCategory]. The kcal
-  /// of a workout are shared out by sets. The null category holds manual activities, which only count as energy.
-  List<(ExerciseCategory?, double)> split(TrainingMetric metric, Map<int, ExerciseCategory> categories) {
-    final sums = <ExerciseCategory?, double>{};
-    for (final s in sessions) {
-      final kcalPerSet = s.sets.isEmpty ? 0.0 : (s.kcalBurned ?? 0) / s.sets.length;
-      double value(SetLog x) => switch (metric) {
-        TrainingMetric.sets => 1,
-        TrainingMetric.volume => x.volume,
-        TrainingMetric.energy => kcalPerSet,
-      };
-      for (final x in s.sets) {
-        final k = categories[x.exerciseId] ?? ExerciseCategory.other;
-        sums[k] = (sums[k] ?? 0) + value(x);
-      }
+  /// Burned kcal per weekday, workouts and activities together, Monday first.
+  List<double> get kcalPerDay => [
+    for (var d = 1; d <= 7; d++)
+      sessions.where((s) => s.startedAt.weekday == d).fold(0.0, (a, s) => a + (s.kcalBurned ?? 0)) +
+          activities.where((x) => x.day.weekday == d).fold(0.0, (a, x) => a + x.kcal),
+  ];
+
+  double total(TrainingMetric metric) => switch (metric) {
+    TrainingMetric.energy => kcalPerDay.fold(0, (a, v) => a + v),
+    _ => sessions.expand((s) => s.sets).fold(0, (a, x) => a + _value(metric, x)),
+  };
+
+  /// Sets or volume by category ([categories] is by exercise id), in the order of [ExerciseCategory]. Energy isn't
+  /// known per exercise and has no split.
+  List<(ExerciseCategory, double)> split(TrainingMetric metric, Map<int, ExerciseCategory> categories) {
+    final sums = <ExerciseCategory, double>{};
+    for (final x in sessions.expand((s) => s.sets)) {
+      final k = categories[x.exerciseId] ?? ExerciseCategory.other;
+      sums[k] = (sums[k] ?? 0) + _value(metric, x);
     }
-    if (metric == TrainingMetric.energy) sums[null] = activities.fold(0, (a, x) => a + x.kcal);
     return [
-      for (final k in [...ExerciseCategory.values, null])
+      for (final k in ExerciseCategory.values)
         if ((sums[k] ?? 0) > 0) (k, sums[k]!),
     ];
   }
+
+  static double _value(TrainingMetric metric, SetLog x) => switch (metric) {
+    TrainingMetric.sets => 1,
+    TrainingMetric.volume => x.volume,
+    TrainingMetric.energy => 0,
+  };
 }
 
 DateTime mondayOf(DateTime d) => DateTime(d.year, d.month, d.day - d.weekday + 1);

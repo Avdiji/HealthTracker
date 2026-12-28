@@ -19,7 +19,8 @@ import '../../session/session_summary_screen.dart';
 import '../activity_sheet.dart';
 import 'training_chart.dart';
 
-/// Train → History: twelve weeks as one chart (sets, volume or kcal by muscle category, training days as dots).
+/// Train → History: twelve weeks as one chart, a different type per metric (sets as columns and volume as lines by
+/// muscle category, burned kcal as a calendar).
 /// Selecting a week shows its total and lists its workouts and activities (F-WO-05, F-NU-04).
 class HistoryView extends ConsumerStatefulWidget {
   const HistoryView({super.key});
@@ -62,10 +63,12 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
     if (i < 0) i = weeks.lastIndexWhere((w) => !w.isEmpty);
     if (i < 0) i = weeks.length - 1;
     final week = weeks[i];
-    double total(TrainingWeek w) => w.split(_metric, categories).fold(0, (a, p) => a + p.$2);
-    final value = total(week);
-    final diff = value - total(all[i]);
+    final value = week.total(_metric);
+    final diff = value - all[i].total(_metric);
     final shown = {for (final s in splits) ...s.map((p) => p.$1)};
+    final ofWeek = {for (final (k, v) in splits[i]) k: v};
+    void select(int x) => setState(() => _monday = weeks[x].monday);
+    String format(double v) => _fmt(u, v);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -88,17 +91,29 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
             onChanged: (m) => setState(() => _metric = m),
           ),
         ),
-        TrainingChart(
-          weeks: weeks,
-          splits: splits,
-          selected: i,
-          onSelect: (x) => setState(() => _monday = weeks[x].monday),
-          format: (v) => _fmt(u, v),
-        ),
-        ChartLegend([
-          for (final k in [...ExerciseCategory.values, null])
-            if (shown.contains(k)) (ChartLegend.square(trainingTint(k, c)), k?.label ?? 'Activities'),
-        ]),
+        switch (_metric) {
+          TrainingMetric.sets => SetColumns(
+            weeks: weeks,
+            splits: splits,
+            selected: i,
+            onSelect: select,
+            format: format,
+          ),
+          TrainingMetric.volume => VolumeLines(
+            weeks: weeks,
+            splits: splits,
+            selected: i,
+            onSelect: select,
+            format: format,
+          ),
+          TrainingMetric.energy => BurnCalendar(weeks: weeks, selected: i, onSelect: select, format: u.energyWithUnit),
+        },
+        // The legend carries the numbers of the selected week.
+        if (shown.isNotEmpty)
+          ChartLegend([
+            for (final k in ExerciseCategory.values)
+              if (shown.contains(k)) (ChartLegend.square(k.tint(c)), '${k.label} ${format(ofWeek[k] ?? 0)}'),
+          ]),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

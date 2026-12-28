@@ -45,6 +45,19 @@ final class AppColors extends ThemeExtension<AppColors> {
     amber: Color(0xFFF0B45A),
   );
 
+  bool get _isDark => bg.computeLuminance() < 0.5;
+
+  // Data colours of the Train tab, chosen per theme. The order legs, push, pull, core, cardio is checked for colour
+  // blindness (docs/Filestructure.md §7): don't swap single values.
+  Color get legs => Color(_isDark ? 0xFF338CED : 0xFF257DE0);
+  Color get push => Color(_isDark ? 0xFFE24D8B : 0xFFEE7FAC);
+  Color get pull => Color(_isDark ? 0xFF9887EF : 0xFF6A4CE2);
+  Color get core => Color(_isDark ? 0xFFD28E05 : 0xFFF2A600);
+  Color get cardio => Color(_isDark ? 0xFF00A888 : 0xFF00B894);
+
+  /// Burned energy, only as light to strong shades.
+  Color get burn => Color(_isDark ? 0xFFE76624 : 0xFFF47230);
+
   /// "Under target" tile colour of the month heat map: accent mixed into line.
   Color get under => Color.lerp(line, accent, 0.35)!;
 
