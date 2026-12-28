@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_tracker/core/exercises/domain/exercise_entity.dart';
+import 'package:health_tracker/core/nutrition/domain/food_log_entry_entity.dart';
 import 'package:health_tracker/core/progress/domain/progress_usecases.dart';
+import 'package:health_tracker/core/progress/domain/training_week_entity.dart';
 import 'package:health_tracker/core/sessions/domain/session_entity.dart';
 import 'package:health_tracker/core/sessions/domain/set_log_entity.dart';
 import 'package:health_tracker/core/workouts/domain/workout_entity.dart';
@@ -19,11 +21,12 @@ void main() {
     expect(w.setsByCategory, [(ExerciseCategory.push, 7), (ExerciseCategory.core, 2)]);
   });
 
-  test('history: sets per week incl. empty weeks, and per category', () {
+  test('history weeks: empty weeks included, split by category and metric, days as dots', () {
     Session s(DateTime at, List<int> exerciseIds) => Session(
       name: 'S',
       startedAt: at,
       endedAt: at,
+      kcalBurned: 30.0 * exerciseIds.length,
       sets: [
         for (final (i, id) in exerciseIds.indexed)
           SetLog(
@@ -43,11 +46,23 @@ void main() {
       s(DateTime(2026, 12, 21), [1, 2, 9]),
       s(DateTime(2026, 12, 7), [1]),
     ];
-    expect(weeklySets(sessions, DateTime(2026, 12, 28), weeks: 4), [1, 0, 4, 2]);
-    expect(sessions[2].setsByCategory({1: ExerciseCategory.push, 2: ExerciseCategory.legs}), [
-      (ExerciseCategory.legs, 1),
-      (ExerciseCategory.push, 1),
-      (ExerciseCategory.other, 1),
+    final walk = ActivityEntry(day: DateTime(2026, 12, 22), name: 'Walk', kcal: 100);
+    final weeks = trainingWeeks(sessions, [walk], until: DateTime(2026, 12, 28), count: 4);
+    expect(weeks.map((w) => w.sessions.fold(0, (a, s) => a + s.sets.length)), [1, 0, 4, 2]);
+    expect(weeks[1].isEmpty, isTrue);
+    expect(weeks[2].workoutsPerDay, [1, 0, 0, 0, 0, 0, 1]);
+
+    const categories = {1: ExerciseCategory.push, 2: ExerciseCategory.legs};
+    expect(weeks[2].split(TrainingMetric.sets, categories), [
+      (ExerciseCategory.legs, 1.0),
+      (ExerciseCategory.push, 2.0),
+      (ExerciseCategory.other, 1.0),
+    ]);
+    expect(weeks[2].split(TrainingMetric.energy, categories), [
+      (ExerciseCategory.legs, 30.0),
+      (ExerciseCategory.push, 60.0),
+      (ExerciseCategory.other, 30.0),
+      (null, 100.0),
     ]);
   });
 

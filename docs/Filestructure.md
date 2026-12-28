@@ -235,7 +235,7 @@ lib/
 │   │       ├── category.dart         # CategoryMark, CategorySplit (look of an exercise category)
 │   │       ├── input/                # controls.dart (pills, steppers, switch, fields), actions.dart (DeleteButton, DangerLink,
 │   │       │                         #   RowAction, AddRow, SwitchRow, ActionBar, ArrowButton)
-│   │       ├── charts/               # charts.dart (line, week, month), mini_charts.dart (SplitBar, WeekBars, Sparkline)
+│   │       ├── charts/               # charts.dart (line, week, month), mini_charts.dart (SplitBar, CountBars, TrendChart, Sparkline)
 │   │       ├── cards/                # display.dart (HeroNumber, MacroBar, StatsRow, Tag, StatusDot, EmptyState)
 │   │       ├── dialogs/              # dialogs.dart (confirm, confirmDelete, pickOne, prompts, showCalmSheet)
 │   │       └── assistant_widgets.dart # askClaude() hand-off (F-AI-08), AskClaudeLink, AssistantGate, AssistantBadge
@@ -247,7 +247,7 @@ lib/
 │   │                                 #   widgets/exercise_library.dart (shared by the Train tab and the picker)
 │   ├── workouts/                     # workout_editor_screen.dart
 │   ├── train/                        # train_screen.dart: Workouts | Exercises | History (workouts + activities),
-│   │                                 #   activity_sheet.dart ("＋ Activity"), widgets/ (workout_views, history_view). No plans, no schedule
+│   │                                 #   activity_sheet.dart ("＋ Activity"), widgets/ (workout_views, history_view, training_chart). No plans, no schedule
 │   ├── session/                      # active_session_screen.dart (logger, no clock or rest timer), session_summary_screen.dart
 │   ├── progress/                     # progress_screen.dart, exercise_progress_screen.dart, body_screen.dart, widgets/
 │   ├── nutrition/                    # daily_log_screen.dart, add_food_screen.dart (search Saved), entry_screen.dart
@@ -486,6 +486,7 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
   - **Week:** average kcal as the main number, **one column per day** split by meal, a dashed target line and a dot for each workout day. Summary at the bottom: workouts done, average protein, weight change.
   - **Month:** weight change as the main number, then a **heat map with one row per week** (teal = on target, amber = over, pale = under, dot = workout). Each row shows that week's workouts and average kcal. Summary at the bottom: workouts, days on target, average protein.
 - **Workout logger:** completed sets, the current set with large − / + steppers for kg and reps, and one full-width "Log set" button. No clock and no rest timer.
-- **Train tab:** `Workouts | Exercises | History` text tabs, "＋ Activity" top right. Workouts opens with the running or last workout and one big Start/Resume button; the others follow with their exercises, muscle split and when they were last done. Exercises has search, a category filter and groups by category with best set and a small trend line. History opens with the workouts of the last 4 weeks and sets per week, then a timeline per month (filled dot = workout with its split, volume, PRs and kcal; ring = activity).
+- **Train tab:** `Workouts | Exercises | History` text tabs, "＋ Activity" top right. Workouts opens with the running or last workout and one big Start/Resume button; the others follow with their exercises, muscle split and when they were last done. Exercises has search, a category filter and groups by category with best set and a small trend line. History is mainly one chart: 12 weeks as stacked columns per muscle category (Sets | Volume | Burned) with the training days as dots below, ‹ › for older weeks. Tapping a week shows its total and lists only that week's workouts and activities.
+- **Progress (Me):** Exercises and Records plot every exercise full width (`TrendPanel`): a curve with amber dots for PRs, and for records the best so far as stairs. Records per month as columns on top.
 - **Food tab:** "Saved" top right opens the saved list (edit without logging, "Log" per row). Every log entry stands alone; there is no food vs dish distinction.
 - **Navigation:** 4 text tabs (Today, Train, Food, Me). No icon-heavy chrome.

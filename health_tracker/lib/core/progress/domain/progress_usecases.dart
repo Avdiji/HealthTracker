@@ -78,8 +78,17 @@ final class GetExerciseTrendsUseCase {
       }
       final firstDay = list.first.$2;
       final firstBest = list.where((x) => x.$2 == firstDay).map((x) => mainValue(x.$1)).reduce((a, b) => a > b ? a : b);
+      final bySession = list.groupBy((x) => x.$2).entries.toList();
       out.add(
         ExerciseTrend(
+          points: [
+            for (final s in bySession)
+              ProgressPoint(s.key, s.value.map((x) => mainValue(x.$1)).reduce((a, b) => a > b ? a : b)),
+          ],
+          prIndices: {
+            for (final (i, s) in bySession.indexed)
+              if (s.value.any((x) => x.$1.isPr)) i,
+          },
           exerciseId: e.key,
           name: best.$1.exerciseName,
           best: best.$1,
@@ -103,17 +112,6 @@ Map<int, List<double>> exerciseSeries(Iterable<Session> newestFirst, {int max = 
     }
   }
   return out;
-}
-
-/// Logged sets per calendar week (Monday first) for the last [weeks] weeks, oldest first, this week last.
-List<int> weeklySets(Iterable<Session> sessions, DateTime today, {int weeks = 8}) {
-  DateTime monday(DateTime d) => DateTime(d.year, d.month, d.day - d.weekday + 1);
-  final counts = <DateTime, int>{};
-  for (final s in sessions) {
-    counts.update(monday(s.startedAt), (n) => n + s.sets.length, ifAbsent: () => s.sets.length);
-  }
-  final now = monday(today);
-  return [for (var i = weeks - 1; i >= 0; i--) counts[DateTime(now.year, now.month, now.day - 7 * i)] ?? 0];
 }
 
 /// All personal records, newest first.

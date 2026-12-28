@@ -509,7 +509,7 @@ class ChartLegend extends StatelessWidget {
     width: 8,
     height: 8,
     decoration: BoxDecoration(
-      color: color.withValues(alpha: opacity),
+      color: color.withValues(alpha: color.a * opacity),
       borderRadius: BorderRadius.circular(round ? 4 : 2),
     ),
   );

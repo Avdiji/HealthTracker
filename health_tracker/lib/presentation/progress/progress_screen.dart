@@ -6,6 +6,7 @@ import '../../config/theme.dart';
 import '../../core/exercises/domain/exercise_entity.dart';
 import '../../core/exercises/state/exercise_provider.dart';
 import '../../core/nutrition/state/daily_log_provider.dart';
+import '../../core/progress/domain/personal_record_entity.dart';
 import '../../core/progress/domain/progress_point_entity.dart';
 import '../../core/progress/state/progress_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
@@ -13,6 +14,7 @@ import '../../utils/extensions/date_ext.dart';
 import '../../utils/extensions/num_ext.dart';
 import '../common/widgets/widgets.dart';
 import '../exercises/exercise_detail_screen.dart';
+import 'widgets/trend_panel.dart';
 
 enum _Tab { exercises, records, energy }
 
@@ -75,23 +77,34 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
         ref.watch(exerciseTrendsProvider(_range)),
         builder: (list) {
           if (list.isEmpty) return const EmptyState('Log some workouts to see trends.');
-          return Hairlines(
-            top: 14,
+          final up = list.where((t) => t.change > 0).length;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              HeroNumber('$up', unit: 'of ${list.length}', top: 26),
+              HeroLabel([up == 1 ? 'exercise got stronger' : 'exercises got stronger'], right: [_range.label]),
+              const SizedBox(height: 10),
               for (final t in list)
-                ListRow(
+                TrendPanel(
                   title: t.name,
-                  subtitle: 'best ${t.best.label(w: u.fmtWeight, unit: u.w)} · ${DateFmt.dayMonth(t.bestAt)}',
-                  trailingText: t.change == 0
-                      ? '–'
-                      : t.best.trackingType == TrackingType.repsWeight
-                      ? '${u.weightOut(t.change).signed(1)} ${u.w}'
-                      : t.change.signed(0),
-                  trailingAccent: t.change > 0,
+                  value: t.best.label(w: u.fmtWeight, unit: u.w),
+                  note: 'best · ${DateFmt.dayMonth(t.bestAt)}',
+                  badge: t.change == 0
+                      ? 'no change'
+                      : switch (t.best.trackingType) {
+                          TrackingType.repsWeight => '${u.weightOut(t.change).signed(1)} ${u.w}',
+                          TrackingType.reps => '${t.change.signed(0)} reps',
+                          TrackingType.time => '${t.change.signed(0)} s',
+                          TrackingType.distance => '${t.change.signed(1)} ${exercises[t.exerciseId]?.unit ?? 'km'}',
+                        },
+                  badgeAccent: t.change > 0,
+                  points: [for (final p in t.points) (p.at, p.value)],
+                  marks: t.prIndices,
                   onTap: exercises[t.exerciseId] == null
                       ? null
                       : () => Routes.push(context, ExerciseDetailScreen(exercise: exercises[t.exerciseId]!)),
                 ),
+              ChartLegend([(ChartLegend.square(context.c.amber, round: true), 'personal record')]),
             ],
           );
         },
@@ -99,22 +112,47 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     ];
   }
 
+  /// The best value so far at every session.
+  static List<(DateTime, double)> _recordLine(ExerciseTrend t) {
+    var best = double.negativeInfinity;
+    return [for (final p in t.points) (p.at, best = p.value > best ? p.value : best)];
+  }
+
   List<Widget> _records() {
     final u = ref.watch(unitsProvider);
+    final exercises = {for (final e in ref.watch(exercisesProvider).value ?? const <Exercise>[]) e.id: e};
     return [
       AsyncView(
         ref.watch(personalRecordsProvider),
         builder: (list) {
           if (list.isEmpty) return const EmptyState('No records yet. A set that beats every earlier one is a PR.');
-          return Hairlines(
-            top: 18,
+          final now = Days.today;
+          final months = [for (var i = 7; i >= 0; i--) DateTime(now.year, now.month - i)];
+          final trends = ref.watch(exerciseTrendsProvider(ProgressRange.all)).value ?? const <ExerciseTrend>[];
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final r in list.take(60))
-                ListRow(
-                  title: r.set.exerciseName,
-                  subtitle: '${DateFmt.full(r.at)} · ${r.sessionName}',
-                  trailingText: r.set.label(w: u.fmtWeight, unit: u.w),
-                ),
+              HeroNumber('${list.length}', unit: list.length == 1 ? 'record' : 'records', top: 26),
+              HeroLabel(['last: ${list.first.set.exerciseName}'], right: [DateFmt.relativeDays(list.first.at)]),
+              CountBars(
+                [for (final m in months) list.where((r) => r.at.monthStart == m).length],
+                labels: [for (final m in months) DateFmt.monthShort(m)],
+              ),
+              const SizedBox(height: 14),
+              for (final t in trends)
+                if (t.prIndices.isNotEmpty)
+                  TrendPanel(
+                    title: t.name,
+                    value: t.best.label(w: u.fmtWeight, unit: u.w),
+                    note: 'since ${DateFmt.dayMonth(t.points[t.prIndices.last].at)}',
+                    badge: '${t.prIndices.length} ${t.prIndices.length == 1 ? 'record' : 'records'}',
+                    points: _recordLine(t),
+                    marks: t.prIndices,
+                    step: true,
+                    onTap: exercises[t.exerciseId] == null
+                        ? null
+                        : () => Routes.push(context, ExerciseDetailScreen(exercise: exercises[t.exerciseId]!)),
+                  ),
             ],
           );
         },

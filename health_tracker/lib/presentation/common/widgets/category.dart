@@ -41,7 +41,7 @@ class CategoryMark extends StatelessWidget {
   );
 }
 
-/// Sets per category of a saved or logged workout: a [SplitBar] with a caption ("Push 9 · Core 3").
+/// Sets per category of a workout: a [SplitBar] with a caption ("Push 9 · Core 3").
 class CategorySplit extends StatelessWidget {
   const CategorySplit(this.split, {super.key, this.note, this.top = 10});
   final List<(ExerciseCategory, int)> split;

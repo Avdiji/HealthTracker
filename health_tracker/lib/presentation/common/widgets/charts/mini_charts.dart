@@ -33,20 +33,18 @@ class SplitBar extends StatelessWidget {
   }
 }
 
-/// Sets per week as slim columns; the last one is the current week.
-class WeekBars extends StatelessWidget {
-  const WeekBars(this.sets, {super.key, required this.firstLabel, this.top = 26, this.height = 64});
-  final List<int> sets;
-
-  /// Under the first column; the last one says "this week".
-  final String firstLabel;
+/// Counts per period as slim columns with their labels; the last one is the current period.
+class CountBars extends StatelessWidget {
+  const CountBars(this.counts, {super.key, required this.labels, this.top = 26, this.height = 64});
+  final List<int> counts;
+  final List<String> labels;
   final double top;
   final double height;
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    final max = sets.fold(1, (a, b) => a > b ? a : b);
+    final max = counts.fold(1, (a, b) => a > b ? a : b);
     return Padding(
       padding: EdgeInsets.only(top: top),
       child: Column(
@@ -55,7 +53,7 @@ class WeekBars extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              for (final (i, n) in sets.indexed) ...[
+              for (final (i, n) in counts.indexed) ...[
                 if (i > 0) const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -67,7 +65,7 @@ class WeekBars extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: n == 0
                               ? c.line
-                              : i == sets.length - 1
+                              : i == counts.length - 1
                               ? c.accent
                               : c.accent.withValues(alpha: 0.4),
                           borderRadius: BorderRadius.circular(n == 0 ? 1 : 4),
@@ -81,17 +79,100 @@ class WeekBars extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(firstLabel, style: AppText.caption(c)),
-              Text('sets per week', style: AppText.caption(c)),
-              Text('this week', style: AppText.caption(c)),
+              for (final (i, l) in labels.indexed) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(
+                  child: Text(l, style: AppText.caption(c), textAlign: TextAlign.center, softWrap: false),
+                ),
+              ],
             ],
           ),
         ],
       ),
     );
   }
+}
+
+/// Full-width curve over time with a soft fill: the shape matters, so there is no grid. Amber dots are records.
+class TrendChart extends StatelessWidget {
+  const TrendChart(this.points, {super.key, this.marks = const {}, this.step = false, this.height = 72});
+
+  /// Oldest first.
+  final List<(DateTime, double)> points;
+  final Set<int> marks;
+
+  /// Holds each value until the next point.
+  final bool step;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: height,
+    child: CustomPaint(size: Size.infinite, painter: _TrendPainter(points, marks, step, context.c)),
+  );
+}
+
+class _TrendPainter extends CustomPainter {
+  const _TrendPainter(this.points, this.marks, this.step, this.c);
+  final List<(DateTime, double)> points;
+  final Set<int> marks;
+  final bool step;
+  final AppColors c;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.length < 2) return;
+    const r = 4.0;
+    final values = points.map((p) => p.$2);
+    final lo = values.reduce((a, b) => a < b ? a : b);
+    final span = values.reduce((a, b) => a > b ? a : b) - lo;
+    final t0 = points.first.$1;
+    final time = points.last.$1.difference(t0).inMinutes;
+    final floor = size.height - 14;
+    Offset at(int i) => Offset(
+      r + (time == 0 ? i / (points.length - 1) : points[i].$1.difference(t0).inMinutes / time) * (size.width - 2 * r),
+      span == 0 ? size.height / 2 : floor - (points[i].$2 - lo) / span * (floor - r - 1),
+    );
+    final path = Path()..moveTo(at(0).dx, at(0).dy);
+    for (var i = 1; i < points.length; i++) {
+      if (step) path.lineTo(at(i).dx, at(i - 1).dy);
+      path.lineTo(at(i).dx, at(i).dy);
+    }
+    final area = Path.from(path)
+      ..lineTo(at(points.length - 1).dx, size.height)
+      ..lineTo(at(0).dx, size.height)
+      ..close();
+    canvas
+      ..drawPath(
+        area,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [c.accent.withValues(alpha: 0.22), c.accent.withValues(alpha: 0)],
+          ).createShader(Offset.zero & size),
+      )
+      ..drawPath(
+        path,
+        Paint()
+          ..color = c.accent
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.8
+          ..strokeJoin = StrokeJoin.round
+          ..strokeCap = StrokeCap.round,
+      );
+    void dot(int i, Color color) => canvas
+      ..drawCircle(at(i), r, Paint()..color = c.bg)
+      ..drawCircle(at(i), r - 1, Paint()..color = color);
+    if (!marks.contains(points.length - 1)) dot(points.length - 1, c.accent);
+    for (final i in marks) {
+      dot(i, c.amber);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TrendPainter old) => old.points != points || old.marks != marks || old.step != step || old.c != c;
 }
 
 /// Tiny trend line without axes; the last value gets a dot.

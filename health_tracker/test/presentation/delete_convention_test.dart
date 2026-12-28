@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_tracker/config/theme.dart';
@@ -29,7 +30,7 @@ void main() {
     await t.pumpAndSettle();
 
     Future<void> openConfirm() async {
-      expect(t.widget<Icon>(find.byIcon(Icons.delete_outline)).color, AppColors.light.warn);
+      expect(t.widget<Icon>(find.byIcon(CupertinoIcons.trash)).color, AppColors.light.warn);
       await t.tap(find.byTooltip('Delete Walk'));
       await t.pumpAndSettle();
       expect(find.text('Delete Walk?'), findsOneWidget);

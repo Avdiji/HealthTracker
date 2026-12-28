@@ -1,4 +1,5 @@
 import '../../sessions/domain/set_log_entity.dart';
+import 'progress_point_entity.dart';
 
 final class PersonalRecord {
   const PersonalRecord({required this.set, required this.at, required this.sessionName});
@@ -21,6 +22,8 @@ final class ExerciseTrend {
     required this.best,
     required this.bestAt,
     required this.change,
+    this.points = const [],
+    this.prIndices = const {},
   });
 
   final int exerciseId;
@@ -30,4 +33,10 @@ final class ExerciseTrend {
 
   /// Change of the main value (kg, reps, seconds, distance) from the first to the best session in range.
   final double change;
+
+  /// Best main value per session, oldest first.
+  final List<ProgressPoint> points;
+
+  /// Indices of [points] whose session set a personal record.
+  final Set<int> prIndices;
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 
 import '../../../../config/theme.dart';
@@ -25,7 +26,7 @@ class DeleteButton extends StatelessWidget {
         height: 30,
         child: Align(
           alignment: Alignment.centerRight,
-          child: Icon(Icons.delete_outline, size: 20, color: context.c.warn),
+          child: Icon(CupertinoIcons.trash, size: 19, color: context.c.warn),
         ),
       ),
     ),
