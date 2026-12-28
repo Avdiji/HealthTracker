@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/theme.dart';
-import '../../core/assistant/domain/handoff_entity.dart';
+import '../../core/assistant/domain/ai_task_entity.dart';
 import '../../core/nutrition/domain/nutrition_goal_entity.dart';
 import '../../core/nutrition/state/nutrition_goal_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
@@ -88,7 +88,7 @@ class _TargetsScreenState extends ConsumerState<TargetsScreen> {
               children: [
                 TextLink('Use suggestion', size: 13, onTap: () => set(s.goal)),
                 const SizedBox(width: 20),
-                AskClaudeLink(onTap: () => askClaude(context, ref, HandoffKind.targets)),
+                AskAiLink(onTap: () => askAi(context, ref, AiTaskKind.targets, label: 'Suggest daily targets for me')),
               ],
             ),
           ),

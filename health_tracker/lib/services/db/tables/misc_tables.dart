@@ -20,17 +20,16 @@ class BodyEntries extends Table {
 class Proposals extends Table {
   IntColumn get id => integer().autoIncrement()();
 
-  /// mealLog | food | dish | exercises | workout | plan | sessionLog | bodyEntry | intakeTargets
+  /// A `ProposalKind` name
   TextColumn get kind => text()();
   TextColumn get payloadJson => text()();
   TextColumn get title => text()();
   TextColumn get summary => text().withDefault(const Constant(''))();
 
-  /// Name of the MCP tool that created it.
+  /// Name of the tool that created it.
   TextColumn get origin => text()();
-  TextColumn get handoffId => text().nullable()();
 
-  /// Local path of the photo or file the hand-off started from.
+  /// Local path of the photo or file the request came with.
   TextColumn get sourceFile => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
@@ -39,20 +38,7 @@ class Proposals extends Table {
   DateTimeColumn get resolvedAt => dateTime().nullable()();
 }
 
-/// Hand-offs to Claude started inside the app (F-AI-08).
-@DataClassName('HandoffRow')
-class Handoffs extends Table {
-  TextColumn get id => text()();
-  TextColumn get kind => text()();
-  TextColumn get filePath => text().nullable()();
-  TextColumn get instruction => text()();
-  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
-
-  @override
-  Set<Column<Object>> get primaryKey => {id};
-}
-
-/// Activity log of MCP tool calls (F-AI-10).
+/// Activity log of AI requests and tool calls (F-AI-10).
 @DataClassName('ToolCallRow')
 class ToolCalls extends Table {
   IntColumn get id => integer().autoIncrement()();

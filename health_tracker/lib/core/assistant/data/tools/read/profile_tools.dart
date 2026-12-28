@@ -6,10 +6,10 @@ import '../../../../nutrition/domain/energy_calculator.dart';
 import '../../../../settings/data/settings_repo_impl.dart';
 import '../../../domain/data_access_policy_entity.dart';
 import '../../../domain/tool_call_log_entity.dart';
-import '../mcp_tool.dart';
+import '../ai_tool.dart';
 
-List<McpTool> profileTools(Ref ref) => [
-  McpTool(
+List<AiTool> profileTools(Ref ref) => [
+  AiTool(
     name: 'get_profile',
     title: 'Get profile',
     description:
@@ -29,7 +29,7 @@ List<McpTool> profileTools(Ref ref) => [
       };
     },
   ),
-  McpTool(
+  AiTool(
     name: 'get_intake_targets',
     title: 'Get intake targets',
     description: 'Current daily kcal / protein / carbs targets and the calculator suggestion (Mifflin-St Jeor).',

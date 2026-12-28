@@ -20,7 +20,6 @@ part 'app_database.g.dart';
     Activities,
     BodyEntries,
     Proposals,
-    Handoffs,
     ToolCalls,
     KeyValues,
   ],
@@ -32,7 +31,7 @@ final class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -55,6 +54,14 @@ final class AppDatabase extends _$AppDatabase {
         await customStatement("DELETE FROM proposals WHERE kind = 'plan'");
       }
       if (from < 3) await _toSchema3(m);
+      if (from < 4) {
+        // v4: AI runs inside the app with the user's API key. No hand-offs to the Claude app, any provider can be the source.
+        await m.alterTable(TableMigration(proposals));
+        await customStatement('DROP TABLE IF EXISTS handoffs');
+        for (final t in ['food_log', 'saved_foods', 'exercises', 'workouts', 'sessions', 'body_entries']) {
+          await customStatement("UPDATE $t SET source = 'ai' WHERE source = 'claude'");
+        }
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -141,7 +148,6 @@ final class AppDatabase extends _$AppDatabase {
     activities,
     bodyEntries,
     proposals,
-    handoffs,
     toolCalls,
     keyValues,
   ];

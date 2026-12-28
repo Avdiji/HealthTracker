@@ -9,9 +9,9 @@ import '../../../../sessions/data/session_repo_impl.dart';
 import '../../../../settings/data/settings_repo_impl.dart';
 import '../../../domain/data_access_policy_entity.dart';
 import '../../../domain/tool_call_log_entity.dart';
-import '../mcp_tool.dart';
+import '../ai_tool.dart';
 
-List<McpTool> nutritionTools(Ref ref) {
+List<AiTool> nutritionTools(Ref ref) {
   (DateTime, DateTime) range(Map<String, dynamic> a, int defaultDays) {
     final to = (Args.date(a, 'to') ?? Days.today).dateOnly;
     final from = (Args.date(a, 'from') ?? to.addDays(1 - defaultDays)).dateOnly;
@@ -19,16 +19,17 @@ List<McpTool> nutritionTools(Ref ref) {
   }
 
   return [
-    McpTool(
+    AiTool(
       name: 'get_nutrition_log',
       title: 'Get food log',
-      description: 'Food log entries per day with totals (default: today).',
+      description: 'Food log entries and manual activities per day with totals (default: today).',
       kind: ToolKind.read,
       category: DataCategory.nutrition,
       inputSchema: Args.rangeSchema,
       run: (a) async {
         final (from, to) = range(a, 1);
         final entries = await ref.read(nutritionRepoProvider).getRange(from, to);
+        final activities = await ref.read(nutritionRepoProvider).getActivities(from, to);
         return {
           'days': [
             for (final d in Days.range(from, to))
@@ -38,13 +39,17 @@ List<McpTool> nutritionTools(Ref ref) {
                   'day': d.dayKey,
                   'totals': Macros.sumOf(e.map((x) => x.macros)).toJson(),
                   'entries': e.map((x) => x.toJson()).toList(),
+                  'activities': [
+                    for (final x in activities)
+                      if (x.day.isSameDay(d)) x.toJson(),
+                  ],
                 };
               }(),
           ],
         };
       },
     ),
-    McpTool(
+    AiTool(
       name: 'get_energy_balance',
       title: 'Get energy balance',
       description: 'Per day: kcal eaten vs burned (BMR + everyday activity + workouts + manual activities) and targets. Default: last 7 days.',

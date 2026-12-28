@@ -1,120 +1,171 @@
-import 'dart:convert';
-import 'dart:math';
-
 import '../../../utils/exceptions/app_exception.dart';
-import 'assistant_connection_entity.dart';
+import 'ai_client.dart';
+import 'ai_provider_entity.dart';
+import 'ai_tools.dart';
+import 'assistant_config_entity.dart';
 import 'assistant_repo.dart';
-import 'handoff_entity.dart';
-import 'pairing_entity.dart';
 
-String _randomToken(int bytes) {
-  final r = Random.secure();
-  return base64Url.encode(List<int>.generate(bytes, (_) => r.nextInt(256))).replaceAll('=', '');
-}
-
-/// "health-relay.you.workers.dev/" → "https://health-relay.you.workers.dev"
-String normalizeRelayUrl(String input) {
+/// "192.168.1.20:11434/" → "http://192.168.1.20:11434". Hosts without a scheme are home servers, so http.
+String normalizeServerUrl(String input) {
   var u = input.trim();
-  if (u.isEmpty) throw const ValidationException('Paste the URL of your relay.');
-  if (!u.startsWith('http://') && !u.startsWith('https://')) u = 'https://$u';
-  while (u.endsWith('/')) {
-    u = u.substring(0, u.length - 1);
-  }
+  if (u.isEmpty) throw const ValidationException('Enter the address of your Ollama server.');
+  if (!u.contains('://')) u = u.startsWith('ollama.com') ? 'https://$u' : 'http://$u';
+  u = u.replaceFirst(RegExp(r'/+(api/?|v1/?)?$'), '');
   final uri = Uri.tryParse(u);
-  if (uri == null || uri.host.isEmpty) throw const ValidationException('That does not look like a URL.');
+  if (uri == null || uri.host.isEmpty || !{'http', 'https'}.contains(uri.scheme)) {
+    throw const ValidationException('That does not look like a server address.');
+  }
   return u;
 }
 
-final class CheckRelayUseCase {
-  const CheckRelayUseCase(this._client);
-  final RelayClient _client;
-
-  Future<Duration> call(String url) => _client.ping(normalizeRelayUrl(url));
-}
-
-/// Pairs this phone with the relay and creates a fresh connector token (F-AI-06).
-final class PairUseCase {
-  const PairUseCase(this._repo, this._client);
+/// Tries the key with one tiny request, then stores it and makes the provider the active one (F-AI-06).
+/// Nothing is stored when the test fails.
+final class ConnectProviderUseCase {
+  const ConnectProviderUseCase(this._repo, this._clients);
   final AssistantRepo _repo;
-  final RelayClient _client;
+  final AiClientFactory _clients;
 
-  Future<Pairing> call(String url, {String? pairKey}) async {
-    final relay = normalizeRelayUrl(url);
-    final (deviceId, secret) = await _client.pair(relay, pairKey: pairKey);
-    final token = _randomToken(24);
-    await _repo.saveSecrets(deviceSecret: secret, connectorToken: token);
+  /// Without a new [apiKey] the stored one is kept. Returns the model in use.
+  Future<String> call(AiProvider provider, {String? apiKey, String? serverUrl}) async {
+    final typed = apiKey?.trim() ?? '';
+    final key = typed.isNotEmpty ? typed : await _repo.apiKey(provider);
+    if (provider.needsKey && (key == null || key.isEmpty)) {
+      throw ValidationException('Paste your ${provider.label} API key.');
+    }
+    // Anything else can't be sent as a header, and the error would show the key.
+    if (key != null && !RegExp(r'^[!-~]*$').hasMatch(key)) {
+      throw const ValidationException('That does not look like an API key. Copy it again.');
+    }
+    final url = provider.hasServerUrl ? normalizeServerUrl(serverUrl ?? '') : null;
     final cfg = await _repo.getConfig();
-    await _repo.saveConfig(cfg.copyWith(relayUrl: relay, deviceId: deviceId, enabled: true));
-    return Pairing(relayUrl: relay, deviceId: deviceId, deviceSecret: secret, connectorToken: token);
+    final client = _clients.create(provider, AiCredentials(apiKey: key, serverUrl: url));
+    // A stored model only counts for the same server.
+    final kept = url == null || url == cfg.ollamaUrl ? cfg.models[provider] : null;
+    final model = kept ?? await client.suggestModel();
+    // With a tool, so a model that can't use tools fails here and not on the first meal.
+    await client
+        .start(
+          model: model,
+          system: 'Connection test. Reply with OK.',
+          tools: const [
+            AiToolSpec(
+              name: 'ping',
+              description: 'Does nothing.',
+              schema: {'type': 'object', 'properties': <String, Object>{}},
+            ),
+          ],
+        )
+        .send('Reply with OK.');
+    if (typed.isNotEmpty) await _repo.saveApiKey(provider, typed);
+    await _repo.saveConfig(cfg.withModel(provider, model, ollamaUrl: url).activate(provider));
+    return model;
   }
 }
 
-/// New connector token: the old connector URL stops working immediately.
-final class RotateConnectorTokenUseCase {
-  const RotateConnectorTokenUseCase(this._repo);
+/// Switches to a provider that is already set up, or turns AI off with null.
+final class ActivateProviderUseCase {
+  const ActivateProviderUseCase(this._repo);
   final AssistantRepo _repo;
 
-  Future<String> call() async {
+  Future<void> call(AiProvider? p) async {
     final cfg = await _repo.getConfig();
-    if (!cfg.isPaired) throw const ValidationException('Not paired yet.');
-    final token = _randomToken(24);
-    await _repo.saveSecrets(connectorToken: token);
-    return Pairing.connectorUrlFor(cfg.relayUrl!, cfg.deviceId!, token);
+    if (p != null && !cfg.isSetUp(p)) throw ValidationException('${p.label} is not set up yet.');
+    await _repo.saveConfig(cfg.activate(p));
   }
 }
 
-/// Disconnects and forgets the pairing. Claude loses access at once.
-final class ForgetPairingUseCase {
-  const ForgetPairingUseCase(this._repo);
+final class SetModelUseCase {
+  const SetModelUseCase(this._repo);
   final AssistantRepo _repo;
 
-  Future<void> call() async {
-    await _repo.clearSecrets();
-    final cfg = await _repo.getConfig();
-    await _repo.saveConfig(AssistantConfig(mode: cfg.mode, privacyAccepted: cfg.privacyAccepted));
+  Future<void> call(AiProvider p, String model) async =>
+      _repo.saveConfig((await _repo.getConfig()).withModel(p, model));
+}
+
+/// Deletes the key and settings of a provider.
+final class ForgetProviderUseCase {
+  const ForgetProviderUseCase(this._repo);
+  final AssistantRepo _repo;
+
+  Future<void> call(AiProvider p) async {
+    await _repo.saveApiKey(p, null);
+    await _repo.saveConfig((await _repo.getConfig()).without(p));
   }
 }
 
-final class GetConnectorUrlUseCase {
-  const GetConnectorUrlUseCase(this._repo);
+/// The client of the active provider, together with its model.
+final class GetActiveClientUseCase {
+  const GetActiveClientUseCase(this._repo, this._clients);
   final AssistantRepo _repo;
+  final AiClientFactory _clients;
 
-  Future<String?> call() async {
+  Future<(AiClient, AssistantConfig)> call() async {
     final cfg = await _repo.getConfig();
-    final token = await _repo.connectorToken();
-    if (!cfg.isPaired || token == null) return null;
-    return Pairing.connectorUrlFor(cfg.relayUrl!, cfg.deviceId!, token);
+    if (!cfg.isReady) throw const ValidationException('No AI is set up. Choose one in Me → AI assistant.');
+    final p = cfg.provider!;
+    final key = await _repo.apiKey(p);
+    if (p.needsKey && key == null) throw AuthException('The ${p.label} API key is missing. Enter it again in Me → AI.');
+    return (_clients.create(p, AiCredentials(apiKey: key, serverUrl: cfg.ollamaUrl)), cfg);
   }
 }
 
-final class UpdateAssistantConfigUseCase {
-  const UpdateAssistantConfigUseCase(this._repo);
-  final AssistantRepo _repo;
-
-  Future<void> call(AssistantConfig Function(AssistantConfig) f) async => _repo.saveConfig(f(await _repo.getConfig()));
+/// What came out of one request.
+final class AssistantReply {
+  const AssistantReply({required this.text, this.proposalIds = const [], this.inputTokens = 0, this.outputTokens = 0});
+  final String text;
+  final List<int> proposalIds;
+  final int inputTokens;
+  final int outputTokens;
 }
 
-/// Builds the instruction that goes along with a hand-off.
-abstract interface class HandoffInstructionBuilder {
-  String build(HandoffKind kind, String handoffId, Map<String, String> params);
-}
+/// Sends a request and runs the tools the model asks for until it has an answer (F-AI-03).
+/// Tools only read or propose, so nothing in here changes user data.
+final class RunAssistantUseCase {
+  const RunAssistantUseCase(this._conversation, this._tools);
+  final AiConversation _conversation;
+  final AiToolProvider _tools;
 
-/// Creates a hand-off record; the caller then shares file + instruction to the Claude app (F-AI-08).
-final class CreateHandoffUseCase {
-  const CreateHandoffUseCase(this._repo, this._builder);
-  final AssistantRepo _repo;
-  final HandoffInstructionBuilder _builder;
+  /// Stops a model that keeps calling tools; every round costs the user money.
+  static const maxRounds = 16;
 
-  Future<Handoff> call(HandoffKind kind, {String? filePath, Map<String, String> params = const {}}) async {
-    final id = 'H-${_randomToken(6).replaceAll(RegExp(r'[-_]'), 'x').substring(0, 6)}';
-    final h = Handoff(
-      id: id,
-      kind: kind,
-      filePath: filePath,
-      instruction: _builder.build(kind, id, params),
-      createdAt: DateTime.now(),
-    );
-    await _repo.saveHandoff(h);
-    return h;
+  Future<AssistantReply> call(
+    String text, {
+    List<AiAttachment> attachments = const [],
+    String? sourceFile,
+    void Function(String tool)? onTool,
+    void Function(int proposalId)? onProposal,
+  }) async {
+    final mark = _conversation.mark;
+    final proposals = <int>[];
+    var input = 0, output = 0;
+    try {
+      var turn = await _conversation.send(text, attachments: attachments);
+      for (var round = 0; ; round++) {
+        input += turn.inputTokens;
+        output += turn.outputTokens;
+        if (turn.calls.isEmpty) {
+          return AssistantReply(text: turn.text, proposalIds: proposals, inputTokens: input, outputTokens: output);
+        }
+        if (round == maxRounds) {
+          throw const AiException('Stopped: the AI needed too many steps. Try a smaller request.');
+        }
+        final outputs = <AiToolOutput>[];
+        for (final c in turn.calls) {
+          onTool?.call(c.name);
+          final r = c.args == null
+              ? const AiToolResult('The arguments were not a valid JSON object.', isError: true)
+              : await _tools.callTool(c.name, c.args!, sourceFile: sourceFile);
+          if (r.proposalId != null) {
+            proposals.add(r.proposalId!);
+            onProposal?.call(r.proposalId!);
+          }
+          outputs.add(AiToolOutput(c, r));
+        }
+        turn = await _conversation.sendToolOutputs(outputs);
+      }
+    } catch (_) {
+      _conversation.rewind(mark);
+      rethrow;
+    }
   }
 }

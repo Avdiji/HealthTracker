@@ -119,7 +119,7 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
               for (final p in pending.where((p) => p.payload['meal'] == meal.name))
                 ListRow(
                   title: meal.label,
-                  subtitle: '${p.title.split(' · ').skip(1).join(' · ')} · from Claude',
+                  subtitle: '${p.title.split(' · ').skip(1).join(' · ')} · from AI',
                   trailing: const Tag('Review', tone: TagTone.warn),
                   onTap: () => Routes.push(context, ProposalReviewScreen(id: p.id!)),
                 ),

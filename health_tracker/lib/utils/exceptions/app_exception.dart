@@ -23,6 +23,11 @@ final class AuthException extends AppException {
   const AuthException(super.message);
 }
 
+/// A problem reported by the AI provider, or an answer that can't be used.
+final class AiException extends AppException {
+  const AiException(super.message);
+}
+
 final class ImportException extends AppException {
   const ImportException(super.message);
 }

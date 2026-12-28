@@ -38,6 +38,10 @@ final class BodyRepoImpl implements BodyRepo {
           .toList();
 
   @override
+  Future<BodyEntry?> byId(int id) async =>
+      (await (_db.select(_db.bodyEntries)..where((t) => t.id.equals(id))).getSingleOrNull())?.let(toEntity);
+
+  @override
   Future<BodyEntry?> latestWeight() async =>
       (await (_db.select(_db.bodyEntries)
                 ..where((t) => t.weight.isNotNull())
@@ -65,6 +69,18 @@ final class BodyRepoImpl implements BodyRepo {
       await (_db.update(_db.bodyEntries)..where((t) => t.id.equals(existing.id))).write(comp);
     }
   }
+
+  @override
+  Future<void> update(BodyEntry e) => (_db.update(_db.bodyEntries)..where((t) => t.id.equals(e.id!))).write(
+    BodyEntriesCompanion(
+      weight: Value(e.weight),
+      waist: Value(e.waist),
+      chest: Value(e.chest),
+      arm: Value(e.arm),
+      hips: Value(e.hips),
+      note: Value(e.note),
+    ),
+  );
 
   @override
   Future<void> delete(int id) => (_db.delete(_db.bodyEntries)..where((t) => t.id.equals(id))).go();

@@ -1,7 +1,7 @@
 # HealthTracker – File Structure
 
 > Flutter (managed via **fvm**) · **Android only** · local-only persistence (Drift/SQLite) ·
-> optional AI through the user's own **Claude** account (MCP server in the app + stateless Cloudflare relay).
+> optional AI with the user's own API key (Claude, ChatGPT, Mistral or Ollama), called directly from the app.
 > The architecture follows the reference project
 > [Avdiji/flutter_supabase_login](https://github.com/Avdiji/flutter_supabase_login) (MVVM-ish, Riverpod).
 
@@ -23,13 +23,13 @@
 │ Data        lib/core/<feature>/data/             *_repo_impl + Provider     │
 │               │ uses                              (DTO/row ⇄ entity mapping)│
 │               ▼                                                            │
-│ Services    lib/services/                        Drift DB, MCP server +    │
-│                                                  relay connection, Open    │
-│                                                  Food Facts, files, camera │
+│ Services    lib/services/                        Drift DB, AI clients, Open │
+│                                                  Food Facts, files, camera  │
 └──────────────────────────────────────────────────────────────────────────┘
 
-MCP tool calls enter from the side:
-  relay ─► services/mcp (JSON-RPC) ─► core/assistant/data/tools ─► use cases of the other features
+An AI request:
+  AskAiNotifier ─► RunAssistantUseCase ⇄ AiClient (services/client/ai)
+                          └─► core/assistant/data/tools ─► repos / use cases of the other features
 ```
 
 **Rules**
@@ -40,9 +40,9 @@ MCP tool calls enter from the side:
   (as in the reference's `auth_repo_impl.dart`). `main.dart` overrides providers that need async init
   (e.g. the database).
 - Services return DTOs (`*_in.dart`) or Drift rows. The data layer maps them to domain entities.
-- **MCP tools are thin adapters.** They validate input, call existing use cases and serialize the result. They hold
+- **AI tools are thin adapters.** They validate input, call existing use cases and serialize the result. They hold
   no business logic of their own.
-- **AI approval gate:** MCP tools can only *read* or *create proposals*. Only `ApproveProposalUseCase`
+- **AI approval gate:** AI tools can only *read* or *create proposals*. Only `ApproveProposalUseCase`
   (`core/approvals/`) commits a proposal, and only after the user confirms it in the review UI.
   See [Featurelist F-AP](Featurelist.md#9-ai-approval-gate-f-ap).
 
@@ -52,36 +52,22 @@ MCP tool calls enter from the side:
 
 ```
 HealthTracker/
-├── README.md                       # overview + "Deploy to Cloudflare" button for the relay (F-AI-12)
+├── README.md                       # overview
 ├── .github/workflows/release.yml   # tag v*.*.* → lint, test, build APK, GitHub release (§6b)
 ├── mockups/                        # HTML UI mockups; 07-calm-timeline.html is the locked design (§7)
 ├── docs/
 │   ├── Featurelist.md              # feature catalogue & priorities
 │   └── Filestructure.md            # this file
 ├── tools/
-│   ├── branding/make_icon.py       # draws the app icon (Pillow) → health_tracker/assets/branding/
-│   └── mcp_relay/                  # F-AI-04: stateless Cloudflare Worker, deployed to the user's own account
-│       ├── README.md               # deploy steps (wrangler / one-click), pairing, security notes
-│       ├── package.json
-│       ├── wrangler.toml           # Worker + Durable Object binding, no KV/D1/R2 (nothing stored)
-│       ├── tsconfig.json
-│       ├── src/
-│       │   ├── index.ts            # routes: /pair, /device (phone WebSocket), /mcp/<token> (assistant), /health
-│       │   ├── device_session.ts   # Durable Object: holds the phone's WebSocket in memory, forwards JSON-RPC
-│       │   │                       #   requests/responses, correlates IDs, timeouts → "HealthTracker offline"
-│       │   ├── mcp_endpoint.ts     # MCP Streamable HTTP endpoint the assistant talks to
-│       │   ├── auth.ts             # device secret + connector token checks (v1.x: OAuth with approval on the phone)
-│       │   └── errors.ts
-│       └── test/                   # vitest + Workers test pool (miniflare)
+│   └── branding/make_icon.py       # draws the app icon (Pillow) → health_tracker/assets/branding/
 └── health_tracker/                 # the Flutter app
     ├── .fvmrc                      # pinned Flutter version (fvm)
     ├── .gitignore
     ├── analysis_options.yaml       # flutter_lints + project rules
     ├── pubspec.yaml
-    ├── android/                    # incl. foreground-service + notification permissions in AndroidManifest.xml
+    ├── android/                    # incl. camera + notification permissions in AndroidManifest.xml
     ├── assets/
     │   ├── images/
-    │   │   └── setup_guide/        # screenshots for the Claude connector setup steps
     │   ├── icons/
     │   └── branding/               # app icon + splash PNGs, generated by tools/branding/make_icon.py
     ├── lib/                        # see §3
@@ -99,7 +85,7 @@ lib/
 │
 ├── config/
 │   ├── adaptives.dart                # responsive sizing helpers
-│   ├── constants.dart                # app-wide constants (limits, defaults, schema version, MCP protocol version)
+│   ├── constants.dart                # app-wide constants (limits, defaults, schema version)
 │   ├── routes.dart                   # final class Routes { named routes map }
 │   └── theme.dart                    # AppTheme.light / AppTheme.dark
 │
@@ -135,7 +121,7 @@ lib/
 │   │   └── state/    progress_provider.dart
 │   │
 │   ├── saved_foods/                  # "Saved": what the user chose to keep (one flat list, no foods vs dishes,
-│   │   │                             #   no ingredients). Only the user writes it; no MCP tool reads or writes it
+│   │   │                             #   no ingredients). Only the user writes it; no AI tool reads or writes it
 │   │   ├── domain/   saved_food_entity.dart, saved_food_repo.dart, saved_food_usecases.dart
 │   │   ├── data/     saved_food_repo_impl.dart
 │   │   └── state/    saved_food_provider.dart
@@ -153,12 +139,12 @@ lib/
 │   │   ├── data/     food_scan_repo_impl.dart
 │   │   └── state/    food_scan_provider.dart
 │   │
-│   ├── imports/                      # structured file import (JSON / CSV); other files → assistant hand-off
+│   ├── imports/                      # structured file import (JSON / CSV); other files → AI
 │   │   ├── domain/
 │   │   │   ├── import_source_entity.dart     # file meta: name, mime type, size, local copy path
 │   │   │   ├── import_kind.dart              # workout routine | workout | workout log | health plan | meal log | body | backup
 │   │   │   ├── import_repo.dart
-│   │   │   └── import_usecases.dart          # Pick/Receive file → route (parse | hand off) → preview → save
+│   │   │   └── import_usecases.dart          # Pick/Receive file → route (parse | AI) → preview → save
 │   │   ├── data/
 │   │   │   ├── import_repo_impl.dart
 │   │   │   └── parsers/
@@ -170,32 +156,39 @@ lib/
 │   │
 │   ├── approvals/                    # the AI approval gate
 │   │   ├── domain/
-│   │   │   ├── proposal_entity.dart          # Proposal<T>: kind, payload, origin (Claude tool name),
-│   │   │   │                                 #   hand-off ID + source file, created at, status (pending/approved/rejected)
+│   │   │   ├── proposal_entity.dart          # Proposal<T>: kind, payload, origin (tool name),
+│   │   │   │                                 #   source file, created at, status (pending/approved/rejected)
+│   │   │   ├── proposal_payloads.dart        # normalises and describes every payload
+│   │   │   ├── record_type.dart, record_store.dart   # existing records the AI may propose to change or delete
+│   │   │   ├── record_change_usecases.dart   # propose_edit/_delete → payload with the current record (old → new)
 │   │   │   ├── proposal_repo.dart
 │   │   │   └── proposal_usecases.dart        # Create (from tools), List pending, Edit, Approve (commit), Reject
 │   │   ├── data/
 │   │   │   ├── proposal_repo_impl.dart       # pending proposals stored as JSON in DB (survive restarts)
-│   │   │   └── proposal_committer.dart       # routes approved payloads to workout/session/food log/saved/body/goal repos
+│   │   │   ├── proposal_committer.dart       # routes approved payloads to workout/session/food log/saved/body/goal repos
+│   │   │   ├── record_store_impl.dart        # reads, edits and deletes existing records through those repos
+│   │   │   └── proposed_exercises.dart       # payload exercises → library (by id, by name, else new)
 │   │   └── state/
 │   │       ├── pending_proposals_provider.dart  # inbox badge count + list
 │   │       └── proposal_review_provider.dart    # editable working copy of one proposal
 │   │
-│   ├── assistant/                    # Claude integration via MCP (F-AI)
+│   ├── assistant/                    # AI with the user's own key (F-AI)
 │   │   ├── domain/
-│   │   │   ├── assistant_connection_entity.dart  # relay URL, status, mode (app-open | always), last call
-│   │   │   ├── pairing_entity.dart               # device ID, secret ref, connector URL
+│   │   │   ├── ai_provider_entity.dart           # claude | openai | mistral | ollama: label, key page, default model
+│   │   │   ├── assistant_config_entity.dart      # active provider, model per provider, Ollama address (no keys)
+│   │   │   ├── ai_client.dart                    # AiClient / AiConversation contract, attachments, tool calls
+│   │   │   ├── ai_tools.dart                     # tool contract between the run loop and the tools
+│   │   │   ├── ai_task_entity.dart               # what the "Ask AI" buttons ask for (instruction texts)
 │   │   │   ├── data_access_policy_entity.dart    # per-category read toggles, proposals on/off (F-AI-09)
 │   │   │   ├── tool_call_log_entity.dart         # activity log entry (F-AI-10)
-│   │   │   ├── handoff_entity.dart               # hand-off ID, kind, attached file
 │   │   │   ├── assistant_repo.dart
-│   │   │   └── assistant_usecases.dart           # Pair, Connect/Disconnect, RotateSecret, Revoke, HandOff, Ping
+│   │   │   └── assistant_usecases.dart           # Connect, Activate, SetModel, Forget, RunAssistant (tool loop)
 │   │   ├── data/
-│   │   │   ├── assistant_repo_impl.dart
-│   │   │   ├── tools/                            # MCP tool definitions = thin adapters onto feature use cases
-│   │   │   │   ├── tool_registry.dart            # name → handler + JSON schema, filtered by DataAccessPolicy
-│   │   │   │   ├── mcp_tool.dart                 # interface: name, description, inputSchema, call(args)
-│   │   │   │   ├── system_tools.dart             # ping, server instructions (data model + approval rule)
+│   │   │   ├── assistant_repo_impl.dart          # config + policy in key_values, keys in secure storage
+│   │   │   ├── tools/                            # tool definitions = thin adapters onto the features
+│   │   │   │   ├── tool_registry.dart            # name → tool, filtered by DataAccessPolicy, logs every call
+│   │   │   │   ├── ai_tool.dart                  # interface: name, description, schema, run(args)
+│   │   │   │   ├── system_tools.dart             # system prompt (data model + approval rule)
 │   │   │   │   ├── read/
 │   │   │   │   │   ├── profile_tools.dart        # get_profile, get_intake_targets
 │   │   │   │   │   ├── training_tools.dart       # list_exercises, list_workouts, list_sessions
@@ -206,13 +199,12 @@ lib/
 │   │   │   │   └── propose/
 │   │   │   │       ├── training_proposal_tools.dart   # propose_exercises, propose_workout, propose_session_log
 │   │   │   │       ├── nutrition_proposal_tools.dart  # propose_meal_log (one entry per dish, totals)
-│   │   │   │       └── body_proposal_tools.dart       # propose_body_entry, propose_intake_targets
-│   │   │   ├── schemas/                          # JSON schemas per proposal payload (shared with validation)
-│   │   │   └── handoff/
-│   │   │       └── handoff_instruction_builder.dart   # kind + hand-off ID → short prefilled instruction text
+│   │   │   │       ├── body_proposal_tools.dart       # propose_body_entry, propose_intake_targets
+│   │   │   │       └── change_proposal_tools.dart     # propose_edit, propose_delete
+│   │   │   └── schemas/                          # JSON schemas of the proposal tools
 │   │   └── state/
-│   │       ├── assistant_connection_provider.dart # status stream, toggle, reconnect
-│   │       ├── setup_wizard_provider.dart         # wizard steps per assistant, test result (F-AI-07)
+│   │       ├── assistant_provider.dart            # config, setup form, use case providers
+│   │       ├── ask_ai_provider.dart               # AskAiNotifier: one conversation, kept only in memory
 │   │       ├── data_access_provider.dart
 │   │       └── tool_activity_provider.dart
 │   │
@@ -238,10 +230,10 @@ lib/
 │   │       ├── charts/               # charts.dart (line, week, month), mini_charts.dart (SplitBar, CountBars, TrendChart, Sparkline)
 │   │       ├── cards/                # display.dart (HeroNumber, MacroBar, StatsRow, Tag, StatusDot, EmptyState)
 │   │       ├── dialogs/              # dialogs.dart (confirm, confirmDelete, pickOne, prompts, showCalmSheet)
-│   │       └── assistant_widgets.dart # askClaude() hand-off (F-AI-08), AskClaudeLink, AssistantGate, AssistantBadge
+│   │       └── assistant_widgets.dart # askAi() (F-AI-08, setup first when AI is off), AskAiLink
 │   ├── shell/                        # home_shell.dart: bottom navigation + approvals inbox badge
 │   ├── onboarding/                   # onboarding_screen.dart: profile → goal → intake targets (calculator prefill)
-│   │                                 #   → optional "connect assistant now or later"
+│   │                                 #   → which AI, if any (AiSetupForm)
 │   ├── dashboard/                    # dashboard_screen.dart: today's timeline, kcal balance, macros, pending approvals
 │   ├── exercises/                    # exercise_detail_screen.dart, exercise_editor_screen.dart, exercise_picker_screen.dart,
 │   │                                 #   widgets/exercise_library.dart (shared by the Train tab and the picker)
@@ -252,18 +244,17 @@ lib/
 │   ├── progress/                     # progress_screen.dart, exercise_progress_screen.dart, body_screen.dart, widgets/
 │   ├── nutrition/                    # daily_log_screen.dart, add_food_screen.dart (search Saved), entry_screen.dart
 │   │                                 #   (new entry | saved item; "Save for later" switch), goals_screen.dart, widgets/
-│   ├── food_scan/                    # barcode_scan_screen.dart, ask_claude_food_screen.dart (text and/or photo → hand-off)
+│   ├── food_scan/                    # barcode_scan_screen.dart, ask_ai_food_screen.dart (text and/or photo → Ask AI)
 │   ├── saved_foods/                  # saved_list_screen.dart ("Saved": edit/delete without logging, "Log" per row)
-│   ├── imports/                      # import_screen.dart (pick/share-in, JSON/CSV preview, or hand-off), widgets/
+│   ├── imports/                      # import_screen.dart (pick/share-in, JSON/CSV preview, or AI), widgets/
 │   ├── approvals/                    # approvals_inbox_screen.dart, proposal_review_screen.dart,
-│   │                                 # widgets/ (per-kind editable previews: workout, session, meal, body, targets)
-│   ├── assistant/                    # F-AI-07 / F-AI-09 / F-AI-10 / F-AI-11
-│   │   ├── setup_wizard_screen.dart          # guided Claude connector steps → connection test
-│   │   ├── assistant_settings_screen.dart    # status, connect toggle, mode, rotate/revoke, privacy notice
-│   │   ├── data_access_screen.dart           # per-category sharing toggles
-│   │   ├── activity_log_screen.dart
-│   │   └── widgets/                          # step_card.dart, copy_url_field.dart, guide_screenshot.dart,
-│   │                                         #   troubleshooting_tile.dart, connection_status_chip.dart
+│   │                                 # widgets/ (per-kind editable previews: workout, session, meal, body, targets, edits, deletions)
+│   ├── assistant/                    # F-AI-02 / F-AI-06 / F-AI-09 … F-AI-14
+│   │   ├── ask_ai_screen.dart                # questions, answers, proposals; runs the tasks of the "Ask AI" buttons
+│   │   ├── ai_setup_form.dart                # provider + key (shared with the onboarding)
+│   │   ├── ai_setup_screen.dart              # the form + "Test & connect"
+│   │   ├── assistant_settings_screen.dart    # switch provider, model, key, data access
+│   │   └── activity_log_screen.dart
 │   └── settings/                     # settings_screen.dart, backup_screen.dart, profile_screen.dart
 │
 ├── services/
@@ -271,24 +262,25 @@ lib/
 │   │   ├── app_database.dart         # Drift database + provider (overridden in main.dart)
 │   │   ├── tables/                   # exercises, workouts, sessions, set_logs, body_entries, saved_foods,
 │   │   │                             # food_log, proposals, import_sources,
-│   │   │                             # tool_call_log, handoffs, ...
+│   │   │                             # tool_calls, key_values
 │   │   └── kv_store.dart             # JSON key-value table: profile, settings, targets, assistant config/policy
 │   │                                 # (no seed data: the app starts with an empty library)
 │   │                                 # (no DAOs: repo impls query Drift directly; schema 2 dropped plans and rest
 │   │                                 #  times: onUpgrade rebuilds sessions/workouts/workout_exercises; schema 3
 │   │                                 #  dropped foods/dishes/dish_ingredients and food_log.food_id/dish_id, after
-│   │                                 #  converting foods and dishes into saved_foods)
-│   ├── mcp/                          # transport + protocol (no feature knowledge)
-│   │   ├── mcp_server.dart           # JSON-RPC 2.0 dispatch: initialize, tools/list, tools/call, errors
-│   │   ├── relay_connection_service.dart  # WebSocket to the relay: auth with device secret, heartbeat, backoff reconnect
-│   │   ├── relay_pairing_service.dart     # /pair handshake → device ID + secret + connector URL
-│   │   └── models/                   # json_rpc_request_in.dart, json_rpc_response_in.dart, tool_call_in.dart
+│   │                                 #  converting foods and dishes into saved_foods; schema 4
+│   │                                 #  dropped handoffs and turned source 'claude' into 'ai')
 │   ├── android/
-│   │   ├── foreground_service.dart   # keeps the relay connection alive, ongoing notification + quick toggle (F-AI-05)
-│   │   ├── notification_service.dart # new-proposal notifications (F-AI-13)
-│   │   └── handoff_intent_service.dart    # direct intent to the Claude app (MethodChannel in MainActivity.kt,
-│   │                                      #   FileProvider, HTML→text); instruction also on clipboard (F-AI-08)
+│   │   └── notification_service.dart # new-proposal notifications while the app is in the background (F-AI-13)
 │   ├── client/
+│   │   ├── ai/                       # one client per provider, no feature knowledge
+│   │   │   ├── ai_http.dart          # Dio wrapper: retries when busy, readable errors that never contain the key
+│   │   │   ├── base_conversation.dart    # history, rewind after a failed request, cancel
+│   │   │   ├── claude_client.dart    # Messages API
+│   │   │   ├── openai_client.dart    # Responses API, store: false
+│   │   │   ├── mistral_client.dart   # Chat Completions
+│   │   │   ├── ollama_client.dart    # native /api/chat
+│   │   │   └── ai_client_factory.dart
 │   │   ├── rest/
 │   │   │   └── endpoints.dart
 │   │   └── open_food_facts/
@@ -296,19 +288,20 @@ lib/
 │   │       ├── off_client_service.dart
 │   │       └── models/       off_product_in.dart
 │   ├── files/
+│   │   ├── attachment_loader.dart            # file → photo/PDF for the AI, or plain text (HTML, text)
 │   │   └── file_service.dart                 # pick a file (text decoded for JSON/CSV), save via system dialog
 │   │                                         # (later: receive files shared into the app)
 │   ├── storage/
-│   │   └── secure_storage_service.dart       # device secret, connector token (flutter_secure_storage)
+│   │   └── secure_storage_service.dart       # API keys (flutter_secure_storage)
 │   │                                         # (camera / barcode: image_picker and mobile_scanner used from the screens)
 │   ├── backup/
 │   │   └── json_backup_service.dart          # serialize / deserialize full DB (secrets excluded)
 │   └── health/                               # (later) Health Connect import
 │
 └── utils/
-    ├── exceptions/                   # app_exception.dart, exception_mapper.dart (centralized; also → MCP error codes)
+    ├── exceptions/                   # app_exception.dart, exception_mapper.dart (centralized)
     ├── extensions/                   # date, num, iterable helpers
-    └── formatters/                   # units (kg/lb, kcal/kJ), dates, macros
+    └── formatters/                   # units (kg/lb, kcal/kJ), dates, macros, html_text.dart (HTML → text)
 ```
 
 ---
@@ -320,21 +313,22 @@ Mirrors `lib/`:
 ```
 test/
 ├── core/approvals_test.dart          # nothing persisted before approval; unchecked items skipped; no double approve
-├── core/tool_registry_test.dart      # MCP dispatch; access policy blocks categories / proposals; calls logged
+├── core/tool_registry_test.dart      # read/propose only; access policy blocks categories / proposals; calls logged
+├── core/record_changes_test.dart     # propose_edit/_delete: old → new, stale records, cascades, PR recompute
+├── core/assistant_test.dart          # provider setup and switching, tool loop, retry
 ├── core/proposal_payloads_test.dart  # normalisation (totals → per 100 g) and validation errors
 ├── core/energy_calculator_test.dart  # Mifflin-St Jeor, goal adjustment, rounding
 ├── core/session_kcal_test.dart       # workout kcal from sets (not time), timed/distance sets
 ├── core/import_parsers_test.dart     # Strong-style workout CSV, body CSV (; and decimal commas), routing
 ├── core/train_overview_test.dart     # sets per category, sparkline series
 ├── presentation/delete_convention_test.dart  # red bin in rows and top bars, always confirmed
-├── presentation/ask_claude_food_test.dart    # text-only hand-off, label needs a photo, instruction text
+├── presentation/ask_ai_food_test.dart    # text-only request → review, label needs a photo, deletion review, setup form
+├── services/ai/                      # each provider's request format, errors, retries; attachment loader
 ├── services/backup_test.dart         # export → replace restores; merge adds no duplicates; pre-v2 backups import
-├── services/migration_test.dart      # schema v1 → v3 (fixtures/schema_v1.dart): plans and rest columns dropped, foods/dishes → saved_foods
-└── helpers/                          # test_container.dart (in-memory Drift database), pump_app.dart (phone-sized widget tests)
+├── services/migration_test.dart      # schema v1 → v4 (fixtures/schema_v1.dart): plans and rest columns dropped, foods/dishes → saved_foods, claude → ai
+└── helpers/                          # test_container.dart (in-memory Drift database), pump_app.dart (phone-sized widget tests), fake_ai.dart
 ```
-Planned: widget tests per screen, OFF client with mocked Dio, reconnect logic with a fake WebSocket.
-
-Relay tests live in `tools/mcp_relay/test/`.
+Planned: widget tests per screen, OFF client with mocked Dio.
 
 ---
 
@@ -344,20 +338,16 @@ Relay tests live in `tools/mcp_relay/test/`.
 |-----------------------------|-------------------------------------------------------------------|
 | State / DI                  | `flutter_riverpod`                                                |
 | Local DB                    | `drift`, `drift_flutter`, `build_runner`, `drift_dev` (sqlite3 3.x bundles the native lib; `sqlite3_flutter_libs` is EOL) |
-| HTTP (Open Food Facts, pairing) | `dio`                                                         |
-| Relay connection            | `web_socket_channel`                                              |
-| MCP protocol                | own small JSON-RPC layer (`services/mcp/`)                        |
-| Foreground service / notifications | `flutter_foreground_task`, `flutter_local_notifications`   |
-| Hand-off / links            | `share_plus`, `url_launcher`                                      |
+| HTTP (Open Food Facts, AI providers) | `dio` (no provider SDKs)                            |
+| Notifications               | `flutter_local_notifications`                                     |
+| Share / links               | `share_plus`, `url_launcher`                                      |
 | Charts                      | own `CustomPainter`s (thin line, week columns, month heat map)    |
 | Barcode / camera / gallery  | `mobile_scanner`, `image_picker`                                  |
 | Files / CSV                 | `file_picker`, `path_provider`, `csv`                             |
-| Payload validation          | `ProposalPayloads.normalize` (hand-written, shared by MCP proposals and file import) |
+| Payload validation          | `ProposalPayloads.normalize` (hand-written, shared by AI proposals and file import) |
 | Secrets / prefs             | `flutter_secure_storage`; settings live in the Drift `key_values` table |
-| Hashing                     | `crypto`                                                          |
 | i18n / formatting           | `intl`                                                            |
 | Lints                       | `flutter_lints`                                                   |
-| Relay (`tools/mcp_relay`)   | TypeScript, `wrangler`, `vitest`, `@cloudflare/workers-types`     |
 
 ---
 
@@ -365,13 +355,13 @@ Relay tests live in `tools/mcp_relay/test/`.
 
 - **File suffixes:** `*_entity.dart`, `*_repo.dart` (interface), `*_repo_impl.dart`, `*_usecases.dart`,
   `*_provider.dart` (Notifier + provider), `*_in.dart` (service DTO), `*_screen.dart`, `*_service.dart`,
-  `*_client.dart`, `*_tools.dart` (MCP tool adapters).
+  `*_client.dart`, `*_tools.dart` (AI tool adapters).
 - Use `final class` by default and `abstract interface class` for repo/client contracts.
   (Dart 3.13 does not allow `final` on parameters, so parameters are plain.)
 - Use cases are small callable classes (`call(...)`), as in the reference's `LoginUseCase`.
 - Screens only `watch` providers and call notifier methods. They hold no business logic.
-- MCP tool names use `snake_case`, with the verb first (`get_`, `list_`, `search_`, `propose_`). Write-like tools are always `propose_*`.
-- Anything assistant-produced shows the `AssistantBadge` and goes through `approvals/`.
+- AI tool names use `snake_case`, with the verb first (`get_`, `list_`, `search_`, `propose_`). Write-like tools are always `propose_*`.
+- Anything AI-produced says "from AI" and goes through `approvals/`.
 - fvm workflow:
   ```sh
   cd health_tracker
@@ -380,30 +370,19 @@ Relay tests live in `tools/mcp_relay/test/`.
   fvm flutter run
   fvm flutter test
   ```
-- Relay workflow:
-  ```sh
-  cd tools/mcp_relay
-  npm install
-  npx wrangler dev      # local
-  npx wrangler deploy   # to the user's Cloudflare account
-  ```
 
 ---
 
-## 6a. Relay protocol (implemented in `tools/mcp_relay`, see its README)
+## 6a. AI requests
 
-- `GET /health` → `{"service":"healthtracker-relay"}`. `POST /pair` (optional `X-Pair-Key` = `PAIR_KEY`) →
-  `{device_id, device_secret}` with `device_secret = HMAC-SHA256(RELAY_SECRET, device_id)`: the relay stores nothing.
-- Phone: WebSocket `/device/<device_id>`, `Authorization: Bearer <device_secret>`. Wrong secret → close code `4401`.
-  Heartbeat `{"type":"ping"}` → `{"type":"pong"}` (answered without waking the Durable Object).
-- Claude: `POST /mcp/<device_id>.<connector_token>` (Streamable HTTP, JSON responses, stateless; `GET` → 405,
-  notifications → 202). Relay → phone `{"type":"mcp","rid","token","message"}`, phone → relay
-  `{"type":"mcp_result","rid","message"|null}`. The **phone** checks the connector token (constant time);
-  rotating it revokes the old connector URL immediately.
-- Phone offline → `tools/call` gets an `isError` result "HealthTracker is offline …", other methods a JSON-RPC error.
-- Connection modes: *app open* keeps a 10-minute grace period after leaving the app (foreground service), so
-  hand-offs to the Claude app work; *always* keeps the foreground service running. The socket itself runs in the
-  main isolate; the foreground service keeps the process alive.
+- One conversation = one `AskAiScreen`. Its history lives in memory in the provider's own format and is replayed
+  unchanged (Claude thinking blocks, OpenAI reasoning items). Nothing is stored on the phone; OpenAI gets `store: false`.
+- `RunAssistantUseCase`: send → run the requested tools → send their results, until the model answers (16 rounds at most).
+  A failed request rewinds the history, so it can be repeated.
+- The path of an attached photo or file is added to proposals by the app, never by the model.
+- Edits and deletions: `BuildRecordChangeUseCase` stores a snapshot of each record in the proposal. The committer compares
+  all snapshots with the database before it touches anything.
+- API keys: `SecureStorageService` only. `ai_http.dart` maps errors itself, so neither key nor headers end up in messages.
 - File import (JSON/CSV) reuses the approvals committer with `source: "import"` after a preview. It is not a proposal.
 
 ---
@@ -412,13 +391,12 @@ Relay tests live in `tools/mcp_relay/test/`.
 
 Pushing a tag `vX.Y.Z` runs:
 
-1. **App checks** and **relay checks** in parallel: `dart format --set-exit-if-changed` (all tracked `*.dart` except
-   `*.g.dart`), `flutter analyze` (infos fail too), `flutter test`; `tsc --noEmit` + `npm test` in `tools/mcp_relay`.
+1. **App checks:** `dart format --set-exit-if-changed` (all tracked `*.dart` except
+   `*.g.dart`), `flutter analyze` (infos fail too), `flutter test`.
    Flutter version is read from `health_tracker/.fvmrc`.
 2. **Build:** `flutter build apk --release --build-name=X.Y.Z --build-number=<workflow run number>`. The pubspec
    `version` is not used for releases.
 3. **Release:** GitHub release for the tag with generated notes, `health-tracker-vX.Y.Z.apk` and its `.sha256`.
-   The relay is checked but not deployed.
 
 Cutting a release: `fvm dart format lib test` + `fvm flutter analyze` locally, then `git tag v0.2.0 && git push origin v0.2.0`.
 
@@ -449,11 +427,11 @@ Screen mockups in the same style share `mockups/07-kit.css` and `07-kit.js`:
 | File | Screens |
 |---|---|
 | `07-food.html` | Food log · add food (search) · barcode → portion · quick add · dish (pre schema 3: now one entry form and Saved) |
-| `07-claude.html` | Photo hand-off · approvals inbox · meal review · edit item · plan review |
+| `07-claude.html` (before the API keys) | Photo hand-off · approvals inbox · meal review · edit item · plan review |
 | `07-train.html` | Exercise library · workout editor · history · session summary (the plan week is no longer used) |
 | `07-progress.html` | Progress overview · exercise chart + PRs · body weight & measurements · energy trend |
 | `07-me.html` | Me tab · settings · Claude connection & data access · backup · CSV import · PDF → Claude import |
-| `07-setup.html` | Onboarding 1–3 (profile, activity & goal, targets) · Claude setup wizard (overview, deploy relay, add connector) |
+| `07-setup.html` | Onboarding 1–3 (profile, activity & goal, targets) · Claude setup wizard (replaced by the AI step) |
 
 Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of cards, one accent pill button per screen, a warn dot for pending proposals (also on the Today tab), and timelines for sequences (the day, wizard steps, connection checks).
 
@@ -462,7 +440,8 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
 - **Deleting:** always the red bin (`DeleteButton`), never a text link, ✕ or hidden long press. A screen or sheet
   about one item has it at the top right; a list row at its end (`ListRow(onDelete:)`). Every delete of saved data asks
   through `confirmDelete`. Taking something out of an unsaved draft needs no question.
-  "Discard" (menu, `danger:`) and "Disconnect" (`DangerLink`) are not deletions and stay red text.
+  "Discard" (menu, `danger:`) is not a deletion and stays red text. Approving an AI deletion is a red "Delete" pill, also
+  confirmed.
 - **Rows:** `RowAction` for a second action on the right (Start, Log), `AddRow` to grow a list, `SwitchRow` for switches.
 - **Secondary actions of a screen:** `ActionBar` (round symbols with a label).
 - **Exercise categories:** `CategoryMark` and `CategorySplit`; each category has its own colour everywhere (below).

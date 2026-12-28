@@ -6,10 +6,10 @@ import '../../../../sessions/data/session_repo_impl.dart';
 import '../../../../workouts/data/workout_repo_impl.dart';
 import '../../../domain/data_access_policy_entity.dart';
 import '../../../domain/tool_call_log_entity.dart';
-import '../mcp_tool.dart';
+import '../ai_tool.dart';
 
-List<McpTool> trainingTools(Ref ref) => [
-  McpTool(
+List<AiTool> trainingTools(Ref ref) => [
+  AiTool(
     name: 'list_exercises',
     title: 'List exercises',
     description: 'The user\'s exercise library. Use the ids when proposing workouts or session logs.',
@@ -32,7 +32,7 @@ List<McpTool> trainingTools(Ref ref) => [
       };
     },
   ),
-  McpTool(
+  AiTool(
     name: 'list_workouts',
     title: 'List workouts',
     description: 'Saved workouts with their exercises and targets.',
@@ -40,7 +40,7 @@ List<McpTool> trainingTools(Ref ref) => [
     category: DataCategory.training,
     run: (_) async => {'workouts': (await ref.read(workoutRepoProvider).getAll()).map((w) => w.toJson()).toList()},
   ),
-  McpTool(
+  AiTool(
     name: 'list_sessions',
     title: 'List logged workouts',
     description: 'Logged workouts with all sets in a date range (default: last 14 days).',

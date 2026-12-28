@@ -1,133 +1,133 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/routes.dart';
-
-import '../../core/assistant/data/assistant_repo_impl.dart';
-import '../../core/assistant/domain/assistant_connection_entity.dart';
-import '../../core/assistant/domain/assistant_usecases.dart';
+import '../../core/assistant/domain/ai_provider_entity.dart';
+import '../../core/assistant/domain/assistant_config_entity.dart';
 import '../../core/assistant/domain/data_access_policy_entity.dart';
-import '../../core/assistant/state/assistant_connection_provider.dart';
+import '../../core/assistant/state/assistant_provider.dart';
 import '../../core/assistant/state/data_access_provider.dart';
-import '../../core/assistant/state/setup_wizard_provider.dart';
-import '../../utils/extensions/date_ext.dart';
+import '../../utils/exceptions/exception_mapper.dart';
 import '../common/widgets/widgets.dart';
 import 'activity_log_screen.dart';
-import 'setup_wizard_screen.dart';
+import 'ai_setup_screen.dart';
 
-/// Claude settings: on/off, connection mode, data access, connector URL, activity (F-AI-05 / 09 / 10).
-class AssistantSettingsScreen extends ConsumerWidget {
+/// AI settings: provider, model, key, data access, activity (F-AI-02 / 06 / 09 / 10).
+class AssistantSettingsScreen extends ConsumerStatefulWidget {
   const AssistantSettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AssistantSettingsScreen> createState() => _AssistantSettingsScreenState();
+}
+
+class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScreen> {
+  bool _loadingModels = false;
+
+  /// Switches at once when the provider is set up, else asks for its key.
+  Future<void> _select(AiProvider? p, AssistantConfig cfg) async {
+    if (p == null || cfg.isSetUp(p)) {
+      await ref.read(activateProviderProvider)(p);
+    } else {
+      await Routes.push<bool>(context, AiSetupScreen(provider: p));
+    }
+  }
+
+  Future<void> _pickModel(AiProvider p, String current) async {
+    setState(() => _loadingModels = true);
+    try {
+      final (client, _) = await ref.read(getActiveClientProvider)();
+      final models = await client.listModels();
+      if (!mounted) return;
+      final m = await pickOne<String>(
+        context,
+        title: '${p.label} model',
+        values: [if (!models.contains(current)) current, ...models],
+        label: (m) => m,
+        subtitle: (m) => m == p.defaultModel ? 'Recommended' : null,
+        selected: current,
+      );
+      if (m != null) await ref.read(setModelProvider)(p, m);
+    } catch (e) {
+      if (mounted) context.toast(ExceptionMapper.message(e));
+    } finally {
+      if (mounted) setState(() => _loadingModels = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final cfg = ref.watch(assistantConfigProvider).value ?? const AssistantConfig();
-    final status = ref.watch(assistantConnectionProvider);
     final policy = ref.watch(dataAccessPolicyProvider).value ?? const DataAccessPolicy();
-    final upd = ref.read(updateAssistantConfigProvider);
     final access = ref.read(dataAccessActionsProvider);
+    final p = cfg.provider;
     return CalmScaffold(
-      scroll: true,
       top: const TopRow(left: BackLink('Me')),
       children: [
-        const ScreenTitle('Claude'),
-        SubText(
-          !cfg.enabled
-              ? 'Off'
-              : switch (status) {
-                  ConnectionStatus.connected =>
-                    'Connected${cfg.lastCallAt == null ? '' : ' · last call ${DateFmt.relativeDays(cfg.lastCallAt!)} ${DateFmt.time(cfg.lastCallAt!)}'}',
-                  ConnectionStatus.connecting => 'Connecting …',
-                  ConnectionStatus.error => 'Can\'t reach the relay – retrying',
-                  ConnectionStatus.offline => 'No internet',
-                  _ => 'Not connected',
+        const ScreenTitle('AI assistant'),
+        const SubText('Optional. Switch whenever you like; every key is kept until you remove it.'),
+        const SizedBox(height: 18),
+        RadioList<AiProvider?>(
+          values: const [null, ...AiProvider.values],
+          selected: p,
+          label: (v) => v?.label ?? 'Off',
+          hint: (v) => v == null ? null : cfg.models[v] ?? 'Not set up',
+          onChanged: (v) => _select(v, cfg),
+        ),
+        if (p != null) ...[
+          SectionLabel(p.label),
+          Hairlines(
+            top: 6,
+            children: [
+              ListRow(
+                title: 'Model',
+                subtitle: cfg.model,
+                trailingText: _loadingModels ? '…' : 'Change',
+                trailingAccent: !_loadingModels,
+                onTap: _loadingModels ? null : () => _pickModel(p, cfg.model!),
+              ),
+              ListRow(
+                title: p.hasServerUrl ? 'Server & API key' : 'API key',
+                subtitle: p.hasServerUrl ? cfg.ollamaUrl : 'Saved on this phone',
+                trailingText: 'Change',
+                trailingAccent: true,
+                onTap: () => Routes.push<bool>(context, AiSetupScreen(provider: p)),
+              ),
+              ListRow(
+                title: 'Remove ${p.label}',
+                subtitle: p.hasServerUrl ? 'Forgets the server and key' : 'Deletes the key from this phone',
+                onDelete: () async {
+                  if (await confirmDelete(
+                    context,
+                    p.label,
+                    message: 'The key is deleted from this phone. Your data stays.',
+                    verb: 'Remove',
+                  )) {
+                    await ref.read(forgetProviderProvider)(p);
+                  }
                 },
-        ),
-        SwitchRow(
-          title: 'Connect to Claude',
-          subtitle: 'Off = Claude can\'t reach this phone',
-          value: cfg.enabled,
-          onChanged: (v) => upd((x) => x.copyWith(enabled: v)),
-        ),
-        const SectionLabel('Keep the connection'),
-        RadioList<ConnectionMode>(
-          values: ConnectionMode.values,
-          selected: cfg.mode,
-          label: (m) => m.label,
-          hint: (m) => m == ConnectionMode.appOpen
-              ? 'Stays up 10 min after you leave, so hand-offs to the Claude app work'
-              : 'A small notification keeps it running; uses a bit more battery',
-          onChanged: (m) => upd((x) => x.copyWith(mode: m)),
-        ),
-        const SectionLabel('What Claude may read'),
+              ),
+            ],
+          ),
+        ],
+        const SectionLabel('What the AI may read'),
         for (final cat in DataCategory.values)
           SwitchRow(title: cat.label, value: policy.allows(cat), onChanged: (_) => access.toggle(cat)),
         SwitchRow(
           title: 'Allow proposals',
-          subtitle: 'Claude can suggest changes. You approve each one.',
+          subtitle: 'New entries, changes and deletions. You approve each one.',
           value: policy.proposalsEnabled,
           onChanged: access.setProposals,
         ),
-        const SectionLabel('Connector'),
         Hairlines(
-          top: 6,
+          top: 26,
           children: [
             ListRow(
               title: 'Activity',
-              subtitle: 'Every request Claude made',
+              subtitle: 'Every request and what the AI read',
               trailingText: '›',
               onTap: () => Routes.push(context, const ActivityLogScreen()),
             ),
-            ListRow(
-              title: 'Copy connector URL',
-              trailingText: 'Copy',
-              trailingAccent: true,
-              onTap: () async {
-                final url = await GetConnectorUrlUseCase(ref.read(assistantRepoProvider))();
-                await Clipboard.setData(ClipboardData(text: url ?? ''));
-                if (context.mounted) context.toast('Copied');
-              },
-            ),
-            ListRow(
-              title: 'New connector URL',
-              subtitle: 'The old URL stops working. Update it in Claude.',
-              onTap: () async {
-                if (!await confirm(
-                  context,
-                  title: 'Create a new connector URL?',
-                  message: 'The current one stops working right away.',
-                  confirmLabel: 'Create',
-                )) {
-                  return;
-                }
-                await ref.read(setupWizardProvider.notifier).rotate();
-                final url = ref.read(setupWizardProvider).connectorUrl;
-                await Clipboard.setData(ClipboardData(text: url ?? ''));
-                if (context.mounted) context.toast('New URL copied');
-              },
-            ),
-            ListRow(
-              title: 'Setup guide',
-              trailingText: '›',
-              onTap: () => Routes.push(context, const SetupWizardScreen()),
-            ),
           ],
-        ),
-        DangerLink(
-          'Disconnect and forget',
-          onTap: () async {
-            if (!await confirmDelete(
-              context,
-              'this pairing',
-              message: 'Claude loses access at once. You can pair again later.',
-              verb: 'Forget',
-            )) {
-              return;
-            }
-            await ForgetPairingUseCase(ref.read(assistantRepoProvider))();
-            if (context.mounted) Navigator.pop(context);
-          },
         ),
         const SizedBox(height: 20),
       ],

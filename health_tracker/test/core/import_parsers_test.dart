@@ -50,7 +50,7 @@ void main() {
       const RouteImportUseCase(parsers)(
         const ImportSource(name: 'plan.pdf', path: '/x/plan.pdf', mimeType: 'application/pdf'),
       ),
-      ImportRoute.handoff,
+      ImportRoute.ai,
     );
   });
 }

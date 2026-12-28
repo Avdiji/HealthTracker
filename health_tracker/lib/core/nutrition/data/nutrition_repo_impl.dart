@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../services/db/app_database.dart';
 import '../../../services/db/kv_store.dart';
 import '../../../utils/extensions/date_ext.dart';
+import '../../../utils/extensions/object_ext.dart';
 import '../domain/food_log_entry_entity.dart';
 import '../domain/nutrition_goal_entity.dart';
 import '../domain/nutrition_repo.dart';
@@ -56,6 +57,10 @@ final class NutritionRepoImpl implements NutritionRepo {
       (await _range(from, to).get()).map(toEntity).toList();
 
   @override
+  Future<FoodLogEntry?> byId(int id) async =>
+      (await (_db.select(_db.foodLog)..where((t) => t.id.equals(id))).getSingleOrNull())?.let(toEntity);
+
+  @override
   Future<int> add(FoodLogEntry e) => _db.into(_db.foodLog).insert(toCompanion(e));
 
   @override
@@ -94,6 +99,15 @@ final class NutritionRepoImpl implements NutritionRepo {
   Future<List<ActivityEntry>> getActivities(DateTime from, DateTime to) async => (await (_db.select(
     _db.activities,
   )..where((t) => t.day.isBetweenValues(from.dayKey, to.dayKey))).get()).map(_act).toList();
+
+  @override
+  Future<ActivityEntry?> activityById(int id) async =>
+      (await (_db.select(_db.activities)..where((t) => t.id.equals(id))).getSingleOrNull())?.let(_act);
+
+  @override
+  Future<void> updateActivity(ActivityEntry a) => (_db.update(_db.activities)..where((t) => t.id.equals(a.id!))).write(
+    ActivitiesCompanion(day: Value(a.day.dayKey), name: Value(a.name), kcal: Value(a.kcal)),
+  );
 
   @override
   Future<void> addActivity(ActivityEntry a) =>

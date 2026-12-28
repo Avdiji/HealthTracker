@@ -4,7 +4,9 @@ enum ProposalKind {
   workout('Workout'),
   sessionLog('Workout log'),
   bodyEntry('Body'),
-  intakeTargets('Targets');
+  intakeTargets('Targets'),
+  edit('Change'),
+  delete('Delete');
 
   const ProposalKind(this.label);
   final String label;
@@ -12,7 +14,7 @@ enum ProposalKind {
 
 enum ProposalStatus { pending, approved, rejected }
 
-/// Something Claude proposed through a `propose_*` tool (F-AP-01). Nothing is saved before approval.
+/// Something the AI proposed through a `propose_*` tool (F-AP-01). Nothing is saved before approval.
 final class Proposal {
   const Proposal({
     this.id,
@@ -21,7 +23,6 @@ final class Proposal {
     required this.title,
     this.summary = '',
     required this.origin,
-    this.handoffId,
     this.sourceFile,
     required this.createdAt,
     this.status = ProposalStatus.pending,
@@ -36,9 +37,8 @@ final class Proposal {
   final String title;
   final String summary;
 
-  /// MCP tool name.
+  /// Name of the tool that created it.
   final String origin;
-  final String? handoffId;
   final String? sourceFile;
   final DateTime createdAt;
   final ProposalStatus status;
@@ -53,6 +53,5 @@ final class Proposal {
     'summary': summary,
     'status': status.name,
     'created_at': createdAt.toIso8601String(),
-    if (handoffId != null) 'handoff_id': handoffId,
   };
 }

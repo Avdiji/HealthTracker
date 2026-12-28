@@ -17,7 +17,7 @@ class Exercises extends Table {
   TextColumn get unit => text().withDefault(const Constant('kg'))();
   TextColumn get notes => text().withDefault(const Constant(''))();
 
-  /// manual | seed | claude | import
+  /// manual | seed | ai | import
   TextColumn get source => text().withDefault(const Constant('manual'))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }

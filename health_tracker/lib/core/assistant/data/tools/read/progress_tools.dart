@@ -7,10 +7,10 @@ import '../../../../progress/domain/progress_usecases.dart';
 import '../../../../sessions/data/session_repo_impl.dart';
 import '../../../domain/data_access_policy_entity.dart';
 import '../../../domain/tool_call_log_entity.dart';
-import '../mcp_tool.dart';
+import '../ai_tool.dart';
 
-List<McpTool> progressTools(Ref ref) => [
-  McpTool(
+List<AiTool> progressTools(Ref ref) => [
+  AiTool(
     name: 'get_progress',
     title: 'Get exercise progress',
     description: 'Per-session series of max weight, volume or estimated 1RM for one exercise, plus personal records.',

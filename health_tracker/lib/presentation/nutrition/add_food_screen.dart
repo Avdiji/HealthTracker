@@ -3,18 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/routes.dart';
 import '../../config/theme.dart';
-import '../../core/assistant/state/assistant_connection_provider.dart';
+import '../../core/assistant/state/assistant_provider.dart';
 import '../../core/nutrition/domain/food_log_entry_entity.dart';
 import '../../core/saved_foods/domain/saved_food_entity.dart';
 import '../../core/saved_foods/state/saved_food_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
 import '../../utils/formatters/units.dart';
 import '../common/widgets/widgets.dart';
-import '../food_scan/ask_claude_food_screen.dart';
+import '../food_scan/ask_ai_food_screen.dart';
 import '../food_scan/barcode_scan_screen.dart';
 import 'entry_screen.dart';
 
-/// Add one entry: from Saved, a new entry, a barcode, or a description or photo (Claude). Every entry stands alone.
+/// Add one entry: from Saved, a new entry, a barcode, or a description or photo (AI). Every entry stands alone.
 class AddFoodScreen extends ConsumerStatefulWidget {
   const AddFoodScreen({super.key, required this.meal, required this.day});
   final Meal meal;
@@ -43,7 +43,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
   Widget build(BuildContext context) {
     final c = context.c;
     final u = ref.watch(unitsProvider);
-    final claude = ref.watch(assistantAvailableProvider);
+    final ai = ref.watch(assistantAvailableProvider);
     final q = _q.text.trim();
     final logTo = (_meal, widget.day);
     return CalmScaffold(
@@ -66,12 +66,8 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
       ),
       bottom: ActionBar([
         ActionBarItem('▥', 'Barcode', () => _open(BarcodeScanScreen(logTo: logTo))),
-        if (claude)
-          ActionBarItem(
-            '◎',
-            'Ask Claude',
-            () => _open(AskClaudeFoodScreen(meal: _meal, day: widget.day, initialText: q)),
-          ),
+        if (ai)
+          ActionBarItem('◎', 'Ask AI', () => _open(AskAiFoodScreen(meal: _meal, day: widget.day, initialText: q))),
         ActionBarItem('＋', 'New entry', () => _open(EntryScreen(logTo: logTo))),
       ]),
       children: [

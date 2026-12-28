@@ -14,6 +14,8 @@ import '../../../utils/extensions/date_ext.dart';
 import '../../../utils/extensions/num_ext.dart';
 import '../../approvals/approvals_inbox_screen.dart';
 import '../../approvals/proposal_review_screen.dart';
+import '../../assistant/ask_ai_screen.dart';
+import '../../common/widgets/assistant_widgets.dart';
 import '../../common/widgets/widgets.dart';
 import '../../nutrition/add_food_screen.dart';
 import '../../nutrition/widgets/meal_sheet.dart';
@@ -52,7 +54,7 @@ class DayView extends ConsumerWidget {
           minutes,
           TimelineEvent(
             kind: EventKind.pending,
-            time: '${t ?? DateFmt.time(p.createdAt)} · ${meal.label} · from Claude',
+            time: '${t ?? DateFmt.time(p.createdAt)} · ${meal.label} · from AI',
             title: p.title.split(' · ').skip(1).join(' · '),
             trailing: 'Review',
             trailingLink: true,
@@ -151,7 +153,7 @@ class DayView extends ConsumerWidget {
             children: [
               TimelineEvent(
                 kind: EventKind.pending,
-                time: 'Claude',
+                time: 'AI',
                 title: others.length == 1 ? others.first.title : '${others.length} proposals waiting',
                 trailing: 'Review',
                 trailingLink: true,
@@ -162,6 +164,13 @@ class DayView extends ConsumerWidget {
             ],
           ),
         CalmTimeline(top: others.isEmpty ? 30 : 0, children: [for (final e in events) e.$2]),
+        Padding(
+          padding: const EdgeInsets.only(top: 18),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: AskAiLink(onTap: () => Routes.push(context, const AskAiScreen())),
+          ),
+        ),
         if (events.isEmpty) const EmptyState('Nothing logged on this day.', top: 10),
       ],
     );

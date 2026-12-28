@@ -6,7 +6,7 @@ import '../fixtures/schema_v1.dart';
 
 void main() {
   test(
-    'v1 → v3: plans, rest times, foods and dishes are dropped; workouts, sessions and log entries are kept',
+    'v1 → v4: plans, rest times, foods and dishes are dropped; workouts, sessions and log entries are kept',
     () async {
       final db = AppDatabase.forTesting(
         NativeDatabase.memory(
@@ -34,7 +34,8 @@ void main() {
             INSERT INTO dish_ingredients (dish_id, food_id, grams, position) VALUES (1, 1, 200, 0);
             INSERT INTO dish_ingredients (dish_id, food_id, grams, position) VALUES (1, 2, 100, 1);
             INSERT INTO food_log (day, logged_at, meal, name, food_id, grams, kcal, source)
-              VALUES ('2026-11-02', 0, 'lunch', 'Rice', 1, 200, 260, 'food');
+              VALUES ('2026-11-02', 0, 'lunch', 'Rice', 1, 200, 260, 'claude');
+            INSERT INTO handoffs (id, kind, instruction) VALUES ('H-1', 'import', 'x');
           ''');
             raw.execute('PRAGMA user_version = 1');
           },
@@ -65,6 +66,9 @@ void main() {
       expect(await columns('food_log'), isNot(anyOf(contains('food_id'), contains('dish_id'))));
       final log = await db.select(db.foodLog).getSingle();
       expect((log.name, log.grams, log.kcal), ('Rice', 200, 260));
+      expect(log.source, 'ai', reason: 'entries from Claude now belong to "AI"');
+      expect(tables, isNot(contains('handoffs')));
+      expect(await columns('proposals'), isNot(contains('handoff_id')));
 
       final saved = {for (final s in await db.select(db.savedFoods).get()) s.name: s};
       expect(saved.keys, unorderedEquals(['Rice', 'Oats · Kölln', 'Chili']));

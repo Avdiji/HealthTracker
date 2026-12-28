@@ -117,7 +117,7 @@ final class ActionBarItem {
   final VoidCallback onTap;
 }
 
-/// Round secondary actions side by side: "▥ Barcode · ◎ Ask Claude · ＋ New entry".
+/// Round secondary actions side by side: "▥ Barcode · ◎ Ask AI · ＋ New entry".
 class ActionBar extends StatelessWidget {
   const ActionBar(this.items, {super.key, this.top = 0});
   final List<ActionBarItem> items;

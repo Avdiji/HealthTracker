@@ -11,7 +11,6 @@ final class CreateProposalUseCase {
     required ProposalKind kind,
     required Map<String, dynamic> payload,
     required String origin,
-    String? handoffId,
     String? sourceFile,
   }) async {
     final normalized = ProposalPayloads.normalize(kind, payload);
@@ -22,7 +21,6 @@ final class CreateProposalUseCase {
       title: title,
       summary: summary,
       origin: origin,
-      handoffId: handoffId,
       sourceFile: sourceFile,
       createdAt: DateTime.now(),
     );
@@ -34,7 +32,6 @@ final class CreateProposalUseCase {
       title: title,
       summary: summary,
       origin: origin,
-      handoffId: handoffId,
       sourceFile: sourceFile,
       createdAt: p.createdAt,
     );

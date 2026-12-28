@@ -1,15 +1,16 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../services/db/app_database.dart';
+import '../../../utils/exceptions/app_exception.dart';
 import '../../../utils/extensions/date_ext.dart';
 import '../../body/data/body_repo_impl.dart';
 import '../../body/domain/body_entry_entity.dart';
 import '../../body/domain/body_repo.dart';
 import '../../exercises/data/exercise_repo_impl.dart';
-import '../../exercises/domain/exercise_entity.dart';
 import '../../exercises/domain/exercise_repo.dart';
 import '../../nutrition/data/nutrition_repo_impl.dart';
-import '../../nutrition/domain/energy_calculator.dart';
 import '../../nutrition/domain/food_log_entry_entity.dart';
 import '../../nutrition/domain/nutrition_goal_entity.dart';
 import '../../nutrition/domain/nutrition_repo.dart';
@@ -20,16 +21,18 @@ import '../../sessions/data/session_repo_impl.dart';
 import '../../sessions/domain/session_entity.dart';
 import '../../sessions/domain/session_repo.dart';
 import '../../sessions/domain/session_usecases.dart';
-import '../../sessions/domain/set_log_entity.dart';
 import '../../settings/data/settings_repo_impl.dart';
 import '../../settings/domain/settings_repo.dart';
 import '../../workouts/data/workout_repo_impl.dart';
 import '../../workouts/domain/workout_entity.dart';
-import '../../workouts/domain/workout_exercise_entity.dart';
 import '../../workouts/domain/workout_repo.dart';
 import '../domain/proposal_entity.dart';
 import '../domain/proposal_payloads.dart';
 import '../domain/proposal_repo.dart';
+import '../domain/record_store.dart';
+import '../domain/record_type.dart';
+import 'proposed_exercises.dart';
+import 'record_store_impl.dart';
 
 /// Routes approved payloads to the feature repositories, in one transaction.
 final class ProposalCommitterImpl implements ProposalCommitter {
@@ -42,6 +45,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
     required this.body,
     required this.nutrition,
     required this.settings,
+    required this.records,
   });
 
   final AppDatabase _db;
@@ -52,9 +56,12 @@ final class ProposalCommitterImpl implements ProposalCommitter {
   final BodyRepo body;
   final NutritionRepo nutrition;
   final SettingsRepo settings;
+  final RecordStore records;
+
+  ProposedExercises get _proposed => ProposedExercises(exercises);
 
   @override
-  Future<String> commit(ProposalKind kind, Map<String, dynamic> p, {String source = 'claude', String? sourceFile}) =>
+  Future<String> commit(ProposalKind kind, Map<String, dynamic> p, {String source = 'ai', String? sourceFile}) =>
       _db.transaction(() async {
         switch (kind) {
           case ProposalKind.mealLog:
@@ -63,7 +70,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
             var n = 0;
             for (final e in ProposalPayloads.included(p['exercises'])) {
               if (await exercises.byName(e['name'] as String) == null) {
-                await _exercise(e, source);
+                await _proposed.resolve(e, source);
                 n++;
               }
             }
@@ -99,6 +106,9 @@ final class ProposalCommitterImpl implements ProposalCommitter {
               ),
             );
             return 'Targets updated';
+          case ProposalKind.edit:
+          case ProposalKind.delete:
+            return _change(p, isDelete: kind == ProposalKind.delete);
         }
       });
 
@@ -133,7 +143,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
           name: d['name'] as String,
           grams: grams,
           macros: macros,
-          source: source == 'import' ? LogSource.import : LogSource.claude,
+          source: source == 'import' ? LogSource.import : LogSource.ai,
           note: note,
         ),
       );
@@ -144,7 +154,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
             grams: grams,
             macros: macros,
             note: note,
-            source: source == 'import' ? SavedFoodSource.import : SavedFoodSource.claude,
+            source: source == 'import' ? SavedFoodSource.import : SavedFoodSource.ai,
           ),
         );
         kept++;
@@ -155,68 +165,42 @@ final class ProposalCommitterImpl implements ProposalCommitter {
     return 'Logged $n dish${n == 1 ? '' : 'es'} to ${meal.label.toLowerCase()}${kept == 0 ? '' : ', saved $kept for later'}';
   }
 
-  // ------------------------------------------------------------ training
+  // ------------------------------------------------------------ edits & deletions
 
-  Future<Exercise> _exercise(Map<String, dynamic> e, String source) async {
-    final id = e['exercise_id'] as int?;
-    if (id != null) {
-      final ex = await exercises.byId(id);
-      if (ex != null) return ex;
+  /// Everything is checked before anything is touched: a record that changed since the proposal stops the approval.
+  Future<String> _change(Map<String, dynamic> p, {required bool isDelete}) async {
+    final items = ProposalPayloads.included(p['items']);
+    if (items.isEmpty) throw const ValidationException('Nothing selected.');
+    for (final i in items) {
+      final now = await records.snapshot(RecordType.byId(i['type'])!, i['id'] as int, forDelete: isDelete);
+      if (now == null) throw NotFoundException('${i['label']} no longer exists. Leave it out or reject this.');
+      if (jsonEncode(now) != jsonEncode(i['before'])) {
+        throw ValidationException('${i['label']} has changed since this was proposed. Leave it out or ask again.');
+      }
     }
-    final byName = await exercises.byName(e['name'] as String);
-    if (byName != null) return byName;
-    final ex = Exercise.fromJson(e, source: source);
-    return ex.copyWith(id: await exercises.save(ex));
+    for (final i in items) {
+      final type = RecordType.byId(i['type'])!, id = i['id'] as int;
+      isDelete ? await records.delete(type, id) : await records.apply(type, id, i['set'] as Map<String, dynamic>);
+    }
+    return '${isDelete ? 'Deleted' : 'Changed'} ${items.length == 1 ? items.single['label'] : '${items.length} records'}';
   }
+
+  // ------------------------------------------------------------ training
 
   Future<Workout> _workoutFrom(Map<String, dynamic> p, String source) async => Workout(
     name: p['name'] as String,
     notes: p['notes'] as String? ?? '',
     source: source,
-    exercises: [
-      for (final e in (p['exercises'] as List).cast<Map<String, dynamic>>())
-        WorkoutExercise(
-          exercise: await _exercise(e, source),
-          targetSets: e['sets'] as int? ?? 3,
-          targetReps: e['reps'] as int?,
-          targetWeight: (e['weight_kg'] as num?)?.toDouble(),
-          targetDurationSec: e['duration_sec'] as int?,
-          targetDistance: (e['distance'] as num?)?.toDouble(),
-        ),
-    ],
+    exercises: await _proposed.forWorkout(p['exercises'], source),
   );
 
   Future<String> _sessions(Map<String, dynamic> p, String source) async {
-    final profile = await settings.getProfile();
-    final weight = (await body.latestWeight())?.weight;
-    final bmr = profile == null ? 1700.0 : EnergyCalculator.bmrFor(profile, weightKg: weight);
+    final bmr = await currentBmr(settings, body);
     final save = SaveCompletedSessionUseCase(sessions, const EstimateSessionKcalUseCase());
     final list = ProposalPayloads.included(p['sessions']);
     for (final s in list) {
       final start = DateTime.parse(s['started_at'] as String);
-      final sets = <SetLog>[];
-      var order = 0;
-      for (final e in (s['exercises'] as List).cast<Map<String, dynamic>>()) {
-        final ex = await _exercise(e, source);
-        var idx = 0;
-        for (final set in (e['sets'] as List).cast<Map<String, dynamic>>()) {
-          sets.add(
-            SetLog(
-              exerciseId: ex.id!,
-              exerciseName: ex.name,
-              trackingType: ex.trackingType,
-              exerciseOrder: order,
-              setIndex: idx++,
-              weight: (set['weight_kg'] as num?)?.toDouble(),
-              reps: set['reps'] as int?,
-              durationSec: set['duration_sec'] as int?,
-              distance: (set['distance'] as num?)?.toDouble(),
-              loggedAt: start,
-            ),
-          );
-        }
-        order++;
-      }
+      final sets = await _proposed.forSession(s['exercises'], source, start);
       await save(
         Session(
           name: s['name'] as String,
@@ -245,5 +229,6 @@ final proposalCommitterProvider = Provider<ProposalCommitter>(
     body: ref.watch(bodyRepoProvider),
     nutrition: ref.watch(nutritionRepoProvider),
     settings: ref.watch(settingsRepoProvider),
+    records: ref.watch(recordStoreProvider),
   ),
 );

@@ -1,7 +1,7 @@
 import '../../nutrition/domain/macros.dart';
 
-/// Where a saved item came from. Only the user saves items; `claude` marks one saved while approving a proposal.
-enum SavedFoodSource { manual, off, claude, import }
+/// Where a saved item came from. Only the user saves items; `ai` marks one saved while approving a proposal (`claude` before schema 4).
+enum SavedFoodSource { manual, off, ai, import, claude }
 
 /// Something the user chose to keep for later (F-NU-08). One flat list: no foods vs dishes, no ingredients.
 /// Logging it copies the values into a new, independent log entry.
