@@ -19,7 +19,7 @@ import '../../session/session_summary_screen.dart';
 import '../activity_sheet.dart';
 import 'training_chart.dart';
 
-/// Train → History: twelve weeks as one chart, a different type per metric (sets as columns and volume as lines by
+/// Train → History: twelve weeks as one chart, a different type per metric (sets as a rose and volume as lines by
 /// muscle category, burned kcal as a calendar).
 /// Selecting a week shows its total and lists its workouts and activities (F-WO-05, F-NU-04).
 class HistoryView extends ConsumerStatefulWidget {
@@ -92,13 +92,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
           ),
         ),
         switch (_metric) {
-          TrainingMetric.sets => SetColumns(
-            weeks: weeks,
-            splits: splits,
-            selected: i,
-            onSelect: select,
-            format: format,
-          ),
+          TrainingMetric.sets => SetRose(weeks: weeks, splits: splits, selected: i, onSelect: select),
           TrainingMetric.volume => VolumeLines(
             weeks: weeks,
             splits: splits,

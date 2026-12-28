@@ -21,9 +21,6 @@ final class TrainingWeek {
 
   bool get isEmpty => sessions.isEmpty && activities.isEmpty;
 
-  /// Workouts per weekday, Monday first.
-  List<int> get workoutsPerDay => [for (var d = 1; d <= 7; d++) sessions.where((s) => s.startedAt.weekday == d).length];
-
   /// Burned kcal per weekday, workouts and activities together, Monday first.
   List<double> get kcalPerDay => [
     for (var d = 1; d <= 7; d++)

@@ -21,7 +21,7 @@ void main() {
     expect(w.setsByCategory, [(ExerciseCategory.push, 7), (ExerciseCategory.core, 2)]);
   });
 
-  test('history weeks: empty weeks included, split by category and metric, days as dots', () {
+  test('history weeks: empty weeks included, split by category and metric', () {
     Session s(DateTime at, List<int> exerciseIds) => Session(
       name: 'S',
       startedAt: at,
@@ -50,7 +50,6 @@ void main() {
     final weeks = trainingWeeks(sessions, [walk], until: DateTime(2026, 12, 28), count: 4);
     expect(weeks.map((w) => w.sessions.fold(0, (a, s) => a + s.sets.length)), [1, 0, 4, 2]);
     expect(weeks[1].isEmpty, isTrue);
-    expect(weeks[2].workoutsPerDay, [1, 0, 0, 0, 0, 0, 1]);
 
     const categories = {1: ExerciseCategory.push, 2: ExerciseCategory.legs};
     expect(weeks[2].split(TrainingMetric.sets, categories), [
