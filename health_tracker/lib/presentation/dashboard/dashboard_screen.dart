@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../config/theme.dart';
 import '../../utils/extensions/date_ext.dart';
 import '../common/widgets/widgets.dart';
 import 'widgets/day_view.dart';
@@ -45,42 +44,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.c;
-    return GestureDetector(
-      // Swipe left / right to move through days, weeks or months.
-      onHorizontalDragEnd: (d) {
-        final v = d.primaryVelocity ?? 0;
-        if (v > 300) _shift(-1);
-        if (v < -300 && !_atPresent) _shift(1);
-      },
+    return PeriodSwipe(
+      atPresent: _atPresent,
+      onShift: _shift,
       child: CalmScaffold(
         embedded: true,
         scroll: _period != Period.day,
         top: TopRow(
-          left: GestureDetector(
-            onTap: () async {
-              final d = await showDatePicker(
-                context: context,
-                initialDate: _anchor,
-                firstDate: DateTime(2020),
-                lastDate: Days.today,
-              );
-              if (d != null) setState(() => _anchor = d);
-            },
-            onLongPress: () => setState(() => _anchor = Days.today),
-            child: Row(
-              children: [
-                Text(_label, style: AppText.small(c)),
-                if (!_atPresent)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: GestureDetector(
-                      onTap: () => setState(() => _anchor = Days.today),
-                      child: Text('· now', style: AppText.small(c).copyWith(color: c.accent)),
-                    ),
-                  ),
-              ],
-            ),
+          left: PeriodLabel(
+            _label,
+            date: _anchor,
+            atPresent: _atPresent,
+            onChanged: (d) => setState(() => _anchor = d),
           ),
           right: Seg<Period>(
             values: Period.values,

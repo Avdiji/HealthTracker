@@ -73,20 +73,6 @@ class TopRow extends StatelessWidget {
   );
 }
 
-/// Muted text in the top row: "Fri, 18 Dec", "Week 3 of 8".
-class TopLabel extends StatelessWidget {
-  const TopLabel(this.text, {super.key, this.onTap});
-  final String text;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    behavior: HitTestBehavior.opaque,
-    child: Text(text, style: AppText.small(context.c)),
-  );
-}
-
 /// "← Me" – pops the route.
 class BackLink extends StatelessWidget {
   const BackLink(this.label, {super.key, this.onTap});

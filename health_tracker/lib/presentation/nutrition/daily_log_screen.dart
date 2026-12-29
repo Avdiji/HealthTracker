@@ -43,33 +43,14 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
       orElse: () => Meal.forTime(DateTime.now()),
     );
 
-    return CalmScaffold(
+    final screen = CalmScaffold(
       embedded: true,
       top: TopRow(
-        left: Row(
-          children: [
-            ArrowButton(
-              '‹',
-              size: 24,
-              fontSize: 18,
-              alignment: Alignment.centerLeft,
-              onTap: () => setState(() => _day = _day.addDays(-1)),
-            ),
-            TopLabel(
-              _day.isToday ? 'Today · ${DateFmt.dayLong(_day)}' : DateFmt.dayLong(_day),
-              onTap: () async {
-                final d = await showDatePicker(
-                  context: context,
-                  initialDate: _day,
-                  firstDate: DateTime(2020),
-                  lastDate: Days.today,
-                );
-                if (d != null) setState(() => _day = d);
-              },
-            ),
-            if (!_day.isToday)
-              ArrowButton('›', size: 24, fontSize: 18, onTap: () => setState(() => _day = _day.addDays(1))),
-          ],
+        left: PeriodLabel(
+          DateFmt.dayLong(_day),
+          date: _day,
+          atPresent: _day.isToday,
+          onChanged: (d) => setState(() => _day = d),
         ),
         right: TextLink('Saved', size: 13, onTap: () => Routes.push(context, const SavedListScreen())),
       ),
@@ -128,6 +109,11 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
           ],
         ),
       ],
+    );
+    return PeriodSwipe(
+      atPresent: _day.isToday,
+      onShift: (dir) => setState(() => _day = _day.addDays(dir)),
+      child: screen,
     );
   }
 
