@@ -68,7 +68,16 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
         ActionBarItem('▥', 'Barcode', () => _open(BarcodeScanScreen(logTo: logTo))),
         if (ai)
           ActionBarItem('◎', 'Ask AI', () => _open(AskAiFoodScreen(meal: _meal, day: widget.day, initialText: q))),
-        ActionBarItem('＋', 'New entry', () => _open(EntryScreen(logTo: logTo))),
+        ActionBarItem(
+          '＋',
+          'New entry',
+          () => _open(
+            EntryScreen(
+              logTo: logTo,
+              draft: EntryDraft(name: q),
+            ),
+          ),
+        ),
       ]),
       children: [
         SearchInput(controller: _q, hint: 'Search saved', autofocus: false, onChanged: (_) => setState(() {})),
@@ -85,21 +94,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Hairlines(
-                  top: 12,
-                  children: [
-                    for (final s in sorted.take(100)) _row(s, u, logTo),
-                    AddRow(
-                      q.isEmpty ? 'New entry' : 'New entry “$q”',
-                      onTap: () => _open(
-                        EntryScreen(
-                          logTo: logTo,
-                          draft: EntryDraft(name: q),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                Hairlines(top: 12, children: [for (final s in sorted.take(100)) _row(s, u, logTo)]),
                 if (all.isEmpty)
                   const EmptyState(
                     'Nothing saved yet. Switch on “Save for later” on an entry to find it here next time.',

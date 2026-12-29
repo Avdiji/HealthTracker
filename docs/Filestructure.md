@@ -224,6 +224,7 @@ lib/
 │   │       ├── widgets.dart          # exports all of them except assistant_widgets.dart
 │   │       ├── layout.dart           # CalmScaffold, TopRow, links, titles, SectionLabel, AsyncView, toast
 │   │       ├── lists.dart            # ListRow, Hairlines, Seg, CalmTimeline
+│   │       ├── period_nav.dart       # PeriodLabel, PeriodSwipe (changing the date on the Today and Food tabs)
 │   │       ├── category.dart         # CategoryMark, CategorySplit (look of an exercise category)
 │   │       ├── input/                # controls.dart (pills, steppers, switch, fields), actions.dart (DeleteButton, DangerLink,
 │   │       │                         #   RowAction, AddRow, SwitchRow, ActionBar, ArrowButton)
@@ -443,7 +444,9 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
   "Discard" (menu, `danger:`) is not a deletion and stays red text. Approving an AI deletion is a red "Delete" pill, also
   confirmed.
 - **Rows:** `RowAction` for a second action on the right (Start, Log), `AddRow` to grow a list, `SwitchRow` for switches.
-- **Secondary actions of a screen:** `ActionBar` (round symbols with a label).
+- **Secondary actions of a screen:** `ActionBar` (round symbols with a label). Don't repeat one as a row in the content.
+- **Changing the date (Today, Food):** `PeriodSwipe` + `PeriodLabel`. Swipe to move, never past the present; tap the date
+  for the calendar; "· now" or a long press for today. No arrows.
 - **Exercise categories:** `CategoryMark` and `CategorySplit`; each category has its own colour everywhere (below).
 
 - **Look:** airy and sparse. Each screen has one large, light-weight number (Inter 300), thin hairline dividers and **no cards**. Single accent colour for actions and progress: **teal**. Only the data on the Train tab has more colours.

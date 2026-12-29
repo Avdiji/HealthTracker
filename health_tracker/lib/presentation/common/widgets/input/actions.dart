@@ -161,29 +161,19 @@ class ActionBar extends StatelessWidget {
 
 /// "‹" / "›" to move to the previous or next item; greyed out without [onTap].
 class ArrowButton extends StatelessWidget {
-  const ArrowButton(
-    this.symbol, {
-    super.key,
-    required this.onTap,
-    this.size = 40,
-    this.fontSize = 24,
-    this.alignment = Alignment.center,
-  });
+  const ArrowButton(this.symbol, {super.key, required this.onTap, this.fontSize = 24});
   final String symbol;
   final VoidCallback? onTap;
-  final double size;
   final double fontSize;
-  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
     onTap: onTap,
     child: SizedBox(
-      width: size,
-      height: size,
-      child: Align(
-        alignment: alignment,
+      width: 40,
+      height: 40,
+      child: Center(
         child: Text(
           symbol,
           style: TextStyle(fontSize: fontSize, height: 1, color: onTap == null ? context.c.line : context.c.mute),
