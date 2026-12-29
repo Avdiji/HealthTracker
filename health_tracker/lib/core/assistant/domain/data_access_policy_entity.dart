@@ -6,6 +6,8 @@ enum DataCategory {
   progress('Progress');
 
   const DataCategory(this.label);
+
+  /// English, for the AI.
   final String label;
 }
 

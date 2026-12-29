@@ -25,7 +25,7 @@ abstract base class BaseConversation implements AiConversation {
   Future<AiTurn> sendToolOutputs(List<AiToolOutput> outputs) => _exchange(toolItems(outputs));
 
   Future<AiTurn> _exchange(List<Map<String, dynamic>> added) async {
-    if (_cancel.isCancelled) throw const AiException('Cancelled.');
+    if (_cancel.isCancelled) throw const AiException('Cancelled.', code: ErrorCode.cancelled);
     final (answer, turn) = await request([..._history, ...added], _cancel);
     _history
       ..addAll(added)
@@ -59,7 +59,7 @@ abstract base class BaseConversation implements AiConversation {
 
   static String dataUrl(AiAttachment a) => 'data:${a.mimeType};base64,${base64Encode(a.bytes)}';
 
-  static const cutOff = AiException('The answer was too long and got cut off. Try a smaller request.');
+  static const cutOff = AiException('The answer was too long and got cut off.', code: ErrorCode.cutOff);
 }
 
 /// Upper limit of one answer, including the model's thinking.

@@ -44,15 +44,6 @@ final class SetLog {
     TrackingType.distance => distance ?? 0,
   };
 
-  /// "107.5 kg × 5" / "9 reps" / "1:30" / "2 km". Weight passes through [w] for unit conversion.
-  String label({String Function(double kg)? w, String unit = 'kg', String distanceUnit = 'km'}) =>
-      switch (trackingType) {
-        TrackingType.repsWeight => '${w?.call(weight ?? 0) ?? (weight ?? 0).trim} $unit × ${reps ?? 0}',
-        TrackingType.reps => '${reps ?? 0} reps',
-        TrackingType.time => formatDuration(durationSec ?? 0),
-        TrackingType.distance => '${(distance ?? 0).trim} $distanceUnit',
-      };
-
   /// Compact form for summaries: "105×5".
   String get compact => switch (trackingType) {
     TrackingType.repsWeight => '${(weight ?? 0).trim}×${reps ?? 0}',

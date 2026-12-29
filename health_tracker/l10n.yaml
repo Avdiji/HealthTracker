@@ -1,0 +1,8 @@
+# Translations: lib/l10n/app_<language>.arb. app_en.arb is the template; `fvm flutter gen-l10n` (or pub get) generates
+# lib/l10n/gen/. Untranslated keys are listed in the file below and fail test/l10n/translations_test.dart.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n/gen
+output-localization-file: app_localizations.g.dart
+output-class: AppLocalizations
+nullable-getter: false

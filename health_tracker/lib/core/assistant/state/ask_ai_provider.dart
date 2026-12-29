@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../services/files/attachment_loader.dart';
 import '../../../utils/exceptions/exception_mapper.dart';
 import '../data/assistant_repo_impl.dart';
@@ -24,13 +25,16 @@ final class AskMessage {
   final List<int> proposalIds;
 }
 
+/// What the AI is doing right now.
+enum AskActivity { thinking, reading, proposing }
+
 final class AskState {
   const AskState({this.messages = const [], this.activity, this.error, this.failed});
   final List<AskMessage> messages;
 
-  /// What is going on right now; null when idle.
-  final String? activity;
-  final String? error;
+  /// Null when idle.
+  final AskActivity? activity;
+  final Object? error;
 
   /// The task to repeat with "Try again".
   final AiTask? failed;
@@ -59,7 +63,7 @@ class AskAiNotifier extends Notifier<AskState> {
         // A retry repeats the message that is already there.
         if (!identical(state.failed, task)) AskMessage.user(task.label, fileName: task.fileName),
       ],
-      activity: 'Thinking …',
+      activity: AskActivity.thinking,
     );
     try {
       final tools = ref.read(toolRegistryProvider);
@@ -77,7 +81,7 @@ class AskAiNotifier extends Notifier<AskState> {
             : '${task.instruction}\n\nContent of the file "${task.fileName ?? 'file'}":\n<file>\n${file!.text}\n</file>',
         attachments: [?file?.attachment],
         sourceFile: task.filePath,
-        onTool: (t) => _activity(t.startsWith('propose_') ? 'Preparing a proposal …' : 'Reading your data …'),
+        onTool: (t) => _activity(t.startsWith('propose_') ? AskActivity.proposing : AskActivity.reading),
         onProposal: proposals.add,
       );
       await _logUsage('${reply.inputTokens} tokens in, ${reply.outputTokens} out');
@@ -85,23 +89,19 @@ class AskAiNotifier extends Notifier<AskState> {
       state = AskState(
         messages: [
           ...state.messages,
-          AskMessage.ai(
-            reply.text.isEmpty && proposals.isEmpty ? 'No answer. Try to ask differently.' : reply.text,
-            proposalIds: proposals,
-          ),
+          AskMessage.ai(reply.text.isEmpty && proposals.isEmpty ? l10n.noAnswer : reply.text, proposalIds: proposals),
         ],
       );
     } catch (e) {
-      final message = ExceptionMapper.message(e);
       if (!ref.mounted) return proposals;
-      await _logUsage(message, ok: false);
+      await _logUsage(ExceptionMapper.message(e), ok: false);
       if (!ref.mounted) return proposals;
       state = AskState(
         messages: [
           ...state.messages,
           if (proposals.isNotEmpty) AskMessage.ai('', proposalIds: proposals),
         ],
-        error: message,
+        error: e,
         // Repeating it would propose the same things again.
         failed: proposals.isEmpty ? task : null,
       );
@@ -115,8 +115,8 @@ class AskAiNotifier extends Notifier<AskState> {
     return client.start(model: cfg.model!, system: tools.instructions, tools: await tools.listTools());
   }
 
-  void _activity(String text) {
-    if (ref.mounted) state = AskState(messages: state.messages, activity: text);
+  void _activity(AskActivity activity) {
+    if (ref.mounted) state = AskState(messages: state.messages, activity: activity);
   }
 
   /// One line per request in the activity log, so the user can follow what it costs (F-AI-10).

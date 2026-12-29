@@ -8,7 +8,7 @@ import 'services/db/app_database.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('en');
+  await initializeDateFormatting(); // all languages
   await AppInfo.load();
   final db = AppDatabase();
   final container = ProviderContainer(overrides: [appDatabaseProvider.overrideWithValue(db)]);

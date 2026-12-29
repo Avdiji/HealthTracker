@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'config/constants.dart';
 import 'config/routes.dart';
 import 'config/theme.dart';
 import 'core/settings/domain/app_settings_entity.dart';
 import 'core/settings/state/settings_provider.dart';
+import 'l10n/l10n.dart';
 import 'presentation/approvals/proposal_review_screen.dart';
 import 'presentation/onboarding/onboarding_screen.dart';
 import 'presentation/shell/home_shell.dart';
@@ -31,15 +30,16 @@ class _HealthTrackerAppState extends ConsumerState<HealthTrackerApp> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
+    final language = settings.value?.language;
     final theme = settings.value?.theme ?? ThemePref.system;
     return MaterialApp(
-      title: AppConstants.appName,
+      onGenerateTitle: (_) => l10n.appName,
       debugShowCheckedModeBanner: false,
       navigatorKey: Routes.navigatorKey,
-      // en_GB: date pickers use dd/mm/yyyy and weeks start on Monday.
-      locale: const Locale('en', 'GB'),
-      supportedLocales: const [Locale('en', 'GB')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // Null follows the phone.
+      locale: language == null ? null : L10n.localeOf(language),
+      supportedLocales: L10n.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: switch (theme) {
@@ -54,7 +54,7 @@ class _HealthTrackerAppState extends ConsumerState<HealthTrackerApp> {
             statusBarColor: Colors.transparent,
             systemNavigationBarColor: context.c.bg,
           ),
-          child: child!,
+          child: L10nScope(child: child!),
         );
       },
       home: switch (settings) {

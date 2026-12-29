@@ -38,7 +38,9 @@ final class OllamaClient implements AiClient {
   @override
   Future<String> suggestModel() async {
     final all = await listModels();
-    if (all.isEmpty) throw const AiException('No models on this server yet. Install one with "ollama pull" first.');
+    if (all.isEmpty) {
+      throw const AiException('No models on this server yet.', code: ErrorCode.ollamaNoModels);
+    }
     String? tools;
     for (final m in all.take(20)) {
       final can = await capabilities(m);
@@ -69,12 +71,12 @@ final class _OllamaConversation extends BaseConversation {
   @override
   Future<AiTurn> send(String text, {List<AiAttachment> attachments = const []}) async {
     if (attachments.any((a) => a.isPdf)) {
-      throw const AiException('Ollama can\'t read PDFs. Use photos of the pages, or switch to another AI for this.');
+      throw const AiException('Ollama can\'t read PDFs.', code: ErrorCode.ollamaPdf);
     }
     if (attachments.isNotEmpty) {
       final can = await _client.capabilities(_model);
       if (can.isNotEmpty && !can.contains('vision')) {
-        throw AiException('$_model can\'t see photos. Pick a vision model in Me → AI assistant.');
+        throw AiException('$_model can\'t see photos.', code: ErrorCode.modelNoVision, args: [_model]);
       }
     }
     return super.send(text, attachments: attachments);
@@ -108,7 +110,9 @@ final class _OllamaConversation extends BaseConversation {
       if (!_client._isCloud) 'options': {'num_ctx': _contextTokens},
     }, cancel: cancel);
     final msg = (r['message'] as Map?)?.cast<String, dynamic>();
-    if (msg == null) throw const AiException('Ollama sent an empty answer. Try again.');
+    if (msg == null) {
+      throw const AiException('Ollama sent an empty answer.', code: ErrorCode.answerUnusable, args: ['Ollama']);
+    }
     if (r['done_reason'] == 'length') throw BaseConversation.cutOff;
     return (
       [msg],

@@ -24,9 +24,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (p == null) return const Scaffold(body: SizedBox.shrink());
     return CalmScaffold(
       scroll: true,
-      top: const TopRow(left: BackLink('Me')),
+      top: TopRow(left: BackLink(l10n.navMe)),
       bottom: PillButton(
-        'Save',
+        l10n.save,
         onPressed: _p == null
             ? null
             : () async {
@@ -39,8 +39,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               },
       ),
       children: [
-        const ScreenTitle('Profile'),
-        const SubText('Weight comes from your latest weigh-in when there is one.'),
+        ScreenTitle(l10n.profile),
+        SubText(l10n.profileWeightSub),
         const SizedBox(height: 18),
         AboutYouFields(profile: p, onChanged: (x) => setState(() => _p = x)),
         ActivityGoalFields(profile: p, onChanged: (x) => setState(() => _p = x)),

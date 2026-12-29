@@ -8,6 +8,7 @@ import '../../core/approvals/state/pending_proposals_provider.dart';
 import '../../core/nutrition/domain/food_log_entry_entity.dart';
 import '../../core/nutrition/state/daily_log_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
+import '../../l10n/proposal_text.dart';
 import '../../utils/extensions/date_ext.dart';
 import '../../utils/formatters/units.dart';
 import '../approvals/proposal_review_screen.dart';
@@ -52,44 +53,51 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
           atPresent: _day.isToday,
           onChanged: (d) => setState(() => _day = d),
         ),
-        right: TextLink('Saved', size: 13, onTap: () => Routes.push(context, const SavedListScreen())),
+        right: TextLink(l10n.saved, size: 13, onTap: () => Routes.push(context, const SavedListScreen())),
       ),
       bottom: PillButton(
-        'Add food',
+        l10n.addFood,
         onPressed: () => Routes.push(context, AddFoodScreen(meal: nextMeal, day: _day)),
       ),
       children: [
         HeroNumber(u.fmtEnergy(eaten.kcal)),
         HeroLabel(
-          ['${u.e} eaten'],
+          [l10n.eatenUnit(u.e)],
           right: goal == null
               ? null
               : eaten.kcal <= goal.kcal
-              ? [Bold(u.fmtEnergy(goal.kcal - eaten.kcal)), ' left of ${u.fmtEnergy(goal.kcal)}']
-              : [Bold(u.fmtEnergy(eaten.kcal - goal.kcal)), ' over ${u.fmtEnergy(goal.kcal)}'],
+              ? [Bold(u.fmtEnergy(goal.kcal - eaten.kcal)), ' ${l10n.leftOf(u.fmtEnergy(goal.kcal))}']
+              : [Bold(u.fmtEnergy(eaten.kcal - goal.kcal)), ' ${l10n.overTotal(u.fmtEnergy(goal.kcal))}'],
           rightColor: goal != null && eaten.kcal > goal.kcal ? c.amber : null,
         ),
         const SizedBox(height: 6),
         MacroBar(
-          label: 'Protein',
+          label: l10n.protein,
           fraction: goal == null ? null : eaten.protein / goal.protein,
-          value: goal == null ? '${eaten.protein.round()} g' : '${eaten.protein.round()} / ${goal.protein.round()} g',
+          value: goal == null
+              ? l10n.gramsValue('${eaten.protein.round()}')
+              : l10n.gramsOfGoal('${eaten.protein.round()}', '${goal.protein.round()}'),
         ),
         MacroBar(
-          label: 'Carbs',
+          label: l10n.carbsShort,
           fraction: goal?.carbs == null ? null : eaten.carbs / goal!.carbs!,
           value: goal?.carbs == null
-              ? '${eaten.carbs.round()} g'
-              : '${eaten.carbs.round()} / ${goal!.carbs!.round()} g',
+              ? l10n.gramsValue('${eaten.carbs.round()}')
+              : l10n.gramsOfGoal('${eaten.carbs.round()}', '${goal!.carbs!.round()}'),
         ),
-        if (settings?.showFat ?? false) MacroBar(label: 'Fat', fraction: null, value: '${eaten.fat.round()} g'),
+        if (settings?.showFat ?? false)
+          MacroBar(label: l10n.fat, fraction: null, value: l10n.gramsValue('${eaten.fat.round()}')),
         if (s.out != null)
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Text(
-              'Burned ≈ ${u.energyWithUnit(s.out!.total)} · '
-              '${s.out!.workouts > 0 ? 'workouts ${u.fmtEnergy(s.out!.workouts)} · ' : ''}'
-              '${s.out!.activities > 0 ? 'activities ${u.fmtEnergy(s.out!.activities)}' : 'BMR + everyday'}',
+              l10n.burnedLine(
+                u.energyWithUnit(s.out!.total),
+                [
+                  if (s.out!.workouts > 0) l10n.burnedWorkouts(u.fmtEnergy(s.out!.workouts)),
+                  if (s.out!.activities > 0) l10n.burnedActivities(u.fmtEnergy(s.out!.activities)) else l10n.burnedBase,
+                ].join(' · '),
+              ),
               style: AppText.tiny(c),
             ),
           ),
@@ -100,8 +108,8 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
               for (final p in pending.where((p) => p.payload['meal'] == meal.name))
                 ListRow(
                   title: meal.label,
-                  subtitle: '${p.title.split(' · ').skip(1).join(' · ')} · from AI',
-                  trailing: const Tag('Review', tone: TagTone.warn),
+                  subtitle: '${p.dishTitle} · ${l10n.fromAiInline}',
+                  trailing: Tag(l10n.review, tone: TagTone.warn),
                   onTap: () => Routes.push(context, ProposalReviewScreen(id: p.id!)),
                 ),
               _mealRow(context, meal, s.entries.where((e) => e.meal == meal).toList(), u, settings?.showFat ?? false),
@@ -121,7 +129,7 @@ class _DailyLogScreenState extends ConsumerState<DailyLogScreen> {
     if (entries.isEmpty) {
       return ListRow(
         title: meal.label,
-        subtitle: 'nothing yet',
+        subtitle: l10n.nothingYet,
         muted: true,
         trailingText: '＋',
         trailingAccent: true,

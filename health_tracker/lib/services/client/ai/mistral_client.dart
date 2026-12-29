@@ -76,7 +76,9 @@ final class _MistralConversation extends BaseConversation {
     }, cancel: cancel);
     final choice = (r['choices'] as List?)?.firstOrNull as Map?;
     final msg = (choice?['message'] as Map?)?.cast<String, dynamic>();
-    if (msg == null) throw const AiException('Mistral sent an empty answer. Try again.');
+    if (msg == null) {
+      throw const AiException('Mistral sent an empty answer.', code: ErrorCode.answerUnusable, args: ['Mistral']);
+    }
     if (choice!['finish_reason'] == 'length' || choice['finish_reason'] == 'model_length') {
       throw BaseConversation.cutOff;
     }

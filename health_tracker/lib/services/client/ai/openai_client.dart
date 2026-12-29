@@ -91,10 +91,12 @@ final class _OpenAiConversation extends BaseConversation {
     }, cancel: cancel);
     if (r['status'] == 'incomplete') {
       throw (r['incomplete_details'] as Map?)?['reason'] == 'content_filter'
-          ? const AiException('ChatGPT declined this request.')
+          ? const AiException('ChatGPT declined this request.', code: ErrorCode.declined, args: ['ChatGPT'])
           : BaseConversation.cutOff;
     }
-    if (r['status'] == 'failed') throw const AiException('ChatGPT could not answer. Try again.');
+    if (r['status'] == 'failed') {
+      throw const AiException('ChatGPT could not answer.', code: ErrorCode.answerUnusable, args: ['ChatGPT']);
+    }
     final output = [for (final o in r['output'] as List? ?? const []) (o as Map).cast<String, dynamic>()];
     final usage = r['usage'] as Map? ?? const {};
     return (

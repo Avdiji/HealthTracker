@@ -7,7 +7,9 @@ final class SaveWorkoutUseCase {
   final WorkoutRepo _repo;
 
   Future<int> call(Workout w) {
-    if (w.name.trim().isEmpty) throw const ValidationException('A workout needs a name.');
+    if (w.name.trim().isEmpty) {
+      throw const ValidationException('A workout needs a name.', code: ErrorCode.workoutNameMissing);
+    }
     return _repo.save(w.copyWith(name: w.name.trim()));
   }
 }
@@ -16,7 +18,8 @@ final class DuplicateWorkoutUseCase {
   const DuplicateWorkoutUseCase(this._repo);
   final WorkoutRepo _repo;
 
-  Future<int> call(Workout w) => _repo.save(Workout(name: '${w.name} (copy)', notes: w.notes, exercises: w.exercises));
+  Future<int> call(Workout w, {required String name}) =>
+      _repo.save(Workout(name: name, notes: w.notes, exercises: w.exercises));
 }
 
 final class DeleteWorkoutUseCase {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../config/theme.dart';
+import '../../../l10n/l10n.dart';
 import '../../../utils/extensions/date_ext.dart';
 
 /// Swipe left / right to move through days, weeks or months. Stops at the present.
@@ -58,7 +59,7 @@ class PeriodLabel extends StatelessWidget {
               onTap: () => onChanged(Days.today),
               child: Padding(
                 padding: const EdgeInsets.only(left: 8),
-                child: Text('· now', style: AppText.small(c).copyWith(color: c.accent)),
+                child: Text('· ${l10n.now}', style: AppText.small(c).copyWith(color: c.accent)),
               ),
             ),
         ],

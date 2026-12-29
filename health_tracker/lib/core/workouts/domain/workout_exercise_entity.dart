@@ -1,4 +1,3 @@
-import '../../../utils/extensions/num_ext.dart';
 import '../../exercises/domain/exercise_entity.dart';
 
 /// One exercise inside a workout template, with its targets (F-WO-02).
@@ -18,24 +17,6 @@ final class WorkoutExercise {
   final double? targetWeight;
   final int? targetDurationSec;
   final double? targetDistance;
-
-  /// "4 × 5 · 105 kg"
-  String summary({String weightUnit = 'kg', double Function(double)? weightOut}) {
-    final parts = <String>[];
-    switch (exercise.trackingType) {
-      case TrackingType.repsWeight:
-      case TrackingType.reps:
-        parts.add('$targetSets × ${targetReps ?? '–'}');
-        if (targetWeight != null && exercise.trackingType == TrackingType.repsWeight) {
-          parts.add('${(weightOut?.call(targetWeight!) ?? targetWeight!).trim} $weightUnit');
-        }
-      case TrackingType.time:
-        parts.add('$targetSets × ${targetDurationSec == null ? '–' : formatDuration(targetDurationSec!)}');
-      case TrackingType.distance:
-        parts.add('$targetSets × ${targetDistance?.trim ?? '–'} ${exercise.unit}');
-    }
-    return parts.join(' · ');
-  }
 
   /// The same slot with [e] in it: sets are kept, targets that fit [e]'s tracking type are kept,
   /// the others are dropped and missing ones get defaults (10 reps, 60 s, 1 km).

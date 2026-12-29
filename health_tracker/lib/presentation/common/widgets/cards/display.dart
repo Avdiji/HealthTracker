@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../config/theme.dart';
+import '../../../../l10n/l10n.dart';
 import '../layout.dart';
 
 /// The one large, light number of a screen (Inter 300).
@@ -179,15 +182,22 @@ class StatsRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final (value, label) in stats)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(value, style: AppText.stat(c)),
-                const SizedBox(height: 4),
-                Text(label, style: AppText.tiny(c)),
-              ],
+          // Long labels wrap instead of pushing the others out of the screen. The room follows the text: a value is set
+          // about twice as large as its label.
+          for (final (i, (value, label)) in stats.indexed) ...[
+            if (i > 0) const SizedBox(width: 12),
+            Flexible(
+              flex: math.max(value.length * 2, label.length),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(value, style: AppText.stat(c)),
+                  const SizedBox(height: 4),
+                  Text(label, style: AppText.tiny(c)),
+                ],
+              ),
             ),
+          ],
         ],
       ),
     );
@@ -268,11 +278,11 @@ class CodeBlock extends StatelessWidget {
                 if (copyHint != null) Text(copyHint!, style: AppText.small(c)),
                 const Spacer(),
                 TextLink(
-                  'Copy',
+                  l10n.copy,
                   size: 13,
                   onTap: () async {
                     await Clipboard.setData(ClipboardData(text: text.replaceAll(RegExp(r'^\$ ', multiLine: true), '')));
-                    if (context.mounted) context.toast('Copied');
+                    if (context.mounted) context.toast(l10n.copied);
                   },
                 ),
               ],

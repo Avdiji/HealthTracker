@@ -1,3 +1,4 @@
+import 'commit_result.dart';
 import 'proposal_entity.dart';
 import 'proposal_payloads.dart';
 import 'proposal_repo.dart';
@@ -44,15 +45,15 @@ final class ApproveProposalUseCase {
   final ProposalRepo _repo;
   final ProposalCommitter _committer;
 
-  /// Returns a short confirmation, e.g. "Logged 5 items to lunch".
-  Future<String> call(int id, {Map<String, dynamic>? editedPayload}) async {
+  /// Returns what was written, for a short confirmation.
+  Future<CommitResult> call(int id, {Map<String, dynamic>? editedPayload}) async {
     final p = await _repo.byId(id);
     if (p == null) throw StateError('Proposal $id not found');
     if (!p.isPending) throw StateError('Proposal $id is already ${p.status.name}');
     final payload = ProposalPayloads.normalize(p.kind, editedPayload ?? p.payload, byUser: editedPayload != null);
-    final msg = await _committer.commit(p.kind, payload, sourceFile: p.sourceFile);
+    final result = await _committer.commit(p.kind, payload, sourceFile: p.sourceFile);
     await _repo.setStatus(id, ProposalStatus.approved);
-    return msg;
+    return result;
   }
 }
 

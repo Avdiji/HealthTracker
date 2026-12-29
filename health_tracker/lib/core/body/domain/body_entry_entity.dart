@@ -1,15 +1,6 @@
 import '../../../utils/extensions/date_ext.dart';
 
-enum Measure {
-  weight('Weight'),
-  waist('Waist'),
-  chest('Chest'),
-  arm('Arm'),
-  hips('Hips');
-
-  const Measure(this.label);
-  final String label;
-}
+enum Measure { weight, waist, chest, arm, hips }
 
 /// Body weight and measurements of one day (F-PR-03). Lengths in cm, weight in kg.
 final class BodyEntry {

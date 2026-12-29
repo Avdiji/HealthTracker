@@ -67,9 +67,9 @@ final class BuildRecordChangeUseCase {
     RecordType.workout => 'Workout · ${(r['exercises'] as List).length} exercises',
     RecordType.session => '${(r['started_at'] as String).substring(0, 10)} · ${r['sets']} sets',
     RecordType.bodyEntry => [
-      if (r['weight_kg'] != null) '${(r['weight_kg'] as num).trim} kg',
+      if (r['weight_kg'] != null) '${(r['weight_kg'] as num).plain} kg',
       for (final k in const ['waist', 'chest', 'arm', 'hips'])
-        if (r['${k}_cm'] != null) '$k ${(r['${k}_cm'] as num).trim} cm',
+        if (r['${k}_cm'] != null) '$k ${(r['${k}_cm'] as num).plain} cm',
     ].join(' · '),
   };
 
@@ -84,69 +84,3 @@ final class BuildRecordChangeUseCase {
     ].join(' ');
   }
 }
-
-/// One changed field, ready to show: "kcal", "350", "420".
-typedef FieldChange = ({String label, String before, String after});
-
-/// The field changes of one edit item.
-List<FieldChange> describeChanges(Map<String, dynamic> item) {
-  final before = item['before'] as Map, set = item['set'] as Map? ?? const {};
-  return [
-    for (final e in set.entries)
-      (label: _fieldLabels[e.key] ?? '${e.key}', before: _show(e.key, before[e.key]), after: _show(e.key, e.value)),
-  ];
-}
-
-const _fieldLabels = {
-  'day': 'Day',
-  'time': 'Time',
-  'meal': 'Meal',
-  'name': 'Name',
-  'grams': 'Amount (g)',
-  'kcal': 'Energy (kcal)',
-  'protein_g': 'Protein (g)',
-  'carbs_g': 'Carbs (g)',
-  'fat_g': 'Fat (g)',
-  'note': 'Note',
-  'notes': 'Notes',
-  'muscle_groups': 'Muscles',
-  'equipment': 'Equipment',
-  'category': 'Category',
-  'exercises': 'Exercises',
-  'started_at': 'Start',
-  'kcal_burned': 'Burned (kcal)',
-  'weight_kg': 'Weight (kg)',
-  'waist_cm': 'Waist (cm)',
-  'chest_cm': 'Chest (cm)',
-  'arm_cm': 'Arm (cm)',
-  'hips_cm': 'Hips (cm)',
-};
-
-String _show(Object? key, Object? v) => switch (v) {
-  null || '' => '–',
-  final num n => n.trim,
-  final List<Object?> l when l.isEmpty => '–',
-  final List<Object?> l when key == 'exercises' => l.map((e) => _exercise(e! as Map)).join('\n'),
-  final List<Object?> l => l.join(', '),
-  final String s when key == 'started_at' && s.length >= 16 => s.substring(0, 16).replaceFirst('T', ' '),
-  _ => '$v',
-};
-
-/// "Squat 3 × 5 · 100 kg" for a workout, "Squat 100×5, 105×5" for a logged one.
-String _exercise(Map<Object?, Object?> e) {
-  final sets = e['sets'];
-  if (sets is List) return '${e['name']} ${sets.map((s) => _set(s as Map)).join(', ')}';
-  final amount =
-      e['reps'] ?? (e['duration_sec'] != null ? '${e['duration_sec']} s' : null) ?? _km(e['distance']) ?? '–';
-  final weight = e['weight_kg'] as num?;
-  return '${e['name']} $sets × $amount${weight == null ? '' : ' · ${weight.trim} kg'}';
-}
-
-String _set(Map<Object?, Object?> s) {
-  final weight = s['weight_kg'] as num?, reps = s['reps'];
-  if (weight != null) return '${weight.trim}×${reps ?? 0}';
-  if (reps != null) return '$reps';
-  return s['duration_sec'] != null ? '${s['duration_sec']} s' : _km(s['distance']) ?? '–';
-}
-
-String? _km(Object? v) => v is num ? '${v.trim} km' : null;

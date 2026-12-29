@@ -40,7 +40,7 @@ class _BarcodeScanScreenState extends ConsumerState<BarcodeScanScreen> {
     if (code == null || _busy) return;
     setState(() {
       _busy = true;
-      _message = 'Looking up $code …';
+      _message = l10n.lookingUp(code);
     });
     await _controller.stop();
     try {
@@ -50,9 +50,9 @@ class _BarcodeScanScreenState extends ConsumerState<BarcodeScanScreen> {
         padding: const EdgeInsets.only(top: 18),
         child: Text(
           '▥ $code · ${switch (r.source) {
-            ScanSource.saved => 'saved',
-            ScanSource.openFoodFacts => 'Open Food Facts',
-            ScanSource.notFound => 'not found, enter the values',
+            ScanSource.saved => l10n.scanSaved,
+            ScanSource.openFoodFacts => l10n.openFoodFacts,
+            ScanSource.notFound => l10n.scanNotFound,
           }}',
           style: AppText.tiny(context.c),
         ),
@@ -93,9 +93,9 @@ class _BarcodeScanScreenState extends ConsumerState<BarcodeScanScreen> {
   Widget build(BuildContext context) {
     final c = context.c;
     return CalmScaffold(
-      top: const TopRow(left: CloseLink(), center: Text('Scan barcode'), right: SizedBox(width: 12)),
+      top: TopRow(left: const CloseLink(), center: Text(l10n.scanBarcode), right: const SizedBox(width: 12)),
       bottom: OutlinePill(
-        'Enter manually',
+        l10n.enterManually,
         onPressed: () async {
           if (widget.logTo == null) {
             await Routes.replace<void>(context, const EntryScreen.saved());
@@ -129,11 +129,7 @@ class _BarcodeScanScreenState extends ConsumerState<BarcodeScanScreen> {
             ),
           ),
         ),
-        SubText(
-          _message ?? 'Point the camera at the barcode. Looked up on Open Food Facts, no account needed.',
-          top: 16,
-          align: TextAlign.center,
-        ),
+        SubText(_message ?? l10n.scanHint, top: 16, align: TextAlign.center),
         if (_busy)
           Padding(
             padding: const EdgeInsets.only(top: 12),

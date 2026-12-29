@@ -7,9 +7,15 @@ final class SaveSavedFoodUseCase {
   final SavedFoodRepo _repo;
 
   Future<int> call(SavedFood item) {
-    if (item.name.trim().isEmpty) throw const ValidationException('Give it a name.');
-    if (item.macros.isNegative) throw const ValidationException('Values can not be negative.');
-    if (item.grams != null && item.grams! <= 0) throw const ValidationException('Enter an amount above 0 g.');
+    if (item.name.trim().isEmpty) {
+      throw const ValidationException('Give it a name.', code: ErrorCode.nameMissing);
+    }
+    if (item.macros.isNegative) {
+      throw const ValidationException('Values can not be negative.', code: ErrorCode.negativeValues);
+    }
+    if (item.grams != null && item.grams! <= 0) {
+      throw const ValidationException('Enter an amount above 0 g.', code: ErrorCode.gramsNotPositive);
+    }
     return _repo.save(item.copyWith(name: item.name.trim(), note: item.note.trim()));
   }
 }

@@ -88,12 +88,12 @@ final class _ClaudeConversation extends BaseConversation {
     }, cancel: cancel);
     switch (r['stop_reason']) {
       case 'refusal':
-        throw const AiException('Claude declined this request.');
+        throw const AiException('Claude declined this request.', code: ErrorCode.declined, args: ['Claude']);
       case 'max_tokens':
       case 'model_context_window_exceeded':
         throw BaseConversation.cutOff;
       case 'schema_enforcement_failed':
-        throw const AiException('Claude sent an unusable answer. Try again.');
+        throw const AiException('Claude sent an unusable answer.', code: ErrorCode.answerUnusable, args: ['Claude']);
     }
     final content = [for (final b in r['content'] as List? ?? const []) (b as Map).cast<String, dynamic>()];
     final usage = r['usage'] as Map? ?? const {};

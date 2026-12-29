@@ -8,9 +8,13 @@ final class SaveExerciseUseCase {
 
   Future<int> call(Exercise e) async {
     final name = e.name.trim();
-    if (name.isEmpty) throw const ValidationException('An exercise needs a name.');
+    if (name.isEmpty) {
+      throw const ValidationException('An exercise needs a name.', code: ErrorCode.exerciseNameMissing);
+    }
     final existing = await _repo.byName(name);
-    if (existing != null && existing.id != e.id) throw ValidationException('"$name" already exists.');
+    if (existing != null && existing.id != e.id) {
+      throw ValidationException('"$name" already exists.', code: ErrorCode.exerciseExists, args: [name]);
+    }
     return _repo.save(e.copyWith(name: name));
   }
 }

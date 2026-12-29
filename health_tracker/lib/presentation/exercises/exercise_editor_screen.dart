@@ -51,7 +51,7 @@ class _ExerciseEditorScreenState extends ConsumerState<ExerciseEditorScreen> {
         equipment: _equipment.text.trim(),
         category: _cat,
         trackingType: _type,
-        unit: _type == TrackingType.distance ? 'km' : 'kg',
+        unit: _type == TrackingType.distance ? Exercise.km : Exercise.kg,
         notes: _notes.text.trim(),
       );
       final id = await ref.read(saveExerciseProvider)(e);
@@ -75,13 +75,13 @@ class _ExerciseEditorScreenState extends ConsumerState<ExerciseEditorScreen> {
       scroll: true,
       top: TopRow(
         left: const CloseLink(),
-        center: Text(editing ? 'Edit exercise' : 'New exercise'),
+        center: Text(editing ? l10n.editExercise : l10n.newExercise),
         right: editing && widget.canDelete
             ? DeleteButton(
-                'Delete exercise',
+                l10n.deleteExercise,
                 onTap: () async {
                   final e = widget.exercise!;
-                  if (!await confirmDelete(context, e.name, message: 'Logged sets stay in your history.')) return;
+                  if (!await confirmDelete(context, e.name, message: l10n.exerciseDeleteNote)) return;
                   await ref.read(deleteExerciseProvider)(e.id!);
                   if (context.mounted) Navigator.pop(context);
                   widget.onDeleted?.call();
@@ -89,28 +89,29 @@ class _ExerciseEditorScreenState extends ConsumerState<ExerciseEditorScreen> {
               )
             : const SizedBox(width: 12),
       ),
-      bottom: PillButton('Save', onPressed: _save, busy: _busy),
+      bottom: PillButton(l10n.save, onPressed: _save, busy: _busy),
       children: [
         const SizedBox(height: 22),
-        FieldInput(label: 'Name', controller: _name, autofocus: widget.exercise == null && widget.initialName.isEmpty),
+        FieldInput(
+          label: l10n.name,
+          controller: _name,
+          autofocus: widget.exercise == null && widget.initialName.isEmpty,
+        ),
         if (usedIn > 0)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text(
-              'Used in $usedIn workout${usedIn == 1 ? '' : 's'} · changes apply to all of them',
-              style: AppText.tiny(c),
-            ),
+            child: Text(l10n.usedIn(usedIn), style: AppText.tiny(c)),
           ),
-        FieldInput(label: 'Muscle groups', controller: _muscles, hint: 'quads, glutes'),
-        FieldInput(label: 'Equipment', controller: _equipment, hint: 'barbell'),
-        const SectionLabel('Tracked as'),
+        FieldInput(label: l10n.muscleGroups, controller: _muscles, hint: l10n.muscleHint),
+        FieldInput(label: l10n.equipment, controller: _equipment, hint: l10n.equipmentHint),
+        SectionLabel(l10n.trackedAs),
         RadioList<TrackingType>(
           values: TrackingType.values,
           selected: _type,
           label: (t) => t.label,
           onChanged: (t) => setState(() => _type = t),
         ),
-        const SectionLabel('Category'),
+        SectionLabel(l10n.category),
         Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Seg<ExerciseCategory>(
@@ -122,7 +123,7 @@ class _ExerciseEditorScreenState extends ConsumerState<ExerciseEditorScreen> {
           ),
         ),
         const SizedBox(height: 10),
-        FieldInput(label: 'Notes · optional', controller: _notes, maxLines: 3),
+        FieldInput(label: l10n.notesOptional, controller: _notes, maxLines: 3),
       ],
     );
   }

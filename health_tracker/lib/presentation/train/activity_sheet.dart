@@ -40,8 +40,8 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
       await ref.read(addActivityProvider)(
         ActivityEntry(
           day: _day,
-          name: _name.text.trim().isEmpty ? 'Activity' : _name.text.trim(),
-          kcal: u.energyIn(parseNum(_kcal.text) ?? 0),
+          name: _name.text.trim().isEmpty ? l10n.activity : _name.text.trim(),
+          kcal: u.energyIn(parseNum(_kcal.text, whole: true) ?? 0),
         ),
       );
       if (mounted) Navigator.pop(context);
@@ -59,12 +59,12 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Activity', style: AppText.heading(c)),
-        const SubText('Burned outside logged workouts, e.g. a long walk or a bike ride.'),
+        Text(l10n.activity, style: AppText.heading(c)),
+        SubText(l10n.activitySub),
         FieldRow(
           top: 12,
-          label: 'Day',
-          value: _day.isToday ? 'Today' : DateFmt.dayLong(_day),
+          label: l10n.day,
+          value: _day.isToday ? l10n.today : DateFmt.dayLong(_day),
           onTap: () async {
             final d = await showDatePicker(
               context: context,
@@ -89,10 +89,10 @@ class _ActivitySheetState extends ConsumerState<_ActivitySheet> {
                 ),
             ],
           ),
-        FieldInput(label: 'What', controller: _name, hint: 'Walk 45 min'),
-        FieldInput(label: 'Burned', controller: _kcal, number: true, decimal: false, unit: u.e),
+        FieldInput(label: l10n.what, controller: _name, hint: l10n.activityHint),
+        FieldInput(label: l10n.burned, controller: _kcal, number: true, decimal: false, unit: u.e),
         const SizedBox(height: 20),
-        PillButton('Add activity', onPressed: _add),
+        PillButton(l10n.addActivity, onPressed: _add),
       ],
     );
   }

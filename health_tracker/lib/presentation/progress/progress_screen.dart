@@ -34,7 +34,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   Widget build(BuildContext context) {
     return CalmScaffold(
       scroll: true,
-      top: const TopRow(left: BackLink('Me')),
+      top: TopRow(left: BackLink(l10n.navMe)),
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 26),
@@ -44,9 +44,9 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             fontSize: 20,
             gap: 20,
             label: (t) => switch (t) {
-              _Tab.exercises => 'Exercises',
-              _Tab.records => 'Records',
-              _Tab.energy => 'Energy',
+              _Tab.exercises => l10n.exercises,
+              _Tab.records => l10n.records,
+              _Tab.energy => l10n.energy,
             },
             onChanged: (t) => setState(() => _tab = t),
           ),
@@ -76,26 +76,29 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       AsyncView(
         ref.watch(exerciseTrendsProvider(_range)),
         builder: (list) {
-          if (list.isEmpty) return const EmptyState('Log some workouts to see trends.');
+          if (list.isEmpty) return EmptyState(l10n.trendsEmpty);
           final up = list.where((t) => t.change > 0).length;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HeroNumber('$up', unit: 'of ${list.length}', top: 26),
-              HeroLabel([up == 1 ? 'exercise got stronger' : 'exercises got stronger'], right: [_range.label]),
+              HeroNumber('$up', unit: l10n.ofTotal('${list.length}'), top: 26),
+              HeroLabel([l10n.gotStronger(up)], right: [_range.label]),
               const SizedBox(height: 10),
               for (final t in list)
                 TrendPanel(
                   title: t.name,
                   value: t.best.label(w: u.fmtWeight, unit: u.w),
-                  note: 'best · ${DateFmt.dayMonth(t.bestAt)}',
+                  note: l10n.bestOn(DateFmt.dayMonth(t.bestAt)),
                   badge: t.change == 0
-                      ? 'no change'
+                      ? l10n.noChange
                       : switch (t.best.trackingType) {
                           TrackingType.repsWeight => '${u.weightOut(t.change).signed(1)} ${u.w}',
-                          TrackingType.reps => '${t.change.signed(0)} reps',
-                          TrackingType.time => '${t.change.signed(0)} s',
-                          TrackingType.distance => '${t.change.signed(1)} ${exercises[t.exerciseId]?.unit ?? 'km'}',
+                          TrackingType.reps => l10n.repsValue(t.change.signed(0)),
+                          TrackingType.time => l10n.secondsValue(t.change.signed(0)),
+                          TrackingType.distance => l10n.valueWithUnit(
+                            t.change.signed(1),
+                            exercises[t.exerciseId]?.unitLabel ?? l10n.unitKm,
+                          ),
                         },
                   badgeAccent: t.change > 0,
                   points: [for (final p in t.points) (p.at, p.value)],
@@ -104,7 +107,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                       ? null
                       : () => Routes.push(context, ExerciseDetailScreen(exercise: exercises[t.exerciseId]!)),
                 ),
-              ChartLegend([(ChartLegend.square(context.c.amber, round: true), 'personal record')]),
+              ChartLegend([(ChartLegend.square(context.c.amber, round: true), l10n.personalRecord)]),
             ],
           );
         },
@@ -125,15 +128,15 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       AsyncView(
         ref.watch(personalRecordsProvider),
         builder: (list) {
-          if (list.isEmpty) return const EmptyState('No records yet. A set that beats every earlier one is a PR.');
+          if (list.isEmpty) return EmptyState(l10n.recordsEmpty);
           final now = Days.today;
           final months = [for (var i = 7; i >= 0; i--) DateTime(now.year, now.month - i)];
           final trends = ref.watch(exerciseTrendsProvider(ProgressRange.all)).value ?? const <ExerciseTrend>[];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HeroNumber('${list.length}', unit: list.length == 1 ? 'record' : 'records', top: 26),
-              HeroLabel(['last: ${list.first.set.exerciseName}'], right: [DateFmt.relativeDays(list.first.at)]),
+              HeroNumber('${list.length}', unit: l10n.recordsUnit(list.length), top: 26),
+              HeroLabel([l10n.lastExercise(list.first.set.exerciseName)], right: [DateFmt.relativeDays(list.first.at)]),
               CountBars(
                 [for (final m in months) list.where((r) => r.at.monthStart == m).length],
                 labels: [for (final m in months) DateFmt.monthShort(m)],
@@ -144,8 +147,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                   TrendPanel(
                     title: t.name,
                     value: t.best.label(w: u.fmtWeight, unit: u.w),
-                    note: 'since ${DateFmt.dayMonth(t.points[t.prIndices.last].at)}',
-                    badge: '${t.prIndices.length} ${t.prIndices.length == 1 ? 'record' : 'records'}',
+                    note: l10n.sinceDay(DateFmt.dayMonth(t.points[t.prIndices.last].at)),
+                    badge: l10n.personalRecordsCount(t.prIndices.length),
                     points: _recordLine(t),
                     marks: t.prIndices,
                     step: true,
@@ -173,26 +176,26 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     return [
       HeroNumber(bal == null ? '–' : bal.signedGrouped, unit: u.e, top: 26),
       HeroLabel(
-        ['average daily balance · 4 weeks'],
-        right: [if (bal != null) '≈ ${(bal * 7 / 7700).signed(2)} kg / week'],
+        [l10n.averageBalance],
+        right: [if (bal != null) l10n.perWeekApprox(l10n.kgValue((bal * 7 / 7700).signed(2)))],
       ),
       ThinLineChart(
         line: [for (final d in days) d.entries.isEmpty ? null : u.energyOut(d.eaten.kcal)],
         line2: [for (final d in days) d.out == null ? null : u.energyOut(d.out!.total)],
         xLabels: [DateFmt.dayMonth(from), DateFmt.dayMonth(to)],
       ),
-      ChartLegend([(ChartLegend.bar(c.accent), 'eaten'), (ChartLegend.bar(c.mute, dashed: true), 'burned (estimate)')]),
+      ChartLegend([
+        (ChartLegend.bar(c.accent), l10n.eaten),
+        (ChartLegend.bar(c.mute, dashed: true), l10n.burnedEstimate),
+      ]),
       StatsRow([
-        (avgIn == null ? '–' : u.fmtEnergy(avgIn), 'avg eaten'),
-        (avgOut == null ? '–' : u.fmtEnergy(avgOut), 'avg burned'),
-        ('${logged.length}', 'days logged'),
+        (avgIn == null ? '–' : u.fmtEnergy(avgIn), l10n.avgEaten),
+        (avgOut == null ? '–' : u.fmtEnergy(avgOut), l10n.avgBurned),
+        ('${logged.length}', l10n.daysLogged(logged.length)),
       ]),
       Padding(
         padding: const EdgeInsets.only(top: 18),
-        child: Text(
-          'Burned = BMR × activity + workouts + logged activities. An estimate, not a measurement.',
-          style: AppText.tiny(c),
-        ),
+        child: Text(l10n.burnedExplained, style: AppText.tiny(c)),
       ),
     ];
   }

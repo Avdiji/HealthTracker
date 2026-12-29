@@ -1,5 +1,6 @@
 import '../../../../utils/exceptions/app_exception.dart';
 import '../../../approvals/domain/proposal_entity.dart';
+import '../../../sessions/domain/session_entity.dart';
 import '../../domain/import_kind.dart';
 import '../../domain/import_parser.dart';
 import 'csv_util.dart';
@@ -8,13 +9,30 @@ import 'csv_util.dart';
 final class WorkoutLogCsvParser implements ImportParser {
   const WorkoutLogCsvParser();
 
-  static const _date = ['date', 'start_time', 'started_at', 'datum'];
-  static const _workout = ['workout_name', 'title', 'workout', 'session'];
-  static const _exercise = ['exercise_name', 'exercise_title', 'exercise', 'übung', 'ubung'];
-  static const _weight = ['weight_kg', 'weight', 'gewicht', 'kg'];
-  static const _reps = ['reps', 'repetitions', 'wiederholungen'];
-  static const _dist = ['distance_km', 'distance', 'km'];
-  static const _secs = ['duration_seconds', 'seconds', 'duration_sec', 'time_sec'];
+  static const _date = ['date', 'start_time', 'started_at', 'datum', 'fecha', 'data'];
+  static const _workout = [
+    'workout_name',
+    'title',
+    'workout',
+    'session',
+    'seance',
+    'entrainement',
+    'entrenamiento',
+    'allenamento',
+  ];
+  static const _exercise = [
+    'exercise_name',
+    'exercise_title',
+    'exercise',
+    'ubung',
+    'exercice',
+    'ejercicio',
+    'esercizio',
+  ];
+  static const _weight = ['weight_kg', 'weight', 'gewicht', 'poids', 'peso', 'kg'];
+  static const _reps = ['reps', 'repetitions', 'wiederholungen', 'repeticiones', 'ripetizioni'];
+  static const _dist = ['distance_km', 'distance', 'distancia', 'distanza', 'km'];
+  static const _secs = ['duration_seconds', 'seconds', 'duration_sec', 'time_sec', 'secondes', 'segundos', 'secondi'];
   static const _setType = ['set_type'];
 
   @override
@@ -33,7 +51,6 @@ final class WorkoutLogCsvParser implements ImportParser {
     final t = CsvTable.parse(s.text!);
     final cDate = t.col(_date), cWorkout = t.col(_workout), cEx = t.col(_exercise);
     final cW = t.col(_weight), cR = t.col(_reps), cD = t.col(_dist), cS = t.col(_secs), cType = t.col(_setType);
-    final warnings = <String>[];
     var skipped = 0;
 
     // key: started_at|workout → session
@@ -46,7 +63,7 @@ final class WorkoutLogCsvParser implements ImportParser {
         continue;
       }
       if (CsvTable.str(row, cType)?.toLowerCase() == 'warmup') continue;
-      final name = CsvTable.str(row, cWorkout) ?? 'Workout';
+      final name = CsvTable.str(row, cWorkout) ?? Session.defaultName;
       final key = '${at.toIso8601String()}|$name';
       final session = sessions.putIfAbsent(
         key,
@@ -81,10 +98,9 @@ final class WorkoutLogCsvParser implements ImportParser {
       });
     }
     if (sessions.isEmpty) {
-      throw const ImportException('No workouts found. The file needs a date and an exercise column.');
+      throw const ImportException('No workouts found.', code: ErrorCode.csvNoWorkouts);
     }
-    if (skipped > 0) warnings.add('$skipped rows without date or exercise were skipped.');
-    if (t.has(['weight_lbs', 'lbs'])) warnings.add('Weights in lb were not converted; check the preview.');
+
     for (final s in sessions.values) {
       (s['exercises'] as List<Map<String, dynamic>>).removeWhere((e) => (e['sets'] as List).isEmpty);
     }
@@ -92,8 +108,9 @@ final class WorkoutLogCsvParser implements ImportParser {
     return ParsedImport(
       kind: ProposalKind.sessionLog,
       payload: {'sessions': sessions.values.toList()},
-      label: 'Workout log (CSV)',
-      warnings: warnings,
+      format: 'CSV',
+      skippedRows: skipped,
+      hasPounds: t.has(const ['weight_lbs', 'lbs']),
     );
   }
 }

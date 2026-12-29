@@ -10,6 +10,7 @@ import '../../../core/nutrition/state/daily_log_provider.dart';
 import '../../../core/sessions/state/active_session_provider.dart';
 import '../../../core/sessions/state/session_history_provider.dart';
 import '../../../core/settings/state/settings_provider.dart';
+import '../../../l10n/proposal_text.dart';
 import '../../../utils/extensions/date_ext.dart';
 import '../../../utils/extensions/num_ext.dart';
 import '../../approvals/approvals_inbox_screen.dart';
@@ -54,9 +55,9 @@ class DayView extends ConsumerWidget {
           minutes,
           TimelineEvent(
             kind: EventKind.pending,
-            time: '${t ?? DateFmt.time(p.createdAt)} · ${meal.label} · from AI',
-            title: p.title.split(' · ').skip(1).join(' · '),
-            trailing: 'Review',
+            time: '${t ?? DateFmt.time(p.createdAt)} · ${meal.label} · ${l10n.fromAiInline}',
+            title: p.dishTitle,
+            trailing: l10n.review,
             trailingLink: true,
             onTap: () => Routes.push(context, ProposalReviewScreen(id: p.id!)),
           ),
@@ -82,7 +83,7 @@ class DayView extends ConsumerWidget {
           TimelineEvent(
             kind: EventKind.future,
             time: meal.label,
-            title: 'Add food',
+            title: l10n.addFood,
             trailing: '＋',
             onTap: () => Routes.push(context, AddFoodScreen(meal: meal, day: day)),
           ),
@@ -96,8 +97,9 @@ class DayView extends ConsumerWidget {
         ses.startedAt.minutesOfDay,
         TimelineEvent(
           kind: EventKind.done,
-          time: '${DateFmt.time(ses.startedAt)} · Workout${ses.prCount > 0 ? ' · ${ses.prCount} PR' : ''}',
-          title: '${ses.name} · ${ses.sets.length} sets',
+          time:
+              '${DateFmt.time(ses.startedAt)} · ${l10n.workout}${ses.prCount > 0 ? ' · ${l10n.prCount(ses.prCount)}' : ''}',
+          title: '${ses.displayName} · ${l10n.setsCount(ses.sets.length)}',
           trailing: '✓',
           onTap: () => Routes.push(context, SessionSummaryScreen(id: ses.id!)),
         ),
@@ -110,9 +112,9 @@ class DayView extends ConsumerWidget {
         running.startedAt.minutesOfDay,
         TimelineEvent(
           kind: EventKind.now,
-          time: '${DateFmt.time(running.startedAt)} · now',
-          title: running.name,
-          trailing: 'Resume →',
+          time: '${DateFmt.time(running.startedAt)} · ${l10n.now}',
+          title: running.displayName,
+          trailing: l10n.resumeArrow,
           trailingLink: true,
           onTap: () => Routes.push(context, const ActiveSessionScreen()),
         ),
@@ -130,12 +132,12 @@ class DayView extends ConsumerWidget {
       children: [
         if (goal == null) ...[
           HeroNumber(u.fmtEnergy(eaten.kcal)),
-          HeroLabel(['${u.e} eaten'], right: ['${eaten.protein.round()} g protein']),
+          HeroLabel([l10n.eatenUnit(u.e)], right: [l10n.gramsProtein('${eaten.protein.round()}')]),
         ] else ...[
           HeroNumber(left! >= 0 ? u.fmtEnergy(left) : '−${u.fmtEnergy(-left)}', color: left < 0 ? c.amber : null),
           HeroLabel(
-            [left >= 0 ? '${u.e} left of ${u.fmtEnergy(goal.kcal)}' : '${u.e} over ${u.fmtEnergy(goal.kcal)}'],
-            right: [Bold('${eaten.protein.round()}'), ' / ${goal.protein.round()} g protein'],
+            [left >= 0 ? l10n.unitLeftOf(u.e, u.fmtEnergy(goal.kcal)) : l10n.unitOver(u.e, u.fmtEnergy(goal.kcal))],
+            right: [Bold('${eaten.protein.round()}'), ' / ${l10n.gramsProtein('${goal.protein.round()}')}'],
           ),
           HairlineProgress(eaten.kcal / goal.kcal, color: left < 0 ? c.amber : null),
         ],
@@ -143,7 +145,7 @@ class DayView extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              'burned ≈ ${u.fmtEnergy(s.out!.total)} · balance ${s.balance!.signedGrouped}',
+              l10n.burnedBalance(u.fmtEnergy(s.out!.total), u.energyOut(s.balance!).signedGrouped),
               style: AppText.tiny(c),
             ),
           ),
@@ -153,9 +155,9 @@ class DayView extends ConsumerWidget {
             children: [
               TimelineEvent(
                 kind: EventKind.pending,
-                time: 'AI',
-                title: others.length == 1 ? others.first.title : '${others.length} proposals waiting',
-                trailing: 'Review',
+                time: l10n.ai,
+                title: others.length == 1 ? others.first.displayTitle : l10n.proposalsWaiting(others.length),
+                trailing: l10n.review,
                 trailingLink: true,
                 onTap: () => others.length == 1
                     ? Routes.push(context, ProposalReviewScreen(id: others.first.id!))
@@ -171,7 +173,7 @@ class DayView extends ConsumerWidget {
             child: AskAiLink(onTap: () => Routes.push(context, const AskAiScreen())),
           ),
         ),
-        if (events.isEmpty) const EmptyState('Nothing logged on this day.', top: 10),
+        if (events.isEmpty) EmptyState(l10n.nothingOnDay, top: 10),
       ],
     );
   }

@@ -7,6 +7,7 @@ import 'package:health_tracker/core/nutrition/domain/food_log_entry_entity.dart'
 import 'package:health_tracker/core/nutrition/domain/nutrition_usecases.dart';
 import 'package:health_tracker/core/nutrition/state/daily_log_provider.dart';
 import 'package:health_tracker/core/saved_foods/state/saved_food_provider.dart';
+import 'package:health_tracker/l10n/date_fmt.dart';
 import 'package:health_tracker/presentation/nutrition/add_food_screen.dart';
 import 'package:health_tracker/presentation/nutrition/daily_log_screen.dart';
 import 'package:health_tracker/presentation/nutrition/entry_screen.dart';

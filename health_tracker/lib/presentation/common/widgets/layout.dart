@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/theme.dart';
+import '../../../utils/exceptions/exception_mapper.dart';
 
 /// Screen frame of the Calm Timeline design: 28 px side padding, a top row, content and one bottom action.
 class CalmScaffold extends StatelessWidget {
@@ -64,9 +65,17 @@ class TopRow extends StatelessWidget {
     height: 30,
     child: Row(
       children: [
-        ?left,
-        const Spacer(),
-        if (center != null) ...[center!, const Spacer()],
+        // Without a center, [left] may use all the space: long tabs scroll instead of overflowing.
+        if (center == null)
+          Expanded(
+            child: Align(alignment: Alignment.centerLeft, child: left),
+          )
+        else ...[
+          ?left,
+          const Spacer(),
+          center!,
+          const Spacer(),
+        ],
         ?right,
       ],
     ),
@@ -188,7 +197,7 @@ class AsyncView<T> extends StatelessWidget {
     AsyncData(:final value) => builder(value),
     AsyncError(:final error) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 20),
-      child: Text('$error', style: AppText.small(context.c).copyWith(color: context.c.warn)),
+      child: Text(ExceptionMapper.message(error), style: AppText.small(context.c).copyWith(color: context.c.warn)),
     ),
     _ => loading ?? const SizedBox(height: 40),
   };

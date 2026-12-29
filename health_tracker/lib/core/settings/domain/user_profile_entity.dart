@@ -1,25 +1,15 @@
 enum Sex { male, female }
 
 enum ActivityLevel {
-  sedentary(1.2, 'Mostly sitting', 'desk job, little walking'),
-  moderate(1.55, 'Moderately active', 'on your feet some of the day'),
-  very(1.725, 'Very active', 'physical job');
+  sedentary(1.2),
+  moderate(1.55),
+  very(1.725);
 
-  const ActivityLevel(this.factor, this.label, this.hint);
+  const ActivityLevel(this.factor);
   final double factor;
-  final String label;
-  final String hint;
 }
 
-enum GoalType {
-  cut('Cut', 'Cutting'),
-  maintain('Maintain', 'Maintaining'),
-  bulk('Bulk', 'Bulking');
-
-  const GoalType(this.label, this.verb);
-  final String label;
-  final String verb;
-}
+enum GoalType { cut, maintain, bulk }
 
 /// Profile used for BMR, burn estimates and target suggestions (F-DS-04).
 final class UserProfile {

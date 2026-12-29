@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../config/theme.dart';
 import '../../../core/exercises/domain/exercise_entity.dart';
-
+import '../../../l10n/labels.dart';
 import 'charts/charts.dart';
 import 'charts/mini_charts.dart';
 

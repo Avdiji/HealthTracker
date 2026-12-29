@@ -3,9 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/theme.dart';
 import '../../core/approvals/domain/proposal_payloads.dart';
+import '../../core/body/domain/body_entry_entity.dart';
+import '../../core/exercises/domain/exercise_entity.dart';
 import '../../core/imports/domain/import_kind.dart';
 import '../../core/imports/state/import_provider.dart';
+import '../../l10n/proposal_text.dart';
 import '../../utils/exceptions/exception_mapper.dart';
+import '../../utils/extensions/num_ext.dart';
 import '../common/widgets/widgets.dart';
 
 /// Preview of a parsed file before it is saved (F-IM-03). Nothing is written before "Import".
@@ -31,14 +35,14 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
       scroll: true,
       top: const TopRow(left: CloseLink()),
       bottom: PillButton(
-        'Import',
+        l10n.importVerb,
         busy: _busy,
         onPressed: () async {
           setState(() => _busy = true);
           try {
-            final msg = await ref.read(commitImportProvider)(p, fileName: widget.source.name);
+            final result = await ref.read(commitImportProvider)(p, fileName: widget.source.name);
             if (context.mounted) {
-              context.toast(msg);
+              context.toast(commitMessage(result));
               Navigator.pop(context);
             }
           } catch (e) {
@@ -51,7 +55,7 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
         ScreenTitle(title, size: 24),
         SubText('${p.label} · ${widget.source.name}'),
         SubText(summary, top: 6),
-        for (final w in p.warnings)
+        for (final w in p.warningTexts)
           Padding(
             padding: const EdgeInsets.only(top: 10),
             child: Text(w, style: AppText.small(c).copyWith(color: c.warn)),
@@ -60,10 +64,10 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
           top: 20,
           children: [for (final (t, s) in lines.take(200)) ListRow(title: t, subtitle: s)],
         ),
-        if (lines.length > 200) SubText('… and ${lines.length - 200} more', top: 10),
+        if (lines.length > 200) SubText(l10n.andMore(lines.length - 200), top: 10),
         Padding(
           padding: const EdgeInsets.only(top: 14),
-          child: Text('Unknown exercises are created; known ones are matched by name.', style: AppText.tiny(c)),
+          child: Text(l10n.unknownExercises, style: AppText.tiny(c)),
         ),
       ],
     );
@@ -78,28 +82,38 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
       {'sessions': final List<dynamic> s} => [
         for (final x in l(s))
           (
-            '${(x['started_at'] as String).substring(0, 10)} · ${x['name']}',
+            '${DateFmt.dayKey(x['started_at'])} · ${sessionName(x['name'] as String)}',
             l(x['exercises']).map((e) => '${e['name']} ${(e['sets'] as List).length}×').join(', '),
           ),
       ],
       {'entries': final List<dynamic> e} => [
         for (final x in l(e))
           (
-            x['date'] as String,
+            DateFmt.dayKey(x['date']),
             [
-              for (final k in ['weight_kg', 'waist_cm', 'chest_cm', 'arm_cm', 'hips_cm'])
-                if (x[k] != null) '$k ${x[k]}',
+              if (x['weight_kg'] is num) l10n.kgValue((x['weight_kg'] as num).trim),
+              for (final m in Measure.values.skip(1))
+                if (x['${m.name}_cm'] is num)
+                  '${l10n.measureInline(m.name)} ${l10n.cmValue((x['${m.name}_cm'] as num).trim)}',
             ].join(' · '),
           ),
       ],
-      {'days': final List<dynamic> days} => [
-        for (final x in l(days)) ('Weekday ${x['weekday']}', '${x['workout'] ?? x['workout_id']}'),
-      ],
+
       {'exercises': final List<dynamic> e} => [
-        for (final x in l(e)) (x['name'] as String, '${x['sets'] is int ? '${x['sets']} sets' : x['tracking_type']}'),
+        for (final x in l(e))
+          (
+            x['name'] as String,
+            x['sets'] is int
+                ? l10n.setsCount(x['sets'] as int)
+                : TrackingType.values.asNameMap()[x['tracking_type']]?.label ?? '',
+          ),
       ],
-      {'ingredients': final List<dynamic> i} => [for (final x in l(i)) (x['name'] as String, '${x['grams']} g')],
-      {'items': final List<dynamic> i} => [for (final x in l(i)) (x['name'] as String, '${x['grams']} g')],
+      {'ingredients': final List<dynamic> i} => [
+        for (final x in l(i)) (x['name'] as String, l10n.gramsValue('${x['grams']}')),
+      ],
+      {'items': final List<dynamic> i} => [
+        for (final x in l(i)) (x['name'] as String, l10n.gramsValue('${x['grams']}')),
+      ],
       _ => const [],
     };
   }

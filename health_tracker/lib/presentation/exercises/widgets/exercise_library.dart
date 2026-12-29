@@ -29,7 +29,7 @@ class _ExerciseLibraryState extends ConsumerState<ExerciseLibrary> {
     ref.watch(exercisesProvider),
     builder: (all) {
       if (all.isEmpty) {
-        return const EmptyState('No exercises yet. Add one, or import a routine under Train → Workouts.');
+        return EmptyState(l10n.noExercisesYetLong);
       }
       final used = ExerciseCategory.values.where((k) => all.any((e) => e.category == k)).toList();
       final category = used.contains(_category) ? _category : null;
@@ -44,18 +44,23 @@ class _ExerciseLibraryState extends ConsumerState<ExerciseLibrary> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SearchInput(controller: widget.search, hint: 'Search exercises', onChanged: (_) => setState(() {}), top: 18),
+          SearchInput(
+            controller: widget.search,
+            hint: l10n.searchExercises,
+            onChanged: (_) => setState(() {}),
+            top: 18,
+          ),
           if (used.length > 1)
             Padding(
               padding: const EdgeInsets.only(top: 14),
               child: Seg<ExerciseCategory?>(
                 values: [null, ...used],
                 selected: category,
-                label: (k) => k?.label ?? 'All',
+                label: (k) => k?.label ?? l10n.all,
                 onChanged: (k) => setState(() => _category = k),
               ),
             ),
-          if (hits.isEmpty) const EmptyState('No match.'),
+          if (hits.isEmpty) EmptyState(l10n.noMatch),
           for (final k in used)
             if (hits.any((e) => e.category == k)) ...[
               SectionLabel('${k.label} · ${hits.where((e) => e.category == k).length}', top: 24),
@@ -79,7 +84,10 @@ class _ExerciseLibraryState extends ConsumerState<ExerciseLibrary> {
               padding: const EdgeInsets.only(right: 10),
               child: Sparkline(series, color: e.category.tint(context.c)),
             ),
-      trailingText: ref.watch(bestSetsProvider).value?[e.id]?.label(w: u.fmtWeight, unit: u.w, distanceUnit: e.unit),
+      trailingText: ref
+          .watch(bestSetsProvider)
+          .value?[e.id]
+          ?.label(w: u.fmtWeight, unit: u.w, distanceUnit: e.unitLabel),
       onTap: () => widget.onTap(e),
     );
   }

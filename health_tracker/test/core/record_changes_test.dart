@@ -4,7 +4,6 @@ import 'package:health_tracker/core/approvals/data/proposal_committer.dart';
 import 'package:health_tracker/core/approvals/data/proposal_repo_impl.dart';
 import 'package:health_tracker/core/approvals/domain/proposal_entity.dart';
 import 'package:health_tracker/core/approvals/domain/proposal_payloads.dart';
-import 'package:health_tracker/core/approvals/domain/record_change_usecases.dart';
 import 'package:health_tracker/core/approvals/state/pending_proposals_provider.dart';
 import 'package:health_tracker/core/assistant/data/assistant_repo_impl.dart';
 import 'package:health_tracker/core/assistant/data/tools/tool_registry.dart';
@@ -15,6 +14,7 @@ import 'package:health_tracker/core/nutrition/data/nutrition_repo_impl.dart';
 import 'package:health_tracker/core/nutrition/domain/food_log_entry_entity.dart';
 import 'package:health_tracker/core/sessions/data/session_repo_impl.dart';
 import 'package:health_tracker/core/workouts/data/workout_repo_impl.dart';
+import 'package:health_tracker/l10n/proposal_text.dart';
 import 'package:health_tracker/services/db/app_database.dart';
 import 'package:health_tracker/utils/exceptions/app_exception.dart';
 

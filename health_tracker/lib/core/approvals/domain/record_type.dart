@@ -11,6 +11,8 @@ enum RecordType {
 
   /// Name in tool calls and payloads.
   final String id;
+
+  /// English, for the AI. The user sees the texts of `l10n/proposal_text.dart`.
   final String label;
   final String plural;
 

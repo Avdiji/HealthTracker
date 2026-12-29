@@ -9,6 +9,7 @@ import '../../core/approvals/state/pending_proposals_provider.dart';
 import '../../core/assistant/domain/ai_task_entity.dart';
 import '../../core/assistant/state/ask_ai_provider.dart';
 import '../../core/assistant/state/assistant_provider.dart';
+import '../../l10n/proposal_text.dart';
 import '../../services/files/attachment_loader.dart';
 import '../../services/files/file_service.dart';
 import '../../utils/exceptions/app_exception.dart';
@@ -18,12 +19,15 @@ import '../common/widgets/widgets.dart';
 
 /// Where an attachment comes from.
 enum _Source {
-  camera('Take photo'),
-  gallery('Choose from gallery'),
-  file('Choose a file');
+  camera,
+  gallery,
+  file;
 
-  const _Source(this.label);
-  final String label;
+  String get label => switch (this) {
+    camera => l10n.takePhoto,
+    gallery => l10n.chooseGallery,
+    file => l10n.chooseFile,
+  };
 }
 
 typedef _Attachment = ({String path, String name});
@@ -44,11 +48,7 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
   final _scroll = ScrollController();
   _Attachment? _file;
 
-  static const _examples = [
-    'How much protein did I eat on average this week?',
-    'Yesterday\'s lunch was only half the portion',
-    'Which exercise am I stalling on?',
-  ];
+  static List<String> get _examples => [l10n.askExample1, l10n.askExample2, l10n.askExample3];
 
   @override
   void initState() {
@@ -90,10 +90,10 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
   Future<void> _attach() async {
     final from = await pickOne<_Source>(
       context,
-      title: 'Add a photo or file',
+      title: l10n.addPhotoFile,
       values: _Source.values,
       label: (s) => s.label,
-      subtitle: (s) => s == _Source.file ? 'PDF, web page, CSV, text or picture' : null,
+      subtitle: (s) => s == _Source.file ? l10n.fileKinds : null,
     );
     if (from == null) return;
     try {
@@ -101,7 +101,9 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
       if (from == _Source.file) {
         final f = await ref.read(fileServiceProvider).pickOne();
         if (f == null) return;
-        if (f.path == null) throw ImportException('${f.name} could not be read.');
+        if (f.path == null) {
+          throw ImportException('${f.name} could not be read.', code: ErrorCode.namedFileUnreadable, args: [f.name]);
+        }
         // Refuse an unreadable file now, not after the question was sent.
         await ref.read(attachmentLoaderProvider).load(f.path!, name: f.name);
         picked = (path: f.path!, name: f.name);
@@ -111,7 +113,7 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
           maxWidth: 1600,
           imageQuality: 85,
         );
-        picked = x == null ? null : (path: x.path, name: 'Photo');
+        picked = x == null ? null : (path: x.path, name: l10n.photo);
       }
       if (picked != null && mounted) setState(() => _file = picked);
     } catch (e) {
@@ -139,7 +141,7 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
       controller: _scroll,
       top: TopRow(
         left: const CloseLink(),
-        center: const Text('Ask AI'),
+        center: Text(l10n.askAi),
         right: Text(provider?.label ?? '', style: AppText.tiny(c)),
       ),
       bottom: Column(
@@ -151,7 +153,7 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
             children: [
               Expanded(
                 child: FieldInput(
-                  label: 'Question or change',
+                  label: l10n.questionOrChange,
                   controller: _text,
                   maxLines: 4,
                   autofocus: widget.task == null,
@@ -168,8 +170,8 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
       ),
       children: [
         if (s.messages.isEmpty) ...[
-          const ScreenTitle('What do you want to know?', size: 22),
-          const SubText('Changes are only prepared. You review each one before it is saved.', top: 8),
+          ScreenTitle(l10n.whatToKnow, size: 22),
+          SubText(l10n.changesPrepared, top: 8),
           Hairlines(
             top: 18,
             children: [
@@ -185,19 +187,23 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
               children: [
                 SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 1.5, color: c.accent)),
                 const SizedBox(width: 12),
-                Text(s.activity!, style: AppText.small(c)),
+                Text(switch (s.activity!) {
+                  AskActivity.thinking => l10n.thinking,
+                  AskActivity.reading => l10n.readingData,
+                  AskActivity.proposing => l10n.preparingProposal,
+                }, style: AppText.small(c)),
               ],
             ),
           ),
         if (s.error != null)
           Padding(
             padding: const EdgeInsets.only(top: 22),
-            child: Text(s.error!, style: AppText.small(c).copyWith(color: c.warn)),
+            child: Text(ExceptionMapper.message(s.error!), style: AppText.small(c).copyWith(color: c.warn)),
           ),
         if (s.failed != null)
           Align(
             alignment: Alignment.centerLeft,
-            child: TextLink('Try again', size: 13, onTap: () => _run(s.failed!)),
+            child: TextLink(l10n.tryAgain, size: 13, onTap: () => _run(s.failed!)),
           ),
       ],
     );
@@ -209,7 +215,7 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (m.fromUser) ...[
-          Text('You', style: AppText.caption(c)),
+          Text(l10n.you, style: AppText.caption(c)),
           const SizedBox(height: 2),
           Text(m.text, style: AppText.small(c)),
           if (m.fileName != null) Text(m.fileName!, style: AppText.tiny(c)),
@@ -232,13 +238,13 @@ class _ProposalRow extends ConsumerWidget {
     final p = ref.watch(proposalByIdProvider(id)).value;
     if (p == null) return const SizedBox.shrink();
     return ListRow(
-      title: p.title,
-      subtitle: p.summary,
+      title: p.displayTitle,
+      subtitle: p.displaySummary,
       muted: !p.isPending,
       trailing: switch (p.status) {
-        ProposalStatus.pending => const Tag('Review', tone: TagTone.warn),
-        ProposalStatus.approved => const Tag('approved'),
-        ProposalStatus.rejected => const Tag('rejected', tone: TagTone.amber),
+        ProposalStatus.pending => Tag(l10n.review, tone: TagTone.warn),
+        ProposalStatus.approved => Tag(l10n.approved),
+        ProposalStatus.rejected => Tag(l10n.rejected, tone: TagTone.amber),
       },
       onTap: () => Routes.push(context, ProposalReviewScreen(id: id)),
     );

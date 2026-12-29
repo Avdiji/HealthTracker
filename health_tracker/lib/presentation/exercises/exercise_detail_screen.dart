@@ -35,10 +35,14 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
 
   String _unit(Units u) => switch (widget.exercise.trackingType) {
     TrackingType.repsWeight => u.w,
-    TrackingType.reps => 'reps',
+    TrackingType.reps => l10n.repsUnit,
     TrackingType.time => '',
-    TrackingType.distance => widget.exercise.unit,
+    TrackingType.distance => widget.exercise.unitLabel,
   };
+
+  /// "+5 kg in 3M"
+  String _change(String change) =>
+      _range == ProgressRange.all ? l10n.changeOverall(change) : l10n.changeInRange(change, _range.label);
 
   @override
   Widget build(BuildContext context) {
@@ -51,9 +55,9 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
     return CalmScaffold(
       scroll: true,
       top: TopRow(
-        left: const BackLink('Library'),
+        left: BackLink(l10n.library),
         right: TextLink(
-          'Edit',
+          l10n.edit,
           size: 13,
           onTap: () => Routes.push(
             context,
@@ -72,7 +76,7 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
         AsyncView(
           p,
           builder: (d) {
-            if (d.points.isEmpty) return const EmptyState('No sets logged in this range.');
+            if (d.points.isEmpty) return EmptyState(l10n.noSetsInRange);
             final pts = d.points;
             final prIdx = [
               for (var i = 0; i < pts.length; i++)
@@ -83,10 +87,10 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
               children: [
                 HeroNumber(_fmt(u, pts.last.value), unit: _unit(u), top: 26),
                 HeroLabel(
-                  ['${(weighted ? _metric : ProgressMetric.max).label} · last session'],
+                  [l10n.metricLastSession((weighted ? _metric : ProgressMetric.max).label)],
                   right: [
                     if (d.change != 0)
-                      '${d.change > 0 ? '+' : '−'}${_fmt(u, d.change.abs())} ${_unit(u)} in ${_range.label}',
+                      _change('${d.change > 0 ? '+' : '−'}${_fmt(u, d.change.abs())} ${_unit(u)}'.trim()),
                   ],
                 ),
                 ThinLineChart(
@@ -97,12 +101,12 @@ class _ExerciseDetailScreenState extends ConsumerState<ExerciseDetailScreen> {
                 ),
                 if (d.best != null)
                   StatsRow([
-                    (d.best!.label(w: u.fmtWeight, unit: u.w), 'best set'),
-                    if (weighted && d.best!.e1rm != null) (u.fmtWeight(d.best!.e1rm!), 'e1RM ${u.w}'),
-                    ('${pts.length}', 'sessions'),
+                    (d.best!.label(w: u.fmtWeight, unit: u.w), l10n.bestSet),
+                    if (weighted && d.best!.e1rm != null) (u.fmtWeight(d.best!.e1rm!), l10n.e1rmUnit(u.w)),
+                    ('${pts.length}', l10n.sessionsInline(pts.length)),
                   ]),
                 if (d.records.isNotEmpty) ...[
-                  const SectionLabel('Personal records'),
+                  SectionLabel(l10n.personalRecords),
                   Hairlines(
                     top: 6,
                     children: [

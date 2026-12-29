@@ -46,6 +46,9 @@ These two docs are the source of truth. Keep them in sync when decisions change.
 - **UI design:** locked to "07 · Calm Timeline" (`mockups/07-calm-timeline.html`, spec in `docs/Filestructure.md` §7).
   Sparse screens, light + dark themes, Day/Week/Month overview. Don't re-propose other styles.
   Reuse the shared widgets and follow the component rules in §7 (one delete convention, always confirmed).
+- **Languages:** English, German, French, Spanish and Italian (ARB files in `lib/l10n/`, see `docs/Filestructure.md` §6). Chosen in the first
+  onboarding step, changed in Me → Settings; without a choice the app follows the phone. No fixed texts in Dart code.
+  Everything the AI or the database sees stays language-independent (English).
 - **File import:** JSON/CSV are parsed in the app. PDF/HTML/images are read by the AI.
 
 ## Toolchain notes

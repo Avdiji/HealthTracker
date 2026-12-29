@@ -50,7 +50,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
     final sessions = (ref.watch(recentSessionsProvider).value ?? const <Session>[]).where((s) => !s.isRunning);
     final activities = ref.watch(activitiesRangeProvider((start, today))).value ?? const <ActivityEntry>[];
     if (sessions.isEmpty && activities.isEmpty) {
-      return const EmptyState('Nothing logged yet. Start a workout or add an activity.', top: 40);
+      return EmptyState(l10n.historyEmpty, top: 40);
     }
     final categories = {for (final e in ref.watch(exercisesProvider).value ?? const <Exercise>[]) e.id!: e.category};
 
@@ -73,13 +73,11 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        HeroNumber(_fmt(u, value), unit: _unit(u), top: 30),
+        HeroNumber(_fmt(u, value), unit: _unit(u, value), top: 30),
         HeroLabel(
           [_weekLabel(week, today)],
           right: [
-            diff.round() == 0
-                ? 'same as the week before'
-                : '${diff > 0 ? '+' : '−'}${_fmt(u, diff.abs())} vs. week before',
+            diff.round() == 0 ? l10n.sameAsBefore : l10n.vsWeekBefore('${diff > 0 ? '+' : '−'}${_fmt(u, diff.abs())}'),
           ],
         ),
         Padding(
@@ -117,10 +115,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
           ],
         ),
         SectionLabel(_weekLabel(week, today), top: 10),
-        if (week.isEmpty)
-          const EmptyState('Nothing logged in this week.', top: 8)
-        else
-          Hairlines(top: 6, children: _rows(week, u)),
+        if (week.isEmpty) EmptyState(l10n.nothingInWeek, top: 8) else Hairlines(top: 6, children: _rows(week, u)),
       ],
     );
   }
@@ -131,7 +126,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
   });
 
   String _weekLabel(TrainingWeek w, DateTime today) =>
-      w.monday == mondayOf(today) ? 'This week' : DateFmt.range(w.monday, w.monday.addDays(6));
+      w.monday == mondayOf(today) ? l10n.thisWeek : DateFmt.range(w.monday, w.monday.addDays(6));
 
   String _fmt(Units u, double v) => switch (_metric) {
     TrainingMetric.sets => v.round().toString(),
@@ -139,8 +134,8 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
     TrainingMetric.energy => u.fmtEnergy(v),
   };
 
-  String _unit(Units u) => switch (_metric) {
-    TrainingMetric.sets => 'sets',
+  String _unit(Units u, double value) => switch (_metric) {
+    TrainingMetric.sets => l10n.setsInline(value.round()),
     TrainingMetric.volume => u.w,
     TrainingMetric.energy => u.e,
   };
@@ -152,13 +147,13 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
         (
           at: s.startedAt,
           row: ListRow(
-            title: s.name,
-            subtitle: '${DateFmt.dayLong(s.startedAt)} · ${s.sets.length} sets',
+            title: s.displayName,
+            subtitle: '${DateFmt.dayLong(s.startedAt)} · ${l10n.setsCount(s.sets.length)}',
             trailing: s.prCount == 0
                 ? null
                 : Padding(
                     padding: const EdgeInsets.only(right: 10),
-                    child: Tag('${s.prCount} PR', tone: TagTone.amber),
+                    child: Tag(l10n.prCount(s.prCount), tone: TagTone.amber),
                   ),
             trailingText: s.kcalBurned == null ? null : u.energyWithUnit(s.kcalBurned!),
             onTap: () => Routes.push(context, SessionSummaryScreen(id: s.id!)),
@@ -169,7 +164,7 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
           at: a.day.dateOnly,
           row: ListRow(
             title: a.name,
-            subtitle: '${DateFmt.dayLong(a.day)} · activity',
+            subtitle: '${DateFmt.dayLong(a.day)} · ${l10n.activityInline}',
             trailingText: u.energyWithUnit(a.kcal),
             onTap: () => showActivitySheet(context, day: a.day),
           ),

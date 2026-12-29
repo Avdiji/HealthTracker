@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/assistant/domain/tool_call_log_entity.dart';
 import '../../core/assistant/state/tool_activity_provider.dart';
-import '../../utils/extensions/date_ext.dart';
+import '../../utils/extensions/num_ext.dart';
 import '../common/widgets/widgets.dart';
 
 /// Local log of every AI request and tool call (F-AI-10).
@@ -15,16 +15,16 @@ class ActivityLogScreen extends ConsumerWidget {
     return CalmScaffold(
       scroll: true,
       top: TopRow(
-        left: const BackLink('AI assistant'),
-        right: TextLink('Clear', size: 13, onTap: () => ref.read(clearToolLogProvider)()),
+        left: BackLink(l10n.aiAssistant),
+        right: TextLink(l10n.clear, size: 13, onTap: () => ref.read(clearToolLogProvider)()),
       ),
       children: [
-        const ScreenTitle('Activity'),
-        const SubText('Stored on this phone only.'),
+        ScreenTitle(l10n.aiActivity),
+        SubText(l10n.storedOnPhone),
         AsyncView(
           ref.watch(toolActivityProvider),
           builder: (list) {
-            if (list.isEmpty) return const EmptyState('No requests yet.');
+            if (list.isEmpty) return EmptyState(l10n.noRequests);
             return Hairlines(
               top: 18,
               children: [
@@ -32,16 +32,16 @@ class ActivityLogScreen extends ConsumerWidget {
                   ListRow(
                     title: l.tool,
                     subtitle: [
-                      '${DateFmt.relativeDays(l.at)} ${DateFmt.time(l.at)}',
+                      DateFmt.relative(l.at),
                       switch (l.kind) {
-                        ToolKind.read => 'read',
-                        ToolKind.proposal => 'proposal',
-                        ToolKind.system => 'request',
+                        ToolKind.read => l10n.toolRead,
+                        ToolKind.proposal => l10n.toolProposal,
+                        ToolKind.system => l10n.toolRequest,
                       },
-                      if (l.bytes > 0) '${(l.bytes / 1024).toStringAsFixed(1)} KB',
-                      if (l.message.isNotEmpty) l.message,
+                      if (l.bytes > 0) l10n.kilobytesValue((l.bytes / 1024).fixed()),
+                      if (l.message.isNotEmpty) _message(l.message),
                     ].join(' · '),
-                    trailing: l.ok ? null : const Tag('error', tone: TagTone.warn),
+                    trailing: l.ok ? null : Tag(l10n.errorTag, tone: TagTone.warn),
                   ),
               ],
             );
@@ -49,5 +49,11 @@ class ActivityLogScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// The token counts are stored in a fixed form, see `AskAiNotifier`.
+  static String _message(String stored) {
+    final m = RegExp(r'^(\d+) tokens in, (\d+) out$').firstMatch(stored);
+    return m == null ? stored : l10n.tokensUsed(int.parse(m[1]!).grouped, int.parse(m[2]!).grouped);
   }
 }

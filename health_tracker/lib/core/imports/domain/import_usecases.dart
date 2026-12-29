@@ -1,4 +1,5 @@
 import '../../../utils/exceptions/app_exception.dart';
+import '../../approvals/domain/commit_result.dart';
 import '../../approvals/domain/proposal_payloads.dart';
 import '../../approvals/domain/proposal_repo.dart';
 import 'import_kind.dart';
@@ -23,14 +24,17 @@ final class ParseImportUseCase {
 
   ParsedImport call(ImportSource s) {
     final p = _parsers.where((p) => p.canParse(s)).firstOrNull;
-    if (p == null) throw const ImportException('This file format is not supported for direct import.');
+    if (p == null) {
+      throw const ImportException('Unsupported file format.', code: ErrorCode.importFormat);
+    }
     final r = p.parse(s);
     // Same validation as AI proposals.
     return ParsedImport(
       kind: r.kind,
       payload: ProposalPayloads.normalize(r.kind, r.payload),
-      label: r.label,
-      warnings: r.warnings,
+      format: r.format,
+      skippedRows: r.skippedRows,
+      hasPounds: r.hasPounds,
     );
   }
 }
@@ -40,6 +44,6 @@ final class CommitImportUseCase {
   const CommitImportUseCase(this._committer);
   final ProposalCommitter _committer;
 
-  Future<String> call(ParsedImport i, {required String fileName}) =>
+  Future<CommitResult> call(ParsedImport i, {required String fileName}) =>
       _committer.commit(i.kind, i.payload, source: 'import', sourceFile: fileName);
 }

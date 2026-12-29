@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/proposal_text.dart';
 import '../../../services/db/app_database.dart';
 import '../../../utils/exceptions/app_exception.dart';
 import '../../../utils/extensions/date_ext.dart';
@@ -26,6 +27,7 @@ import '../../settings/domain/settings_repo.dart';
 import '../../workouts/data/workout_repo_impl.dart';
 import '../../workouts/domain/workout_entity.dart';
 import '../../workouts/domain/workout_repo.dart';
+import '../domain/commit_result.dart';
 import '../domain/proposal_entity.dart';
 import '../domain/proposal_payloads.dart';
 import '../domain/proposal_repo.dart';
@@ -61,7 +63,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
   ProposedExercises get _proposed => ProposedExercises(exercises);
 
   @override
-  Future<String> commit(ProposalKind kind, Map<String, dynamic> p, {String source = 'ai', String? sourceFile}) =>
+  Future<CommitResult> commit(ProposalKind kind, Map<String, dynamic> p, {String source = 'ai', String? sourceFile}) =>
       _db.transaction(() async {
         switch (kind) {
           case ProposalKind.mealLog:
@@ -74,10 +76,10 @@ final class ProposalCommitterImpl implements ProposalCommitter {
                 n++;
               }
             }
-            return 'Added $n exercise${n == 1 ? '' : 's'}';
+            return CommitResult(kind, count: n);
           case ProposalKind.workout:
             await workouts.save(await _workoutFrom(p, source));
-            return 'Saved workout ${p['name']}';
+            return CommitResult(kind, name: p['name'] as String);
           case ProposalKind.sessionLog:
             return _sessions(p, source);
           case ProposalKind.bodyEntry:
@@ -96,7 +98,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
                 ),
               );
             }
-            return 'Saved ${entries.length} body entr${entries.length == 1 ? 'y' : 'ies'}';
+            return CommitResult(kind, count: entries.length);
           case ProposalKind.intakeTargets:
             await nutrition.saveGoal(
               NutritionGoal(
@@ -105,7 +107,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
                 carbs: (p['carbs_g'] as num?)?.toDouble(),
               ),
             );
-            return 'Targets updated';
+            return CommitResult(kind);
           case ProposalKind.edit:
           case ProposalKind.delete:
             return _change(p, isDelete: kind == ProposalKind.delete);
@@ -116,7 +118,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
 
   /// Every dish becomes its own entry. Nothing else is created; a dish goes to the saved list only when the user
   /// switched "Save for later" on while reviewing.
-  Future<String> _meal(Map<String, dynamic> p, String source) async {
+  Future<CommitResult> _meal(Map<String, dynamic> p, String source) async {
     final meal = Meal.values.byName(p['meal'] as String);
     final day = Days.parse(p['day'] as String);
     final time = p['time'] as String?;
@@ -161,28 +163,39 @@ final class ProposalCommitterImpl implements ProposalCommitter {
       }
     }
     await nutrition.addAll(entries);
-    final n = entries.length;
-    return 'Logged $n dish${n == 1 ? '' : 'es'} to ${meal.label.toLowerCase()}${kept == 0 ? '' : ', saved $kept for later'}';
+    return CommitResult(ProposalKind.mealLog, count: entries.length, meal: meal, savedForLater: kept);
   }
 
   // ------------------------------------------------------------ edits & deletions
 
   /// Everything is checked before anything is touched: a record that changed since the proposal stops the approval.
-  Future<String> _change(Map<String, dynamic> p, {required bool isDelete}) async {
+  Future<CommitResult> _change(Map<String, dynamic> p, {required bool isDelete}) async {
     final items = ProposalPayloads.included(p['items']);
-    if (items.isEmpty) throw const ValidationException('Nothing selected.');
+    if (items.isEmpty) {
+      throw const ValidationException('Nothing selected.', code: ErrorCode.nothingSelected);
+    }
     for (final i in items) {
       final now = await records.snapshot(RecordType.byId(i['type'])!, i['id'] as int, forDelete: isDelete);
-      if (now == null) throw NotFoundException('${i['label']} no longer exists. Leave it out or reject this.');
+      if (now == null) {
+        throw NotFoundException('${i['label']} no longer exists.', code: ErrorCode.recordGone, args: [recordLabel(i)]);
+      }
       if (jsonEncode(now) != jsonEncode(i['before'])) {
-        throw ValidationException('${i['label']} has changed since this was proposed. Leave it out or ask again.');
+        throw ValidationException(
+          '${i['label']} has changed since this was proposed.',
+          code: ErrorCode.recordChanged,
+          args: [recordLabel(i)],
+        );
       }
     }
     for (final i in items) {
       final type = RecordType.byId(i['type'])!, id = i['id'] as int;
       isDelete ? await records.delete(type, id) : await records.apply(type, id, i['set'] as Map<String, dynamic>);
     }
-    return '${isDelete ? 'Deleted' : 'Changed'} ${items.length == 1 ? items.single['label'] : '${items.length} records'}';
+    return CommitResult(
+      isDelete ? ProposalKind.delete : ProposalKind.edit,
+      count: items.length,
+      record: items.length == 1 ? items.single : null,
+    );
   }
 
   // ------------------------------------------------------------ training
@@ -194,7 +207,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
     exercises: await _proposed.forWorkout(p['exercises'], source),
   );
 
-  Future<String> _sessions(Map<String, dynamic> p, String source) async {
+  Future<CommitResult> _sessions(Map<String, dynamic> p, String source) async {
     final bmr = await currentBmr(settings, body);
     final save = SaveCompletedSessionUseCase(sessions, const EstimateSessionKcalUseCase());
     final list = ProposalPayloads.included(p['sessions']);
@@ -215,7 +228,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
         bmr: bmr,
       );
     }
-    return 'Saved ${list.length} workout${list.length == 1 ? '' : 's'}';
+    return CommitResult(ProposalKind.sessionLog, count: list.length);
   }
 }
 

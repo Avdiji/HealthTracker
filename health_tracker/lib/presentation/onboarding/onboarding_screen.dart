@@ -8,9 +8,11 @@ import '../../core/body/state/body_provider.dart';
 import '../../core/nutrition/domain/energy_calculator.dart';
 import '../../core/nutrition/domain/nutrition_goal_entity.dart';
 import '../../core/nutrition/state/nutrition_goal_provider.dart';
+import '../../core/settings/domain/app_language.dart';
 import '../../core/settings/domain/user_profile_entity.dart';
 import '../../core/settings/state/profile_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
+import '../../l10n/l10n.dart';
 import '../../services/android/notification_service.dart';
 import '../../utils/exceptions/exception_mapper.dart';
 import '../../utils/extensions/date_ext.dart';
@@ -19,7 +21,7 @@ import '../assistant/ai_setup_form.dart';
 import '../common/widgets/widgets.dart';
 import 'profile_fields.dart';
 
-/// Onboarding: about you → activity & goal → daily targets → AI (F-DS-04, F-NU-03, F-AI-02).
+/// Onboarding: language → about you → activity & goal → daily targets → AI (F-DS-08, F-DS-04, F-NU-03, F-AI-02).
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -28,6 +30,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
+  static const _last = 4;
   int _step = 0;
   bool _busy = false;
   UserProfile _p = UserProfile(
@@ -43,10 +46,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   TargetSuggestion get _suggestion => EnergyCalculator.suggest(_p);
 
   void _next() {
-    if (_step < 3) {
+    if (_step < _last) {
       setState(() {
         _step++;
-        if (_step == 2) _goal = _suggestion.goal;
+        if (_step == 3) _goal = _suggestion.goal;
       });
     } else {
       _finish();
@@ -84,40 +87,58 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         if (!didPop && !_busy) setState(() => _step--);
       },
       child: CalmScaffold(
-        top: StepBars(count: 4, done: _step + 1),
+        top: StepBars(count: _last + 1, done: _step + 1),
         bottom: PillButton(
-          _step < 3
-              ? 'Next'
+          _step < _last
+              ? l10n.next
               : ai == null
-              ? 'Start tracking'
-              : 'Test key & start',
+              ? l10n.startTracking
+              : l10n.testKeyStart,
           onPressed: _next,
           busy: _busy,
         ),
         children: switch (_step) {
-          0 => [
-            const ScreenTitle('About you', top: 40),
-            const SubText('Used to estimate the calories you burn. It stays on this phone.'),
+          0 => _language(),
+          1 => [
+            ScreenTitle(l10n.aboutYou, top: 40),
+            SubText(l10n.aboutYouSub),
             const SizedBox(height: 26),
             AboutYouFields(profile: _p, onChanged: (p) => setState(() => _p = p)),
           ],
-          1 => [
-            const ScreenTitle('Activity & goal', top: 40),
+          2 => [
+            ScreenTitle(l10n.activityGoal, top: 40),
             ActivityGoalFields(profile: _p, onChanged: (p) => setState(() => _p = p)),
           ],
-          2 => _targets(c),
-          _ => const [
-            ScreenTitle('AI assistant', top: 40),
-            SubText(
-              'Optional. It logs meals from a photo, reads files and answers questions. Change it any time in Me.',
-            ),
-            SizedBox(height: 22),
-            AiSetupForm(offerNone: true),
+          3 => _targets(c),
+          _ => [
+            ScreenTitle(l10n.aiAssistant, top: 40),
+            SubText(l10n.onboardingAiSub),
+            const SizedBox(height: 22),
+            const AiSetupForm(offerNone: true),
           ],
         },
       ),
     );
   }
+
+  /// Starts with the language of the phone. Only a tap stores a choice; otherwise the app keeps following the phone.
+  List<Widget> _language() => [
+    ScreenTitle(l10n.languageTitle, top: 40),
+    SubText(l10n.languageSub),
+    const SizedBox(height: 22),
+    RadioList<AppLanguage>(
+      values: AppLanguage.values,
+      selected: L10n.language,
+      label: (l) => l.nativeName,
+      onChanged: (l) async {
+        try {
+          await ref.read(updateSettingsProvider)((s) => s.withLanguage(l));
+        } catch (e) {
+          if (mounted) context.toast(ExceptionMapper.message(e));
+        }
+      },
+    ),
+  ];
 
   List<Widget> _targets(AppColors c) {
     final s = _suggestion;
@@ -126,16 +147,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final adj = s.adjustment == 0
         ? ''
         : s.adjustment < 0
-        ? ' − ${s.adjustment.abs().round()} for the cut'
-        : ' + ${s.adjustment.round()} for the bulk';
+        ? ' ${l10n.minusForCut(s.adjustment.abs().grouped)}'
+        : ' ${l10n.plusForBulk(s.adjustment.grouped)}';
     return [
-      const ScreenTitle('Your daily targets', top: 40),
-      const SubText('Suggested from your profile. Change anything you like.'),
+      ScreenTitle(l10n.yourTargets, top: 40),
+      SubText(l10n.yourTargetsSub),
       GestureDetector(
         onTap: () async {
           final v = await promptNumber(
             context,
-            title: 'Daily ${u.e}',
+            title: l10n.dailyUnit(u.e),
             initial: u.energyOut(g.kcal),
             unit: u.e,
             decimal: false,
@@ -144,12 +165,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         },
         child: HeroNumber(u.fmtEnergy(g.kcal), unit: u.e, top: 30),
       ),
-      HeroLabel(['${s.bmr.grouped} BMR × ${_p.activity.factor}$adj']),
+      HeroLabel(['${l10n.bmrTimes(s.bmr.grouped, _p.activity.factor.fixed(_p.activity.factor == 1.725 ? 3 : 2))}$adj']),
       const HairlineProgress(1, opacity: 0.25),
       StepperValue(
         top: 30,
         value: g.protein.round().toString(),
-        unit: 'g protein · ${(g.protein / _p.weightKg).toStringAsFixed(1)} g / kg',
+        unit: l10n.proteinPerKg((g.protein / _p.weightKg).fixed()),
         onMinus: () =>
             setState(() => _goal = NutritionGoal(kcal: g.kcal, protein: (g.protein - 5).clamp(0, 500), carbs: g.carbs)),
         onPlus: () =>
@@ -157,12 +178,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
       const SizedBox(height: 20),
       FieldRow(
-        label: 'Carbs · optional',
+        label: l10n.carbsOptional,
         value: g.carbs == null ? '–' : g.carbs!.round().toString(),
-        unit: 'g',
+        unit: l10n.unitG,
         muted: g.carbs == null,
         onTap: () async {
-          final v = await promptNumber(context, title: 'Carbs target', initial: g.carbs, unit: 'g', decimal: false);
+          final v = await promptNumber(
+            context,
+            title: l10n.carbsTarget,
+            initial: g.carbs,
+            unit: l10n.unitG,
+            decimal: false,
+          );
           setState(() => _goal = NutritionGoal(kcal: g.kcal, protein: g.protein, carbs: v));
         },
       ),

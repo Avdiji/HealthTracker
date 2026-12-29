@@ -8,12 +8,14 @@ import 'assistant_repo.dart';
 /// "192.168.1.20:11434/" → "http://192.168.1.20:11434". Hosts without a scheme are home servers, so http.
 String normalizeServerUrl(String input) {
   var u = input.trim();
-  if (u.isEmpty) throw const ValidationException('Enter the address of your Ollama server.');
+  if (u.isEmpty) {
+    throw const ValidationException('Enter the address of your Ollama server.', code: ErrorCode.serverUrlMissing);
+  }
   if (!u.contains('://')) u = u.startsWith('ollama.com') ? 'https://$u' : 'http://$u';
   u = u.replaceFirst(RegExp(r'/+(api/?|v1/?)?$'), '');
   final uri = Uri.tryParse(u);
   if (uri == null || uri.host.isEmpty || !{'http', 'https'}.contains(uri.scheme)) {
-    throw const ValidationException('That does not look like a server address.');
+    throw const ValidationException('That does not look like a server address.', code: ErrorCode.serverUrlInvalid);
   }
   return u;
 }
@@ -30,11 +32,11 @@ final class ConnectProviderUseCase {
     final typed = apiKey?.trim() ?? '';
     final key = typed.isNotEmpty ? typed : await _repo.apiKey(provider);
     if (provider.needsKey && (key == null || key.isEmpty)) {
-      throw ValidationException('Paste your ${provider.label} API key.');
+      throw ValidationException('No ${provider.label} API key.', code: ErrorCode.keyMissing, args: [provider.label]);
     }
     // Anything else can't be sent as a header, and the error would show the key.
     if (key != null && !RegExp(r'^[!-~]*$').hasMatch(key)) {
-      throw const ValidationException('That does not look like an API key. Copy it again.');
+      throw const ValidationException('That does not look like an API key.', code: ErrorCode.keyInvalid);
     }
     final url = provider.hasServerUrl ? normalizeServerUrl(serverUrl ?? '') : null;
     final cfg = await _repo.getConfig();
@@ -69,7 +71,9 @@ final class ActivateProviderUseCase {
 
   Future<void> call(AiProvider? p) async {
     final cfg = await _repo.getConfig();
-    if (p != null && !cfg.isSetUp(p)) throw ValidationException('${p.label} is not set up yet.');
+    if (p != null && !cfg.isSetUp(p)) {
+      throw ValidationException('${p.label} is not set up yet.', code: ErrorCode.providerNotSetUp, args: [p.label]);
+    }
     await _repo.saveConfig(cfg.activate(p));
   }
 }
@@ -101,10 +105,12 @@ final class GetActiveClientUseCase {
 
   Future<(AiClient, AssistantConfig)> call() async {
     final cfg = await _repo.getConfig();
-    if (!cfg.isReady) throw const ValidationException('No AI is set up. Choose one in Me → AI assistant.');
+    if (!cfg.isReady) throw const ValidationException('No AI is set up.', code: ErrorCode.noAi);
     final p = cfg.provider!;
     final key = await _repo.apiKey(p);
-    if (p.needsKey && key == null) throw AuthException('The ${p.label} API key is missing. Enter it again in Me → AI.');
+    if (p.needsKey && key == null) {
+      throw AuthException('The ${p.label} API key is missing.', code: ErrorCode.keyLost, args: [p.label]);
+    }
     return (_clients.create(p, AiCredentials(apiKey: key, serverUrl: cfg.ollamaUrl)), cfg);
   }
 }
@@ -147,7 +153,7 @@ final class RunAssistantUseCase {
           return AssistantReply(text: turn.text, proposalIds: proposals, inputTokens: input, outputTokens: output);
         }
         if (round == maxRounds) {
-          throw const AiException('Stopped: the AI needed too many steps. Try a smaller request.');
+          throw const AiException('Stopped: the AI needed too many steps.', code: ErrorCode.tooManySteps);
         }
         final outputs = <AiToolOutput>[];
         for (final c in turn.calls) {
