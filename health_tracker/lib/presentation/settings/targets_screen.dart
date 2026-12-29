@@ -31,9 +31,9 @@ class _TargetsScreenState extends ConsumerState<TargetsScreen> {
     void set(NutritionGoal x) => setState(() => _g = x);
     return CalmScaffold(
       scroll: true,
-      top: const TopRow(left: BackLink('Me')),
+      top: TopRow(left: BackLink(l10n.navMe)),
       bottom: PillButton(
-        'Save targets',
+        l10n.saveTargets,
         onPressed: _g == null
             ? null
             : () async {
@@ -42,12 +42,12 @@ class _TargetsScreenState extends ConsumerState<TargetsScreen> {
               },
       ),
       children: [
-        const ScreenTitle('Daily targets'),
+        ScreenTitle(l10n.dailyTargets),
         GestureDetector(
           onTap: () async {
             final v = await promptNumber(
               context,
-              title: 'Daily ${u.e}',
+              title: l10n.dailyUnit(u.e),
               initial: u.energyOut(g.kcal),
               unit: u.e,
               decimal: false,
@@ -56,46 +56,64 @@ class _TargetsScreenState extends ConsumerState<TargetsScreen> {
           },
           child: HeroNumber(u.fmtEnergy(g.kcal), unit: u.e, top: 26),
         ),
-        HeroLabel(['per day'], right: [if (s != null) 'suggested ${u.fmtEnergy(s.goal.kcal)}']),
+        HeroLabel([l10n.perDay], right: [if (s != null) l10n.suggestedKcal(u.fmtEnergy(s.goal.kcal))]),
         StepperValue(
           top: 26,
           value: '${g.protein.round()}',
-          unit: 'g protein',
+          unit: l10n.unitGramsProtein,
           onMinus: () => set(NutritionGoal(kcal: g.kcal, protein: (g.protein - 5).clamp(0, 500), carbs: g.carbs)),
           onPlus: () => set(NutritionGoal(kcal: g.kcal, protein: g.protein + 5, carbs: g.carbs)),
         ),
         const SizedBox(height: 14),
         FieldRow(
-          label: 'Carbs · optional',
+          label: l10n.carbsOptional,
           value: g.carbs == null ? '–' : '${g.carbs!.round()}',
-          unit: 'g',
+          unit: l10n.unitG,
           muted: g.carbs == null,
           onTap: () async {
-            final v = await promptNumber(context, title: 'Carbs', initial: g.carbs, unit: 'g', decimal: false);
+            final v = await promptNumber(
+              context,
+              title: l10n.carbs,
+              initial: g.carbs,
+              unit: l10n.unitG,
+              decimal: false,
+            );
             set(NutritionGoal(kcal: g.kcal, protein: g.protein, carbs: v));
           },
         ),
         if (s != null) ...[
-          const SectionLabel('Suggestion from your profile'),
+          SectionLabel(l10n.suggestionFromProfile),
           SubText(
-            'BMR ${s.bmr.grouped} · TDEE ${s.tdee.grouped}${s.adjustment == 0 ? '' : ' · ${s.adjustment.signedGrouped} for your goal'}'
-            ' → ${u.energyWithUnit(s.goal.kcal)}, ${s.goal.protein.round()} g protein.',
+            s.adjustment == 0
+                ? l10n.suggestionLine(
+                    s.bmr.grouped,
+                    s.tdee.grouped,
+                    u.energyWithUnit(s.goal.kcal),
+                    '${s.goal.protein.round()}',
+                  )
+                : l10n.suggestionLineGoal(
+                    s.bmr.grouped,
+                    s.tdee.grouped,
+                    s.adjustment.signedGrouped,
+                    u.energyWithUnit(s.goal.kcal),
+                    '${s.goal.protein.round()}',
+                  ),
             top: 8,
           ),
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Row(
               children: [
-                TextLink('Use suggestion', size: 13, onTap: () => set(s.goal)),
+                TextLink(l10n.useSuggestion, size: 13, onTap: () => set(s.goal)),
                 const SizedBox(width: 20),
-                AskAiLink(onTap: () => askAi(context, ref, AiTaskKind.targets, label: 'Suggest daily targets for me')),
+                AskAiLink(onTap: () => askAi(context, ref, AiTaskKind.targets, label: l10n.suggestTargetsForMe)),
               ],
             ),
           ),
         ],
         Padding(
           padding: const EdgeInsets.only(top: 22),
-          child: Text('“On target” means within ±10 % of the kcal target.', style: AppText.tiny(c)),
+          child: Text(l10n.onTargetHint, style: AppText.tiny(c)),
         ),
       ],
     );

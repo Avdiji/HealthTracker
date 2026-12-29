@@ -27,11 +27,22 @@ final class ImportSource {
 
 /// Result of parsing: one or more payloads in the `ProposalPayloads` format, ready for preview.
 final class ParsedImport {
-  const ParsedImport({required this.kind, required this.payload, required this.label, this.warnings = const []});
+  const ParsedImport({
+    required this.kind,
+    required this.payload,
+    required this.format,
+    this.skippedRows = 0,
+    this.hasPounds = false,
+  });
   final ProposalKind kind;
   final Map<String, dynamic> payload;
 
-  /// "Workout log (Strong / Hevy CSV)"
-  final String label;
-  final List<String> warnings;
+  /// "CSV" / "JSON"
+  final String format;
+
+  /// Rows without a date or an exercise.
+  final int skippedRows;
+
+  /// Weights are in lb and were not converted.
+  final bool hasPounds;
 }

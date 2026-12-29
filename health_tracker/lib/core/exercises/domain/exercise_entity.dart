@@ -1,24 +1,6 @@
-enum TrackingType {
-  repsWeight('reps × kg'),
-  reps('reps'),
-  time('time'),
-  distance('distance');
+enum TrackingType { repsWeight, reps, time, distance }
 
-  const TrackingType(this.label);
-  final String label;
-}
-
-enum ExerciseCategory {
-  legs('Legs'),
-  push('Push'),
-  pull('Pull'),
-  core('Core'),
-  cardio('Cardio'),
-  other('Other');
-
-  const ExerciseCategory(this.label);
-  final String label;
-}
+enum ExerciseCategory { legs, push, pull, core, cardio, other }
 
 /// User-defined exercise (F-WO-01).
 final class Exercise {
@@ -29,10 +11,13 @@ final class Exercise {
     this.equipment = '',
     this.category = ExerciseCategory.other,
     this.trackingType = TrackingType.repsWeight,
-    this.unit = 'kg',
+    this.unit = kg,
     this.notes = '',
     this.source = 'manual',
   });
+
+  /// Values of [unit] as stored; the user sees `unitLabel`.
+  static const kg = 'kg', km = 'km';
 
   final int? id;
   final String name;
@@ -45,21 +30,6 @@ final class Exercise {
   final String unit;
   final String notes;
   final String source;
-
-  /// "Quads, glutes · barbell"; the tracking type when neither is set.
-  String get shortSubtitle {
-    final parts = [if (muscleGroups.isNotEmpty) _cap(muscleGroups.join(', ')), if (equipment.isNotEmpty) equipment];
-    return parts.isEmpty ? trackingType.label : parts.join(' · ');
-  }
-
-  /// "Quads, glutes · barbell · reps × kg"
-  String get subtitle => [
-    if (muscleGroups.isNotEmpty) _cap(muscleGroups.join(', ')),
-    if (equipment.isNotEmpty) equipment,
-    trackingType.label,
-  ].join(' · ');
-
-  static String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
   Exercise copyWith({
     int? id,
@@ -99,7 +69,7 @@ final class Exercise {
     equipment: j['equipment'] as String? ?? '',
     category: ExerciseCategory.values.asNameMap()[j['category']] ?? ExerciseCategory.other,
     trackingType: TrackingType.values.asNameMap()[j['tracking_type']] ?? TrackingType.repsWeight,
-    unit: j['unit'] as String? ?? (j['tracking_type'] == 'distance' ? 'km' : 'kg'),
+    unit: j['unit'] as String? ?? (j['tracking_type'] == 'distance' ? km : kg),
     notes: j['notes'] as String? ?? '',
     source: source,
   );

@@ -84,21 +84,21 @@ class MonthView extends ConsumerWidget {
       children: [
         HeroNumber(change == null ? '–' : u.weightOut(change).signed(1)),
         HeroLabel(
-          ['${u.w} since ${DateFmt.dayMonth(first)}'],
-          right: [if (latest != null) '${u.fmtWeight(latest)} ${u.w} now'],
+          [l10n.sinceDate(u.w, DateFmt.dayMonth(first))],
+          right: [if (latest != null) l10n.weightNow('${u.fmtWeight(latest)} ${u.w}')],
         ),
         MonthHeat(rows: rows, onTapDay: (d) => d.isAfter(today) ? null : onOpenDay(d)),
         ChartLegend([
-          (ChartLegend.square(c.accent), 'on target'),
-          (ChartLegend.square(c.amber), 'over'),
-          (ChartLegend.square(c.under), 'under'),
-          (Text('•', style: TextStyle(color: c.text, fontSize: 11)), 'workout'),
+          (ChartLegend.square(c.accent), l10n.onTarget),
+          (ChartLegend.square(c.amber), l10n.over),
+          (ChartLegend.square(c.under), l10n.under),
+          (Text('•', style: TextStyle(color: c.text, fontSize: 11)), l10n.workoutInline),
         ]),
         const SizedBox(height: 30),
         StatsRow([
-          ('$done', 'workouts'),
-          ('$onTarget/${logged.length}', 'days on target'),
-          (avgProtein == null ? '–' : '${avgProtein.round()} g', 'avg protein'),
+          ('$done', l10n.workoutsInline(done)),
+          ('$onTarget/${logged.length}', l10n.daysOnTarget),
+          (avgProtein == null ? '–' : l10n.gramsValue('${avgProtein.round()}'), l10n.avgProtein),
         ]),
       ],
     );

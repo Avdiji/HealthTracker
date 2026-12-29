@@ -3,6 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../config/theme.dart';
+import '../../../../l10n/date_fmt.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../utils/extensions/num_ext.dart';
 
 /// One thin teal line (plus an optional dashed second line and raw dots), as in the progress mockups.
 class ThinLineChart extends StatelessWidget {
@@ -46,7 +49,7 @@ class ThinLineChart extends StatelessWidget {
         padding: EdgeInsets.only(top: top),
         child: SizedBox(
           height: height,
-          child: Center(child: Text('Not enough data yet', style: AppText.small(c))),
+          child: Center(child: Text(l10n.notEnoughData, style: AppText.small(c))),
         ),
       );
     }
@@ -96,7 +99,7 @@ class ThinLineChart extends StatelessWidget {
     );
   }
 
-  static String _trim(double v) => v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1);
+  static String _trim(double v) => v == v.roundToDouble() ? v.grouped : v.trim;
 
   static List<double> _niceGrid(double lo, double hi) {
     final span = hi - lo;
@@ -451,7 +454,7 @@ class MonthHeat extends StatelessWidget {
           child: Row(
             children: [
               const SizedBox(width: 58),
-              for (final (i, d) in 'MTWTFSS'.split('').indexed) ...[
+              for (final (i, d) in DateFmt.weekdayLetters.indexed) ...[
                 if (i > 0) const SizedBox(width: 5),
                 SizedBox(
                   width: 16,

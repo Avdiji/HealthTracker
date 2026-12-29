@@ -25,7 +25,7 @@ final homeTabProvider = NotifierProvider<HomeTabNotifier, int>(HomeTabNotifier.n
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key});
 
-  static const _tabs = ['Today', 'Train', 'Food', 'Me'];
+  static List<String> get _tabs => [l10n.navToday, l10n.navTrain, l10n.navFood, l10n.navMe];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,9 +65,12 @@ class HomeShell extends ConsumerWidget {
                         StatusDot(c.accent),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text('${running.name} · running', style: TextStyle(fontSize: 13, color: c.text)),
+                          child: Text(
+                            l10n.runningNamed(running.displayName),
+                            style: TextStyle(fontSize: 13, color: c.text),
+                          ),
                         ),
-                        Text('Resume →', style: AppText.link(c).copyWith(fontSize: 13)),
+                        Text(l10n.resumeArrow, style: AppText.link(c).copyWith(fontSize: 13)),
                       ],
                     ),
                   ),

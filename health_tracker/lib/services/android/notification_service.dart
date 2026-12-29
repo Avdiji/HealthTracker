@@ -1,6 +1,8 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
+
 /// Local notifications, e.g. "Ready for review: Lunch – 640 kcal" (F-AI-13).
 final class NotificationService {
   NotificationService([FlutterLocalNotificationsPlugin? plugin])
@@ -11,10 +13,11 @@ final class NotificationService {
   /// Set by the app: opens the review screen for a proposal id.
   static void Function(int proposalId)? onOpenProposal;
 
-  static const _channel = AndroidNotificationDetails(
+  /// Android takes over a new name when the language changed.
+  static AndroidNotificationDetails get _channel => AndroidNotificationDetails(
     'proposals',
-    'AI proposals',
-    channelDescription: 'Suggestions from the AI that wait for your approval',
+    l10n.notifChannel,
+    channelDescription: l10n.notifChannelSub,
     importance: Importance.high,
     priority: Priority.high,
   );
@@ -47,9 +50,9 @@ final class NotificationService {
     await init();
     await _plugin.show(
       id: 1000 + id,
-      title: 'Ready for review: $title',
-      body: '$summary · tap to review',
-      notificationDetails: const NotificationDetails(android: _channel),
+      title: l10n.notifTitle(title),
+      body: l10n.notifBody(summary),
+      notificationDetails: NotificationDetails(android: _channel),
       payload: 'proposal:$id',
     );
   }

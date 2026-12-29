@@ -17,9 +17,9 @@ final class OffClient {
           );
   final Dio _dio;
 
-  Future<Map<String, dynamic>?> product(String barcode) async {
+  Future<Map<String, dynamic>?> product(String barcode, {required String language}) async {
     try {
-      final r = await _dio.get<Map<String, dynamic>>(Endpoints.offProduct(barcode));
+      final r = await _dio.get<Map<String, dynamic>>(Endpoints.offProduct(barcode, language));
       return r.data;
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) return null;

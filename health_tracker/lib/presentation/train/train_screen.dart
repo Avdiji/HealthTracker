@@ -11,7 +11,6 @@ import '../../core/workouts/state/workout_provider.dart';
 import '../../services/files/file_service.dart';
 import '../../utils/exceptions/app_exception.dart';
 import '../../utils/exceptions/exception_mapper.dart';
-import '../../utils/extensions/date_ext.dart';
 import '../common/widgets/assistant_widgets.dart';
 import '../common/widgets/widgets.dart';
 import '../exercises/exercise_detail_screen.dart';
@@ -54,13 +53,13 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
           values: TrainTab.values,
           selected: _tab,
           label: (t) => switch (t) {
-            TrainTab.workouts => 'Workouts',
-            TrainTab.exercises => 'Exercises',
-            TrainTab.history => 'History',
+            TrainTab.workouts => l10n.workouts,
+            TrainTab.exercises => l10n.exercises,
+            TrainTab.history => l10n.history,
           },
           onChanged: (t) => setState(() => _tab = t),
         ),
-        right: TextLink('＋ Activity', size: 13, onTap: () => showActivitySheet(context)),
+        right: TextLink('＋ ${l10n.activity}', size: 13, onTap: () => showActivitySheet(context)),
       ),
       children: switch (_tab) {
         TrainTab.workouts => _workouts(context),
@@ -93,29 +92,32 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
             children: [
               if (running != null)
                 WorkoutHero(
-                  caption: 'Running now',
-                  title: running.name,
-                  subtitle: '${running.sets.length} ${running.sets.length == 1 ? 'set' : 'sets'} logged',
-                  action: 'Resume',
+                  caption: l10n.runningNow,
+                  title: running.displayName,
+                  subtitle: l10n.setsLogged(running.sets.length),
+                  action: l10n.resume,
                   onAction: () => _start(null),
                 )
               else if (featured != null)
                 WorkoutHero(
-                  caption: done == null ? 'Ready to start' : 'Last workout · ${DateFmt.relativeDays(done)}',
+                  caption: done == null ? l10n.readyToStart : l10n.lastWorkoutWhen(DateFmt.relativeDays(done)),
                   title: featured.name,
                   subtitle: exerciseNames(featured, max: 4),
                   workout: featured,
-                  action: 'Start',
+                  action: l10n.start,
                   onAction: () => _start(featured),
                   onTap: () => edit(featured),
                 ),
               SectionLabel(
-                featured != null && rest.isNotEmpty ? 'More workouts' : 'Workouts',
+                featured != null && rest.isNotEmpty ? l10n.moreWorkouts : l10n.workouts,
                 top: 30,
-                trailing: TextLink('＋ New', size: 13, onTap: () => Routes.push(context, const WorkoutEditorScreen())),
+                trailing: TextLink(
+                  '＋ ${l10n.newItem}',
+                  size: 13,
+                  onTap: () => Routes.push(context, const WorkoutEditorScreen()),
+                ),
               ),
-              if (list.isEmpty)
-                const EmptyState('No workouts yet. Create one, import a routine or ask the AI.', top: 12),
+              if (list.isEmpty) EmptyState(l10n.noWorkoutsYet, top: 12),
               if (rest.isNotEmpty)
                 Hairlines(
                   top: 6,
@@ -134,9 +136,9 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
         },
       ),
       ActionBar(top: 30, [
-        if (running == null) ActionBarItem('▷', 'Start empty', () => _start(null)),
-        ActionBarItem('↓', 'Import routine', () => _importRoutine(context)),
-        if (ref.watch(assistantAvailableProvider)) ActionBarItem('◎', 'Ask AI', () => _askWorkout(context)),
+        if (running == null) ActionBarItem('▷', l10n.startEmpty, () => _start(null)),
+        ActionBarItem('↓', l10n.importRoutine, () => _importRoutine(context)),
+        if (ref.watch(assistantAvailableProvider)) ActionBarItem('◎', l10n.askAi, () => _askWorkout(context)),
       ]),
     ];
   }
@@ -149,12 +151,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
   }
 
   Future<void> _askWorkout(BuildContext context) async {
-    final req = await promptText(
-      context,
-      title: 'What should the workout do?',
-      hint: 'Upper body, dumbbells only, 5 exercises',
-      maxLines: 3,
-    );
+    final req = await promptText(context, title: l10n.whatShouldWorkoutDo, hint: l10n.workoutRequestHint, maxLines: 3);
     if (req == null || req.trim().isEmpty || !context.mounted) return;
     await askAi(context, ref, AiTaskKind.workout, label: req.trim(), params: {'request': req.trim()});
   }
@@ -164,12 +161,14 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
     try {
       final src = await ref.read(fileServiceProvider).pickOne();
       if (src == null || !context.mounted) return;
-      if (src.path == null) throw ImportException('${src.name} could not be read.');
+      if (src.path == null) {
+        throw ImportException('${src.name} could not be read.', code: ErrorCode.namedFileUnreadable, args: [src.name]);
+      }
       await askAi(
         context,
         ref,
         AiTaskKind.routine,
-        label: 'Import ${src.name}',
+        label: l10n.importNamed(src.name),
         filePath: src.path,
         fileName: src.name,
       );
@@ -180,9 +179,13 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
 
   List<Widget> _exercises(BuildContext context) => [
     SectionLabel(
-      'Exercises',
+      l10n.exercises,
       top: 30,
-      trailing: TextLink('＋ New', size: 13, onTap: () => Routes.push(context, const ExerciseEditorScreen())),
+      trailing: TextLink(
+        '＋ ${l10n.newItem}',
+        size: 13,
+        onTap: () => Routes.push(context, const ExerciseEditorScreen()),
+      ),
     ),
     ExerciseLibrary(
       search: _search,

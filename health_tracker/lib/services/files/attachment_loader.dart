@@ -29,7 +29,7 @@ interface class AttachmentLoader {
     try {
       bytes = await File(path).readAsBytes();
     } on FileSystemException {
-      throw const ImportException('The file could not be read.');
+      throw const ImportException('The file could not be read.', code: ErrorCode.fileUnreadable);
     }
     return prepare(bytes, name ?? path.split(RegExp(r'[/\\]')).last);
   }
@@ -37,7 +37,9 @@ interface class AttachmentLoader {
   Future<LoadedFile> prepare(Uint8List bytes, String name) async {
     final mime = sniff(bytes);
     if (mime == 'application/pdf') {
-      if (bytes.length > _maxPdfBytes) throw const ImportException('This PDF is too large (30 MB at most).');
+      if (bytes.length > _maxPdfBytes) {
+        throw const ImportException('This PDF is too large.', code: ErrorCode.pdfTooLarge);
+      }
       return LoadedFile(
         attachment: AiAttachment(name: name, mimeType: mime!, bytes: bytes),
       );
@@ -56,12 +58,18 @@ interface class AttachmentLoader {
     try {
       text = utf8.decode(bytes);
     } on FormatException {
-      throw ImportException('$name is not a format the AI can read. Use a PDF, photo, web page or text file.');
+      throw ImportException('$name is not a format the AI can read.', code: ErrorCode.fileFormat, args: [name]);
     }
-    if (text.contains('\u0000')) throw ImportException('$name is not a format the AI can read.');
+    if (text.contains('\u0000')) {
+      throw ImportException('$name is not a format the AI can read.', code: ErrorCode.fileFormat, args: [name]);
+    }
     if (RegExp(r'<(html|body|table|div|p)\b', caseSensitive: false).hasMatch(text)) text = htmlToText(text);
-    if (text.trim().isEmpty) throw ImportException('$name is empty.');
-    if (text.length > _maxChars) throw ImportException('$name is too long for the AI.');
+    if (text.trim().isEmpty) {
+      throw ImportException('$name is empty.', code: ErrorCode.fileEmpty, args: [name]);
+    }
+    if (text.length > _maxChars) {
+      throw ImportException('$name is too long for the AI.', code: ErrorCode.fileTooLong, args: [name]);
+    }
     return LoadedFile(text: text);
   }
 

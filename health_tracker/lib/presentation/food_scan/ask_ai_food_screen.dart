@@ -57,13 +57,13 @@ class _AskAiFoodScreenState extends ConsumerState<AskAiFoodScreen> {
           ? AiTaskKind.mealText
           : AiTaskKind.mealPhoto,
       filePath: _photo,
-      fileName: _photo == null ? null : 'Photo',
-      label: text.isNotEmpty ? text : (_label ? 'Nutrition label' : 'What I ate'),
+      fileName: _photo == null ? null : l10n.photo,
+      label: text.isNotEmpty ? text : (_label ? l10n.nutritionLabel : l10n.whatIAte),
       replace: true,
       params: {
-        'meal': widget.meal.label.toLowerCase(),
+        'meal': widget.meal.name,
         'day': widget.day.dayKey,
-        if (widget.day.isToday) 'time': DateFmt.time(DateTime.now()),
+        if (widget.day.isToday) 'time': DateTime.now().hhmm,
         if (text.isNotEmpty) 'description': text,
       },
     );
@@ -71,37 +71,32 @@ class _AskAiFoodScreenState extends ConsumerState<AskAiFoodScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final meal = widget.meal.label.toLowerCase();
+    final forMeal = l10n.forMeal(widget.meal.name);
     return CalmScaffold(
-      top: const TopRow(left: CloseLink(), center: Text('Ask AI'), right: SizedBox(width: 12)),
-      bottom: PillButton('Estimate', onPressed: _ready ? _send : null),
+      top: TopRow(left: const CloseLink(), center: Text(l10n.askAi), right: const SizedBox(width: 12)),
+      bottom: PillButton(l10n.estimate, onPressed: _ready ? _send : null),
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 30),
           child: Seg<bool>(
             values: const [false, true],
             selected: _label,
-            label: (l) => l ? 'Nutrition label' : 'Dish',
+            label: (l) => l ? l10n.nutritionLabel : l10n.dish,
             onChanged: (l) => setState(() => _label = l),
           ),
         ),
-        ScreenTitle(_label ? 'Photograph the label' : 'What did you eat?', top: 30, size: 22),
-        SubText(
-          _label
-              ? 'The AI reads the label and proposes one serving for $meal.'
-              : 'Describe it, add a photo, or both. The AI estimates each dish and proposes it for $meal.',
-          top: 8,
-        ),
+        ScreenTitle(_label ? l10n.photographLabel : l10n.whatDidYouEat, top: 30, size: 22),
+        SubText(_label ? l10n.labelSub(forMeal) : l10n.dishSub(forMeal), top: 8),
         const SizedBox(height: 12),
         FieldInput(
-          label: _label ? 'Note · optional' : 'Description',
+          label: _label ? l10n.noteOptional : l10n.description,
           controller: _text,
-          hint: _label ? 'I had half the pack' : '2 eggs, toast with butter, a latte',
+          hint: _label ? l10n.labelNoteHint : l10n.dishHint,
           maxLines: 5,
           autofocus: !_label && widget.initialText.isEmpty,
           onChanged: (_) => setState(() {}),
         ),
-        SectionLabel(_label ? 'Photo' : 'Photo · optional'),
+        SectionLabel(_label ? l10n.photo : l10n.photoOptional),
         Hairlines(
           top: 6,
           children: [
@@ -111,16 +106,16 @@ class _AskAiFoodScreenState extends ConsumerState<AskAiFoodScreen> {
                   borderRadius: BorderRadius.circular(10),
                   child: Image.file(File(_photo!), width: 56, height: 56, fit: BoxFit.cover, cacheWidth: 168),
                 ),
-                title: 'Photo added',
+                title: l10n.photoAdded,
                 onDelete: () => setState(() => _photo = null),
               )
             else ...[
-              AddRow('Take photo', onTap: () => _pick(ImageSource.camera)),
-              AddRow('Choose from gallery', onTap: () => _pick(ImageSource.gallery)),
+              AddRow(l10n.takePhoto, onTap: () => _pick(ImageSource.camera)),
+              AddRow(l10n.chooseGallery, onTap: () => _pick(ImageSource.gallery)),
             ],
           ],
         ),
-        const SubText('Nothing is logged until you approve it.', top: 14),
+        SubText(l10n.nothingLoggedUntil, top: 14),
       ],
     );
   }

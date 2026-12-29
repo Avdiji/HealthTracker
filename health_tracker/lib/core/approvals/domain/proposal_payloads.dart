@@ -1,6 +1,7 @@
 import '../../../utils/exceptions/app_exception.dart';
 import '../../../utils/extensions/date_ext.dart';
 import '../../../utils/extensions/num_ext.dart';
+import '../../sessions/domain/session_entity.dart';
 import 'proposal_entity.dart';
 import 'record_type.dart';
 
@@ -27,7 +28,7 @@ abstract final class ProposalPayloads {
         ProposalKind.delete => _changes(raw, isDelete: true),
       };
 
-  /// Title and one-line summary for the inbox.
+  /// English title and one-line summary, for the AI. The user sees `l10n/proposal_text.dart`.
   static (String, String) describe(ProposalKind kind, Map<String, dynamic> p) {
     switch (kind) {
       case ProposalKind.mealLog:
@@ -37,7 +38,7 @@ abstract final class ProposalPayloads {
         final first = (all.first as Map)['name'] as String;
         return (
           '${_cap(p['meal'] as String)} · $first${all.length > 1 ? ' +${all.length - 1}' : ''}',
-          'Meal · ${dishes.length} dish${dishes.length == 1 ? '' : 'es'} · ${kcal.grouped} kcal',
+          'Meal · ${dishes.length} dish${dishes.length == 1 ? '' : 'es'} · ${kcal.round()} kcal',
         );
       case ProposalKind.exercises:
         final ex = included(p['exercises']);
@@ -55,10 +56,10 @@ abstract final class ProposalPayloads {
         );
       case ProposalKind.bodyEntry:
         final e = included(p['entries']);
-        final w = e.where((x) => x['weight_kg'] != null).map((x) => '${(x['weight_kg'] as num).trim} kg').firstOrNull;
+        final w = e.where((x) => x['weight_kg'] != null).map((x) => '${(x['weight_kg'] as num).plain} kg').firstOrNull;
         return (w == null ? 'Body measurements' : 'Weight $w', 'Body · ${e.length} entr${e.length == 1 ? 'y' : 'ies'}');
       case ProposalKind.intakeTargets:
-        return ('Targets ${(p['kcal'] as num).grouped} kcal', 'Targets · ${(p['protein_g'] as num).round()} g protein');
+        return ('Targets ${(p['kcal'] as num).round()} kcal', 'Targets · ${(p['protein_g'] as num).round()} g protein');
       case ProposalKind.edit:
       case ProposalKind.delete:
         final verb = kind == ProposalKind.edit ? 'Change' : 'Delete';
@@ -92,7 +93,13 @@ abstract final class ProposalPayloads {
     final meal = _enum(raw, 'meal', meals, 'meal log');
     final key = raw['dishes'] == null && raw['items'] != null ? 'items' : 'dishes';
     final dishes = _list(raw, key, 'meal log');
-    if (dishes.isEmpty) throw const ValidationException('meal log: "dishes" must not be empty.');
+    if (dishes.isEmpty) {
+      throw const ValidationException(
+        'meal log: "dishes" must not be empty.',
+        code: ErrorCode.fieldEmpty,
+        args: ['dishes'],
+      );
+    }
     final day = _day(raw['day'] ?? raw['date']) ?? Days.today;
     final time = raw['time'] == null ? null : _time(raw['time'], 'meal log');
     return {
@@ -107,18 +114,28 @@ abstract final class ProposalPayloads {
   static Map<String, dynamic> _dish(Map<String, dynamic> raw, String where, bool byUser) {
     final name = _str(raw, 'name', where);
     final grams = _optNum(raw['grams']);
-    if (grams != null && grams <= 0) throw ValidationException('$where: "grams" must be > 0.');
+    if (grams != null && grams <= 0) {
+      throw ValidationException('$where: "grams" must be > 0.', code: ErrorCode.gramsNotPositive);
+    }
     double total(String key) {
       final t = raw[key == 'kcal' ? 'kcal' : '${key}_g'];
       if (t is num) return t.toDouble();
       final p = raw['${key}_per_100g'];
       if (p is num && grams != null) return p.toDouble() * grams / 100;
-      if (key == 'kcal') throw ValidationException('$where: give "kcal" (or "kcal_per_100g" with "grams").');
+      if (key == 'kcal') {
+        throw ValidationException(
+          '$where: give "kcal" (or "kcal_per_100g" with "grams").',
+          code: ErrorCode.dishKcalMissing,
+          args: [_path(where, 'kcal')],
+        );
+      }
       return 0;
     }
 
     final values = [total('kcal'), total('protein'), total('carbs'), total('fat')];
-    if (values.any((v) => v < 0)) throw ValidationException('$where: values can not be negative.');
+    if (values.any((v) => v < 0)) {
+      throw ValidationException('$where: values can not be negative.', code: ErrorCode.negativeValues);
+    }
     return {
       'name': name,
       'grams': grams,
@@ -159,7 +176,13 @@ abstract final class ProposalPayloads {
 
   static Map<String, dynamic> _exercises(Map<String, dynamic> raw) {
     final list = _list(raw, 'exercises', 'exercises');
-    if (list.isEmpty) throw const ValidationException('"exercises" must not be empty.');
+    if (list.isEmpty) {
+      throw const ValidationException(
+        '"exercises" must not be empty.',
+        code: ErrorCode.fieldEmpty,
+        args: ['exercises'],
+      );
+    }
     return {
       'exercises': [
         for (var i = 0; i < list.length; i++)
@@ -170,7 +193,13 @@ abstract final class ProposalPayloads {
 
   static Map<String, dynamic> _workout(Map<String, dynamic> raw, String where) {
     final list = _list(raw, 'exercises', where);
-    if (list.isEmpty) throw ValidationException('$where: "exercises" must not be empty.');
+    if (list.isEmpty) {
+      throw ValidationException(
+        '$where: "exercises" must not be empty.',
+        code: ErrorCode.fieldEmpty,
+        args: [_path(where, 'exercises')],
+      );
+    }
     return {
       'name': _str(raw, 'name', where),
       'notes': _optStr(raw['notes']) ?? '',
@@ -190,13 +219,15 @@ abstract final class ProposalPayloads {
 
   static Map<String, dynamic> _sessions(Map<String, dynamic> raw) {
     final list = _list(raw, 'sessions', 'session log');
-    if (list.isEmpty) throw const ValidationException('"sessions" must not be empty.');
+    if (list.isEmpty) {
+      throw const ValidationException('"sessions" must not be empty.', code: ErrorCode.fieldEmpty, args: ['sessions']);
+    }
     return {
       'sessions': [
         for (final (i, s) in list.indexed)
           {
             'include': s['include'] != false,
-            'name': _optStr(s['name']) ?? 'Workout',
+            'name': _optStr(s['name']) ?? Session.defaultName,
             'started_at': _dateTime(s['started_at'] ?? s['date'], 'sessions[$i].started_at').toIso8601String(),
             'notes': _optStr(s['notes']) ?? '',
             'kcal_burned': _optNum(s['kcal_burned']),
@@ -235,7 +266,7 @@ abstract final class ProposalPayloads {
         'note': _optStr(e['note']) ?? '',
       };
       if (['weight_kg', 'waist_cm', 'chest_cm', 'arm_cm', 'hips_cm'].every((k) => m[k] == null)) {
-        throw ValidationException('entries[$i]: give at least one value.');
+        throw ValidationException('entries[$i]: give at least one value.', code: ErrorCode.valueMissing);
       }
       out.add(m);
     }
@@ -245,7 +276,9 @@ abstract final class ProposalPayloads {
   static Map<String, dynamic> _targets(Map<String, dynamic> raw) {
     final kcal = _num(raw, 'kcal', 'targets');
     final protein = _num(raw, 'protein_g', 'targets');
-    if (kcal < 800 || kcal > 8000) throw const ValidationException('targets: "kcal" must be 800 – 8000.');
+    if (kcal < 800 || kcal > 8000) {
+      throw const ValidationException('targets: "kcal" must be 800 – 8000.', code: ErrorCode.kcalTargetRange);
+    }
     return {
       'kcal': kcal,
       'protein_g': protein,
@@ -260,23 +293,41 @@ abstract final class ProposalPayloads {
   static (RecordType, int) recordRef(Map<String, dynamic> raw, String where) {
     final type = RecordType.byId(raw['type']);
     if (type == null) {
-      throw ValidationException('$where: "type" must be one of ${RecordType.values.map((t) => t.id).join(', ')}.');
+      throw ValidationException(
+        '$where: "type" must be one of ${RecordType.values.map((t) => t.id).join(', ')}.',
+        code: ErrorCode.fieldNotOneOf,
+        args: [_path(where, 'type'), RecordType.values.map((t) => t.id).join(', ')],
+      );
     }
     final id = raw['id'] is int ? raw['id'] as int : _optNum(raw['id'])?.round();
-    if (id == null) throw ValidationException('$where: "id" must be a number.');
+    if (id == null) {
+      throw ValidationException(
+        '$where: "id" must be a number.',
+        code: ErrorCode.fieldNotNumber,
+        args: [_path(where, 'id')],
+      );
+    }
     return (type, id);
   }
 
   /// Payload of an edit or deletion, built by `BuildRecordChangeUseCase`. The user can only leave items out.
   static Map<String, dynamic> _changes(Map<String, dynamic> raw, {required bool isDelete}) {
     final items = _list(raw, 'items', 'changes');
-    if (items.isEmpty) throw const ValidationException('"items" must not be empty.');
+    if (items.isEmpty) {
+      throw const ValidationException('"items" must not be empty.', code: ErrorCode.fieldEmpty, args: ['items']);
+    }
     return {
       'items': [
         for (final (i, e) in items.indexed)
           () {
             final (type, id) = recordRef(e, 'items[$i]');
-            if (e['before'] is! Map) throw ValidationException('items[$i]: "before" is missing.');
+            if (e['before'] is! Map) {
+              throw ValidationException(
+                'items[$i]: "before" is missing.',
+                code: ErrorCode.fieldMissing,
+                args: ['items[$i].before'],
+              );
+            }
             return {
               'include': e['include'] != false,
               'type': type.id,
@@ -294,16 +345,35 @@ abstract final class ProposalPayloads {
 
   /// Checks the fields to change on a record. Unknown fields are refused, so the AI notices instead of the user.
   static Map<String, dynamic> recordFields(RecordType type, Object? raw, String where) {
-    if (raw is! Map) throw ValidationException('$where must be an object with the fields to change.');
+    if (raw is! Map) {
+      throw ValidationException(
+        '$where must be an object with the fields to change.',
+        code: ErrorCode.fieldMissing,
+        args: [where],
+      );
+    }
     final m = raw.cast<String, dynamic>();
     double amount(String k, {double min = 0, double max = 100000}) {
       final v = _num(m, k, where);
-      if (v < min || v > max) throw ValidationException('$where: "$k" is out of range.');
+      if (v < min || v > max) {
+        throw ValidationException(
+          '$where: "$k" is out of range.',
+          code: ErrorCode.fieldOutOfRange,
+          args: [_path(where, k)],
+        );
+      }
       return v;
     }
 
     String text(String k) => _optStr(m[k]) ?? '';
-    String day(String k) => (_day(m[k]) ?? (throw ValidationException('$where: "$k" can not be empty.'))).dayKey;
+    String day(String k) =>
+        (_day(m[k]) ??
+                (throw ValidationException(
+                  '$where: "$k" can not be empty.',
+                  code: ErrorCode.fieldEmpty,
+                  args: [_path(where, k)],
+                )))
+            .dayKey;
 
     final out = <String, dynamic>{};
     for (final k in m.keys) {
@@ -326,7 +396,11 @@ abstract final class ProposalPayloads {
         (RecordType.session, 'exercises') => _sessionExercises(m, where),
         (RecordType.bodyEntry, 'weight_kg' || 'waist_cm' || 'chest_cm' || 'arm_cm' || 'hips_cm') =>
           m[k] == null ? null : amount(k, min: 1, max: 500),
-        _ => throw ValidationException('$where: "$k" can not be changed on a ${type.id}.'),
+        _ => throw ValidationException(
+          '$where: "$k" can not be changed on a ${type.id}.',
+          code: ErrorCode.fieldFixed,
+          args: [_path(where, k)],
+        ),
       };
     }
     return out;
@@ -344,18 +418,23 @@ abstract final class ProposalPayloads {
             as Map<String, dynamic>)['exercises'];
     final out = (list as List).cast<Map<String, dynamic>>();
     if (out.isEmpty || out.any((e) => (e['sets'] as List).isEmpty)) {
-      throw ValidationException('$where: every exercise needs at least one set.');
+      throw ValidationException('$where: every exercise needs at least one set.', code: ErrorCode.exerciseSetsMissing);
     }
     return out;
   }
 
   // ---------------------------------------------------------------- helpers
 
+  /// Path of a field for the user: "dishes[0].kcal", or just the field at the top level.
+  static String _path(String where, String key) => where.contains('[') ? '$where.$key' : key;
+
   static String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
   static String _str(Map<String, dynamic> m, String key, String where) {
     final v = _optStr(m[key]);
-    if (v == null) throw ValidationException('$where: "$key" is required.');
+    if (v == null) {
+      throw ValidationException('$where: "$key" is required.', code: ErrorCode.fieldMissing, args: [_path(where, key)]);
+    }
     return v;
   }
 
@@ -367,7 +446,13 @@ abstract final class ProposalPayloads {
 
   static double _num(Map<String, dynamic> m, String key, String where) {
     final v = _optNum(m[key]);
-    if (v == null) throw ValidationException('$where: "$key" must be a number.');
+    if (v == null) {
+      throw ValidationException(
+        '$where: "$key" must be a number.',
+        code: ErrorCode.fieldNotNumber,
+        args: [_path(where, key)],
+      );
+    }
     return v;
   }
 
@@ -380,7 +465,11 @@ abstract final class ProposalPayloads {
   static String _enum(Map<String, dynamic> m, String key, List<String> allowed, String where) {
     final v = m[key]?.toString().toLowerCase();
     if (v == null || !allowed.contains(v)) {
-      throw ValidationException('$where: "$key" must be one of ${allowed.join(', ')}.');
+      throw ValidationException(
+        '$where: "$key" must be one of ${allowed.join(', ')}.',
+        code: ErrorCode.fieldNotOneOf,
+        args: [_path(where, key), allowed.join(', ')],
+      );
     }
     return v;
   }
@@ -388,31 +477,64 @@ abstract final class ProposalPayloads {
   static List<Map<String, dynamic>> _list(Map<String, dynamic> m, String key, String where, {bool required = true}) {
     final v = m[key];
     if (v == null && !required) return [];
-    if (v is! List) throw ValidationException('$where: "$key" must be a list.');
+    if (v is! List) {
+      throw ValidationException(
+        '$where: "$key" must be a list.',
+        code: ErrorCode.fieldNotList,
+        args: [_path(where, key)],
+      );
+    }
     return [
       for (final e in v)
-        if (e is Map) e.cast<String, dynamic>() else throw ValidationException('$where: "$key" must contain objects.'),
+        if (e is Map)
+          e.cast<String, dynamic>()
+        else
+          throw ValidationException(
+            '$where: "$key" must contain objects.',
+            code: ErrorCode.fieldNotList,
+            args: [_path(where, key)],
+          ),
     ];
   }
 
   static DateTime? _day(Object? v) {
     if (v == null) return null;
     final d = DateTime.tryParse(v.toString());
-    if (d == null) throw ValidationException('Invalid date "$v", use YYYY-MM-DD.');
+    if (d == null) {
+      throw ValidationException('Invalid date "$v", use YYYY-MM-DD.', code: ErrorCode.fieldNotDate, args: ['$v']);
+    }
     return d.dateOnly;
   }
 
   static DateTime _dateTime(Object? v, String where) {
     final d = v == null ? null : DateTime.tryParse(v.toString());
-    if (d == null) throw ValidationException('$where: invalid date/time "$v", use ISO 8601.');
+    if (d == null) {
+      throw ValidationException(
+        '$where: invalid date/time "$v", use ISO 8601.',
+        code: ErrorCode.fieldNotDate,
+        args: ['${v ?? '–'}'],
+      );
+    }
     return d.isUtc ? d.toLocal() : d;
   }
 
   static String _time(Object? v, String where) {
     final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(v.toString());
-    if (m == null) throw ValidationException('$where: "time" must be HH:mm.');
+    if (m == null) {
+      throw ValidationException(
+        '$where: "time" must be HH:mm.',
+        code: ErrorCode.fieldNotTime,
+        args: [_path(where, 'time')],
+      );
+    }
     final h = int.parse(m.group(1)!), min = int.parse(m.group(2)!);
-    if (h > 23 || min > 59) throw ValidationException('$where: "time" must be HH:mm.');
+    if (h > 23 || min > 59) {
+      throw ValidationException(
+        '$where: "time" must be HH:mm.',
+        code: ErrorCode.fieldNotTime,
+        args: [_path(where, 'time')],
+      );
+    }
     return '${h.toString().padLeft(2, '0')}:${min.toString().padLeft(2, '0')}';
   }
 }

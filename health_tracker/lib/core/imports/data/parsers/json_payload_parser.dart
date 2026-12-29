@@ -35,7 +35,9 @@ final class JsonPayloadParser implements ImportParser {
   ParsedImport parse(ImportSource s) {
     final j = (jsonDecode(s.text!) as Map).cast<String, dynamic>();
     final kind = _kind(j);
-    if (kind == null) throw const ImportException('Unknown JSON structure.');
-    return ParsedImport(kind: kind, payload: j, label: '${kind.label} (JSON)');
+    if (kind == null) {
+      throw const ImportException('Unknown JSON structure.', code: ErrorCode.jsonUnknown);
+    }
+    return ParsedImport(kind: kind, payload: j, format: 'JSON');
   }
 }

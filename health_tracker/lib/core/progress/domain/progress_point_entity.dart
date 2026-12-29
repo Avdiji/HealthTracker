@@ -1,11 +1,4 @@
-enum ProgressMetric {
-  max('Max'),
-  volume('Volume'),
-  e1rm('e1RM');
-
-  const ProgressMetric(this.label);
-  final String label;
-}
+enum ProgressMetric { max, volume, e1rm }
 
 enum ProgressRange {
   w1('1W', 7),
@@ -14,8 +7,10 @@ enum ProgressRange {
   y1('1Y', 365),
   all('All', null);
 
-  const ProgressRange(this.label, this.days);
-  final String label;
+  const ProgressRange(this.id, this.days);
+
+  /// Name in tool calls.
+  final String id;
   final int? days;
 
   DateTime? from(DateTime now) => days == null ? null : DateTime(now.year, now.month, now.day - days! + 1);

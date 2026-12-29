@@ -8,8 +8,10 @@ import 'widgets/exercise_library.dart';
 
 /// Picks an exercise from the library; pops it.
 class ExercisePickerScreen extends StatefulWidget {
-  const ExercisePickerScreen({super.key, this.title = 'Add exercise'});
-  final String title;
+  const ExercisePickerScreen({super.key, this.title});
+
+  /// "Add exercise" by default.
+  final String? title;
 
   @override
   State<ExercisePickerScreen> createState() => _ExercisePickerScreenState();
@@ -29,9 +31,9 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     return CalmScaffold(
       top: TopRow(
         left: const CloseLink(),
-        center: Text(widget.title),
+        center: Text(widget.title ?? l10n.addExercise),
         right: TextLink(
-          '＋ New',
+          '＋ ${l10n.newItem}',
           size: 13,
           onTap: () async {
             final e = await Routes.push<Exercise>(context, ExerciseEditorScreen(initialName: _q.text.trim()));

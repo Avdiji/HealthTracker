@@ -3,9 +3,10 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../l10n/l10n.dart';
+import '../../../../l10n/proposal_text.dart';
 import '../../../../services/android/notification_service.dart';
 import '../../../../utils/exceptions/app_exception.dart';
-import '../../../../utils/exceptions/exception_mapper.dart';
 import '../../domain/ai_tools.dart';
 import '../../domain/assistant_repo.dart';
 import '../../domain/tool_call_log_entity.dart';
@@ -49,7 +50,7 @@ final class ToolRegistry implements AiToolProvider {
   Iterable<AiTool> get all => _tools.values;
 
   @override
-  String get instructions => assistantInstructions(DateTime.now());
+  String get instructions => assistantInstructions(DateTime.now(), language: L10n.language);
 
   @override
   Future<List<AiToolSpec>> listTools() async {
@@ -94,7 +95,7 @@ final class ToolRegistry implements AiToolProvider {
     } on AppException catch (e) {
       return await _log(name, tool.kind, AiToolResult(e.message, isError: true));
     } catch (e) {
-      return await _log(name, tool.kind, AiToolResult(ExceptionMapper.message(e), isError: true));
+      return await _log(name, tool.kind, AiToolResult('Something went wrong: $e', isError: true));
     }
   }
 
@@ -124,7 +125,9 @@ final toolRegistryProvider = Provider<ToolRegistry>(
       // a bonus: the proposal is stored already, so a failure here must not look like a failed proposal to the AI.
       try {
         if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) return;
-        await ref.read(notificationServiceProvider).showProposal(id: p.id!, title: p.title, summary: p.summary);
+        await ref
+            .read(notificationServiceProvider)
+            .showProposal(id: p.id!, title: p.displayTitle, summary: p.displaySummary);
       } catch (_) {}
     },
   ),

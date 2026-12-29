@@ -53,24 +53,24 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
           onTap: () async {
             final m = await pickOne<Meal>(
               context,
-              title: 'Add to',
+              title: l10n.addTo,
               values: Meal.values,
               label: (m) => m.label,
               selected: _meal,
             );
             if (m != null) setState(() => _meal = m);
           },
-          child: Text('Add to ${_meal.label.toLowerCase()} ▾', style: AppText.body(c).copyWith(fontSize: 14)),
+          child: Text('${l10n.addToMeal(_meal.name)} ▾', style: AppText.body(c).copyWith(fontSize: 14)),
         ),
         right: const SizedBox(width: 12),
       ),
       bottom: ActionBar([
-        ActionBarItem('▥', 'Barcode', () => _open(BarcodeScanScreen(logTo: logTo))),
+        ActionBarItem('▥', l10n.barcode, () => _open(BarcodeScanScreen(logTo: logTo))),
         if (ai)
-          ActionBarItem('◎', 'Ask AI', () => _open(AskAiFoodScreen(meal: _meal, day: widget.day, initialText: q))),
+          ActionBarItem('◎', l10n.askAi, () => _open(AskAiFoodScreen(meal: _meal, day: widget.day, initialText: q))),
         ActionBarItem(
           '＋',
-          'New entry',
+          l10n.newEntry,
           () => _open(
             EntryScreen(
               logTo: logTo,
@@ -80,7 +80,7 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
         ),
       ]),
       children: [
-        SearchInput(controller: _q, hint: 'Search saved', autofocus: false, onChanged: (_) => setState(() {})),
+        SearchInput(controller: _q, hint: l10n.searchSaved, autofocus: false, onChanged: (_) => setState(() {})),
         AsyncView(
           ref.watch(savedFoodsProvider),
           builder: (all) {
@@ -96,12 +96,9 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
               children: [
                 Hairlines(top: 12, children: [for (final s in sorted.take(100)) _row(s, u, logTo)]),
                 if (all.isEmpty)
-                  const EmptyState(
-                    'Nothing saved yet. Switch on “Save for later” on an entry to find it here next time.',
-                    top: 12,
-                  )
+                  EmptyState(l10n.savedEmptyHint, top: 12)
                 else if (sorted.isEmpty)
-                  const EmptyState('No match in Saved. Add it as a new entry or scan the barcode.', top: 12),
+                  EmptyState(l10n.savedNoMatch, top: 12),
               ],
             );
           },
@@ -112,7 +109,10 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
 
   Widget _row(SavedFood s, Units u, (Meal, DateTime) logTo) => ListRow(
     title: '${s.favorite ? '★ ' : ''}${s.name}',
-    subtitle: [if (s.grams != null) '${s.grams!.round()} g', macroLine(s.macros.protein, s.macros.carbs)].join(' · '),
+    subtitle: [
+      if (s.grams != null) l10n.gramsValue('${s.grams!.round()}'),
+      macroLine(s.macros.protein, s.macros.carbs),
+    ].join(' · '),
     trailingText: u.fmtEnergy(s.macros.kcal),
     onTap: () => _open(EntryScreen(logTo: logTo, draft: EntryDraft.fromSaved(s))),
   );

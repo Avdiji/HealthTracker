@@ -1,15 +1,14 @@
 enum ProposalKind {
-  mealLog('Meal'),
-  exercises('Exercises'),
-  workout('Workout'),
-  sessionLog('Workout log'),
-  bodyEntry('Body'),
-  intakeTargets('Targets'),
-  edit('Change'),
-  delete('Delete');
+  mealLog,
+  exercises,
+  workout,
+  sessionLog,
+  bodyEntry,
+  intakeTargets,
 
-  const ProposalKind(this.label);
-  final String label;
+  /// Changes to existing records.
+  edit,
+  delete,
 }
 
 enum ProposalStatus { pending, approved, rejected }

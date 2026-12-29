@@ -42,7 +42,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
       final set = await ref.read(activeSessionProvider.notifier).logSet();
       if (set != null && set.isPr) {
         await HapticFeedback.mediumImpact();
-        if (mounted) context.toast('New personal record · ${set.exerciseName}');
+        if (mounted) context.toast(l10n.newRecordToast(set.exerciseName));
       }
     } catch (e) {
       if (mounted) context.toast(ExceptionMapper.message(e));
@@ -50,7 +50,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
   }
 
   Future<void> _finish() async {
-    final ok = await confirm(context, title: 'Finish workout?', confirmLabel: 'Finish');
+    final ok = await confirm(context, title: l10n.finishWorkoutQ, confirmLabel: l10n.finish);
     if (!ok) return;
     final s = await ref.read(activeSessionProvider.notifier).finish();
     if (mounted) await Routes.replace(context, SessionSummaryScreen(id: s.id!, justFinished: true));
@@ -79,10 +79,10 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
           onTap: () async {
             final a = await pickOne<String>(
               context,
-              title: session.name,
+              title: session.displayName,
               values: const ['add', 'discard'],
               danger: 'discard',
-              label: (a) => a == 'add' ? 'Add exercise' : 'Discard workout',
+              label: (a) => a == 'add' ? l10n.addExercise : l10n.discardWorkout,
             );
             if (!context.mounted) return;
             if (a == 'add') {
@@ -91,20 +91,21 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
             } else if (a == 'discard' &&
                 await confirmDelete(
                   context,
-                  'this workout',
-                  message: 'All logged sets are deleted.',
-                  verb: 'Discard',
+                  session.displayName,
+                  title: l10n.discardWorkoutQ,
+                  message: l10n.allSetsDeleted,
+                  verb: l10n.discard,
                 )) {
               await n.discard();
               if (context.mounted) Navigator.pop(context);
             }
           },
         ),
-        center: Text(session.name, style: AppText.small(c)),
-        right: TextLink('Finish', size: 13, onTap: _finish),
+        center: Text(session.displayName, style: AppText.small(c)),
+        right: TextLink(l10n.finish, size: 13, onTap: _finish),
       ),
       bottom: PillButton(
-        item == null ? 'Add an exercise' : 'Log set ${done.length + 1}',
+        item == null ? l10n.addAnExercise : l10n.logSet('${done.length + 1}'),
         busy: st.busy,
         onPressed: item == null
             ? () async {
@@ -115,7 +116,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
       ),
       children: [
         if (item == null)
-          const EmptyState('Empty workout. Add the exercises as you go.', top: 60)
+          EmptyState(l10n.emptyWorkout, top: 60)
         else ...[
           // Exercise switcher: ‹ name n/N ›
           Padding(
@@ -135,7 +136,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${st.index + 1} of ${st.items.length} · ${item.summary(weightUnit: u.w, weightOut: u.weightOut)}',
+                          '${l10n.positionOf('${st.index + 1}', '${st.items.length}')} · ${item.summary(u)}',
                           style: AppText.tiny(c),
                           textAlign: TextAlign.center,
                         ),
@@ -172,7 +173,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 22),
               child: Text(
-                'Last time  ${st.lastSets.map((s) => s.compact).join(' · ')}',
+                l10n.lastTime(st.lastSets.map((s) => s.compact).join(' · ')),
                 style: AppText.tiny(c),
                 textAlign: TextAlign.center,
               ),
@@ -183,23 +184,23 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
               children: [
                 for (final s in done.reversed)
                   ListRow(
-                    title: 'Set ${s.setIndex + 1}',
+                    title: l10n.setNumber('${s.setIndex + 1}'),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (s.isPr)
-                          const Padding(
-                            padding: EdgeInsets.only(right: 8),
-                            child: Tag('PR', tone: TagTone.amber),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: Tag(l10n.prTag, tone: TagTone.amber),
                           ),
                         Text(
-                          s.label(w: u.fmtWeight, unit: u.w, distanceUnit: item.exercise.unit),
+                          s.label(w: u.fmtWeight, unit: u.w, distanceUnit: item.exercise.unitLabel),
                           style: AppText.body(c),
                         ),
                       ],
                     ),
                     onDelete: () async {
-                      if (await confirmDelete(context, 'set ${s.setIndex + 1}')) await n.deleteSet(s);
+                      if (await confirmDelete(context, l10n.setNumberInline('${s.setIndex + 1}'))) await n.deleteSet(s);
                     },
                   ),
               ],
@@ -225,15 +226,15 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
             unit: u.w,
             onMinus: () => n.setWeight(st.weight - u.weightIn(step)),
             onPlus: () => n.setWeight(st.weight + u.weightIn(step)),
-            onTapValue: () => edit('Weight', u.weightOut(st.weight), u.w, true, (v) => n.setWeight(u.weightIn(v))),
+            onTapValue: () => edit(l10n.weight, u.weightOut(st.weight), u.w, true, (v) => n.setWeight(u.weightIn(v))),
           ),
           StepperValue(
             top: 14,
             value: '${st.reps}',
-            unit: 'reps',
+            unit: l10n.repsUnit,
             onMinus: () => n.setReps(st.reps - 1),
             onPlus: () => n.setReps(st.reps + 1),
-            onTapValue: () => edit('Reps', st.reps.toDouble(), 'reps', false, (v) => n.setReps(v.round())),
+            onTapValue: () => edit(l10n.reps, st.reps.toDouble(), l10n.repsUnit, false, (v) => n.setReps(v.round())),
           ),
         ];
       case TrackingType.reps:
@@ -241,10 +242,10 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
           StepperValue(
             top: 26,
             value: '${st.reps}',
-            unit: 'reps',
+            unit: l10n.repsUnit,
             onMinus: () => n.setReps(st.reps - 1),
             onPlus: () => n.setReps(st.reps + 1),
-            onTapValue: () => edit('Reps', st.reps.toDouble(), 'reps', false, (v) => n.setReps(v.round())),
+            onTapValue: () => edit(l10n.reps, st.reps.toDouble(), l10n.repsUnit, false, (v) => n.setReps(v.round())),
           ),
         ];
       case TrackingType.time:
@@ -252,10 +253,11 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
           StepperValue(
             top: 26,
             value: formatDuration(st.durationSec),
-            unit: 'min:sec',
+            unit: l10n.minSec,
             onMinus: () => n.setDuration(st.durationSec - 15),
             onPlus: () => n.setDuration(st.durationSec + 15),
-            onTapValue: () => edit('Seconds', st.durationSec.toDouble(), 'sec', false, (v) => n.setDuration(v.round())),
+            onTapValue: () =>
+                edit(l10n.seconds, st.durationSec.toDouble(), l10n.secUnit, false, (v) => n.setDuration(v.round())),
           ),
         ];
       case TrackingType.distance:
@@ -263,18 +265,20 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
           StepperValue(
             top: 26,
             value: st.distance.trim,
-            unit: st.current?.exercise.unit ?? 'km',
+            unit: st.current?.exercise.unitLabel ?? l10n.unitKm,
             onMinus: () => n.setDistance(st.distance - 0.5),
             onPlus: () => n.setDistance(st.distance + 0.5),
-            onTapValue: () => edit('Distance', st.distance, st.current?.exercise.unit ?? 'km', true, n.setDistance),
+            onTapValue: () =>
+                edit(l10n.distance, st.distance, st.current?.exercise.unitLabel ?? l10n.unitKm, true, n.setDistance),
           ),
           StepperValue(
             top: 14,
             value: formatDuration(st.durationSec),
-            unit: 'time · optional',
+            unit: l10n.timeOptional,
             onMinus: () => n.setDuration(st.durationSec - 60),
             onPlus: () => n.setDuration(st.durationSec + 60),
-            onTapValue: () => edit('Minutes', st.durationSec / 60, 'min', true, (v) => n.setDuration((v * 60).round())),
+            onTapValue: () =>
+                edit(l10n.minutes, st.durationSec / 60, 'min', true, (v) => n.setDuration((v * 60).round())),
           ),
         ];
     }
@@ -283,12 +287,12 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
   Future<void> _pickExercise(LoggerState st, List<SetLog> sets) async {
     final i = await pickOne<int>(
       context,
-      title: 'Exercises',
+      title: l10n.exercises,
       values: [for (var i = 0; i < st.items.length; i++) i],
       label: (i) => st.items[i].exercise.name,
       subtitle: (i) {
         final d = sets.where((s) => s.exerciseId == st.items[i].exercise.id).length;
-        return '$d / ${st.items[i].targetSets} sets';
+        return l10n.setsProgress('$d', '${st.items[i].targetSets}');
       },
       selected: st.index,
     );

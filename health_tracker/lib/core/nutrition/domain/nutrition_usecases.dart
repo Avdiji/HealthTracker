@@ -38,9 +38,15 @@ final class AddEntryUseCase {
     int? savedId,
   }) async {
     final n = name.trim();
-    if (n.isEmpty) throw const ValidationException('Give it a name.');
-    if (macros.isNegative) throw const ValidationException('Values can not be negative.');
-    if (grams != null && grams <= 0) throw const ValidationException('Enter an amount above 0 g.');
+    if (n.isEmpty) {
+      throw const ValidationException('Give it a name.', code: ErrorCode.nameMissing);
+    }
+    if (macros.isNegative) {
+      throw const ValidationException('Values can not be negative.', code: ErrorCode.negativeValues);
+    }
+    if (grams != null && grams <= 0) {
+      throw const ValidationException('Enter an amount above 0 g.', code: ErrorCode.gramsNotPositive);
+    }
     final id = await _repo.add(
       FoodLogEntry(
         day: day.dateOnly,
@@ -123,8 +129,12 @@ final class SaveGoalUseCase {
   final NutritionRepo _repo;
 
   Future<void> call(NutritionGoal goal) {
-    if (goal.kcal < 800 || goal.kcal > 8000) throw const ValidationException('kcal target must be 800 – 8,000.');
-    if (goal.protein < 0 || goal.protein > 500) throw const ValidationException('Protein target must be 0 – 500 g.');
+    if (goal.kcal < 800 || goal.kcal > 8000) {
+      throw const ValidationException('kcal target must be 800 – 8000.', code: ErrorCode.kcalTargetRange);
+    }
+    if (goal.protein < 0 || goal.protein > 500) {
+      throw const ValidationException('Protein target must be 0 – 500 g.', code: ErrorCode.proteinTargetRange);
+    }
     return _repo.saveGoal(goal);
   }
 }
@@ -134,7 +144,9 @@ final class AddActivityUseCase {
   final NutritionRepo _repo;
 
   Future<void> call(ActivityEntry a) {
-    if (a.kcal <= 0) throw const ValidationException('Enter the kcal burned.');
+    if (a.kcal <= 0) {
+      throw const ValidationException('Enter the kcal burned.', code: ErrorCode.burnedMissing);
+    }
     return _repo.addActivity(a);
   }
 }

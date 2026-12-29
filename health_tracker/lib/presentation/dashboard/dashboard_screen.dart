@@ -61,9 +61,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             values: Period.values,
             selected: _period,
             label: (p) => switch (p) {
-              Period.day => 'Day',
-              Period.week => 'Week',
-              Period.month => 'Month',
+              Period.day => l10n.day,
+              Period.week => l10n.week,
+              Period.month => l10n.month,
             },
             onChanged: (p) => setState(() => _period = p),
           ),

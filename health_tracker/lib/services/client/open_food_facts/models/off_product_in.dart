@@ -23,7 +23,7 @@ final class OffProductIn {
   final double? servingGrams;
 
   /// Null when the product has no usable name or energy value.
-  static OffProductIn? fromJson(String barcode, Map<String, dynamic> j) {
+  static OffProductIn? fromJson(String barcode, Map<String, dynamic> j, {String language = 'en'}) {
     if (j['status'] != 1 || j['product'] is! Map) return null;
     final p = (j['product'] as Map).cast<String, dynamic>();
     final n = (p['nutriments'] as Map?)?.cast<String, dynamic>() ?? const {};
@@ -33,10 +33,12 @@ final class OffProductIn {
       _ => null,
     };
     final kcal = nv('energy-kcal_100g') ?? (nv('energy_100g') == null ? null : nv('energy_100g')! / 4.184);
-    final name = ((p['product_name'] as String?)?.trim().isNotEmpty ?? false)
-        ? (p['product_name'] as String).trim()
-        : (p['product_name_en'] as String?)?.trim();
-    if (kcal == null || name == null || name.isEmpty) return null;
+    final name = [
+      p['product_name_$language'],
+      p['product_name'],
+      p['product_name_en'],
+    ].whereType<String>().map((s) => s.trim()).where((s) => s.isNotEmpty).firstOrNull;
+    if (kcal == null || name == null) return null;
     final sq = switch (p['serving_quantity']) {
       final num v => v.toDouble(),
       final String s => double.tryParse(s),

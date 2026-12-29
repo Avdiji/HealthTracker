@@ -144,10 +144,11 @@ that it waits for approval. No tool writes user data directly. The Saved list is
 | F-DS-01  | Local-only storage | MVP | Drift/SQLite on the device. No account, no cloud storage |
 | F-DS-02  | JSON export | MVP | Full backup (schema-versioned) shared through the share sheet or saved to a file. API keys are excluded |
 | F-DS-03  | JSON import | MVP | Restore a backup with **replace** or **merge**. Validates the schema version and migrates if needed |
-| F-DS-04  | Onboarding & profile | MVP | Age (birth date), sex, height, weight, activity level, goal (cut / maintain / bulk, target weight, rate). Then calorie and protein targets (F-NU-03), prefilled by the calculator. Last step: which AI to use, if any (F-AI-02). Everything can be edited later in the profile |
+| F-DS-04  | Onboarding & profile | MVP | First the language (F-DS-08), then age (birth date), sex, height, weight, activity level, goal (cut / maintain / bulk, target weight, rate). Then calorie and protein targets (F-NU-03), prefilled by the calculator. Last step: which AI to use, if any (F-AI-02). Everything can be edited later in the profile |
 | F-DS-05  | Units | MVP | kg/lb, kcal/kJ, cm/in |
 | F-DS-06  | Theme | MVP | Light, dark or system |
 | F-DS-07  | CSV export | Later | Sessions, food log, body entries |
+| F-DS-08  | Languages | MVP | English, German, French, Spanish and Italian. The first onboarding step asks for the language, preselected from the phone; without a choice the app follows the phone (English when it has neither). Changed any time in Me → Settings (Auto or one of the languages), at once and without a restart. Covers all texts, plurals, dates, numbers, errors, notifications, proposals and the language the AI answers in. What the user typed is never translated |
 
 ## 9. AI Approval Gate (F-AP)
 
@@ -167,7 +168,7 @@ that it waits for approval. No tool writes user data directly. The Saved list is
 
 - Health Connect import of steps and burned kcal
 - Reminders (workout days, meal logging), home-screen widgets
-- Localization (EN / DE)
+- More languages (e.g. PT, NL, PL): one ARB file each, see Filestructure §6
 - Wear OS companion
 
 ## 11. Non-Functional Requirements

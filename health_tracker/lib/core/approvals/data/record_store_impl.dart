@@ -78,14 +78,21 @@ final class RecordStoreImpl implements RecordStore {
     if (type == RecordType.exercise && set['name'] != null) {
       final other = await exercises.byName(set['name'] as String);
       if (other != null && other.id != id) {
-        throw ValidationException('There already is an exercise called "${other.name}".');
+        throw ValidationException(
+          'There already is an exercise called "${other.name}".',
+          code: ErrorCode.exerciseExists,
+          args: [other.name],
+        );
       }
     }
     if (type == RecordType.bodyEntry) {
       final now = (await body.byId(id))?.toJson() ?? const {};
       final after = {...now, ...set};
       if (['weight_kg', 'waist_cm', 'chest_cm', 'arm_cm', 'hips_cm'].every((k) => after[k] == null)) {
-        throw const ValidationException('No value would be left. Delete the entry instead.');
+        throw const ValidationException(
+          'No value would be left. Delete the entry instead.',
+          code: ErrorCode.noValueLeft,
+        );
       }
     }
   }
@@ -164,7 +171,7 @@ final class RecordStoreImpl implements RecordStore {
 
   static FoodLogEntry _food(FoodLogEntry e, Map<String, dynamic> set) {
     final day = set['day'] == null ? e.day : Days.parse(set['day'] as String);
-    final time = (set['time'] as String? ?? DateFmt.time(e.loggedAt)).split(':').map(int.parse).toList();
+    final time = (set['time'] as String? ?? e.loggedAt.hhmm).split(':').map(int.parse).toList();
     return FoodLogEntry(
       id: e.id,
       day: day,

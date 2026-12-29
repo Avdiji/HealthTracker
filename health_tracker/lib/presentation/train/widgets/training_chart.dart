@@ -46,7 +46,7 @@ class _WeekSlots extends StatelessWidget {
               child: Semantics(
                 button: true,
                 selected: i == selected,
-                label: 'Week of ${DateFmt.dayMonth(w.monday)}',
+                label: l10n.weekOf(DateFmt.dayMonth(w.monday)),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onSelect(i),
@@ -153,7 +153,7 @@ class SetRose extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text('$workouts', style: AppText.title(c)),
-                    Text(workouts == 1 ? 'workout' : 'workouts', style: AppText.caption(c)),
+                    Text(l10n.workoutsInline(workouts), style: AppText.caption(c)),
                   ],
                 ),
               ),
@@ -250,7 +250,8 @@ class _RosePainter extends CustomPainter {
             properties: SemanticsProperties(
               button: true,
               selected: i == selected,
-              label: 'Week of ${DateFmt.dayMonth(w.monday)}, ${w.total(TrainingMetric.sets).round()} sets',
+              label:
+                  '${l10n.weekOf(DateFmt.dayMonth(w.monday))}, ${l10n.setsCount(w.total(TrainingMetric.sets).round())}',
               textDirection: TextDirection.ltr,
               onTap: () => onSelect(i),
             ),
@@ -422,7 +423,7 @@ class BurnCalendar extends StatelessWidget {
             children: [
               Stack(
                 children: [
-                  for (final (d, l) in const ['M', 'T', 'W', 'T', 'F', 'S', 'S'].indexed)
+                  for (final (d, l) in DateFmt.weekdayLetters.indexed)
                     Positioned(
                       left: 0,
                       top: slot * d,
@@ -461,7 +462,7 @@ class BurnCalendar extends StatelessWidget {
                       child: SizedBox.square(dimension: 10, child: square(shade(f))),
                     ),
                   const SizedBox(width: 3),
-                  Text('${format(max)} a day', style: AppText.caption(c)),
+                  Text(l10n.aDay(format(max)), style: AppText.caption(c)),
                 ],
               ),
             ],

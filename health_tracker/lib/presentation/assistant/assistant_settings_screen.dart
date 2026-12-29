@@ -40,10 +40,10 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
       if (!mounted) return;
       final m = await pickOne<String>(
         context,
-        title: '${p.label} model',
+        title: l10n.providerModel(p.label),
         values: [if (!models.contains(current)) current, ...models],
         label: (m) => m,
-        subtitle: (m) => m == p.defaultModel ? 'Recommended' : null,
+        subtitle: (m) => m == p.defaultModel ? l10n.recommended : null,
         selected: current,
       );
       if (m != null) await ref.read(setModelProvider)(p, m);
@@ -61,16 +61,16 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
     final access = ref.read(dataAccessActionsProvider);
     final p = cfg.provider;
     return CalmScaffold(
-      top: const TopRow(left: BackLink('Me')),
+      top: TopRow(left: BackLink(l10n.navMe)),
       children: [
-        const ScreenTitle('AI assistant'),
-        const SubText('Optional. Switch whenever you like; every key is kept until you remove it.'),
+        ScreenTitle(l10n.aiAssistant),
+        SubText(l10n.aiSettingsSub),
         const SizedBox(height: 18),
         RadioList<AiProvider?>(
           values: const [null, ...AiProvider.values],
           selected: p,
-          label: (v) => v?.label ?? 'Off',
-          hint: (v) => v == null ? null : cfg.models[v] ?? 'Not set up',
+          label: (v) => v?.label ?? l10n.off,
+          hint: (v) => v == null ? null : cfg.models[v] ?? l10n.notSetUp,
           onChanged: (v) => _select(v, cfg),
         ),
         if (p != null) ...[
@@ -79,28 +79,29 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
             top: 6,
             children: [
               ListRow(
-                title: 'Model',
+                title: l10n.model,
                 subtitle: cfg.model,
-                trailingText: _loadingModels ? '…' : 'Change',
+                trailingText: _loadingModels ? '…' : l10n.change,
                 trailingAccent: !_loadingModels,
                 onTap: _loadingModels ? null : () => _pickModel(p, cfg.model!),
               ),
               ListRow(
-                title: p.hasServerUrl ? 'Server & API key' : 'API key',
-                subtitle: p.hasServerUrl ? cfg.ollamaUrl : 'Saved on this phone',
-                trailingText: 'Change',
+                title: p.hasServerUrl ? l10n.serverAndKey : l10n.apiKey,
+                subtitle: p.hasServerUrl ? cfg.ollamaUrl : l10n.savedOnPhone,
+                trailingText: l10n.change,
                 trailingAccent: true,
                 onTap: () => Routes.push<bool>(context, AiSetupScreen(provider: p)),
               ),
               ListRow(
-                title: 'Remove ${p.label}',
-                subtitle: p.hasServerUrl ? 'Forgets the server and key' : 'Deletes the key from this phone',
+                title: l10n.removeThing(p.label),
+                subtitle: p.hasServerUrl ? l10n.forgetsServer : l10n.deletesKey,
                 onDelete: () async {
                   if (await confirmDelete(
                     context,
                     p.label,
-                    message: 'The key is deleted from this phone. Your data stays.',
-                    verb: 'Remove',
+                    title: l10n.removeQuestion(p.label),
+                    message: l10n.keyDeleted,
+                    verb: l10n.remove,
                   )) {
                     await ref.read(forgetProviderProvider)(p);
                   }
@@ -109,12 +110,12 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
             ],
           ),
         ],
-        const SectionLabel('What the AI may read'),
+        SectionLabel(l10n.whatAiReads),
         for (final cat in DataCategory.values)
-          SwitchRow(title: cat.label, value: policy.allows(cat), onChanged: (_) => access.toggle(cat)),
+          SwitchRow(title: cat.title, value: policy.allows(cat), onChanged: (_) => access.toggle(cat)),
         SwitchRow(
-          title: 'Allow proposals',
-          subtitle: 'New entries, changes and deletions. You approve each one.',
+          title: l10n.allowProposals,
+          subtitle: l10n.allowProposalsSub,
           value: policy.proposalsEnabled,
           onChanged: access.setProposals,
         ),
@@ -122,8 +123,8 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
           top: 26,
           children: [
             ListRow(
-              title: 'Activity',
-              subtitle: 'Every request and what the AI read',
+              title: l10n.aiActivity,
+              subtitle: l10n.activityLogSub,
               trailingText: '›',
               onTap: () => Routes.push(context, const ActivityLogScreen()),
             ),

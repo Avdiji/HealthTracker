@@ -8,9 +8,13 @@ final class LogBodyEntryUseCase {
 
   Future<void> call(BodyEntry e) {
     for (final v in [e.weight, e.waist, e.chest, e.arm, e.hips]) {
-      if (v != null && (v <= 0 || v > 500)) throw const ValidationException('Please enter a realistic value.');
+      if (v != null && (v <= 0 || v > 500)) {
+        throw const ValidationException('Please enter a realistic value.', code: ErrorCode.unrealisticValue);
+      }
     }
-    if (e.weight == null && !e.hasMeasurements) throw const ValidationException('Enter at least one value.');
+    if (e.weight == null && !e.hasMeasurements) {
+      throw const ValidationException('Enter at least one value.', code: ErrorCode.valueMissing);
+    }
     return _repo.upsert(e);
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../config/theme.dart';
+import '../../../../l10n/l10n.dart';
 import '../../../../utils/extensions/num_ext.dart';
 import '../input/controls.dart';
 import '../lists.dart';
@@ -10,8 +11,8 @@ Future<bool> confirm(
   BuildContext context, {
   required String title,
   String? message,
-  String confirmLabel = 'OK',
-  String cancelLabel = 'Cancel',
+  String? confirmLabel,
+  String? cancelLabel,
   bool destructive = false,
 }) async {
   final ok = await showCalmSheet<bool>(
@@ -31,11 +32,13 @@ Future<bool> confirm(
           const SizedBox(height: 24),
           Row(
             children: [
-              Expanded(child: OutlinePill(cancelLabel, height: 46, onPressed: () => Navigator.pop(ctx, false))),
+              Expanded(
+                child: OutlinePill(cancelLabel ?? l10n.cancel, height: 46, onPressed: () => Navigator.pop(ctx, false)),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: PillButton(
-                  confirmLabel,
+                  confirmLabel ?? l10n.ok,
                   height: 46,
                   color: destructive ? c.warn : null,
                   onPressed: () => Navigator.pop(ctx, true),
@@ -50,9 +53,16 @@ Future<bool> confirm(
   return ok ?? false;
 }
 
-/// The one question before anything is deleted: "Delete Push day?". Resolves to true when confirmed.
-Future<bool> confirmDelete(BuildContext context, String what, {String? message, String verb = 'Delete'}) =>
-    confirm(context, title: '$verb $what?', message: message, confirmLabel: verb, destructive: true);
+/// The one question before anything is deleted: "Delete Push day?". Resolves to true when confirmed. When it isn't
+/// about deleting, pass the whole question as [title] and the [verb] for the button.
+Future<bool> confirmDelete(BuildContext context, String what, {String? message, String? title, String? verb}) =>
+    confirm(
+      context,
+      title: title ?? l10n.deleteQuestion(what),
+      message: message,
+      confirmLabel: verb ?? l10n.delete,
+      destructive: true,
+    );
 
 /// Asks for one number in a sheet. Returns null when cancelled.
 Future<double?> promptNumber(
@@ -73,7 +83,7 @@ Future<double?> promptNumber(
       decimal: decimal,
     ),
   );
-  return v == null ? null : parseNum(v);
+  return v == null ? null : parseNum(v, whole: !decimal);
 }
 
 /// Asks for a line of text in a sheet. Returns null when cancelled.
@@ -143,7 +153,7 @@ class _PromptSheetState extends State<_PromptSheet> {
         onSubmitted: widget.maxLines == 1 ? (_) => _done() : null,
       ),
       const SizedBox(height: 24),
-      PillButton('Done', height: 46, onPressed: _done),
+      PillButton(l10n.done, height: 46, onPressed: _done),
     ],
   );
 }

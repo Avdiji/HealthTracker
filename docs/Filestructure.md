@@ -64,6 +64,7 @@ HealthTracker/
     ├── .fvmrc                      # pinned Flutter version (fvm)
     ├── .gitignore
     ├── analysis_options.yaml       # flutter_lints + project rules
+    ├── l10n.yaml                  # translations: input lib/l10n/*.arb, output lib/l10n/gen/
     ├── pubspec.yaml
     ├── android/                    # incl. camera + notification permissions in AndroidManifest.xml
     ├── assets/
@@ -214,9 +215,17 @@ lib/
 │   │   └── state/    backup_provider.dart
 │   │
 │   └── settings/                     # profile, units, goals, theme
-│       ├── domain/   user_profile_entity.dart, app_settings_entity.dart, settings_repo.dart, settings_usecases.dart
+│       ├── domain/   user_profile_entity.dart, app_settings_entity.dart, app_language.dart, settings_repo.dart, settings_usecases.dart
 │       ├── data/     settings_repo_impl.dart
 │       └── state/    settings_provider.dart, profile_provider.dart
+│
+├── l10n/                             # everything that depends on the language (F-DS-08)
+│   ├── app_{en,de,fr,es,it}.arb      # all texts; English is the template
+│   ├── gen/                          # generated AppLocalizations (committed, like the other *.g.dart)
+│   ├── l10n.dart                     # `l10n` accessor, supported locales, L10nScope (applies a change to all open screens)
+│   ├── labels.dart                   # names of domain enums / entities (Meal, Measure, …)
+│   ├── date_fmt.dart                 # dates for the user
+│   └── proposal_text.dart            # proposals, changes, imports and confirmations, built from their payload
 │
 ├── presentation/
 │   ├── common/
@@ -233,7 +242,7 @@ lib/
 │   │       ├── dialogs/              # dialogs.dart (confirm, confirmDelete, pickOne, prompts, showCalmSheet)
 │   │       └── assistant_widgets.dart # askAi() (F-AI-08, setup first when AI is off), AskAiLink
 │   ├── shell/                        # home_shell.dart: bottom navigation + approvals inbox badge
-│   ├── onboarding/                   # onboarding_screen.dart: profile → goal → intake targets (calculator prefill)
+│   ├── onboarding/                   # onboarding_screen.dart: language → profile → goal → intake targets (calculator prefill)
 │   │                                 #   → which AI, if any (AiSetupForm)
 │   ├── dashboard/                    # dashboard_screen.dart: today's timeline, kcal balance, macros, pending approvals
 │   ├── exercises/                    # exercise_detail_screen.dart, exercise_editor_screen.dart, exercise_picker_screen.dart,
@@ -300,7 +309,7 @@ lib/
 │   └── health/                               # (later) Health Connect import
 │
 └── utils/
-    ├── exceptions/                   # app_exception.dart, exception_mapper.dart (centralized)
+    ├── exceptions/                   # app_exception.dart (ErrorCode), exception_mapper.dart (code → translated text)
     ├── extensions/                   # date, num, iterable helpers
     └── formatters/                   # units (kg/lb, kcal/kJ), dates, macros, html_text.dart (HTML → text)
 ```
@@ -322,6 +331,9 @@ test/
 ├── core/session_kcal_test.dart       # workout kcal from sets (not time), timed/distance sets
 ├── core/import_parsers_test.dart     # Strong-style workout CSV, body CSV (; and decimal commas), routing
 ├── core/train_overview_test.dart     # sets per category, sparkline series
+├── l10n/translations_test.dart       # same keys and variables in every language, no unused or fixed texts
+├── l10n/l10n_test.dart               # dates, numbers, errors, proposals per language
+├── presentation/language_test.dart   # language choice; every screen in EN and DE on a 360 px phone, no overflow, no English left
 ├── presentation/delete_convention_test.dart  # red bin in rows and top bars, always confirmed
 ├── presentation/ask_ai_food_test.dart    # text-only request → review, label needs a photo, deletion review, setup form
 ├── services/ai/                      # each provider's request format, errors, retries; attachment loader
@@ -347,7 +359,7 @@ Planned: widget tests per screen, OFF client with mocked Dio.
 | Files / CSV                 | `file_picker`, `path_provider`, `csv`                             |
 | Payload validation          | `ProposalPayloads.normalize` (hand-written, shared by AI proposals and file import) |
 | Secrets / prefs             | `flutter_secure_storage`; settings live in the Drift `key_values` table |
-| i18n / formatting           | `intl`                                                            |
+| i18n / formatting           | `flutter_localizations` + gen-l10n (ARB files), `intl`            |
 | Lints                       | `flutter_lints`                                                   |
 
 ---
@@ -363,6 +375,17 @@ Planned: widget tests per screen, OFF client with mocked Dio.
 - Screens only `watch` providers and call notifier methods. They hold no business logic.
 - AI tool names use `snake_case`, with the verb first (`get_`, `list_`, `search_`, `propose_`). Write-like tools are always `propose_*`.
 - Anything AI-produced says "from AI" and goes through `approvals/`.
+- **Languages:**
+  - No text for the user in Dart code, including units ("g", "kcal"), names and hints: add a key to every `lib/l10n/app_*.arb`, run `fvm flutter gen-l10n`, use `l10n.key`.
+    Whole sentences with placeholders and plurals, never pieces glued together or `toLowerCase()` (German nouns).
+  - `domain/` has no texts. Enum names live in `l10n/labels.dart`; exceptions carry an `ErrorCode`.
+    Allowed in code: what the AI reads (instructions, tools, `message` of exceptions), provider names and stored values.
+    `translations_test.dart` reads every string in `presentation/` and `l10n/` and fails on fixed texts.
+  - Numbers for the user: `grouped`, `trim`, `fixed`. For the AI, the database and payloads: `plain`, `hhmm`, `dayKey`
+    and English texts, so they don't change with the language.
+  - New language: `app_<code>.arb` + a value in `AppLanguage`. The tests in `test/l10n/` list what is missing.
+    Put the number into every plural branch (`one{{n} série}`): French uses the singular for 0 too. Add the CSV column
+    headers and month names of the language to `core/imports/data/parsers/`.
 - fvm workflow:
   ```sh
   cd health_tracker

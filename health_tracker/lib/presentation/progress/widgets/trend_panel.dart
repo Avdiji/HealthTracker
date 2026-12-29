@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../config/theme.dart';
-import '../../../utils/extensions/date_ext.dart';
 import '../../common/widgets/widgets.dart';
 
 /// One exercise as a plot: name and headline value, a short note, then the curve over time.

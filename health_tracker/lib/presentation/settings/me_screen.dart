@@ -44,32 +44,34 @@ class MeScreen extends ConsumerWidget {
         ),
         HeroLabel([
           if (profile != null)
-            '${profile.age} y · ${u.fmtLength(profile.heightCm)} ${u.l} · ${profile.goal.label.toLowerCase()}',
+            '${l10n.ageShort('${profile.age}')} · ${u.fmtLength(profile.heightCm)} ${u.l} · ${l10n.goalInline(profile.goal.name)}',
         ]),
         Hairlines(
           top: 30,
           children: [
             ListRow(
-              title: 'Progress',
-              subtitle: 'Exercises, records, energy',
+              title: l10n.progress,
+              subtitle: l10n.progressSub,
               trailingText: '›',
               onTap: () => Routes.push(context, const ProgressScreen()),
             ),
             ListRow(
-              title: 'Body',
-              subtitle: 'Weight and measurements',
+              title: l10n.body,
+              subtitle: l10n.bodySub,
               trailingText: '›',
               onTap: () => Routes.push(context, const BodyScreen()),
             ),
             ListRow(
-              title: 'Daily targets',
-              subtitle: goal == null ? 'not set' : '${u.energyWithUnit(goal.kcal)} · ${goal.protein.round()} g protein',
+              title: l10n.dailyTargets,
+              subtitle: goal == null
+                  ? l10n.notSet
+                  : '${u.energyWithUnit(goal.kcal)} · ${l10n.gramsProtein('${goal.protein.round()}')}',
               trailingText: '›',
               onTap: () => Routes.push(context, const TargetsScreen()),
             ),
             ListRow(
-              title: 'Profile',
-              subtitle: 'Used to estimate burned energy',
+              title: l10n.profile,
+              subtitle: l10n.profileSub,
               trailingText: '›',
               onTap: () => Routes.push(context, const ProfileScreen()),
             ),
@@ -80,23 +82,23 @@ class MeScreen extends ConsumerWidget {
           children: [
             if (ai)
               ListRow(
-                title: 'Ask AI',
-                subtitle: 'Questions and changes to your data',
+                title: l10n.askAi,
+                subtitle: l10n.askAiSub,
                 trailingText: '›',
                 onTap: () => Routes.push(context, const AskAiScreen()),
               ),
             if (ai || pending > 0)
               ListRow(
-                title: 'From AI',
-                subtitle: pending == 0 ? 'Nothing waiting' : '$pending waiting for review',
+                title: l10n.fromAi,
+                subtitle: pending == 0 ? l10n.nothingWaiting : l10n.waitingForReview(pending),
                 trailing: pending > 0 ? Tag('$pending', tone: TagTone.warn) : null,
                 trailingText: pending > 0 ? null : '›',
                 onTap: () => Routes.push(context, const ApprovalsInboxScreen()),
               ),
             ListRow(
-              title: 'AI assistant',
-              subtitle: ai ? '${cfg!.provider!.label} · ${cfg.model}' : 'Optional · off',
-              trailing: ai ? null : Text('Set up', style: AppText.link(c).copyWith(fontSize: 13)),
+              title: l10n.aiAssistant,
+              subtitle: ai ? '${cfg!.provider!.label} · ${cfg.model}' : l10n.optionalOff,
+              trailing: ai ? null : Text(l10n.setUp, style: AppText.link(c).copyWith(fontSize: 13)),
               trailingText: ai ? '›' : null,
               onTap: () => Routes.push(context, const AssistantSettingsScreen()),
             ),
@@ -106,14 +108,14 @@ class MeScreen extends ConsumerWidget {
           top: 26,
           children: [
             ListRow(
-              title: 'Backup & import',
-              subtitle: 'JSON export, CSV and file import',
+              title: l10n.backupImport,
+              subtitle: l10n.backupImportSub,
               trailingText: '›',
               onTap: () => Routes.push(context, const BackupScreen()),
             ),
             ListRow(
-              title: 'Settings',
-              subtitle: 'Units, theme',
+              title: l10n.settings,
+              subtitle: l10n.settingsSub,
               trailingText: '›',
               onTap: () => Routes.push(context, const AppSettingsScreen()),
             ),

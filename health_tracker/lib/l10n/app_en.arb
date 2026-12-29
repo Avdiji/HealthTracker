@@ -1,0 +1,1955 @@
+{
+  "@@locale": "en",
+  "dateDayLong": "EEE, d MMM",
+  "dateDayMonth": "d MMM",
+  "dateFull": "dd/MM/yyyy",
+  "dateRange": "{from} – {to}",
+  "@dateRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "dateHint": "dd/mm/yyyy",
+  "relativeDays": "{n, plural, =0{today} =1{yesterday} other{{n} days ago}}",
+  "@relativeDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "back": "Back",
+  "cancel": "Cancel",
+  "ok": "OK",
+  "done": "Done",
+  "save": "Save",
+  "delete": "Delete",
+  "remove": "Remove",
+  "discard": "Discard",
+  "edit": "Edit",
+  "rename": "Rename",
+  "change": "Change",
+  "copy": "Copy",
+  "copied": "Copied",
+  "now": "now",
+  "newItem": "New",
+  "noMatch": "No match.",
+  "name": "Name",
+  "notes": "Notes",
+  "notesOptional": "Notes · optional",
+  "noteOptional": "Note · optional",
+  "all": "All",
+  "day": "Day",
+  "week": "Week",
+  "month": "Month",
+  "today": "Today",
+  "deleteQuestion": "Delete {what}?",
+  "@deleteQuestion": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteThing": "Delete {what}",
+  "@deleteThing": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "removeQuestion": "Remove {what}?",
+  "@removeQuestion": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "notEnoughData": "Not enough data yet",
+  "kcalValue": "{value} kcal",
+  "@kcalValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gramsProtein": "{grams} g protein",
+  "@gramsProtein": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "unitGramsProtein": "g protein",
+  "perDay": "per day",
+  "navToday": "Today",
+  "navTrain": "Train",
+  "navFood": "Food",
+  "navMe": "Me",
+  "runningNamed": "{name} · running",
+  "@runningNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resume": "Resume",
+  "resumeArrow": "Resume →",
+  "languageTitle": "Choose your language",
+  "languageSub": "You can change it any time in Me → Settings.",
+  "next": "Next",
+  "startTracking": "Start tracking",
+  "testKeyStart": "Test key & start",
+  "aboutYou": "About you",
+  "aboutYouSub": "Used to estimate the calories you burn. It stays on this phone.",
+  "activityGoal": "Activity & goal",
+  "onboardingAiSub": "Optional. It logs meals from a photo, reads files and answers questions. Change it any time in Me.",
+  "yourTargets": "Your daily targets",
+  "yourTargetsSub": "Suggested from your profile. Change anything you like.",
+  "bmrTimes": "{bmr} BMR × {factor}",
+  "@bmrTimes": {
+    "placeholders": {
+      "bmr": {
+        "type": "String"
+      },
+      "factor": {
+        "type": "String"
+      }
+    }
+  },
+  "minusForCut": "− {kcal} for the cut",
+  "@minusForCut": {
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "plusForBulk": "+ {kcal} for the bulk",
+  "@plusForBulk": {
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyUnit": "Daily {unit}",
+  "@dailyUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "proteinPerKg": "g protein · {ratio} g / kg",
+  "@proteinPerKg": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "carbsOptional": "Carbs · optional",
+  "carbsTarget": "Carbs target",
+  "birthDate": "Birth date",
+  "ageShort": "{years} y",
+  "@ageShort": {
+    "placeholders": {
+      "years": {
+        "type": "String"
+      }
+    }
+  },
+  "sex": "Sex",
+  "male": "Male",
+  "female": "Female",
+  "height": "Height",
+  "weight": "Weight",
+  "dayToDay": "Day to day, without workouts",
+  "goal": "Goal",
+  "targetWeight": "Target weight",
+  "rate": "Rate",
+  "ratePerWeek": "Rate per week",
+  "unitPerWeek": "{unit} / week",
+  "@unitPerWeek": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "activitySedentary": "Mostly sitting",
+  "activitySedentaryHint": "desk job, little walking",
+  "activityModerate": "Moderately active",
+  "activityModerateHint": "on your feet some of the day",
+  "activityVery": "Very active",
+  "activityVeryHint": "physical job",
+  "goalCut": "Cut",
+  "goalMaintain": "Maintain",
+  "goalBulk": "Bulk",
+  "goalInline": "{goal, select, cut{cut} maintain{maintain} other{bulk}}",
+  "@goalInline": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "settings": "Settings",
+  "language": "Language",
+  "theme": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "auto": "Auto",
+  "energy": "Energy",
+  "length": "Length",
+  "showFat": "Show fat",
+  "showFatSub": "In the food log and macros",
+  "appFooter": "{app} {version} · all data stays on this phone",
+  "@appFooter": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "progress": "Progress",
+  "progressSub": "Exercises, records, energy",
+  "body": "Body",
+  "bodySub": "Weight and measurements",
+  "dailyTargets": "Daily targets",
+  "notSet": "not set",
+  "profile": "Profile",
+  "profileSub": "Used to estimate burned energy",
+  "profileWeightSub": "Weight comes from your latest weigh-in when there is one.",
+  "askAi": "Ask AI",
+  "askAiArrow": "Ask AI →",
+  "askAiSub": "Questions and changes to your data",
+  "fromAi": "From AI",
+  "fromAiInline": "from AI",
+  "nothingWaiting": "Nothing waiting",
+  "waitingForReview": "{n, plural, other{{n} waiting for review}}",
+  "@waitingForReview": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "aiAssistant": "AI assistant",
+  "optionalOff": "Optional · off",
+  "setUp": "Set up",
+  "backupImport": "Backup & import",
+  "backupImportSub": "JSON export, CSV and file import",
+  "settingsSub": "Language, units, theme",
+  "saveTargets": "Save targets",
+  "suggestedKcal": "suggested {kcal}",
+  "@suggestedKcal": {
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "carbs": "Carbs",
+  "carbsShort": "Carbs",
+  "protein": "Protein",
+  "fat": "Fat",
+  "fatOptional": "Fat · optional",
+  "suggestionFromProfile": "Suggestion from your profile",
+  "suggestionLine": "BMR {bmr} · TDEE {tdee} → {energy}, {protein} g protein.",
+  "@suggestionLine": {
+    "placeholders": {
+      "bmr": {
+        "type": "String"
+      },
+      "tdee": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      },
+      "protein": {
+        "type": "String"
+      }
+    }
+  },
+  "suggestionLineGoal": "BMR {bmr} · TDEE {tdee} · {adjustment} for your goal → {energy}, {protein} g protein.",
+  "@suggestionLineGoal": {
+    "placeholders": {
+      "bmr": {
+        "type": "String"
+      },
+      "tdee": {
+        "type": "String"
+      },
+      "adjustment": {
+        "type": "String"
+      },
+      "energy": {
+        "type": "String"
+      },
+      "protein": {
+        "type": "String"
+      }
+    }
+  },
+  "useSuggestion": "Use suggestion",
+  "suggestTargetsForMe": "Suggest daily targets for me",
+  "onTargetHint": "“On target” means within ±10 % of the kcal target.",
+  "nothingSavedUntil": "Nothing is saved until you approve it.",
+  "nothingWaitingDot": "Nothing waiting.",
+  "recent": "Recent",
+  "review": "Review",
+  "approved": "approved",
+  "rejected": "rejected",
+  "cantBeUndone": "This can’t be undone.",
+  "reject": "Reject",
+  "approve": "Approve",
+  "dishesHint": "Each dish becomes its own entry. Tap one to change it, the dot to leave it out.",
+  "alreadyInLibrary": "already in library",
+  "newExerciseInline": "new exercise",
+  "dailyKcal": "Daily kcal",
+  "workoutName": "Workout name",
+  "changeAmount": "Change amount · values follow",
+  "changeEnergy": "Change energy",
+  "changeProtein": "Change protein",
+  "saveForLater": "Save for later",
+  "recordsCount": "{n, plural, one{1 record} other{{n} records}}",
+  "@recordsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "kindMeal": "Meal",
+  "kindExercises": "Exercises",
+  "kindWorkout": "Workout",
+  "kindWorkoutLog": "Workout log",
+  "kindBody": "Body",
+  "kindTargets": "Targets",
+  "kindEdit": "Change",
+  "kindDelete": "Delete",
+  "dishesCount": "{n, plural, one{1 dish} other{{n} dishes}}",
+  "@dishesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "exercisesCount": "{n, plural, one{1 exercise} other{{n} exercises}}",
+  "@exercisesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutsCount": "{n, plural, one{1 workout} other{{n} workouts}}",
+  "@workoutsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "setsCount": "{n, plural, one{1 set} other{{n} sets}}",
+  "@setsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "entriesCount": "{n, plural, one{1 entry} other{{n} entries}}",
+  "@entriesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rowsCount": "{n, plural, one{1 row} other{{n} rows}}",
+  "@rowsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "servingsCount": "{n, plural, one{{value} serving} other{{value} servings}}",
+  "@servingsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "bodyMeasurements": "Body measurements",
+  "weightValue": "Weight {weight}",
+  "@weightValue": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "targetsValue": "Targets {energy}",
+  "@targetsValue": {
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "changeThing": "Change {what}",
+  "@changeThing": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "recordKind": "{type, select, foodEntry{Food entry} activity{Activity} exercise{Exercise} workout{Workout} session{Logged workout} other{Body entry}}",
+  "@recordKind": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "recordKindCount": "{type, select, foodEntry{{n, plural, one{1 food entry} other{{n} food entries}}} activity{{n, plural, one{1 activity} other{{n} activities}}} exercise{{n, plural, one{1 exercise} other{{n} exercises}}} workout{{n, plural, one{1 workout} other{{n} workouts}}} session{{n, plural, one{1 logged workout} other{{n} logged workouts}}} other{{n, plural, one{1 body entry} other{{n} body entries}}}}",
+  "@recordKindCount": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bodyOn": "Body · {date}",
+  "@bodyOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "effectSets": "Also deletes {sets} from {workouts} in your history.",
+  "@effectSets": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      },
+      "workouts": {
+        "type": "String"
+      }
+    }
+  },
+  "effectWorkouts": "{n, plural, one{It is taken out of 1 saved workout.} other{It is taken out of {n} saved workouts.}}",
+  "@effectWorkouts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldTime": "Time",
+  "fieldMeal": "Meal",
+  "fieldAmountG": "Amount (g)",
+  "fieldEnergyKcal": "Energy (kcal)",
+  "fieldProteinG": "Protein (g)",
+  "fieldCarbsG": "Carbs (g)",
+  "fieldFatG": "Fat (g)",
+  "fieldNote": "Note",
+  "fieldMuscles": "Muscles",
+  "fieldStart": "Start",
+  "fieldBurnedKcal": "Burned (kcal)",
+  "fieldWithUnit": "{label} ({unit})",
+  "@fieldWithUnit": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "commitExercises": "{n, plural, one{Added 1 exercise} other{Added {n} exercises}}",
+  "@commitExercises": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "commitWorkout": "Saved workout {name}",
+  "@commitWorkout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "commitSessions": "{n, plural, one{Saved 1 workout} other{Saved {n} workouts}}",
+  "@commitSessions": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "commitBody": "{n, plural, one{Saved 1 body entry} other{Saved {n} body entries}}",
+  "@commitBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "commitTargets": "Targets updated",
+  "commitMeal": "{n, plural, one{Logged 1 dish {toMeal}} other{Logged {n} dishes {toMeal}}}",
+  "@commitMeal": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "toMeal": {
+        "type": "String"
+      }
+    }
+  },
+  "commitKept": "{text}, saved {n} for later",
+  "@commitKept": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "commitChanged": "Changed {what}",
+  "@commitChanged": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "commitDeleted": "Deleted {what}",
+  "@commitDeleted": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "mealBreakfast": "Breakfast",
+  "mealLunch": "Lunch",
+  "mealDinner": "Dinner",
+  "mealSnack": "Snack",
+  "mealTabs": "{meal, select, breakfast{Breakfast} lunch{Lunch} dinner{Dinner} other{Snack}}",
+  "@mealTabs": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "toMeal": "{meal, select, breakfast{to breakfast} lunch{to lunch} dinner{to dinner} other{to snack}}",
+  "@toMeal": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "addToMeal": "{meal, select, breakfast{Add to breakfast} lunch{Add to lunch} dinner{Add to dinner} other{Add to snack}}",
+  "@addToMeal": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "addToMealShort": "{meal, select, breakfast{Add to breakfast} lunch{Add to lunch} dinner{Add to dinner} other{Add to snack}}",
+  "@addToMealShort": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "forMeal": "{meal, select, breakfast{for breakfast} lunch{for lunch} dinner{for dinner} other{for snack}}",
+  "@forMeal": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "macroProtein": "P {grams}",
+  "@macroProtein": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "macroCarbs": "C {grams}",
+  "@macroCarbs": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "macroFat": "F {grams}",
+  "@macroFat": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "activity": "Activity",
+  "activityInline": "activity",
+  "clear": "Clear",
+  "storedOnPhone": "Stored on this phone only.",
+  "noRequests": "No requests yet.",
+  "toolRead": "read",
+  "toolProposal": "proposal",
+  "toolRequest": "request",
+  "errorTag": "error",
+  "tokensUsed": "{input} tokens in, {output} out",
+  "@tokensUsed": {
+    "placeholders": {
+      "input": {
+        "type": "String"
+      },
+      "output": {
+        "type": "String"
+      }
+    }
+  },
+  "aiActivity": "Activity",
+  "noAi": "No AI",
+  "noAiHint": "Everything else works without it",
+  "ollamaHint": "Your own server at home, or ollama.com",
+  "ownKeyHint": "With your own API key",
+  "serverAddress": "Server address",
+  "providerApiKey": "{provider} API key",
+  "@providerApiKey": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "apiKeyOllama": "API key · only for ollama.com",
+  "createKey": "Create a key →",
+  "aiCostNote": "You pay {provider} for what you use; a {provider} subscription does not include API use. When you ask something, your question, photos and the data it needs go straight to {provider}. The key stays on this phone and is never part of a backup.",
+  "@aiCostNote": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "aiServerNote": "A plain http address is not encrypted, so only use it in your home network. When you ask something, your question, photos and the data it needs go straight to this server. The key stays on this phone and is never part of a backup.",
+  "testConnect": "Test & connect",
+  "chooseAi": "Choose your AI",
+  "chooseAiSub": "It can log meals from a photo, read files, answer questions and suggest changes.",
+  "takePhoto": "Take photo",
+  "chooseGallery": "Choose from gallery",
+  "chooseFile": "Choose a file",
+  "askExample1": "How much protein did I eat on average this week?",
+  "askExample2": "Yesterday’s lunch was only half the portion",
+  "askExample3": "Which exercise am I stalling on?",
+  "addPhotoFile": "Add a photo or file",
+  "fileKinds": "PDF, web page, CSV, text or picture",
+  "photo": "Photo",
+  "photoOptional": "Photo · optional",
+  "questionOrChange": "Question or change",
+  "whatToKnow": "What do you want to know?",
+  "changesPrepared": "Changes are only prepared. You review each one before it is saved.",
+  "tryAgain": "Try again",
+  "you": "You",
+  "thinking": "Thinking …",
+  "preparingProposal": "Preparing a proposal …",
+  "readingData": "Reading your data …",
+  "noAnswer": "No answer. Try to ask differently.",
+  "providerModel": "{provider} model",
+  "@providerModel": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "recommended": "Recommended",
+  "aiSettingsSub": "Optional. Switch whenever you like; every key is kept until you remove it.",
+  "off": "Off",
+  "notSetUp": "Not set up",
+  "model": "Model",
+  "serverAndKey": "Server & API key",
+  "apiKey": "API key",
+  "savedOnPhone": "Saved on this phone",
+  "forgetsServer": "Forgets the server and key",
+  "deletesKey": "Deletes the key from this phone",
+  "keyDeleted": "The key is deleted from this phone. Your data stays.",
+  "whatAiReads": "What the AI may read",
+  "allowProposals": "Allow proposals",
+  "allowProposalsSub": "New entries, changes and deletions. You approve each one.",
+  "activityLogSub": "Every request and what the AI read",
+  "categoryProfile": "Profile & targets",
+  "categoryTraining": "Training",
+  "categoryNutrition": "Nutrition",
+  "categoryBody": "Body & measurements",
+  "addFood": "Add food",
+  "workout": "Workout",
+  "workouts": "Workouts",
+  "workoutInline": "workout",
+  "workoutsInline": "{n, plural, one{workout} other{workouts}}",
+  "@workoutsInline": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "eatenUnit": "{unit} eaten",
+  "@eatenUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "unitLeftOf": "{unit} left of {total}",
+  "@unitLeftOf": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "unitOver": "{unit} over {total}",
+  "@unitOver": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "leftOf": "left of {total}",
+  "@leftOf": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "overTotal": "over {total}",
+  "@overTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "burnedBalance": "burned ≈ {burned} · balance {balance}",
+  "@burnedBalance": {
+    "placeholders": {
+      "burned": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalsWaiting": "{n, plural, one{1 proposal waiting} other{{n} proposals waiting}}",
+  "@proposalsWaiting": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ai": "AI",
+  "nothingOnDay": "Nothing logged on this day.",
+  "sinceDate": "{unit} since {date}",
+  "@sinceDate": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "weightNow": "{weight} now",
+  "@weightNow": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "onTarget": "on target",
+  "over": "over",
+  "under": "under",
+  "daysOnTarget": "days on target",
+  "avgProtein": "avg protein",
+  "averagePerDay": "average {unit} per day",
+  "@averagePerDay": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "targetValue": "target {value}",
+  "@targetValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "legendBreakfast": "breakfast",
+  "legendLunch": "lunch",
+  "legendDinnerSnacks": "dinner & snacks",
+  "unitThisWeek": "{unit} this week",
+  "@unitThisWeek": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "library": "Library",
+  "noSetsInRange": "No sets logged in this range.",
+  "metricLastSession": "{metric} · last session",
+  "@metricLastSession": {
+    "placeholders": {
+      "metric": {
+        "type": "String"
+      }
+    }
+  },
+  "changeInRange": "{change} in {range}",
+  "@changeInRange": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "changeOverall": "{change} overall",
+  "@changeOverall": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "bestSet": "best set",
+  "e1rmUnit": "e1RM {unit}",
+  "@e1rmUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionsInline": "{n, plural, one{session} other{sessions}}",
+  "@sessionsInline": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "personalRecords": "Personal records",
+  "personalRecord": "personal record",
+  "reps": "Reps",
+  "repsUnit": "reps",
+  "repsValue": "{value} reps",
+  "@repsValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "metricMax": "Max",
+  "metricVolume": "Volume",
+  "range1w": "1W",
+  "range1m": "1M",
+  "range3m": "3M",
+  "range1y": "1Y",
+  "editExercise": "Edit exercise",
+  "editExerciseArrow": "Edit exercise →",
+  "newExercise": "New exercise",
+  "deleteExercise": "Delete exercise",
+  "exerciseDeleteNote": "All its logged sets are deleted too.",
+  "usedIn": "{n, plural, one{Used in 1 workout · changes apply there too} other{Used in {n} workouts · changes apply to all of them}}",
+  "@usedIn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "muscleGroups": "Muscle groups",
+  "muscleHint": "quads, glutes",
+  "equipment": "Equipment",
+  "equipmentHint": "barbell",
+  "trackedAs": "Tracked as",
+  "category": "Category",
+  "trackRepsWeight": "reps × kg",
+  "trackTime": "time",
+  "trackDistance": "distance",
+  "catLegs": "Legs",
+  "catPush": "Push",
+  "catPull": "Pull",
+  "catCore": "Core",
+  "catCardio": "Cardio",
+  "catOther": "Other",
+  "addExercise": "Add exercise",
+  "swapExercise": "Swap exercise",
+  "noExercisesYetLong": "No exercises yet. Add one, or import a routine under Train → Workouts.",
+  "searchExercises": "Search exercises",
+  "nutritionLabel": "Nutrition label",
+  "whatIAte": "What I ate",
+  "estimate": "Estimate",
+  "dish": "Dish",
+  "photographLabel": "Photograph the label",
+  "whatDidYouEat": "What did you eat?",
+  "labelSub": "The AI reads the label and proposes one serving {forMeal}.",
+  "@labelSub": {
+    "placeholders": {
+      "forMeal": {
+        "type": "String"
+      }
+    }
+  },
+  "dishSub": "Describe it, add a photo, or both. The AI estimates each dish and proposes it {forMeal}.",
+  "@dishSub": {
+    "placeholders": {
+      "forMeal": {
+        "type": "String"
+      }
+    }
+  },
+  "description": "Description",
+  "labelNoteHint": "I had half the pack",
+  "dishHint": "2 eggs, toast with butter, a latte",
+  "photoAdded": "Photo added",
+  "nothingLoggedUntil": "Nothing is logged until you approve it.",
+  "lookingUp": "Looking up {code} …",
+  "@lookingUp": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanSaved": "saved",
+  "scanNotFound": "not found, enter the values",
+  "scanBarcode": "Scan barcode",
+  "enterManually": "Enter manually",
+  "scanHint": "Point the camera at the barcode. Looked up on Open Food Facts, no account needed.",
+  "backupSaved": "Backup saved",
+  "readWithAiTitle": "Read this file with AI?",
+  "readWithAiBody": "{file} can’t be read directly. Your AI can turn it into a proposal you review before anything is saved.",
+  "@readWithAiBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "readFile": "Read file",
+  "importNamed": "Import {file}",
+  "@importNamed": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "backupFrom": "Backup from {date} · {rows}",
+  "@backupFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "backupUndated": "Backup without a date · {rows}",
+  "@backupUndated": {
+    "placeholders": {
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "merge": "Merge",
+  "replaceEverything": "Replace everything",
+  "mergeSub": "Adds what is missing, keeps your current data",
+  "replaceSub": "Deletes the data on this phone first",
+  "replaceTitle": "Replace all data?",
+  "replaceBody": "Everything on this phone is replaced by the backup.",
+  "replace": "Replace",
+  "importedRows": "{n, plural, one{Imported 1 row} other{Imported {n} rows}}",
+  "@importedRows": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "backupSub": "Your data lives only on this phone. Export a backup now and then.",
+  "backup": "Backup",
+  "saveBackup": "Save backup file",
+  "neverExported": "Never exported",
+  "lastExport": "Last {date}",
+  "@lastExport": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "shareBackup": "Share backup",
+  "shareBackupSub": "To Drive, mail, another phone …",
+  "importTitle": "Import",
+  "importVerb": "Import",
+  "importFile": "Import a file",
+  "importFileSub": "Backup, workout log CSV (Strong, Hevy …), body CSV, workout JSON",
+  "importNote": "PDF, web pages and photos (e.g. a routine from your coach) are read by your AI when it is set up. API keys are never part of a backup.",
+  "andMore": "{n, plural, other{… and {n} more}}",
+  "@andMore": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "unknownExercises": "Unknown exercises are created; known ones are matched by name.",
+  "warnSkippedRows": "{n, plural, one{1 row without date or exercise was skipped.} other{{n} rows without date or exercise were skipped.}}",
+  "@warnSkippedRows": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "warnPounds": "Weights in lb were not converted; check the preview.",
+  "addTo": "Add to",
+  "barcode": "Barcode",
+  "newEntry": "New entry",
+  "searchSaved": "Search saved",
+  "savedEmptyHint": "Nothing saved yet. Switch on “Save for later” on an entry to find it here next time.",
+  "savedNoMatch": "No match in Saved. Add it as a new entry or scan the barcode.",
+  "saved": "Saved",
+  "burnedLine": "Burned ≈ {total} · {parts}",
+  "@burnedLine": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "burnedWorkouts": "workouts {energy}",
+  "@burnedWorkouts": {
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "burnedActivities": "activities {energy}",
+  "@burnedActivities": {
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "burnedBase": "BMR + everyday",
+  "nothingYet": "nothing yet",
+  "entriesKeepValues": "Logged entries keep their values.",
+  "savedItem": "Saved item",
+  "newSavedItem": "New saved item",
+  "deleteSavedItem": "Delete saved item",
+  "entryNameHint": "Pasta at Luca’s",
+  "amountOptional": "Amount · optional",
+  "noteHint": "What was in it",
+  "saveForLaterSub": "Keeps a copy in Saved, so you can log it again.",
+  "favorite": "Favorite",
+  "entryStandsAlone": "Every entry stands alone: changing it later never touches Saved.",
+  "changeServings": "Change servings",
+  "changeGrams": "Change grams",
+  "moveToMeal": "Move to another meal",
+  "servings": "Servings",
+  "servingsUnit": "servings",
+  "grams": "Grams",
+  "moveTo": "Move to",
+  "savedForLater": "Saved {name} for later",
+  "@savedForLater": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "measureWaist": "Waist",
+  "measureChest": "Chest",
+  "measureArm": "Arm",
+  "measureHips": "Hips",
+  "measureInline": "{measure, select, weight{weight} waist{waist} chest{chest} arm{arm} other{hips}}",
+  "@measureInline": {
+    "placeholders": {
+      "measure": {
+        "type": "String"
+      }
+    }
+  },
+  "logMeasure": "{measure, select, weight{Log weight} waist{Log waist} chest{Log chest} arm{Log arm} other{Log hips}}",
+  "@logMeasure": {
+    "placeholders": {
+      "measure": {
+        "type": "String"
+      }
+    }
+  },
+  "measureToday": "{measure} today",
+  "@measureToday": {
+    "placeholders": {
+      "measure": {
+        "type": "String"
+      }
+    }
+  },
+  "log": "Log",
+  "latest": "latest",
+  "changeInDays": "{change} in {n}d",
+  "@changeInDays": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "twoEntriesNeeded": "Log at least two entries to see a trend.",
+  "sevenDayAverage": "7-day average",
+  "weighIns": "weigh-ins",
+  "entries": "Entries",
+  "entryOf": "entry of {date}",
+  "@entryOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceInline": "{source, select, ai{from AI} claude{from AI} import{imported} other{from {source}}}",
+  "@sourceInline": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "exercises": "Exercises",
+  "records": "Records",
+  "trendsEmpty": "Log some workouts to see trends.",
+  "ofTotal": "of {total}",
+  "@ofTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "gotStronger": "{n, plural, one{exercise got stronger} other{exercises got stronger}}",
+  "@gotStronger": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bestOn": "best · {date}",
+  "@bestOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noChange": "no change",
+  "recordsEmpty": "No records yet. A set that beats every earlier one is a PR.",
+  "recordsUnit": "{n, plural, one{record} other{records}}",
+  "@recordsUnit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "personalRecordsCount": "{n, plural, one{1 record} other{{n} records}}",
+  "@personalRecordsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lastExercise": "last: {name}",
+  "@lastExercise": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sinceDay": "since {date}",
+  "@sinceDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "averageBalance": "average daily balance · 4 weeks",
+  "perWeekApprox": "≈ {weight} / week",
+  "@perWeekApprox": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "eaten": "eaten",
+  "burnedEstimate": "burned (estimate)",
+  "avgEaten": "avg eaten",
+  "avgBurned": "avg burned",
+  "daysLogged": "{n, plural, one{day logged} other{days logged}}",
+  "@daysLogged": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "burnedExplained": "Burned = BMR × activity + workouts + logged activities. An estimate, not a measurement.",
+  "enterValues": "Enter values",
+  "addedToToday": "Added to today",
+  "search": "Search",
+  "savedListEmpty": "Nothing saved yet. Switch on “Save for later” when you log something, or add it with ＋ New.",
+  "newRecordToast": "New personal record · {exercise}",
+  "@newRecordToast": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      }
+    }
+  },
+  "finishWorkoutQ": "Finish workout?",
+  "finish": "Finish",
+  "discardWorkout": "Discard workout",
+  "discardWorkoutQ": "Discard this workout?",
+  "allSetsDeleted": "All logged sets are deleted.",
+  "addAnExercise": "Add an exercise",
+  "logSet": "Log set {number}",
+  "@logSet": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyWorkout": "Empty workout. Add the exercises as you go.",
+  "positionOf": "{position} of {total}",
+  "@positionOf": {
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "lastTime": "Last time  {sets}",
+  "@lastTime": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "setNumber": "Set {number}",
+  "@setNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "setNumberInline": "set {number}",
+  "@setNumberInline": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "prTag": "PR",
+  "prCount": "{n, plural, other{{n} PR}}",
+  "@prCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "prsInline": "{n, plural, one{PR} other{PRs}}",
+  "@prsInline": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "minSec": "min:sec",
+  "seconds": "Seconds",
+  "secUnit": "sec",
+  "distance": "Distance",
+  "timeOptional": "time · optional",
+  "minutes": "Minutes",
+  "setsProgress": "{done} / {target} sets",
+  "@setsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteLoggedWorkout": "Delete logged workout",
+  "itsSetsDeleted": "Its logged sets are deleted too.",
+  "workoutDone": "Workout done",
+  "setsInline": "{n, plural, one{set} other{sets}}",
+  "@setsInline": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "unitVolume": "{unit} volume",
+  "@unitVolume": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "burnedByYou": "Burned · set by you",
+  "burnedFromSets": "Burned · estimated from your sets",
+  "burned": "Burned",
+  "noSetsLogged": "No sets logged.",
+  "editNotes": "Edit notes",
+  "reestimate": "Re-estimate burned energy",
+  "activitySub": "Burned outside logged workouts, e.g. a long walk or a bike ride.",
+  "what": "What",
+  "activityHint": "Walk 45 min",
+  "addActivity": "Add activity",
+  "history": "History",
+  "runningNow": "Running now",
+  "setsLogged": "{n, plural, one{1 set logged} other{{n} sets logged}}",
+  "@setsLogged": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "readyToStart": "Ready to start",
+  "lastWorkoutWhen": "Last workout · {when}",
+  "@lastWorkoutWhen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "start": "Start",
+  "moreWorkouts": "More workouts",
+  "noWorkoutsYet": "No workouts yet. Create one, import a routine or ask the AI.",
+  "startEmpty": "Start empty",
+  "importRoutine": "Import routine",
+  "whatShouldWorkoutDo": "What should the workout do?",
+  "workoutRequestHint": "Upper body, dumbbells only, 5 exercises",
+  "historyEmpty": "Nothing logged yet. Start a workout or add an activity.",
+  "sameAsBefore": "same as the week before",
+  "vsWeekBefore": "{diff} vs. week before",
+  "@vsWeekBefore": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingInWeek": "Nothing logged in this week.",
+  "thisWeek": "This week",
+  "weekOf": "Week of {date}",
+  "@weekOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "aDay": "{energy} a day",
+  "@aDay": {
+    "placeholders": {
+      "energy": {
+        "type": "String"
+      }
+    }
+  },
+  "noExercisesYet": "No exercises yet",
+  "metricSets": "Sets",
+  "discardChangesQ": "Discard changes?",
+  "editsNotSaved": "Your edits to this workout are not saved.",
+  "keepEditing": "Keep editing",
+  "newWorkout": "New workout",
+  "duplicate": "Duplicate",
+  "deleteWorkout": "Delete workout",
+  "nameWorkout": "Name this workout",
+  "workoutNotesHint": "Warm-up, cues, focus …",
+  "editorEmpty": "Add exercises from your library. Drag ⋮⋮ to reorder.",
+  "copyName": "{name} (copy)",
+  "@copyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "savedCopy": "Saved a copy of {name}",
+  "@savedCopy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutsStay": "Logged workouts stay in your history.",
+  "durationSeconds": "Duration in seconds",
+  "removeFromWorkout": "Remove from workout",
+  "swap": "Swap",
+  "unitOptional": "{unit} · optional",
+  "@unitOptional": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "tapNumber": "Tap a number to type it.",
+  "notifChannel": "AI proposals",
+  "notifChannelSub": "Suggestions from the AI that wait for your approval",
+  "notifTitle": "Ready for review: {title}",
+  "@notifTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifBody": "{summary} · tap to review",
+  "@notifBody": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "errNoConnection": "No connection. Check your network and try again.",
+  "errInvalidData": "The data is invalid or incomplete.",
+  "errUnknown": "Something went wrong: {detail}",
+  "@errUnknown": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "errServerUrlMissing": "Enter the address of your Ollama server.",
+  "errServerUrlInvalid": "That does not look like a server address.",
+  "errKeyMissing": "Paste your {provider} API key.",
+  "@errKeyMissing": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errKeyInvalid": "That does not look like an API key. Copy it again.",
+  "errProviderNotSetUp": "{provider} is not set up yet.",
+  "@errProviderNotSetUp": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errNoAi": "No AI is set up. Choose one in Me → AI assistant.",
+  "errKeyLost": "The {provider} API key is missing. Enter it again in Me → AI assistant.",
+  "@errKeyLost": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errTooManySteps": "Stopped: the AI needed too many steps. Try a smaller request.",
+  "errUnrealistic": "Please enter a realistic value.",
+  "errValueMissing": "Enter at least one value.",
+  "errExerciseName": "An exercise needs a name.",
+  "errExerciseExists": "There already is an exercise called “{name}”.",
+  "@errExerciseExists": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errNameMissing": "Give it a name.",
+  "errNegative": "Values can not be negative.",
+  "errGrams": "Enter an amount above 0 g.",
+  "errKcalTarget": "The kcal target must be {min} – {max}.",
+  "@errKcalTarget": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "errProteinTarget": "The protein target must be 0 – 500 g.",
+  "errBurnedMissing": "Enter the kcal burned.",
+  "errWorkoutName": "A workout needs a name.",
+  "errNothingSelected": "Nothing selected.",
+  "errRecordGone": "{name} no longer exists. Leave it out or reject this.",
+  "@errRecordGone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errRecordChanged": "{name} has changed since this was proposed. Leave it out or ask again.",
+  "@errRecordChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errNoValueLeft": "No value would be left. Delete the entry instead.",
+  "errCsvEmpty": "The CSV file has no data rows.",
+  "errCsvNoBody": "No dated weight or measurement values found.",
+  "errCsvNoWorkouts": "No workouts found. The file needs a date and an exercise column.",
+  "errJsonUnknown": "Unknown JSON structure.",
+  "errJsonInvalid": "This file is not valid JSON.",
+  "errImportFormat": "This file format is not supported for direct import.",
+  "errNotBackup": "This is not a HealthTracker backup.",
+  "errBackupNewer": "This backup was made by a newer version of the app. Update the app first.",
+  "errFileUnreadable": "The file could not be read.",
+  "errFileNamedUnreadable": "{file} could not be read.",
+  "@errFileNamedUnreadable": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "errPdfTooLarge": "This PDF is too large (30 MB at most).",
+  "errFileFormat": "{file} is not a format the AI can read. Use a PDF, photo, web page or text file.",
+  "@errFileFormat": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "errFileEmpty": "{file} is empty.",
+  "@errFileEmpty": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "errFileTooLong": "{file} is too long for the AI.",
+  "@errFileTooLong": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "errCancelled": "Cancelled.",
+  "errAnswerUnreadable": "{provider} sent an answer the app can’t read. Check the server address.",
+  "@errAnswerUnreadable": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errAnswerUnusable": "{provider} sent an unusable answer. Try again.",
+  "@errAnswerUnusable": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errDeclined": "{provider} declined this request.",
+  "@errDeclined": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errTimeout": "{provider} took too long to answer. Try again.",
+  "@errTimeout": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errUnreachable": "{provider} is not reachable. Check your connection.",
+  "@errUnreachable": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errNoCredit": "Your {provider} account has no credit left. Top it up on their website.",
+  "@errNoCredit": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errKeyRejected": "{provider} did not accept the API key.",
+  "@errKeyRejected": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errKeyForbidden": "This API key is not allowed to do that. {detail}",
+  "@errKeyForbidden": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "errModelUnknown": "{provider} does not know this model or address. {detail}",
+  "@errModelUnknown": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "errFileTooLargeFor": "The file is too large for {provider}.",
+  "@errFileTooLargeFor": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errRateLimited": "{provider} is limiting requests right now. Wait a moment and try again.",
+  "@errRateLimited": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errProviderDown": "{provider} is having problems right now. Try again later.",
+  "@errProviderDown": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errRefused": "{provider} refused the request. {detail}",
+  "@errRefused": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "errCutOff": "The answer was too long and got cut off. Try a smaller request.",
+  "errOllamaNoModels": "No models on this server yet. Install one with \"ollama pull\" first.",
+  "errOllamaPdf": "Ollama can’t read PDFs. Use photos of the pages, or switch to another AI for this.",
+  "errModelNoVision": "{model} can’t see photos. Pick a vision model in Me → AI assistant.",
+  "@errModelNoVision": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "errOffUnreachable": "Open Food Facts is not reachable right now.",
+  "removeThing": "Remove {what}",
+  "@removeThing": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "appName": "HealthTracker",
+  "languageName": "English",
+  "openFoodFacts": "Open Food Facts",
+  "metricE1rm": "e1RM",
+  "serverAddressHint": "192.168.1.20:11434",
+  "unitG": "g",
+  "unitKg": "kg",
+  "unitLb": "lb",
+  "unitKm": "km",
+  "unitCm": "cm",
+  "unitIn": "in",
+  "unitKcal": "kcal",
+  "unitKj": "kJ",
+  "valueWithUnit": "{value} {unit}",
+  "@valueWithUnit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "gramsValue": "{value} g",
+  "@gramsValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "kgValue": "{value} kg",
+  "@kgValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "cmValue": "{value} cm",
+  "@cmValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "kmValue": "{value} km",
+  "@kmValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "secondsValue": "{value} s",
+  "@secondsValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "kilobytesValue": "{value} KB",
+  "@kilobytesValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gramsOfGoal": "{value} / {goal} g",
+  "@gramsOfGoal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "errFieldEmpty": "“{field}” must not be empty.",
+  "@errFieldEmpty": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "errFieldMissing": "“{field}” is missing.",
+  "@errFieldMissing": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "errFieldNumber": "“{field}” must be a number.",
+  "@errFieldNumber": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "errFieldRange": "“{field}” is out of range.",
+  "@errFieldRange": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "errFieldOneOf": "“{field}” must be one of: {allowed}.",
+  "@errFieldOneOf": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "allowed": {
+        "type": "String"
+      }
+    }
+  },
+  "errFieldList": "“{field}” must be a list of entries.",
+  "@errFieldList": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "errFieldDate": "“{value}” is not a valid date. Use the form 2026-12-31.",
+  "@errFieldDate": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "errFieldTime": "“{field}” must be a time like 18:30.",
+  "@errFieldTime": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "errFieldFixed": "“{field}” can’t be changed here.",
+  "@errFieldFixed": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "errDishKcal": "“{field}” is missing. Give the total kcal, or kcal per 100 g together with the grams.",
+  "@errDishKcal": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "errExerciseSets": "Every exercise needs at least one set."
+}

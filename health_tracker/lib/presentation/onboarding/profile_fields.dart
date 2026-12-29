@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/theme.dart';
 import '../../core/settings/domain/user_profile_entity.dart';
 import '../../core/settings/state/settings_provider.dart';
-import '../../utils/extensions/date_ext.dart';
 import '../../utils/extensions/num_ext.dart';
 import '../common/widgets/widgets.dart';
 
@@ -22,15 +21,15 @@ class AboutYouFields extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FieldRow(
-          label: 'Birth date',
+          label: l10n.birthDate,
           value: DateFmt.full(profile.birthDate),
-          unit: '${profile.age} y',
+          unit: l10n.ageShort('${profile.age}'),
           onTap: () async {
             final d = await showDatePicker(
               context: context,
               initialDate: profile.birthDate,
               initialEntryMode: DatePickerEntryMode.input,
-              fieldHintText: 'dd/mm/yyyy',
+              fieldHintText: l10n.dateHint,
               firstDate: DateTime(1920),
               lastDate: DateTime.now().subtract(const Duration(days: 365 * 12)),
             );
@@ -44,31 +43,41 @@ class AboutYouFields extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              Expanded(child: Text('Sex', style: AppText.body(c))),
+              Expanded(child: Text(l10n.sex, style: AppText.body(c))),
               Seg<Sex>(
                 values: Sex.values,
                 selected: profile.sex,
-                label: (s) => s == Sex.male ? 'Male' : 'Female',
+                label: (s) => s == Sex.male ? l10n.male : l10n.female,
                 onChanged: (s) => onChanged(profile.copyWith(sex: s)),
               ),
             ],
           ),
         ),
         FieldRow(
-          label: 'Height',
+          label: l10n.height,
           value: u.fmtLength(profile.heightCm),
           unit: u.l,
           onTap: () async {
-            final v = await promptNumber(context, title: 'Height', initial: u.lengthOut(profile.heightCm), unit: u.l);
+            final v = await promptNumber(
+              context,
+              title: l10n.height,
+              initial: u.lengthOut(profile.heightCm),
+              unit: u.l,
+            );
             if (v != null && v > 0) onChanged(profile.copyWith(heightCm: u.lengthIn(v)));
           },
         ),
         FieldRow(
-          label: 'Weight',
+          label: l10n.weight,
           value: u.fmtWeight(profile.weightKg),
           unit: u.w,
           onTap: () async {
-            final v = await promptNumber(context, title: 'Weight', initial: u.weightOut(profile.weightKg), unit: u.w);
+            final v = await promptNumber(
+              context,
+              title: l10n.weight,
+              initial: u.weightOut(profile.weightKg),
+              unit: u.w,
+            );
             if (v != null && v > 0) onChanged(profile.copyWith(weightKg: u.weightIn(v)));
           },
         ),
@@ -89,7 +98,7 @@ class ActivityGoalFields extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionLabel('Day to day, without workouts'),
+        SectionLabel(l10n.dayToDay),
         RadioList<ActivityLevel>(
           values: ActivityLevel.values,
           selected: profile.activity,
@@ -97,7 +106,7 @@ class ActivityGoalFields extends ConsumerWidget {
           hint: (a) => a.hint,
           onChanged: (a) => onChanged(profile.copyWith(activity: a)),
         ),
-        const SectionLabel('Goal'),
+        SectionLabel(l10n.goal),
         Padding(
           padding: const EdgeInsets.only(top: 10),
           child: Seg<GoalType>(
@@ -112,14 +121,14 @@ class ActivityGoalFields extends ConsumerWidget {
         if (profile.goal != GoalType.maintain) ...[
           const SizedBox(height: 8),
           FieldRow(
-            label: 'Target weight',
+            label: l10n.targetWeight,
             value: profile.targetWeightKg == null ? '–' : u.fmtWeight(profile.targetWeightKg!),
             unit: u.w,
             muted: profile.targetWeightKg == null,
             onTap: () async {
               final v = await promptNumber(
                 context,
-                title: 'Target weight',
+                title: l10n.targetWeight,
                 initial: profile.targetWeightKg == null ? null : u.weightOut(profile.targetWeightKg!),
                 unit: u.w,
               );
@@ -127,15 +136,15 @@ class ActivityGoalFields extends ConsumerWidget {
             },
           ),
           FieldRow(
-            label: 'Rate',
+            label: l10n.rate,
             value: u.weightOut(profile.rateKgPerWeek).roundTo(0.05).trim,
-            unit: '${u.w} / week',
+            unit: l10n.unitPerWeek(u.w),
             onTap: () async {
               final v = await promptNumber(
                 context,
-                title: 'Rate per week',
+                title: l10n.ratePerWeek,
                 initial: u.weightOut(profile.rateKgPerWeek),
-                unit: '${u.w} / week',
+                unit: l10n.unitPerWeek(u.w),
               );
               if (v != null && v > 0 && v <= 2.5) onChanged(profile.copyWith(rateKgPerWeek: u.weightIn(v)));
             },

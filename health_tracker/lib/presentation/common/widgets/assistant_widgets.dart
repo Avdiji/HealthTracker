@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../config/routes.dart';
 import '../../../core/assistant/domain/ai_task_entity.dart';
 import '../../../core/assistant/state/assistant_provider.dart';
+import '../../../l10n/l10n.dart';
 import '../../assistant/ai_setup_screen.dart';
 import '../../assistant/ask_ai_screen.dart';
 import 'layout.dart';
@@ -32,11 +33,11 @@ Future<void> askAi(
 
 /// Text link "Ask AI →", hidden when AI is off.
 class AskAiLink extends ConsumerWidget {
-  const AskAiLink({super.key, required this.onTap, this.label = 'Ask AI →'});
+  const AskAiLink({super.key, required this.onTap});
   final VoidCallback onTap;
-  final String label;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      ref.watch(assistantAvailableProvider) ? TextLink(label, size: 13, onTap: onTap) : const SizedBox.shrink();
+  Widget build(BuildContext context, WidgetRef ref) => ref.watch(assistantAvailableProvider)
+      ? TextLink(l10n.askAiArrow, size: 13, onTap: onTap)
+      : const SizedBox.shrink();
 }

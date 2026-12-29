@@ -41,7 +41,7 @@ List<AiTool> progressTools(Ref ref) => [
           : await repo.byName(Args.str(a, 'exercise')!);
       if (ex == null) throw const NotFoundException('Exercise not found. Use list_exercises.');
       final metric = ProgressMetric.values.asNameMap()[a['metric']] ?? ProgressMetric.max;
-      final range = ProgressRange.values.firstWhere((r) => r.label == a['range'], orElse: () => ProgressRange.m3);
+      final range = ProgressRange.values.firstWhere((r) => r.id == a['range'], orElse: () => ProgressRange.m3);
       final p = await GetExerciseProgressUseCase(ref.read(sessionRepoProvider))(
         ex.id!,
         metric,
@@ -50,7 +50,7 @@ List<AiTool> progressTools(Ref ref) => [
       return {
         'exercise': ex.toJson(),
         'metric': metric.name,
-        'range': range.label,
+        'range': range.id,
         'series': p.points.map((x) => x.toJson()).toList(),
         'personal_records': p.records.take(10).map((r) => r.toJson()).toList(),
       };

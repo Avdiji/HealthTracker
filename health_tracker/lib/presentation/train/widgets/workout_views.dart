@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../config/theme.dart';
 import '../../../core/workouts/domain/workout_entity.dart';
-import '../../../utils/extensions/date_ext.dart';
 import '../../common/widgets/widgets.dart';
 
 /// "Bench press, Overhead press, Dips +2"
@@ -70,10 +69,10 @@ class WorkoutRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListRow(
     title: workout.name,
-    subtitle: workout.exercises.isEmpty ? 'No exercises yet' : exerciseNames(workout),
+    subtitle: workout.exercises.isEmpty ? l10n.noExercisesYet : exerciseNames(workout),
     below: CategorySplit(workout.setsByCategory, note: lastDone == null ? null : DateFmt.relativeDays(lastDone!)),
     padding: const EdgeInsets.symmetric(vertical: 14),
-    trailing: onStart == null ? null : RowAction('Start', onTap: onStart!),
+    trailing: onStart == null ? null : RowAction(l10n.start, onTap: onStart!),
     onTap: onTap,
   );
 }

@@ -69,10 +69,10 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
   Future<void> _confirmDiscard() async {
     if (await confirm(
           context,
-          title: 'Discard changes?',
-          message: 'Your edits to this workout are not saved.',
-          confirmLabel: 'Discard',
-          cancelLabel: 'Keep editing',
+          title: l10n.discardChangesQ,
+          message: l10n.editsNotSaved,
+          confirmLabel: l10n.discard,
+          cancelLabel: l10n.keepEditing,
           destructive: true,
         ) &&
         mounted) {
@@ -97,12 +97,12 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
         scroll: false,
         top: TopRow(
           left: const CloseLink(),
-          center: Text(existing ? 'Workout' : 'New workout', style: AppText.small(c)),
+          center: Text(existing ? l10n.workout : l10n.newWorkout, style: AppText.small(c)),
           right: existing
               ? Row(
                   children: [
-                    TextLink('Duplicate', size: 13, onTap: () => _duplicate(w)),
-                    DeleteButton('Delete workout', onTap: () => _delete(w)),
+                    TextLink(l10n.duplicate, size: 13, onTap: () => _duplicate(w)),
+                    DeleteButton(l10n.deleteWorkout, onTap: () => _delete(w)),
                   ],
                 )
               : const SizedBox(width: 12),
@@ -112,7 +112,7 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
             if (existing) ...[
               Expanded(
                 child: OutlinePill(
-                  'Start',
+                  l10n.start,
                   onPressed: () async {
                     final id = await _save(pop: false);
                     if (id == null || !context.mounted) return;
@@ -126,7 +126,7 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
               const SizedBox(width: 12),
             ],
             Expanded(
-              child: PillButton('Save', onPressed: w.name.trim().isEmpty ? null : () => _save(), busy: _busy),
+              child: PillButton(l10n.save, onPressed: w.name.trim().isEmpty ? null : () => _save(), busy: _busy),
             ),
           ],
         ),
@@ -153,30 +153,29 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
                       textCapitalization: TextCapitalization.sentences,
                       style: AppText.title(c),
                       decoration: InputDecoration.collapsed(
-                        hintText: 'Name this workout',
+                        hintText: l10n.nameWorkout,
                         hintStyle: AppText.title(c).copyWith(color: c.mute),
                       ),
                     ),
                   ),
-                  SubText('${w.exercises.length} exercises · ${w.totalSets} sets'),
+                  SubText('${l10n.exercisesCount(w.exercises.length)} · ${l10n.setsCount(w.totalSets)}'),
                   CategorySplit(w.setsByCategory, top: 14),
                   FieldInput(
-                    label: 'Notes · optional',
+                    label: l10n.notesOptional,
                     controller: _notes,
-                    hint: 'Warm-up, cues, focus …',
+                    hint: l10n.workoutNotesHint,
                     maxLines: 4,
                     onChanged: n.setNotes,
                   ),
-                  const SectionLabel('Exercises'),
+                  SectionLabel(l10n.exercises),
                   const SizedBox(height: 6),
                 ],
               ),
               footer: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AddRow('Add exercise', topBorder: w.exercises.isEmpty, onTap: () => _add(n)),
-                  if (w.exercises.isEmpty)
-                    const EmptyState('Add exercises from your library. Drag ⋮⋮ to reorder.', top: 16),
+                  AddRow(l10n.addExercise, topBorder: w.exercises.isEmpty, onTap: () => _add(n)),
+                  if (w.exercises.isEmpty) EmptyState(l10n.editorEmpty, top: 16),
                 ],
               ),
               children: [
@@ -194,7 +193,7 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
                         ),
                       ),
                       title: we.exercise.name,
-                      subtitle: we.summary(weightUnit: u.w, weightOut: u.weightOut),
+                      subtitle: we.summary(u),
                       trailingText: '›',
                       onTap: () => _edit(i, we, n, u),
                     ),
@@ -213,14 +212,14 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
   }
 
   Future<void> _duplicate(Workout w) async {
-    await ref.read(duplicateWorkoutProvider)(w);
+    await ref.read(duplicateWorkoutProvider)(w, name: l10n.copyName(w.name));
     if (!mounted) return;
-    context.toast('Saved a copy of ${w.name}');
+    context.toast(l10n.savedCopy(w.name));
     Navigator.pop(context);
   }
 
   Future<void> _delete(Workout w) async {
-    if (await confirmDelete(context, w.name, message: 'Logged workouts stay in your history.')) {
+    if (await confirmDelete(context, w.name, message: l10n.workoutsStay)) {
       await ref.read(deleteWorkoutProvider)(w.id!);
       if (mounted) Navigator.pop(context);
     }
@@ -266,7 +265,7 @@ class _SlotSheetState extends State<_SlotSheet> {
   TrackingType get _t => _x.exercise.trackingType;
 
   /// Weight step in the display unit.
-  double get _wStep => _u.w == 'kg' ? 2.5 : 5;
+  double get _wStep => _u.weightStep;
 
   void _set(WorkoutExercise x) => setState(() => _x = x);
 
@@ -293,18 +292,18 @@ class _SlotSheetState extends State<_SlotSheet> {
   };
 
   String get _valueUnit => switch (_t) {
-    TrackingType.repsWeight || TrackingType.reps => 'reps',
-    TrackingType.time => 'min:sec',
-    TrackingType.distance => _x.exercise.unit,
+    TrackingType.repsWeight || TrackingType.reps => l10n.repsUnit,
+    TrackingType.time => l10n.minSec,
+    TrackingType.distance => _x.exercise.unitLabel,
   };
 
   Future<void> _typeValue() async {
     final v = await promptNumber(
       context,
       title: switch (_t) {
-        TrackingType.time => 'Duration in seconds',
-        TrackingType.distance => 'Distance',
-        _ => 'Reps',
+        TrackingType.time => l10n.durationSeconds,
+        TrackingType.distance => l10n.distance,
+        _ => l10n.reps,
       },
       initial: switch (_t) {
         TrackingType.time => _x.targetDurationSec?.toDouble(),
@@ -312,8 +311,8 @@ class _SlotSheetState extends State<_SlotSheet> {
         _ => _x.targetReps?.toDouble(),
       },
       unit: switch (_t) {
-        TrackingType.time => 'sec',
-        TrackingType.distance => _x.exercise.unit,
+        TrackingType.time => l10n.secUnit,
+        TrackingType.distance => _x.exercise.unitLabel,
         _ => null,
       },
       decimal: _t == TrackingType.distance,
@@ -329,7 +328,7 @@ class _SlotSheetState extends State<_SlotSheet> {
   Future<void> _typeWeight() async {
     final v = await promptNumber(
       context,
-      title: 'Weight',
+      title: l10n.weight,
       initial: _x.targetWeight == null ? null : _u.weightOut(_x.targetWeight!).roundTo(0.1),
       unit: _u.w,
     );
@@ -338,7 +337,7 @@ class _SlotSheetState extends State<_SlotSheet> {
   }
 
   Future<void> _swap() async {
-    final e = await Routes.push<Exercise>(context, const ExercisePickerScreen(title: 'Swap exercise'));
+    final e = await Routes.push<Exercise>(context, ExercisePickerScreen(title: l10n.swapExercise));
     if (e != null && mounted) _set(_x.withExercise(e));
   }
 
@@ -361,7 +360,7 @@ class _SlotSheetState extends State<_SlotSheet> {
             children: [
               Expanded(child: Text(_x.exercise.name, style: AppText.heading(c))),
               DeleteButton(
-                'Remove from workout',
+                l10n.removeFromWorkout,
                 onTap: () {
                   widget.onRemove();
                   Navigator.pop(context);
@@ -374,16 +373,16 @@ class _SlotSheetState extends State<_SlotSheet> {
             padding: const EdgeInsets.only(top: 6),
             child: Row(
               children: [
-                TextLink('Swap', size: 13, onTap: _swap),
+                TextLink(l10n.swap, size: 13, onTap: _swap),
                 const SizedBox(width: 20),
-                TextLink('Edit exercise →', size: 13, onTap: _editExercise),
+                TextLink(l10n.editExerciseArrow, size: 13, onTap: _editExercise),
               ],
             ),
           ),
           StepperValue(
             top: 18,
             value: '${_x.targetSets}',
-            unit: 'sets',
+            unit: l10n.setsInline(_x.targetSets),
             onMinus: () => _sets(-1),
             onPlus: () => _sets(1),
           ),
@@ -399,18 +398,18 @@ class _SlotSheetState extends State<_SlotSheet> {
             StepperValue(
               top: 18,
               value: _x.targetWeight == null ? '–' : _u.fmtWeight(_x.targetWeight!),
-              unit: _x.targetWeight == null ? '${_u.w} · optional' : _u.w,
+              unit: _x.targetWeight == null ? l10n.unitOptional(_u.w) : _u.w,
               onMinus: _x.targetWeight == null ? null : () => _weight(-1),
               onPlus: () => _weight(1),
               onTapValue: _typeWeight,
             ),
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Text('Tap a number to type it.', style: AppText.tiny(c), textAlign: TextAlign.center),
+            child: Text(l10n.tapNumber, style: AppText.tiny(c), textAlign: TextAlign.center),
           ),
           const SizedBox(height: 22),
           PillButton(
-            'Done',
+            l10n.done,
             height: 46,
             onPressed: () {
               widget.onSave(_x);

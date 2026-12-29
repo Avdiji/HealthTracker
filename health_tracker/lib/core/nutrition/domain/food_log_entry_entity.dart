@@ -3,13 +3,12 @@ import 'macros.dart';
 export 'macros.dart';
 
 enum Meal {
-  breakfast('Breakfast', 7 * 60 + 30),
-  lunch('Lunch', 12 * 60 + 30),
-  dinner('Dinner', 19 * 60),
-  snack('Snack', 15 * 60 + 30);
+  breakfast(7 * 60 + 30),
+  lunch(12 * 60 + 30),
+  dinner(19 * 60),
+  snack(15 * 60 + 30);
 
-  const Meal(this.label, this.defaultMinutes);
-  final String label;
+  const Meal(this.defaultMinutes);
 
   /// Default time of day used when no time is given.
   final int defaultMinutes;
@@ -64,14 +63,6 @@ final class FoodLogEntry {
   final LogSource source;
   final String note;
   final String? groupTitle;
-
-  String get amountLabel {
-    if (servings != null) return '${_trim(servings!)} serving${servings == 1 ? '' : 's'}';
-    if (grams != null) return '${grams!.round()} g';
-    return '';
-  }
-
-  static String _trim(double v) => v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1);
 
   FoodLogEntry copyWith({
     Meal? meal,

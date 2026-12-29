@@ -122,7 +122,7 @@ void main() {
       c.listen(askAiProvider, (_, _) {});
       await c.read(askAiProvider.notifier).send(task);
       final failed = c.read(askAiProvider);
-      expect(failed.error, 'offline');
+      expect('${failed.error}', 'offline');
       expect(failed.failed, same(task));
       await c.read(askAiProvider.notifier).send(failed.failed!);
       final s = c.read(askAiProvider);
@@ -143,7 +143,7 @@ void main() {
       await c.read(askAiProvider.notifier).send(task);
       expect(ai.outputs, hasLength(RunAssistantUseCase.maxRounds));
       expect(ai.outputs.first.result.isError, isTrue);
-      expect((c.read(askAiProvider)).error, contains('too many steps'));
+      expect('${c.read(askAiProvider).error}', contains('too many steps'));
     });
   });
 

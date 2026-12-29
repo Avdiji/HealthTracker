@@ -15,7 +15,6 @@ import '../../core/imports/state/import_provider.dart';
 import '../../services/files/file_service.dart';
 import '../../utils/exceptions/app_exception.dart';
 import '../../utils/exceptions/exception_mapper.dart';
-import '../../utils/extensions/date_ext.dart';
 import '../common/widgets/assistant_widgets.dart';
 import '../common/widgets/widgets.dart';
 import 'import_preview_screen.dart';
@@ -55,7 +54,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       );
     } else {
       final ok = await ref.read(fileServiceProvider).saveText(name, json);
-      if (ok && mounted) context.toast('Backup saved');
+      if (ok && mounted) context.toast(l10n.backupSaved);
     }
   });
 
@@ -72,17 +71,16 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         if (!mounted) return;
         final go = await confirm(
           context,
-          title: 'Read this file with AI?',
-          message:
-              '${src.name} can\'t be read directly. Your AI can turn it into a proposal you review before anything is saved.',
-          confirmLabel: 'Read file',
+          title: l10n.readWithAiTitle,
+          message: l10n.readWithAiBody(src.name),
+          confirmLabel: l10n.readFile,
         );
         if (go && mounted) {
           await askAi(
             context,
             ref,
             AiTaskKind.import,
-            label: 'Import ${src.name}',
+            label: l10n.importNamed(src.name),
             filePath: _path(src),
             fileName: src.name,
             params: {'kind': src.extension.toUpperCase()},
@@ -91,34 +89,35 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     }
   });
 
-  static String _path(ImportSource src) => src.path ?? (throw ImportException('${src.name} could not be read.'));
+  static String _path(ImportSource src) =>
+      src.path ??
+      (throw ImportException('${src.name} could not be read.', code: ErrorCode.namedFileUnreadable, args: [src.name]));
 
   Future<void> _importBackup(ImportSource src) async {
     final preview = ref.read(previewBackupProvider)(src.text!);
     if (!mounted) return;
     final mode = await pickOne<BackupImportMode>(
       context,
-      title:
-          'Backup from ${preview.exportedAt == null ? 'unknown date' : DateFmt.full(preview.exportedAt!)} · ${preview.total} rows',
+      title: preview.exportedAt == null
+          ? l10n.backupUndated(l10n.rowsCount(preview.total))
+          : l10n.backupFrom(DateFmt.full(preview.exportedAt!), l10n.rowsCount(preview.total)),
       values: BackupImportMode.values,
-      label: (m) => m == BackupImportMode.merge ? 'Merge' : 'Replace everything',
-      subtitle: (m) => m == BackupImportMode.merge
-          ? 'Adds what is missing, keeps your current data'
-          : 'Deletes the data on this phone first',
+      label: (m) => m == BackupImportMode.merge ? l10n.merge : l10n.replaceEverything,
+      subtitle: (m) => m == BackupImportMode.merge ? l10n.mergeSub : l10n.replaceSub,
     );
     if (mode == null || !mounted) return;
     if (mode == BackupImportMode.replace &&
         !await confirm(
           context,
-          title: 'Replace all data?',
-          message: 'Everything on this phone is replaced by the backup.',
-          confirmLabel: 'Replace',
+          title: l10n.replaceTitle,
+          message: l10n.replaceBody,
+          confirmLabel: l10n.replace,
           destructive: true,
         )) {
       return;
     }
     final n = await ref.read(importBackupProvider)(src.text!, mode);
-    if (mounted) context.toast('Imported $n rows');
+    if (mounted) context.toast(l10n.importedRows(n));
   }
 
   @override
@@ -127,37 +126,39 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final info = ref.watch(backupInfoProvider).value;
     return CalmScaffold(
       scroll: true,
-      top: const TopRow(left: BackLink('Me')),
+      top: TopRow(left: BackLink(l10n.navMe)),
       children: [
-        const ScreenTitle('Backup & import'),
-        const SubText('Your data lives only on this phone. Export a backup now and then.'),
-        const SectionLabel('Backup'),
+        ScreenTitle(l10n.backupImport),
+        SubText(l10n.backupSub),
+        SectionLabel(l10n.backup),
         Hairlines(
           top: 6,
           children: [
             ListRow(
-              title: 'Save backup file',
-              subtitle: info?.lastExportAt == null ? 'Never exported' : 'Last ${DateFmt.full(info!.lastExportAt!)}',
+              title: l10n.saveBackup,
+              subtitle: info?.lastExportAt == null
+                  ? l10n.neverExported
+                  : l10n.lastExport(DateFmt.full(info!.lastExportAt!)),
               trailingText: '↓',
               trailingAccent: true,
               onTap: _busy ? null : () => _export(share: false),
             ),
             ListRow(
-              title: 'Share backup',
-              subtitle: 'To Drive, mail, another phone …',
+              title: l10n.shareBackup,
+              subtitle: l10n.shareBackupSub,
               trailingText: '↗',
               trailingAccent: true,
               onTap: _busy ? null : () => _export(share: true),
             ),
           ],
         ),
-        const SectionLabel('Import'),
+        SectionLabel(l10n.importTitle),
         Hairlines(
           top: 6,
           children: [
             ListRow(
-              title: 'Import a file',
-              subtitle: 'Backup, workout log CSV (Strong, Hevy …), body CSV, workout JSON',
+              title: l10n.importFile,
+              subtitle: l10n.importFileSub,
               trailingText: '＋',
               trailingAccent: true,
               onTap: _busy ? null : _import,
@@ -166,11 +167,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         ),
         Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: Text(
-            'PDF, web pages and photos (e.g. a routine from your coach) are read by your AI when it is set up. '
-            'API keys are never part of a backup.',
-            style: AppText.tiny(c),
-          ),
+          child: Text(l10n.importNote, style: AppText.tiny(c)),
         ),
         if (_busy)
           Padding(

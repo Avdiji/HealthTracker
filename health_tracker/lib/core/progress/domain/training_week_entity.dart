@@ -3,14 +3,7 @@ import '../../nutrition/domain/food_log_entry_entity.dart';
 import '../../sessions/domain/session_entity.dart';
 import '../../sessions/domain/set_log_entity.dart';
 
-enum TrainingMetric {
-  sets('Sets'),
-  volume('Volume'),
-  energy('Burned');
-
-  const TrainingMetric(this.label);
-  final String label;
-}
+enum TrainingMetric { sets, volume, energy }
 
 /// Finished workouts and manual activities of one calendar week (Monday first), for the history chart.
 final class TrainingWeek {

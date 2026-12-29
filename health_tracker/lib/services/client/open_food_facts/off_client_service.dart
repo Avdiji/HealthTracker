@@ -10,12 +10,13 @@ final class OffClientService {
   OffClientService([OffClient? client]) : _client = client ?? OffClient();
   final OffClient _client;
 
-  Future<OffProductIn?> lookup(String barcode) async {
+  /// Product names come in [language] (a code like "de") when there is a translation.
+  Future<OffProductIn?> lookup(String barcode, {required String language}) async {
     try {
-      final j = await _client.product(barcode);
-      return j == null ? null : OffProductIn.fromJson(barcode, j);
+      final j = await _client.product(barcode, language: language);
+      return j == null ? null : OffProductIn.fromJson(barcode, j, language: language);
     } on DioException {
-      throw const NetworkException('Open Food Facts is not reachable right now.');
+      throw const NetworkException('Open Food Facts is not reachable right now.', code: ErrorCode.offUnreachable);
     }
   }
 }

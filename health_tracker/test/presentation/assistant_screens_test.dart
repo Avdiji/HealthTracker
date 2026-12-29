@@ -14,6 +14,7 @@ import 'package:health_tracker/core/body/state/body_provider.dart';
 import 'package:health_tracker/core/imports/domain/import_kind.dart';
 import 'package:health_tracker/core/nutrition/state/nutrition_goal_provider.dart';
 import 'package:health_tracker/core/settings/state/profile_provider.dart';
+import 'package:health_tracker/l10n/l10n.dart';
 import 'package:health_tracker/presentation/assistant/ask_ai_screen.dart';
 import 'package:health_tracker/presentation/assistant/assistant_settings_screen.dart';
 import 'package:health_tracker/presentation/onboarding/onboarding_screen.dart';
@@ -37,7 +38,7 @@ final class _Loader implements AttachmentLoader {
   final bool ok;
   @override
   Future<LoadedFile> load(String path, {String? name}) async =>
-      ok ? const LoadedFile(text: 'x') : throw const ImportException('Not readable');
+      ok ? const LoadedFile(text: 'x') : throw const ImportException('Not readable', code: ErrorCode.fileUnreadable);
   @override
   Future<LoadedFile> prepare(Uint8List bytes, String name) => load(name);
 }
@@ -92,7 +93,7 @@ void main() {
       await t.tap(find.text('Choose a file'));
       await t.pumpAndSettle();
       expect(find.text('plan.pdf'), ok ? findsOneWidget : findsNothing);
-      expect(find.text('Not readable'), ok ? findsNothing : findsOneWidget);
+      expect(find.text(l10n.errFileUnreadable), ok ? findsNothing : findsOneWidget);
       if (!ok) return;
       await t.tap(find.text('↑'));
       await t.pumpAndSettle();
@@ -127,7 +128,7 @@ void main() {
 
   testWidgets('onboarding ends with the choice of an AI; none is needed', (t) async {
     await pumpApp(t, const OnboardingScreen());
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 4; i++) {
       await t.tap(find.text('Next'));
       await t.pumpAndSettle();
     }

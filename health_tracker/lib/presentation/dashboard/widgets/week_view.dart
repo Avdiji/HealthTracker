@@ -56,7 +56,7 @@ class WeekView extends ConsumerWidget {
     final cols = [
       for (final s in summaries)
         WeekColumn(
-          label: DateFmt.weekdayLetter(s.day.weekday),
+          label: DateFmt.weekdayLetters[s.day.weekday - 1],
           isToday: s.day.isSameDay(today),
           parts: [
             s.mealTotal(Meal.breakfast).kcal,
@@ -73,19 +73,19 @@ class WeekView extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         HeroNumber(avg == null ? '–' : u.fmtEnergy(avg)),
-        HeroLabel(['average ${u.e} per day'], right: [if (goal != null) 'target ${u.fmtEnergy(goal.kcal)}']),
+        HeroLabel([l10n.averagePerDay(u.e)], right: [if (goal != null) l10n.targetValue(u.fmtEnergy(goal.kcal))]),
         WeekColumns(columns: cols, target: goal?.kcal, onTap: (i) => onOpenDay(summaries[i].day)),
         ChartLegend([
-          (ChartLegend.square(c.accent), 'breakfast'),
-          (ChartLegend.square(c.accent, opacity: 0.6), 'lunch'),
-          (ChartLegend.square(c.accent, opacity: 0.3), 'dinner & snacks'),
-          (Text('·', style: TextStyle(color: c.text, fontSize: 11)), 'workout'),
+          (ChartLegend.square(c.accent), l10n.legendBreakfast),
+          (ChartLegend.square(c.accent, opacity: 0.6), l10n.legendLunch),
+          (ChartLegend.square(c.accent, opacity: 0.3), l10n.legendDinnerSnacks),
+          (Text('·', style: TextStyle(color: c.text, fontSize: 11)), l10n.workoutInline),
         ]),
         const SizedBox(height: 30),
         StatsRow([
-          ('${doneCount(sessions)}', 'workouts'),
-          (avgProtein == null ? '–' : '${avgProtein.round()} g', 'avg protein'),
-          (change == null ? '–' : u.weightOut(change).signed(1), '${u.w} this week'),
+          ('${doneCount(sessions)}', l10n.workoutsInline(doneCount(sessions))),
+          (avgProtein == null ? '–' : l10n.gramsValue('${avgProtein.round()}'), l10n.avgProtein),
+          (change == null ? '–' : u.weightOut(change).signed(1), l10n.unitThisWeek(u.w)),
         ]),
       ],
     );

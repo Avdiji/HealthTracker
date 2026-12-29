@@ -16,7 +16,7 @@ final class StartSessionUseCase {
     final running = await _repo.getRunning();
     if (running != null) return running.id!;
     return _repo.insert(
-      Session(name: workout?.name ?? name ?? 'Workout', workoutId: workout?.id, startedAt: DateTime.now()),
+      Session(name: workout?.name ?? name ?? Session.defaultName, workoutId: workout?.id, startedAt: DateTime.now()),
     );
   }
 }

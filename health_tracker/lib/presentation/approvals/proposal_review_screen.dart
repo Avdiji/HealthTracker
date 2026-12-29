@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/theme.dart';
 import '../../core/approvals/domain/proposal_entity.dart';
 import '../../core/approvals/domain/proposal_payloads.dart';
-import '../../core/approvals/domain/record_change_usecases.dart';
 import '../../core/approvals/state/pending_proposals_provider.dart';
 import '../../core/approvals/state/proposal_review_provider.dart';
+import '../../core/body/domain/body_entry_entity.dart';
+import '../../core/exercises/domain/exercise_entity.dart';
 import '../../core/settings/state/settings_provider.dart';
+import '../../l10n/proposal_text.dart';
 import '../../utils/exceptions/exception_mapper.dart';
 import '../../utils/extensions/date_ext.dart';
 import '../../utils/extensions/num_ext.dart';
@@ -31,17 +33,17 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
   Future<void> _approve(ProposalKind kind) async {
     final err = ref.read(proposalReviewProvider.notifier).validate();
     if (err != null) {
-      context.toast(err.replaceFirst('ValidationException: ', ''));
+      context.toast(ExceptionMapper.message(err));
       return;
     }
     if (kind == ProposalKind.delete) {
       final items = ProposalPayloads.included(ref.read(proposalReviewProvider)['items']);
-      final effects = items.map((i) => i['effect'] as String).where((e) => e.isNotEmpty);
+      final effects = items.map(recordEffect).where((e) => e.isNotEmpty);
       if (items.isNotEmpty &&
           !await confirmDelete(
             context,
-            items.length == 1 ? items.single['label'] as String : '${items.length} records',
-            message: ['This can\'t be undone.', ...effects].join('\n'),
+            items.length == 1 ? recordLabel(items.single) : l10n.recordsCount(items.length),
+            message: [l10n.cantBeUndone, ...effects].join('\n'),
           )) {
         return;
       }
@@ -49,9 +51,12 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
     }
     setState(() => _busy = true);
     try {
-      final msg = await ref.read(approveProposalProvider)(widget.id, editedPayload: ref.read(proposalReviewProvider));
+      final result = await ref.read(approveProposalProvider)(
+        widget.id,
+        editedPayload: ref.read(proposalReviewProvider),
+      );
       if (mounted) {
-        context.toast(msg);
+        context.toast(commitMessage(result));
         Navigator.pop(context);
       }
     } catch (e) {
@@ -79,20 +84,20 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
     return CalmScaffold(
       scroll: true,
       top: TopRow(
-        left: const BackLink('Back'),
-        right: Text('from AI', style: AppText.tiny(c).copyWith(color: c.warn)),
+        left: BackLink(l10n.back),
+        right: Text(l10n.fromAiInline, style: AppText.tiny(c).copyWith(color: c.warn)),
       ),
       bottom: p.isPending
           ? Row(
               children: [
                 Expanded(
-                  child: OutlinePill('Reject', color: c.mute, onPressed: _busy ? null : _reject),
+                  child: OutlinePill(l10n.reject, color: c.mute, onPressed: _busy ? null : _reject),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   flex: 2,
                   child: PillButton(
-                    p.kind == ProposalKind.delete ? 'Delete' : 'Approve',
+                    p.kind == ProposalKind.delete ? l10n.delete : l10n.approve,
                     color: p.kind == ProposalKind.delete ? c.warn : null,
                     onPressed: data.isEmpty ? null : () => _approve(p.kind),
                     busy: _busy,
@@ -102,16 +107,16 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
             )
           : null,
       children: [
-        ScreenTitle(p.title, size: 24),
+        ScreenTitle(p.displayTitle, size: 24),
         SubText(
           [
             p.kind.label,
-            '${DateFmt.relativeDays(p.createdAt)} ${DateFmt.time(p.createdAt)}',
-            if (!p.isPending) p.status.name,
+            DateFmt.relative(p.createdAt),
+            if (!p.isPending) p.status == ProposalStatus.approved ? l10n.approved : l10n.rejected,
             if (p.sourceFile != null) p.sourceFile!.split(RegExp(r'[/\\]')).last,
           ].join(' · '),
         ),
-        if (p.summary.isNotEmpty && p.kind == ProposalKind.intakeTargets) SubText(p.summary, top: 10),
+        if (p.kind == ProposalKind.intakeTargets) SubText(p.displaySummary, top: 10),
         if (data.isNotEmpty) ..._body(p, data, u, c, editable: p.isPending),
       ],
     );
@@ -120,7 +125,13 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
   ProposalReviewNotifier get _n => ref.read(proposalReviewProvider.notifier);
 
   Future<void> _num(String title, num? initial, String unit, void Function(double) set) async {
-    final v = await promptNumber(context, title: title, initial: initial?.toDouble(), unit: unit);
+    final v = await promptNumber(
+      context,
+      title: title,
+      initial: initial?.toDouble(),
+      unit: unit,
+      decimal: unit != l10n.unitKcal,
+    );
     if (v != null) set(v);
   }
 
@@ -143,9 +154,9 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
         return [
           HeroNumber(u.fmtEnergy(kcal), unit: u.e, top: 22),
           HeroLabel(
-            ['${prot.round()} g protein'],
+            [l10n.gramsProtein('${prot.round()}')],
             right: [
-              '${d['day'] == Days.today.dayKey ? 'today' : d['day']}${d['time'] == null ? '' : ' · ${d['time']}'}',
+              '${d['day'] == Days.today.dayKey ? l10n.relativeDays(0) : DateFmt.dayKey(d['day'])}${d['time'] == null ? '' : ' · ${d['time']}'}',
             ],
           ),
           Padding(
@@ -153,7 +164,7 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
             child: Seg<String>(
               values: ProposalPayloads.meals,
               selected: d['meal'] as String,
-              label: (m) => m[0].toUpperCase() + m.substring(1),
+              label: (m) => l10n.mealTabs(m),
               onChanged: editable ? (m) => _n.setField('meal', m) : (_) {},
             ),
           ),
@@ -161,10 +172,7 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
           if (editable)
             Padding(
               padding: const EdgeInsets.only(top: 10),
-              child: Text(
-                'Each dish becomes its own entry. Tap one to change it, the dot to leave it out.',
-                style: AppText.tiny(c),
-              ),
+              child: Text(l10n.dishesHint, style: AppText.tiny(c)),
             ),
         ];
       case ProposalKind.exercises:
@@ -183,9 +191,9 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
                   subtitle: [
                     if ((e['muscle_groups'] as List).isNotEmpty) (e['muscle_groups'] as List).join(', '),
                     if ((e['equipment'] as String).isNotEmpty) e['equipment'],
-                    e['tracking_type'],
-                    if (e['exercise_id'] != null) 'already in library',
-                  ].join(' · '),
+                    TrackingType.values.asNameMap()[e['tracking_type']]?.label,
+                    if (e['exercise_id'] != null) l10n.alreadyInLibrary,
+                  ].nonNulls.join(' · '),
                   muted: e['include'] == false,
                 ),
             ],
@@ -205,7 +213,7 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
                     on: s['include'] != false,
                     onTap: editable ? () => _n.toggleItem('sessions', i) : null,
                   ),
-                  title: s['name'] as String,
+                  title: sessionName(s['name'] as String),
                   subtitle:
                       '${DateFmt.dayLong(DateTime.parse(s['started_at'] as String))} · '
                       '${_items(s['exercises']).map((e) => '${e['name']} ${(e['sets'] as List).length}×').join(', ')}',
@@ -226,11 +234,12 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
                     on: e['include'] != false,
                     onTap: editable ? () => _n.toggleItem('entries', i) : null,
                   ),
-                  title: e['date'] as String,
+                  title: DateFmt.dayKey(e['date']),
                   subtitle: [
                     if (e['weight_kg'] != null) u.weightWithUnit((e['weight_kg'] as num).toDouble()),
-                    for (final k in const ['waist', 'chest', 'arm', 'hips'])
-                      if (e['${k}_cm'] != null) '$k ${(e['${k}_cm'] as num).trim} cm',
+                    for (final m in Measure.values.skip(1))
+                      if (e['${m.name}_cm'] is num)
+                        '${l10n.measureInline(m.name)} ${l10n.cmValue((e['${m.name}_cm'] as num).trim)}',
                   ].join(' · '),
                   muted: e['include'] == false,
                 ),
@@ -240,24 +249,28 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
       case ProposalKind.intakeTargets:
         return [
           GestureDetector(
-            onTap: editable ? () => _num('Daily kcal', d['kcal'] as num, 'kcal', (v) => _n.setField('kcal', v)) : null,
+            onTap: editable
+                ? () => _num(l10n.dailyKcal, d['kcal'] as num, l10n.unitKcal, (v) => _n.setField('kcal', v))
+                : null,
             child: HeroNumber(u.fmtEnergy((d['kcal'] as num).toDouble()), unit: u.e, top: 22),
           ),
-          const HeroLabel(['per day']),
+          HeroLabel([l10n.perDay]),
           FieldRow(
             top: 12,
-            label: 'Protein',
+            label: l10n.protein,
             value: '${(d['protein_g'] as num).round()}',
-            unit: 'g',
+            unit: l10n.unitG,
             onTap: editable
-                ? () => _num('Protein', d['protein_g'] as num, 'g', (v) => _n.setField('protein_g', v))
+                ? () => _num(l10n.protein, d['protein_g'] as num, l10n.unitG, (v) => _n.setField('protein_g', v))
                 : null,
           ),
           FieldRow(
-            label: 'Carbs · optional',
+            label: l10n.carbsOptional,
             value: d['carbs_g'] == null ? '–' : '${(d['carbs_g'] as num).round()}',
-            unit: 'g',
-            onTap: editable ? () => _num('Carbs', d['carbs_g'] as num?, 'g', (v) => _n.setField('carbs_g', v)) : null,
+            unit: l10n.unitG,
+            onTap: editable
+                ? () => _num(l10n.carbs, d['carbs_g'] as num?, l10n.unitG, (v) => _n.setField('carbs_g', v))
+                : null,
           ),
           if ((d['rationale'] as String).isNotEmpty) SubText(d['rationale'] as String, top: 16),
         ];
@@ -275,11 +288,11 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
   /// One record to change (old → new per field) or to delete (with what goes along with it).
   Widget _changeRow(int i, Map<String, dynamic> it, AppColors c, bool editable) {
     final on = it['include'] != false;
-    final effect = it['effect'] as String;
+    final effect = recordEffect(it);
     return ListRow(
       leading: CheckDot(on: on, onTap: editable ? () => _n.toggleItem('items', i) : null),
-      title: it['label'] as String,
-      subtitle: it['detail'] as String,
+      title: recordLabel(it),
+      subtitle: recordDetail(it),
       muted: !on,
       below: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,9 +321,9 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
       Padding(
         padding: const EdgeInsets.only(top: 6),
         child: TextLink(
-          'Rename',
+          l10n.rename,
           size: 13,
-          onTap: () => _text('Workout name', w[nameKey] as String, (v) => _n.setField(nameKey, v)),
+          onTap: () => _text(l10n.workoutName, w[nameKey] as String, (v) => _n.setField(nameKey, v)),
         ),
       ),
     Hairlines(
@@ -322,7 +335,7 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
   String _target(Map<String, dynamic> e, Units u) => [
     '${e['sets']} × ${e['reps'] ?? (e['duration_sec'] != null ? formatDuration(e['duration_sec'] as int) : e['distance'] ?? '–')}',
     if (e['weight_kg'] != null) u.weightWithUnit((e['weight_kg'] as num).toDouble()),
-    if (e['exercise_id'] == null) 'new exercise',
+    if (e['exercise_id'] == null) l10n.newExerciseInline,
   ].join(' · ');
 
   /// One proposed dish: include dot, values, and the user's own "Save for later" switch (the AI can't set it).
@@ -337,7 +350,7 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
           leading: CheckDot(on: on, onTap: editable ? () => _n.toggleItem('dishes', i) : null),
           title: it['name'] as String,
           subtitle: [
-            if (grams != null) '${grams.round()} g',
+            if (grams != null) l10n.gramsValue('${grams.round()}'),
             macroLine((it['protein_g'] as num).toDouble(), (it['carbs_g'] as num).toDouble()),
             if (ingredients.isNotEmpty) ingredients,
           ].join(' · '),
@@ -347,7 +360,7 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
         ),
         if (on && editable)
           SwitchRow(
-            title: 'Save for later',
+            title: l10n.saveForLater,
             padding: const EdgeInsets.only(left: 32, top: 10, bottom: 10),
             value: it['save'] == true,
             onChanged: (v) => _n.setItemField('dishes', i, 'save', v),
@@ -363,16 +376,16 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
       title: it['name'] as String,
       values: [if (grams != null) 'grams', 'kcal', 'protein', 'name'],
       label: (a) => switch (a) {
-        'grams' => 'Change amount · values follow',
-        'kcal' => 'Change energy',
-        'protein' => 'Change protein',
-        _ => 'Rename',
+        'grams' => l10n.changeAmount,
+        'kcal' => l10n.changeEnergy,
+        'protein' => l10n.changeProtein,
+        _ => l10n.rename,
       },
     );
     if (!mounted || a == null) return;
     switch (a) {
       case 'grams':
-        await _num(it['name'] as String, grams, 'g', (v) {
+        await _num(it['name'] as String, grams, l10n.unitG, (v) {
           if (v <= 0) return;
           final f = v / grams!;
           for (final k in const ['kcal', 'protein_g', 'carbs_g', 'fat_g']) {
@@ -381,11 +394,16 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
           _n.setItemField('dishes', i, 'grams', v);
         });
       case 'kcal':
-        await _num('Energy', it['kcal'] as num, 'kcal', (v) => _n.setItemField('dishes', i, 'kcal', v));
+        await _num(l10n.energy, it['kcal'] as num, l10n.unitKcal, (v) => _n.setItemField('dishes', i, 'kcal', v));
       case 'protein':
-        await _num('Protein', it['protein_g'] as num, 'g', (v) => _n.setItemField('dishes', i, 'protein_g', v));
+        await _num(
+          l10n.protein,
+          it['protein_g'] as num,
+          l10n.unitG,
+          (v) => _n.setItemField('dishes', i, 'protein_g', v),
+        );
       default:
-        await _text('Name', it['name'] as String, (v) => _n.setItemField('dishes', i, 'name', v));
+        await _text(l10n.name, it['name'] as String, (v) => _n.setItemField('dishes', i, 'name', v));
     }
   }
 }

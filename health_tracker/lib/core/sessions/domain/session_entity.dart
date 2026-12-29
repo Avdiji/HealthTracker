@@ -17,6 +17,9 @@ final class Session {
     this.source = 'manual',
   });
 
+  /// Stored when no name was given; shown in the current language.
+  static const defaultName = 'Workout';
+
   final int? id;
   final String name;
   final int? workoutId;

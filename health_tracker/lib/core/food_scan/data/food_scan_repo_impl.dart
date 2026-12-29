@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/l10n.dart';
 import '../../../services/client/open_food_facts/off_client_service.dart';
 import '../../nutrition/domain/macros.dart';
 import '../domain/food_scan_repo.dart';
@@ -11,7 +12,7 @@ final class FoodScanRepoImpl implements FoodScanRepo {
 
   @override
   Future<ScannedProduct?> remoteLookup(String barcode) async {
-    final p = await _off.lookup(barcode);
+    final p = await _off.lookup(barcode, language: L10n.language.name);
     if (p == null) return null;
     return ScannedProduct(
       name: p.name,

@@ -8,13 +8,13 @@ import 'csv_util.dart';
 final class BodyCsvParser implements ImportParser {
   const BodyCsvParser();
 
-  static const _date = ['date', 'datum', 'day', 'time'];
+  static const _date = ['date', 'datum', 'fecha', 'data', 'day', 'time'];
   static const _cols = {
-    'weight_kg': ['weight_kg', 'weight', 'gewicht', 'body_weight'],
-    'waist_cm': ['waist_cm', 'waist', 'taille'],
-    'chest_cm': ['chest_cm', 'chest', 'brust'],
-    'arm_cm': ['arm_cm', 'arm', 'arms'],
-    'hips_cm': ['hips_cm', 'hips', 'hip', 'hüfte'],
+    'weight_kg': ['weight_kg', 'weight', 'gewicht', 'poids', 'peso', 'body_weight'],
+    'waist_cm': ['waist_cm', 'waist', 'taille', 'tour_de_taille', 'cintura', 'vita'],
+    'chest_cm': ['chest_cm', 'chest', 'brust', 'poitrine', 'tour_de_poitrine', 'pecho', 'torace', 'petto'],
+    'arm_cm': ['arm_cm', 'arm', 'arms', 'bras', 'brazo', 'braccio'],
+    'hips_cm': ['hips_cm', 'hips', 'hip', 'hufte', 'hanches', 'tour_de_hanches', 'cadera', 'caderas', 'fianchi'],
   };
 
   @override
@@ -45,8 +45,10 @@ final class BodyCsvParser implements ImportParser {
       }
     }
     byDay.removeWhere((_, m) => m.length == 1);
-    if (byDay.isEmpty) throw const ImportException('No dated weight or measurement values found.');
+    if (byDay.isEmpty) {
+      throw const ImportException('No dated weight or measurement values found.', code: ErrorCode.csvNoBodyValues);
+    }
     final entries = byDay.values.toList()..sort((a, b) => (a['date'] as String).compareTo(b['date'] as String));
-    return ParsedImport(kind: ProposalKind.bodyEntry, payload: {'entries': entries}, label: 'Body measurements (CSV)');
+    return ParsedImport(kind: ProposalKind.bodyEntry, payload: {'entries': entries}, format: 'CSV');
   }
 }

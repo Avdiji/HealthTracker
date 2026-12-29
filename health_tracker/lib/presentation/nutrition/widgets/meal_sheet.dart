@@ -6,7 +6,6 @@ import '../../../config/theme.dart';
 import '../../../core/nutrition/domain/food_log_entry_entity.dart';
 import '../../../core/nutrition/state/daily_log_provider.dart';
 import '../../../core/settings/state/settings_provider.dart';
-import '../../../utils/formatters/units.dart';
 import '../../common/widgets/widgets.dart';
 import '../add_food_screen.dart';
 
@@ -50,7 +49,7 @@ class _MealSheet extends ConsumerWidget {
                       subtitle: [
                         e.amountLabel,
                         macroLine(e.macros.protein, e.macros.carbs),
-                        if (e.source == LogSource.ai || e.source == LogSource.claude) 'from AI',
+                        if (e.source == LogSource.ai || e.source == LogSource.claude) l10n.fromAiInline,
                         if (e.note.isNotEmpty) e.note,
                       ].where((x) => x.isNotEmpty).join(' · '),
                       trailingText: u.fmtEnergy(e.macros.kcal),
@@ -67,7 +66,7 @@ class _MealSheet extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(top: 16),
           child: OutlinePill(
-            '＋ Add to ${meal.label.toLowerCase()}',
+            '＋ ${l10n.addToMeal(meal.name)}',
             onPressed: () {
               Navigator.pop(context);
               Routes.push(context, AddFoodScreen(meal: meal, day: day));
@@ -84,9 +83,9 @@ class _MealSheet extends ConsumerWidget {
       title: e.name,
       values: [if (e.grams != null || e.servings != null) 'amount', 'move', 'save'],
       label: (a) => switch (a) {
-        'amount' => e.servings != null ? 'Change servings' : 'Change grams',
-        'move' => 'Move to another meal',
-        _ => 'Save for later',
+        'amount' => e.servings != null ? l10n.changeServings : l10n.changeGrams,
+        'move' => l10n.moveToMeal,
+        _ => l10n.saveForLater,
       },
     );
     if (!context.mounted || action == null) return;
@@ -94,9 +93,9 @@ class _MealSheet extends ConsumerWidget {
       case 'amount':
         final v = await promptNumber(
           context,
-          title: e.servings != null ? 'Servings' : 'Grams',
+          title: e.servings != null ? l10n.servings : l10n.grams,
           initial: e.servings ?? e.grams,
-          unit: e.servings != null ? 'servings' : 'g',
+          unit: e.servings != null ? l10n.servingsUnit : l10n.unitG,
         );
         if (v != null && v > 0) {
           await ref.read(updateLogEntryProvider)(
@@ -108,7 +107,7 @@ class _MealSheet extends ConsumerWidget {
       case 'move':
         final m = await pickOne<Meal>(
           context,
-          title: 'Move to',
+          title: l10n.moveTo,
           values: Meal.values,
           label: (m) => m.label,
           selected: e.meal,
@@ -116,7 +115,7 @@ class _MealSheet extends ConsumerWidget {
         if (m != null) await ref.read(updateLogEntryProvider)(e, meal: m);
       default:
         await ref.read(saveEntryForLaterProvider)(e);
-        if (context.mounted) context.toast('Saved ${e.name} for later');
+        if (context.mounted) context.toast(l10n.savedForLater(e.name));
     }
   }
 }

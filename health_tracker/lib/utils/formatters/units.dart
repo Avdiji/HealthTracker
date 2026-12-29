@@ -18,10 +18,6 @@ final class Units {
   static const _kjPerKcal = 4.184;
   static const _cmPerInch = 2.54;
 
-  String get w => weight == WeightUnit.kg ? 'kg' : 'lb';
-  String get e => energy == EnergyUnit.kcal ? 'kcal' : 'kJ';
-  String get l => length == LengthUnit.cm ? 'cm' : 'in';
-
   /// Stored kg → display value.
   double weightOut(double kg) => weight == WeightUnit.kg ? kg : kg * _lbPerKg;
 
@@ -40,21 +36,8 @@ final class Units {
   /// "107.5" (no unit).
   String fmtWeight(double kg) => weightOut(kg).roundTo(0.1).trim;
 
-  /// "78.4 kg"
-  String weightWithUnit(double kg) => '${fmtWeight(kg)} $w';
-
   /// "2,350" (no unit).
   String fmtEnergy(double kcal) => energyOut(kcal).grouped;
 
-  /// "2,350 kcal"
-  String energyWithUnit(double kcal) => '${fmtEnergy(kcal)} $e';
-
-  String fmtLength(double cm) => lengthOut(cm).toStringAsFixed(1);
-}
-
-/// "P 14 · C 68 · F 12"
-String macroLine(double protein, double carbs, [double? fat]) {
-  final parts = ['P ${protein.round()}', 'C ${carbs.round()}'];
-  if (fat != null) parts.add('F ${fat.round()}');
-  return parts.join(' · ');
+  String fmtLength(double cm) => lengthOut(cm).fixed();
 }

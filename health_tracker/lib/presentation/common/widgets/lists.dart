@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../config/theme.dart';
+import '../../../l10n/l10n.dart';
 import 'input/actions.dart';
 
 /// Hairline list row (`.li`): optional leading, title with a small subtitle, and a right value.
@@ -87,7 +88,7 @@ class ListRow extends StatelessWidget {
                   fontWeight: trailingAccent ? FontWeight.w500 : FontWeight.w400,
                 ),
               ),
-            if (onDelete != null) DeleteButton('Delete $title', onTap: onDelete!),
+            if (onDelete != null) DeleteButton(l10n.deleteThing(title), onTap: onDelete!),
           ],
         ),
       ),

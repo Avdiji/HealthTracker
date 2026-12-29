@@ -43,15 +43,19 @@ final class AiHttp {
       try {
         final data = (await request()).data;
         if (data is Map) return data.cast<String, dynamic>();
-        throw AiException('$provider sent an answer the app can\'t read. Check the server address.');
+        throw AiException(
+          '$provider sent an answer the app can\'t read.',
+          code: ErrorCode.answerUnreadable,
+          args: [provider],
+        );
       } on DioException catch (e) {
-        if (e.type == DioExceptionType.cancel) throw const AiException('Cancelled.');
+        if (e.type == DioExceptionType.cancel) throw const AiException('Cancelled.', code: ErrorCode.cancelled);
         final status = e.response?.statusCode;
         final message = _message(e.response?.data);
         final busy = status == 429 || (status != null && status >= 500);
         if (busy && !_noCredit(status, message) && attempt < retryDelays.length) {
           await Future<void>.delayed(retryDelays[attempt]);
-          if (cancel?.isCancelled ?? false) throw const AiException('Cancelled.');
+          if (cancel?.isCancelled ?? false) throw const AiException('Cancelled.', code: ErrorCode.cancelled);
           continue;
         }
         throw _error(e, status, message);
@@ -61,23 +65,21 @@ final class AiHttp {
 
   AppException _error(DioException e, int? status, String message) {
     if (status == null) {
-      return NetworkException(
-        e.type == DioExceptionType.receiveTimeout
-            ? '$provider took too long to answer. Try again.'
-            : '$provider is not reachable. Check your connection.',
-      );
+      return e.type == DioExceptionType.receiveTimeout
+          ? NetworkException('$provider took too long to answer.', code: ErrorCode.timeout, args: [provider])
+          : NetworkException('$provider is not reachable.', code: ErrorCode.unreachable, args: [provider]);
     }
     if (_noCredit(status, message)) {
-      return AiException('Your $provider account has no credit left. Top it up on their website.');
+      return AiException('Your $provider account has no credit left.', code: ErrorCode.noCredit, args: [provider]);
     }
     return switch (status) {
-      401 => AuthException('$provider did not accept the API key.'),
-      403 => AuthException('This API key is not allowed to do that. $message'.trim()),
-      404 => AiException('$provider does not know this model or address. $message'.trim()),
-      413 => AiException('The file is too large for $provider.'),
-      429 => AiException('$provider is limiting requests right now. Wait a moment and try again.'),
-      >= 500 => AiException('$provider is having problems right now. Try again later.'),
-      _ => AiException('$provider refused the request${message.isEmpty ? '.' : ': $message'}'),
+      401 => AuthException('$provider did not accept the API key.', code: ErrorCode.keyRejected, args: [provider]),
+      403 => AuthException('Key not allowed. $message', code: ErrorCode.keyForbidden, args: [message]),
+      404 => AiException('Unknown model. $message', code: ErrorCode.modelUnknown, args: [provider, message]),
+      413 => AiException('File too large for $provider.', code: ErrorCode.fileTooLargeFor, args: [provider]),
+      429 => AiException('$provider limits requests.', code: ErrorCode.rateLimited, args: [provider]),
+      >= 500 => AiException('$provider has problems.', code: ErrorCode.providerDown, args: [provider]),
+      _ => AiException('$provider refused: $message', code: ErrorCode.refused, args: [provider, message]),
     };
   }
 

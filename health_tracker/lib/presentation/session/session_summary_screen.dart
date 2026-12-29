@@ -5,7 +5,7 @@ import '../../config/theme.dart';
 import '../../core/sessions/domain/session_entity.dart';
 import '../../core/sessions/state/session_history_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
-import '../../utils/extensions/date_ext.dart';
+import '../../utils/extensions/num_ext.dart';
 import '../../utils/formatters/units.dart';
 import '../common/widgets/widgets.dart';
 
@@ -25,14 +25,14 @@ class SessionSummaryScreen extends ConsumerWidget {
         return CalmScaffold(
           scroll: true,
           top: TopRow(
-            left: justFinished ? CloseLink(onTap: () => Navigator.pop(context)) : const BackLink('Back'),
+            left: justFinished ? CloseLink(onTap: () => Navigator.pop(context)) : BackLink(l10n.back),
             right: Row(
               children: [
                 TextLink('···', size: 16, onTap: () => _more(context, ref, s)),
                 DeleteButton(
-                  'Delete logged workout',
+                  l10n.deleteLoggedWorkout,
                   onTap: () async {
-                    if (!await confirmDelete(context, s.name, message: 'Its logged sets are deleted too.')) return;
+                    if (!await confirmDelete(context, s.displayName, message: l10n.itsSetsDeleted)) return;
                     await ref.read(deleteSessionProvider)(s.id!);
                     if (context.mounted) Navigator.pop(context);
                   },
@@ -40,7 +40,7 @@ class SessionSummaryScreen extends ConsumerWidget {
               ],
             ),
           ),
-          bottom: justFinished ? PillButton('Done', onPressed: () => Navigator.pop(context)) : null,
+          bottom: justFinished ? PillButton(l10n.done, onPressed: () => Navigator.pop(context)) : null,
           children: _body(context, ref, s, u),
         );
       },
@@ -50,22 +50,22 @@ class SessionSummaryScreen extends ConsumerWidget {
   List<Widget> _body(BuildContext context, WidgetRef ref, Session s, Units u) {
     final c = context.c;
     return [
-      if (justFinished) const ScreenTitle('Workout done', top: 34) else ScreenTitle(s.name, top: 34),
-      SubText('${justFinished ? '${s.name} · ' : ''}${DateFmt.dayLong(s.startedAt)}'),
+      if (justFinished) ScreenTitle(l10n.workoutDone, top: 34) else ScreenTitle(s.displayName, top: 34),
+      SubText('${justFinished ? '${s.displayName} · ' : ''}${DateFmt.dayLong(s.startedAt)}'),
       StatsRow(top: 26, [
-        ('${s.sets.length}', s.sets.length == 1 ? 'set' : 'sets'),
-        if (s.volume > 0) (u.fmtWeight(s.volume), '${u.w} volume'),
-        ('${s.prCount}', s.prCount == 1 ? 'PR' : 'PRs'),
+        ('${s.sets.length}', l10n.setsInline(s.sets.length)),
+        if (s.volume > 0) (u.weightOut(s.volume).grouped, l10n.unitVolume(u.w)),
+        ('${s.prCount}', l10n.prsInline(s.prCount)),
       ]),
       FieldRow(
         top: 18,
-        label: s.kcalManual ? 'Burned · set by you' : 'Burned · estimated from your sets',
+        label: s.kcalManual ? l10n.burnedByYou : l10n.burnedFromSets,
         value: s.kcalBurned == null ? '–' : u.fmtEnergy(s.kcalBurned!),
         unit: u.e,
         onTap: () async {
           final v = await promptNumber(
             context,
-            title: 'Burned',
+            title: l10n.burned,
             initial: s.kcalBurned == null ? null : u.energyOut(s.kcalBurned!),
             unit: u.e,
             decimal: false,
@@ -91,29 +91,29 @@ class SessionSummaryScreen extends ConsumerWidget {
           ),
         ),
       ],
-      if (s.sets.isEmpty) const EmptyState('No sets logged.'),
-      if (s.notes.isNotEmpty) ...[const SectionLabel('Notes'), SubText(s.notes, top: 8)],
+      if (s.sets.isEmpty) EmptyState(l10n.noSetsLogged),
+      if (s.notes.isNotEmpty) ...[SectionLabel(l10n.notes), SubText(s.notes, top: 8)],
     ];
   }
 
   Future<void> _more(BuildContext context, WidgetRef ref, Session s) async {
     final a = await pickOne<String>(
       context,
-      title: s.name,
+      title: s.displayName,
       values: const ['rename', 'notes', 'kcal'],
       label: (a) => switch (a) {
-        'rename' => 'Rename',
-        'notes' => 'Edit notes',
-        _ => 'Re-estimate burned energy',
+        'rename' => l10n.rename,
+        'notes' => l10n.editNotes,
+        _ => l10n.reestimate,
       },
     );
     if (!context.mounted || a == null) return;
     switch (a) {
       case 'rename':
-        final t = await promptText(context, title: 'Name', initial: s.name);
+        final t = await promptText(context, title: l10n.name, initial: s.displayName);
         if (t != null && t.trim().isNotEmpty) await ref.read(updateSessionProvider)(s.copyWith(name: t.trim()));
       case 'notes':
-        final t = await promptText(context, title: 'Notes', initial: s.notes, maxLines: 4);
+        final t = await promptText(context, title: l10n.notes, initial: s.notes, maxLines: 4);
         if (t != null) await ref.read(updateSessionProvider)(s.copyWith(notes: t.trim()));
       default:
         final kcal = ref.read(reestimateKcalProvider)(s);

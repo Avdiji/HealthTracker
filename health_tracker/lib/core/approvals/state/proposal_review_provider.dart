@@ -40,13 +40,13 @@ final class ProposalReviewNotifier extends Notifier<Map<String, dynamic>> {
     state = {...state, listKey: l};
   }
 
-  /// Validates the working copy; returns an error message or null.
-  String? validate() {
+  /// Validates the working copy; returns the error or null.
+  Object? validate() {
     try {
       ProposalPayloads.normalize(_kind!, state);
       return null;
     } catch (e) {
-      return e.toString();
+      return e;
     }
   }
 }

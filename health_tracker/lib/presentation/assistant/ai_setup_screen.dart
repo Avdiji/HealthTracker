@@ -45,11 +45,11 @@ class _AiSetupScreenState extends ConsumerState<AiSetupScreen> {
   Widget build(BuildContext context) {
     final s = ref.watch(aiSetupProvider);
     return CalmScaffold(
-      top: const TopRow(left: BackLink('Back')),
-      bottom: PillButton('Test & connect', onPressed: s.provider == null ? null : _connect, busy: s.busy),
+      top: TopRow(left: BackLink(l10n.back)),
+      bottom: PillButton(l10n.testConnect, onPressed: s.provider == null ? null : _connect, busy: s.busy),
       children: [
-        ScreenTitle(widget.provider?.label ?? 'Choose your AI'),
-        const SubText('It can log meals from a photo, read files, answer questions and suggest changes.'),
+        ScreenTitle(widget.provider?.label ?? l10n.chooseAi),
+        SubText(l10n.chooseAiSub),
         const SizedBox(height: 18),
         if (_ready) AiSetupForm(choose: widget.provider == null),
       ],
