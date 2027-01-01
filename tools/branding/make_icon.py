@@ -103,11 +103,11 @@ def masked(img, shape, px):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     # Adaptive foreground: flutter_launcher_icons adds a 16 % inset, so the canvas is about what the launcher shows.
-    icon = on(ICON_BG, mark(BG_LIGHT, MINT, 0.76))
-    mono = mark(WHITE, WHITE, 0.76)
+    icon = on(ICON_BG, mark(BG_LIGHT, MINT, 1.08))
+    mono = mark(WHITE, WHITE, 1.08)
     splash, splash_dark = mark(TEAL, TEAL_SOFT, 0.6), mark(TEAL_DARK, TEAL_DARK_SOFT, 0.6)
     icon.save(OUT / "icon.png")
-    mark(BG_LIGHT, MINT, 0.76).save(OUT / "icon_foreground.png")
+    mark(BG_LIGHT, MINT, 1.08).save(OUT / "icon_foreground.png")
     mono.save(OUT / "icon_monochrome.png")
     splash.save(OUT / "splash.png")
     splash_dark.save(OUT / "splash_dark.png")
