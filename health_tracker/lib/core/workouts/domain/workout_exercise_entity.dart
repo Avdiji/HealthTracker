@@ -9,6 +9,7 @@ final class WorkoutExercise {
     this.targetWeight,
     this.targetDurationSec,
     this.targetDistance,
+    this.targetsChangedAt,
   });
 
   final Exercise exercise;
@@ -17,6 +18,16 @@ final class WorkoutExercise {
   final double? targetWeight;
   final int? targetDurationSec;
   final double? targetDistance;
+
+  /// When the targets per set (not the number of sets) last changed. Kept by the repo; null = never.
+  final DateTime? targetsChangedAt;
+
+  /// Whether [other] asks for the same in every set.
+  bool sameTargets(WorkoutExercise other) =>
+      targetReps == other.targetReps &&
+      targetWeight == other.targetWeight &&
+      targetDurationSec == other.targetDurationSec &&
+      targetDistance == other.targetDistance;
 
   /// The same slot with [e] in it: sets are kept, targets that fit [e]'s tracking type are kept,
   /// the others are dropped and missing ones get defaults (10 reps, 60 s, 1 km).
@@ -48,6 +59,7 @@ final class WorkoutExercise {
     targetWeight: clearWeight ? null : targetWeight ?? this.targetWeight,
     targetDurationSec: targetDurationSec ?? this.targetDurationSec,
     targetDistance: targetDistance ?? this.targetDistance,
+    targetsChangedAt: targetsChangedAt,
   );
 
   Map<String, dynamic> toJson() => {

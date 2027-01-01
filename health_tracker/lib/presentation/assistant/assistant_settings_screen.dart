@@ -7,6 +7,9 @@ import '../../core/assistant/domain/assistant_config_entity.dart';
 import '../../core/assistant/domain/data_access_policy_entity.dart';
 import '../../core/assistant/state/assistant_provider.dart';
 import '../../core/assistant/state/data_access_provider.dart';
+import '../../core/training_check/data/training_check_repo_impl.dart';
+import '../../core/training_check/domain/training_check_entity.dart';
+import '../../core/training_check/state/training_check_provider.dart';
 import '../../utils/exceptions/exception_mapper.dart';
 import '../common/widgets/widgets.dart';
 import 'activity_log_screen.dart';
@@ -119,6 +122,13 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
           value: policy.proposalsEnabled,
           onChanged: access.setProposals,
         ),
+        if (p != null && policy.allowsTrainingCheck)
+          SwitchRow(
+            title: l10n.autoCheckTraining,
+            subtitle: l10n.autoCheckTrainingSub(TrainingCheck.interval.inDays),
+            value: ref.watch(trainingCheckProvider).value?.auto ?? false,
+            onChanged: (v) => ref.read(trainingCheckRepoProvider).setAuto(v),
+          ),
         Hairlines(
           top: 26,
           children: [

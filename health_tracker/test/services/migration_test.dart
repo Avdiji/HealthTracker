@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_tracker/services/db/app_database.dart';
@@ -6,7 +8,7 @@ import '../fixtures/schema_v1.dart';
 
 void main() {
   test(
-    'v1 → v5: old plans, rest times, foods and dishes are dropped; workouts, sessions and log entries are kept',
+    'v1 → v6: old plans, rest times, foods and dishes are dropped; workouts, sessions and log entries are kept',
     () async {
       final db = AppDatabase.forTesting(
         NativeDatabase.memory(
@@ -55,7 +57,7 @@ void main() {
           db.customSelect('PRAGMA table_info("$t")').map((r) => r.read<String>('name')).get();
       expect(await columns('sessions'), isNot(contains('plan_id')));
       expect(await columns('workouts'), isNot(contains('default_rest_sec')));
-      expect(await columns('workout_exercises'), isNot(contains('rest_sec')));
+      expect(await columns('workout_exercises'), allOf(isNot(contains('rest_sec')), contains('targets_changed_at')));
 
       expect(await db.select(db.workouts).get(), hasLength(1));
       expect((await db.select(db.workoutExercises).getSingle()).targetSets, 5);
@@ -93,4 +95,27 @@ void main() {
       expect(fkErrors, isEmpty);
     },
   );
+
+  test('v5 → v6: workouts keep their targets, none of them counts as changed', () async {
+    final dir = await Directory.systemTemp.createTemp('health_tracker_test');
+    final file = File('${dir.path}/v5.sqlite');
+    final old = AppDatabase.forTesting(NativeDatabase(file));
+    // Schema 5 is the current one without the new column.
+    await old.customStatement('ALTER TABLE workout_exercises DROP COLUMN targets_changed_at');
+    await old.customStatement("INSERT INTO exercises (id, name) VALUES (1, 'Squat')");
+    await old.customStatement("INSERT INTO workouts (id, name) VALUES (1, 'Lower A')");
+    await old.customStatement(
+      'INSERT INTO workout_exercises (workout_id, exercise_id, position, target_reps, target_weight) VALUES (1, 1, 0, 5, 100)',
+    );
+    await old.customStatement('PRAGMA user_version = 5');
+    await old.close();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(() async {
+      await db.close();
+      await dir.delete(recursive: true);
+    });
+    final row = await db.select(db.workoutExercises).getSingle();
+    expect((row.targetReps, row.targetWeight, row.targetsChangedAt), (5, 100, null));
+  });
 }

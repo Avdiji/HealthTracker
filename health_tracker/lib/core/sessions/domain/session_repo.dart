@@ -35,6 +35,12 @@ abstract interface class SessionRepo {
   /// Sets of the most recent finished session that contains the exercise.
   Future<List<SetLog>> lastSetsFor(int exerciseId, {int? excludeSessionId});
 
+  /// When the exercise was last done in a finished session of this workout.
+  Future<DateTime?> lastDoneIn(int workoutId, int exerciseId);
+
+  /// Number of finished sessions per exercise id.
+  Future<Map<int, int>> sessionCounts();
+
   /// Best value per exercise id (by [SetLog.score]).
   Future<Map<int, SetLog>> bestSets();
 }

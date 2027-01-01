@@ -20,6 +20,9 @@ final class DataAccessPolicy {
 
   bool allows(DataCategory c) => shared.contains(c);
 
+  /// A training check reads logged workouts and progress and ends in proposals.
+  bool get allowsTrainingCheck => proposalsEnabled && allows(DataCategory.training) && allows(DataCategory.progress);
+
   DataAccessPolicy toggle(DataCategory c) => DataAccessPolicy(
     shared: allows(c) ? ({...shared}..remove(c)) : {...shared, c},
     proposalsEnabled: proposalsEnabled,

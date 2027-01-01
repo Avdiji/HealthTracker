@@ -5,6 +5,8 @@ import '../../../config/routes.dart';
 import '../../../config/theme.dart';
 import '../../../core/approvals/domain/proposal_entity.dart';
 import '../../../core/approvals/state/pending_proposals_provider.dart';
+import '../../../core/assistant/domain/ai_task_entity.dart';
+import '../../../core/assistant/state/assistant_provider.dart';
 import '../../../core/nutrition/domain/food_log_entry_entity.dart';
 import '../../../core/nutrition/state/daily_log_provider.dart';
 import '../../../core/schedule/domain/schedule_entity.dart';
@@ -12,6 +14,8 @@ import '../../../core/schedule/state/schedule_provider.dart';
 import '../../../core/sessions/state/active_session_provider.dart';
 import '../../../core/sessions/state/session_history_provider.dart';
 import '../../../core/settings/state/settings_provider.dart';
+import '../../../core/training_check/domain/training_check_entity.dart';
+import '../../../core/training_check/state/training_check_provider.dart';
 import '../../../l10n/proposal_text.dart';
 import '../../../utils/extensions/date_ext.dart';
 import '../../../utils/extensions/num_ext.dart';
@@ -183,15 +187,26 @@ class DayView extends ConsumerWidget {
             for (final e in events) e.$2,
           ],
         ),
-        Padding(
-          padding: const EdgeInsets.only(top: 18),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: AskAiLink(onTap: () => Routes.push(context, const AskAiScreen())),
-          ),
-        ),
+        if (ref.watch(assistantAvailableProvider))
+          ActionBar(top: 22, vertical: true, [
+            ActionBarItem('◎', l10n.askAi, () => Routes.push(context, const AskAiScreen())),
+            if (day.isSameDay(today)) ActionBarItem('↗', l10n.checkTraining, () => _checkProgress(context, ref)),
+          ]),
         if (events.isEmpty) EmptyState(l10n.nothingOnDay, top: 10),
       ],
     );
+  }
+
+  /// The AI goes through the logged workouts and the intake targets and proposes what should change (F-WO-14).
+  Future<void> _checkProgress(BuildContext context, WidgetRef ref) async {
+    final enough = await ref.read(hasTrainingDataProvider)();
+    if (!context.mounted) return;
+    if (!enough) {
+      context.toast(l10n.checkTrainingTooEarly(TrainingCheck.minSessions));
+      return;
+    }
+    final params = await ref.read(trainingCheckParamsProvider)();
+    if (!context.mounted) return;
+    await askAi(context, ref, AiTaskKind.trainingCheck, label: l10n.checkTrainingRequest, params: params);
   }
 }

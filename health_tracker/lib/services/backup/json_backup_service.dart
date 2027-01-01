@@ -19,7 +19,7 @@ final class JsonBackupService {
 
   static const format = 'healthtracker-backup';
   static const _skipTables = {'tool_calls'};
-  static const _skipKeys = {KvKeys.assistantConfig, KvKeys.backupInfo};
+  static const _skipKeys = {KvKeys.assistantConfig, KvKeys.trainingCheck, KvKeys.backupInfo};
 
   /// Foreign keys per table: column → referenced table.
   static const _fks = <String, Map<String, String>>{

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../exercises/domain/exercise_entity.dart';
 import '../../settings/state/profile_provider.dart';
+import '../../training_check/state/training_check_provider.dart';
 import '../../workouts/data/workout_repo_impl.dart';
 import '../../workouts/domain/workout_entity.dart';
 import '../../workouts/domain/workout_exercise_entity.dart';
@@ -23,6 +26,7 @@ final class LoggerState {
     this.durationSec = 60,
     this.distance = 1,
     this.lastSets = const [],
+    this.newTarget = false,
     this.busy = false,
   });
 
@@ -38,6 +42,9 @@ final class LoggerState {
 
   /// Sets of the same exercise from the last session ("last time 105 × 5").
   final List<SetLog> lastSets;
+
+  /// The targets changed since this exercise was last done in this workout, so they win over [lastSets].
+  final bool newTarget;
   final bool busy;
 
   WorkoutExercise? get current => index < items.length ? items[index] : null;
@@ -51,6 +58,7 @@ final class LoggerState {
     int? durationSec,
     double? distance,
     List<SetLog>? lastSets,
+    bool? newTarget,
     bool? busy,
   }) => LoggerState(
     sessionId: sessionId ?? this.sessionId,
@@ -61,6 +69,7 @@ final class LoggerState {
     durationSec: durationSec ?? this.durationSec,
     distance: distance ?? this.distance,
     lastSets: lastSets ?? this.lastSets,
+    newTarget: newTarget ?? this.newTarget,
     busy: busy ?? this.busy,
   );
 }
@@ -115,13 +124,19 @@ final class ActiveSessionNotifier extends Notifier<LoggerState> {
     final ref0 = doneHere.isNotEmpty
         ? doneHere.last
         : (last.isNotEmpty ? last[doneHere.length.clamp(0, last.length - 1)] : null);
+    final workoutId = s?.workoutId;
+    final newTarget = workoutId != null && await IsNewTargetUseCase(ref.read(sessionRepoProvider))(workoutId, item);
+    // The first set starts from a new target, the next ones from what was just logged.
+    final useTarget = newTarget && doneHere.isEmpty;
+    T? pick<T>(T? logged, T? target) => useTarget ? target ?? logged : logged ?? target;
     state = state.copyWith(
       index: index,
       lastSets: last,
-      weight: ref0?.weight ?? item.targetWeight ?? state.weight,
-      reps: ref0?.reps ?? item.targetReps ?? state.reps,
-      durationSec: ref0?.durationSec ?? item.targetDurationSec ?? state.durationSec,
-      distance: ref0?.distance ?? item.targetDistance ?? state.distance,
+      newTarget: newTarget,
+      weight: pick(ref0?.weight, item.targetWeight) ?? state.weight,
+      reps: pick(ref0?.reps, item.targetReps) ?? state.reps,
+      durationSec: pick(ref0?.durationSec, item.targetDurationSec) ?? state.durationSec,
+      distance: pick(ref0?.distance, item.targetDistance) ?? state.distance,
     );
   }
 
@@ -176,6 +191,7 @@ final class ActiveSessionNotifier extends Notifier<LoggerState> {
       notes: notes,
     );
     state = const LoggerState();
+    unawaited(ref.read(trainingCheckRunnerProvider).afterWorkout(done));
     return done;
   }
 

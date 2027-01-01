@@ -1989,6 +1989,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noWorkoutsYet => 'Pas encore de séances. Crée-en une, importe un programme ou demande à l’IA.';
 
   @override
+  String newTarget(String target) {
+    return 'Nouvel objectif  $target';
+  }
+
+  @override
+  String get checkTraining => 'Vérifier les progrès';
+
+  @override
+  String get checkTrainingRequest =>
+      'Analyse mon entraînement et mes objectifs caloriques et propose ce qui devrait changer';
+
+  @override
+  String checkTrainingTooEarly(int n) {
+    return 'Pas encore assez de données. Enregistre d’abord un exercice dans au moins $n séances.';
+  }
+
+  @override
+  String get autoCheckTraining => 'Analyser l’entraînement automatiquement';
+
+  @override
+  String autoCheckTrainingSub(int days) {
+    return 'Après une séance, au plus tous les $days jours : exercices et objectifs caloriques. Utilise ta clé API. Tu approuves chaque proposition.';
+  }
+
+  @override
   String get startEmpty => 'Séance vide';
 
   @override

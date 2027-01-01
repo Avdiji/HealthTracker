@@ -190,6 +190,31 @@ final class SessionRepoImpl implements SessionRepo {
   }
 
   @override
+  Future<DateTime?> lastDoneIn(int workoutId, int exerciseId) {
+    final last = _db.sessions.startedAt.max();
+    final q =
+        _db.selectOnly(_db.sessions).join([innerJoin(_db.setLogs, _db.setLogs.sessionId.equalsExp(_db.sessions.id))])
+          ..addColumns([last])
+          ..where(
+            _db.sessions.workoutId.equals(workoutId) &
+                _db.setLogs.exerciseId.equals(exerciseId) &
+                _db.sessions.endedAt.isNotNull(),
+          );
+    return q.map((r) => r.read(last)).getSingle();
+  }
+
+  @override
+  Future<Map<int, int>> sessionCounts() async {
+    final n = _db.setLogs.sessionId.count(distinct: true);
+    final q =
+        _db.selectOnly(_db.setLogs).join([innerJoin(_db.sessions, _db.sessions.id.equalsExp(_db.setLogs.sessionId))])
+          ..addColumns([_db.setLogs.exerciseId, n])
+          ..where(_db.sessions.endedAt.isNotNull())
+          ..groupBy([_db.setLogs.exerciseId]);
+    return {for (final r in await q.get()) r.read(_db.setLogs.exerciseId)!: r.read(n)!};
+  }
+
+  @override
   Future<Map<int, SetLog>> bestSets() async {
     final q = _db.select(_db.setLogs).join([
       innerJoin(_db.exercises, _db.exercises.id.equalsExp(_db.setLogs.exerciseId)),

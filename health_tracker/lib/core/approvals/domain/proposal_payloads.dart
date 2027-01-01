@@ -408,6 +408,7 @@ abstract final class ProposalPayloads {
       throw const ValidationException('"items" must not be empty.', code: ErrorCode.fieldEmpty, args: ['items']);
     }
     return {
+      'rationale': ?_optStr(raw['rationale']),
       'items': [
         for (final (i, e) in items.indexed)
           () {

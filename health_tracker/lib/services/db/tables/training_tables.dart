@@ -42,6 +42,9 @@ class WorkoutExercises extends Table {
   RealColumn get targetWeight => real().nullable()();
   IntColumn get targetDurationSec => integer().nullable()();
   RealColumn get targetDistance => real().nullable()();
+
+  /// When reps, weight, duration or distance were last changed; null = never.
+  DateTimeColumn get targetsChangedAt => dateTime().nullable()();
 }
 
 @DataClassName('SessionRow')

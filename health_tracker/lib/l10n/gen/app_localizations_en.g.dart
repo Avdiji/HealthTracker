@@ -1956,6 +1956,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noWorkoutsYet => 'No workouts yet. Create one, import a routine or ask the AI.';
 
   @override
+  String newTarget(String target) {
+    return 'New target  $target';
+  }
+
+  @override
+  String get checkTraining => 'Check progress';
+
+  @override
+  String get checkTrainingRequest => 'Check my training and calorie targets and suggest what should change';
+
+  @override
+  String checkTrainingTooEarly(int n) {
+    return 'Not enough data yet. Log an exercise in at least $n workouts first.';
+  }
+
+  @override
+  String get autoCheckTraining => 'Check training automatically';
+
+  @override
+  String autoCheckTrainingSub(int days) {
+    return 'After a workout, at most every $days days: exercises and calorie targets. Uses your API key. You approve every suggestion.';
+  }
+
+  @override
   String get startEmpty => 'Start empty';
 
   @override

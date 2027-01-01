@@ -1461,6 +1461,33 @@
   "start": "Start",
   "moreWorkouts": "More workouts",
   "noWorkoutsYet": "No workouts yet. Create one, import a routine or ask the AI.",
+  "newTarget": "New target  {target}",
+  "@newTarget": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "checkTraining": "Check progress",
+  "checkTrainingRequest": "Check my training and calorie targets and suggest what should change",
+  "checkTrainingTooEarly": "Not enough data yet. Log an exercise in at least {n} workouts first.",
+  "@checkTrainingTooEarly": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "autoCheckTraining": "Check training automatically",
+  "autoCheckTrainingSub": "After a workout, at most every {days} days: exercises and calorie targets. Uses your API key. You approve every suggestion.",
+  "@autoCheckTrainingSub": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "startEmpty": "Start empty",
   "importRoutine": "Import routine",
   "whatShouldWorkoutDo": "What should the workout do?",

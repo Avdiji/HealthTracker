@@ -3215,6 +3215,42 @@ abstract class AppLocalizations {
   /// **'No workouts yet. Create one, import a routine or ask the AI.'**
   String get noWorkoutsYet;
 
+  /// No description provided for @newTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'New target  {target}'**
+  String newTarget(String target);
+
+  /// No description provided for @checkTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Check progress'**
+  String get checkTraining;
+
+  /// No description provided for @checkTrainingRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Check my training and calorie targets and suggest what should change'**
+  String get checkTrainingRequest;
+
+  /// No description provided for @checkTrainingTooEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough data yet. Log an exercise in at least {n} workouts first.'**
+  String checkTrainingTooEarly(int n);
+
+  /// No description provided for @autoCheckTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Check training automatically'**
+  String get autoCheckTraining;
+
+  /// No description provided for @autoCheckTrainingSub.
+  ///
+  /// In en, this message translates to:
+  /// **'After a workout, at most every {days} days: exercises and calorie targets. Uses your API key. You approve every suggestion.'**
+  String autoCheckTrainingSub(int days);
+
   /// No description provided for @startEmpty.
   ///
   /// In en, this message translates to:

@@ -4,6 +4,7 @@ import 'ai_provider_entity.dart';
 import 'ai_tools.dart';
 import 'assistant_config_entity.dart';
 import 'assistant_repo.dart';
+import 'tool_call_log_entity.dart';
 
 /// "192.168.1.20:11434/" → "http://192.168.1.20:11434". Hosts without a scheme are home servers, so http.
 String normalizeServerUrl(String input) {
@@ -122,6 +123,25 @@ final class AssistantReply {
   final List<int> proposalIds;
   final int inputTokens;
   final int outputTokens;
+}
+
+/// One line per request in the activity log, so the user can follow what it costs (F-AI-10).
+final class LogAiRequestUseCase {
+  const LogAiRequestUseCase(this._repo);
+  final AssistantRepo _repo;
+
+  Future<void> call(AssistantConfig cfg, String message, {bool ok = true}) => _repo.addLog(
+    ToolCallLog(
+      at: DateTime.now(),
+      tool: '${cfg.provider!.label} · ${cfg.model}',
+      kind: ToolKind.system,
+      ok: ok,
+      message: message,
+    ),
+  );
+
+  Future<void> usage(AssistantConfig cfg, AssistantReply r) =>
+      call(cfg, '${r.inputTokens} tokens in, ${r.outputTokens} out');
 }
 
 /// Sends a request and runs the tools the model asks for until it has an answer (F-AI-03).

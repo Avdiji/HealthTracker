@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../../exercises/domain/exercise_entity.dart';
 import '../../nutrition/domain/energy_calculator.dart';
 import '../../workouts/domain/workout_entity.dart';
+import '../../workouts/domain/workout_exercise_entity.dart';
 import 'session_entity.dart';
 import 'session_repo.dart';
 import 'set_log_entity.dart';
@@ -18,6 +19,19 @@ final class StartSessionUseCase {
     return _repo.insert(
       Session(name: workout?.name ?? name ?? Session.defaultName, workoutId: workout?.id, startedAt: DateTime.now()),
     );
+  }
+}
+
+/// Whether the targets of an exercise changed since it was last done in that workout: nobody has trained with them yet.
+final class IsNewTargetUseCase {
+  const IsNewTargetUseCase(this._repo);
+  final SessionRepo _repo;
+
+  Future<bool> call(int workoutId, WorkoutExercise item) async {
+    final changed = item.targetsChangedAt;
+    if (changed == null) return false;
+    final last = await _repo.lastDoneIn(workoutId, item.exercise.id!);
+    return last == null || changed.isAfter(last);
   }
 }
 
