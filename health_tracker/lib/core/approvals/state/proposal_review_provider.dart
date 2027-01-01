@@ -11,11 +11,18 @@ final class ProposalReviewNotifier extends Notifier<Map<String, dynamic>> {
   Map<String, dynamic> build() => const {};
 
   ProposalKind? _kind;
+  String _loaded = '';
+
+  /// Whether the user changed anything since it was loaded.
+  bool get isEdited => state.isNotEmpty && jsonEncode(state) != _loaded;
 
   void load(ProposalKind kind, Map<String, dynamic> payload) {
     _kind = kind;
-    state = (jsonDecode(jsonEncode(payload)) as Map).cast<String, dynamic>(); // deep copy
+    _loaded = jsonEncode(payload);
+    state = (jsonDecode(_loaded) as Map).cast<String, dynamic>(); // deep copy
   }
+
+  void replace(Map<String, dynamic> payload) => state = payload;
 
   void setField(String key, Object? value) => state = {...state, key: value};
 
@@ -29,14 +36,15 @@ final class ProposalReviewNotifier extends Notifier<Map<String, dynamic>> {
     state = {...state, listKey: l};
   }
 
-  void toggleItem(String listKey, int index) {
+  void setItem(String listKey, int index, Map<String, dynamic> item) {
     final l = _list(listKey);
-    l[index] = {...l[index], 'include': l[index]['include'] == false};
+    l[index] = item;
     state = {...state, listKey: l};
   }
 
-  void removeItem(String listKey, int index) {
-    final l = _list(listKey)..removeAt(index);
+  void toggleItem(String listKey, int index) {
+    final l = _list(listKey);
+    l[index] = {...l[index], 'include': l[index]['include'] == false};
     state = {...state, listKey: l};
   }
 

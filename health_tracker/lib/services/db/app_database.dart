@@ -20,7 +20,6 @@ part 'app_database.g.dart';
     OrderSlots,
     SavedFoods,
     FoodLog,
-    Activities,
     BodyEntries,
     Proposals,
     ToolCalls,
@@ -41,7 +40,7 @@ final class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,6 +79,11 @@ final class AppDatabase extends _$AppDatabase {
       }
       // v6: new targets win over the last session in the logger. Rebuilding the table for v2 already added the column.
       if (from >= 2 && from < 6) await m.addColumn(workoutExercises, workoutExercises.targetsChangedAt);
+      if (from < 7) {
+        // v7: no manual activities; single exercises are logged instead. Proposals about them can't be approved any more.
+        await customStatement('DROP TABLE IF EXISTS activities');
+        await customStatement("""DELETE FROM proposals WHERE payload_json LIKE '%"type":"activity"%'""");
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -166,7 +170,6 @@ final class AppDatabase extends _$AppDatabase {
     orderSlots,
     savedFoods,
     foodLog,
-    activities,
     bodyEntries,
     proposals,
     toolCalls,

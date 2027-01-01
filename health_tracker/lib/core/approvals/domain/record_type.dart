@@ -1,7 +1,6 @@
 /// Existing records the AI may propose to change or delete. The user's Saved list is deliberately not one of them.
 enum RecordType {
   foodEntry('food_entry', 'food entry', 'food entries'),
-  activity('activity', 'activity', 'activities'),
   exercise('exercise', 'exercise', 'exercises'),
   workout('workout', 'workout', 'workouts'),
   session('session', 'logged workout', 'logged workouts'),

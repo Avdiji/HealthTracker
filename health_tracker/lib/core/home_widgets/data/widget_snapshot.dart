@@ -64,7 +64,6 @@ final class WidgetSnapshotBuilder {
       sessions: history.where((s) => !s.isRunning).toList(),
       running: await _ref.read(sessionRepoProvider).getRunning(),
       entries: await food.getRange(from, to),
-      activities: await food.getActivities(from.isBefore(today.addDays(-56)) ? from : today.addDays(-56), to),
       schedule: await _ref.read(scheduleRepoProvider).get(),
       workouts: await _ref.read(workoutRepoProvider).getAll(),
       exercises: {for (final e in await _ref.read(exerciseRepoProvider).getAll()) e.id!: e},
@@ -484,7 +483,7 @@ final class WidgetSnapshotBuilder {
   }
 
   static _Json _weeks(_Data d) {
-    final weeks = trainingWeeks(d.sessions, const [], until: d.today, count: 8);
+    final weeks = trainingWeeks(d.sessions, until: d.today, count: 8);
     final counts = [for (final w in weeks) w.sessions.length];
     final before = counts.sublist(0, counts.length - 1);
     final all = d.sessions;
@@ -680,7 +679,6 @@ final class _Data {
     required this.sessions,
     required this.running,
     required this.entries,
-    required this.activities,
     required this.schedule,
     required this.workouts,
     required this.exercises,
@@ -694,7 +692,6 @@ final class _Data {
       profile: profile,
       body: body,
       sessions: sessions.where((s) => !s.startedAt.isBefore(from)).toList(),
-      activities: activities,
     );
     _summaries = {for (final s in days) s.day.dayKey: s};
   }
@@ -712,7 +709,6 @@ final class _Data {
   final List<Session> sessions;
   final Session? running;
   final List<FoodLogEntry> entries;
-  final List<ActivityEntry> activities;
   final Schedule schedule;
   final List<Workout> workouts;
   final Map<int, Exercise> exercises;

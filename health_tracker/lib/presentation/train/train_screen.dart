@@ -18,7 +18,6 @@ import '../exercises/exercise_editor_screen.dart';
 import '../exercises/widgets/exercise_library.dart';
 import '../session/active_session_screen.dart';
 import '../workouts/workout_editor_screen.dart';
-import 'activity_sheet.dart';
 import 'widgets/history_view.dart';
 import 'widgets/workout_views.dart';
 
@@ -34,7 +33,7 @@ final class TrainTabNotifier extends Notifier<TrainTab> {
 final trainTabProvider = NotifierProvider<TrainTabNotifier, TrainTab>(TrainTabNotifier.new);
 
 /// Train tab: saved workouts to start, the exercise library, and the history of
-/// logged workouts and activities (F-WO-*, F-NU-04). The planned workout comes first. No clock.
+/// logged workouts (F-WO-*). The planned workout comes first. No clock.
 class TrainScreen extends ConsumerStatefulWidget {
   const TrainScreen({super.key});
 
@@ -69,7 +68,6 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
           },
           onChanged: ref.read(trainTabProvider.notifier).show,
         ),
-        right: TextLink('＋ ${l10n.activity}', size: 13, onTap: () => showActivitySheet(context)),
       ),
       children: switch (_tab) {
         TrainTab.workouts => _workouts(context),

@@ -7,7 +7,6 @@ import '../../core/exercises/data/exercise_repo_impl.dart';
 import '../../core/exercises/domain/exercise_entity.dart';
 import '../../core/sessions/domain/session_entity.dart';
 import '../../core/sessions/domain/session_usecases.dart';
-import '../../core/sessions/domain/set_log_entity.dart';
 import '../../core/sessions/state/session_history_provider.dart';
 import '../../core/settings/state/profile_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
@@ -17,7 +16,7 @@ import '../../utils/exceptions/exception_mapper.dart';
 import '../../utils/extensions/date_ext.dart';
 import '../common/widgets/widgets.dart';
 import '../exercises/exercise_picker_screen.dart';
-import 'widgets/set_inputs.dart';
+import 'widgets/set_sheet.dart';
 
 /// Logs a workout that is already over, by default on [day]: asks for a saved workout or an empty one, then opens the
 /// editor (F-WO-15).
@@ -51,13 +50,35 @@ Future<void> logWorkout(BuildContext context, WidgetRef ref, {required DateTime 
   }
 }
 
+/// Logs a single exercise done on [day], without a workout: picks it, then opens the editor with last time's sets
+/// (F-WO-16).
+Future<void> logExercise(BuildContext context, WidgetRef ref, {required DateTime day}) async {
+  try {
+    final e = await Routes.push<Exercise>(context, ExercisePickerScreen(title: l10n.logExercise));
+    if (e == null || !context.mounted) return;
+    final draft = await ref.read(draftLogProvider).added(e);
+    if (!context.mounted) return;
+    await Routes.push<void>(
+      context,
+      LogEditorScreen(
+        session: Session(name: Session.defaultName, startedAt: day),
+        exercises: [draft],
+        single: true,
+      ),
+    );
+  } catch (e) {
+    if (context.mounted) context.toast(ExceptionMapper.message(e));
+  }
+}
+
 /// A finished workout on one page: name, day and every set. For new ones on any past day and to correct logged ones.
 /// Nothing is stored before "Save", and a running workout isn't touched.
 class LogEditorScreen extends ConsumerStatefulWidget {
-  const LogEditorScreen({super.key, required this.session, this.exercises = const []});
+  const LogEditorScreen({super.key, required this.session, this.exercises = const [], this.single = false});
 
   LogEditorScreen.edit(this.session, {super.key})
-    : exercises = [
+    : single = session.isSingleExercise,
+      exercises = [
         for (final g in session.byExercise)
           (
             exercise: Exercise(id: g.first.exerciseId, name: g.first.exerciseName, trackingType: g.first.trackingType),
@@ -68,6 +89,9 @@ class LogEditorScreen extends ConsumerStatefulWidget {
   /// Without an id it is a new one.
   final Session session;
   final List<LoggedExercise> exercises;
+
+  /// Just one exercise: no name, and no others to add.
+  final bool single;
 
   @override
   ConsumerState<LogEditorScreen> createState() => _LogEditorScreenState();
@@ -167,7 +191,7 @@ class _LogEditorScreenState extends ConsumerState<LogEditorScreen> {
   Future<void> _editSet(LoggedExercise x, int i) => showCalmSheet<void>(
     context,
     builder: (_) =>
-        _SetSheet(exercise: x.exercise, number: i + 1, set: x.sets[i], onSave: (s) => _change(() => x.sets[i] = s)),
+        SetSheet(exercise: x.exercise, number: i + 1, set: x.sets[i], onSave: (s) => _change(() => x.sets[i] = s)),
   );
 
   @override
@@ -182,33 +206,46 @@ class _LogEditorScreenState extends ConsumerState<LogEditorScreen> {
       child: CalmScaffold(
         top: TopRow(
           left: const CloseLink(),
-          center: Text(_isNew ? l10n.logWorkout : l10n.editWorkout, style: AppText.small(c)),
+          center: Text(switch ((_isNew, widget.single)) {
+            (true, true) => l10n.logExercise,
+            (true, false) => l10n.logWorkout,
+            (false, true) => l10n.editExercise,
+            (false, false) => l10n.editWorkout,
+          }, style: AppText.small(c)),
           right: const SizedBox(width: 12),
         ),
         bottom: PillButton(l10n.save, busy: _busy, onPressed: _items.any((x) => x.sets.isNotEmpty) ? _save : null),
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 30),
-            child: TextField(
-              controller: _name,
-              onChanged: (_) => _change(() {}),
-              minLines: 1,
-              maxLines: 3,
-              keyboardType: TextInputType.text,
-              textInputAction: TextInputAction.done,
-              textCapitalization: TextCapitalization.sentences,
-              style: AppText.title(c),
-              decoration: InputDecoration.collapsed(
-                hintText: l10n.nameWorkout,
-                hintStyle: AppText.title(c).copyWith(color: c.mute),
+          if (!widget.single)
+            Padding(
+              padding: const EdgeInsets.only(top: 30),
+              child: TextField(
+                controller: _name,
+                onChanged: (_) => _change(() {}),
+                minLines: 1,
+                maxLines: 3,
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.done,
+                textCapitalization: TextCapitalization.sentences,
+                style: AppText.title(c),
+                decoration: InputDecoration.collapsed(
+                  hintText: l10n.nameWorkout,
+                  hintStyle: AppText.title(c).copyWith(color: c.mute),
+                ),
               ),
             ),
+          FieldRow(
+            top: widget.single ? 24 : 12,
+            label: l10n.day,
+            value: _day.isToday ? l10n.today : DateFmt.dayLong(_day),
+            onTap: _pickDay,
           ),
-          FieldRow(top: 12, label: l10n.day, value: _day.isToday ? l10n.today : DateFmt.dayLong(_day), onTap: _pickDay),
           for (final x in _items) ...[
             SectionLabel(
               x.exercise.name,
-              trailing: DeleteButton(l10n.removeFromWorkout, onTap: () => _change(() => _items.remove(x))),
+              trailing: widget.single
+                  ? null
+                  : DeleteButton(l10n.removeFromWorkout, onTap: () => _change(() => _items.remove(x))),
             ),
             for (final (i, s) in x.sets.indexed)
               ListRow(
@@ -229,60 +266,12 @@ class _LogEditorScreenState extends ConsumerState<LogEditorScreen> {
               ),
             ),
           ],
-          const SizedBox(height: 26),
-          AddRow(l10n.addExercise, topBorder: true, onTap: _addExercise),
+          if (!widget.single) ...[
+            const SizedBox(height: 26),
+            AddRow(l10n.addExercise, topBorder: true, onTap: _addExercise),
+          ],
         ],
       ),
     );
   }
-}
-
-/// One set with steppers.
-class _SetSheet extends StatefulWidget {
-  const _SetSheet({required this.exercise, required this.number, required this.set, required this.onSave});
-  final Exercise exercise;
-  final int number;
-  final SetLog set;
-  final ValueChanged<SetLog> onSave;
-
-  @override
-  State<_SetSheet> createState() => _SetSheetState();
-}
-
-class _SetSheetState extends State<_SetSheet> {
-  late SetLog _s = widget.set;
-
-  void _set(SetLog s) => setState(() => _s = s);
-
-  @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(widget.exercise.name, style: AppText.heading(context.c)),
-        SubText(l10n.setNumber('${widget.number}')),
-        SetInputs(
-          exercise: widget.exercise,
-          weight: _s.weight ?? 0,
-          reps: _s.reps ?? 0,
-          durationSec: _s.durationSec ?? 0,
-          distance: _s.distance ?? 0,
-          onWeight: (v) => _set(_s.copyWith(weight: v < 0 ? 0 : v)),
-          onReps: (v) => _set(_s.copyWith(reps: v < 0 ? 0 : v)),
-          onDuration: (v) => _set(_s.copyWith(durationSec: v < 0 ? 0 : v)),
-          onDistance: (v) => _set(_s.copyWith(distance: v < 0 ? 0 : v)),
-        ),
-        const SizedBox(height: 24),
-        PillButton(
-          l10n.done,
-          height: 46,
-          onPressed: () {
-            widget.onSave(_s);
-            Navigator.pop(context);
-          },
-        ),
-      ],
-    ),
-  );
 }

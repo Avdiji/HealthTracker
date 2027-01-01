@@ -1,5 +1,6 @@
 import '../../../utils/exceptions/app_exception.dart';
 import '../../../utils/extensions/num_ext.dart';
+import '../../sessions/domain/session_entity.dart';
 import 'proposal_payloads.dart';
 import 'record_store.dart';
 import 'record_type.dart';
@@ -81,12 +82,14 @@ final class BuildRecordChangeUseCase {
     return a == b || ((a == null || a == '') && (b == null || b == ''));
   }
 
-  static String _label(RecordType t, Map<String, dynamic> r) =>
-      t == RecordType.bodyEntry ? 'Body · ${r['date']}' : r['name'] as String;
+  static String _label(RecordType t, Map<String, dynamic> r) => switch (t) {
+    RecordType.bodyEntry => 'Body · ${r['date']}',
+    RecordType.session => Session.nameOf(r),
+    _ => r['name'] as String,
+  };
 
   static String _detail(RecordType t, Map<String, dynamic> r) => switch (t) {
     RecordType.foodEntry => '${r['day']} · ${r['meal']} · ${(r['kcal'] as num).round()} kcal',
-    RecordType.activity => '${r['day']} · ${(r['kcal'] as num).round()} kcal',
     RecordType.exercise => 'Exercise',
     RecordType.workout => 'Workout · ${(r['exercises'] as List).length} exercises',
     RecordType.session => '${(r['started_at'] as String).substring(0, 10)} · ${r['sets']} sets',

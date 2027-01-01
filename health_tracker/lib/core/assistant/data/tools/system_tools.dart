@@ -28,5 +28,7 @@ portion, ingredients only as a text note. The user's "Saved" food list is privat
 Workouts have no durations or rest times. Optionally a workout is planned: on weekdays, every N days, or in the one
 repeating order of workouts and rest days. The app then proposes it on its day; list_workouts shows the plans,
 propose_workout_plan changes them. Plan workouts only when the user asked for it.
+A single exercise the user did (push-ups, a run, a bike ride, a walk) is logged with propose_session_log too: one session
+with just that exercise and no name. Create a missing exercise with the fitting tracking type, time for bike rides.
 Exercise tracking types: repsWeight (reps × kg), reps, time (seconds), distance (km).
 ''';

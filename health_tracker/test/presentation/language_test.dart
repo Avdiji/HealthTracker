@@ -217,7 +217,6 @@ void main() {
               source: LogSource.ai,
             ),
       ]);
-      await food.addActivity(ActivityEntry(day: day, name: 'Radtour', kcal: 310));
     }
     await c
         .read(savedFoodRepoProvider)

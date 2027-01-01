@@ -39,8 +39,10 @@ These two docs are the source of truth. Keep them in sync when decisions change.
 - **Approval gate (F-AP):** nothing AI-generated is saved without user approval. AI tools only *read* or `propose_*`.
   Only `ApproveProposalUseCase` writes approved proposals. The AI may also propose edits and deletions of existing records
   (`propose_edit`, `propose_delete`); the app adds the current record itself and refuses when it changed meanwhile.
+  Everything in a proposal can be edited before approval (`presentation/approvals/widgets/payload_field.dart` lists the fields).
 - **Training:** no time tracking (no workout clock, rest timer or durations). You register exercises and workouts, start
-  one and log sets/reps/weights. Past workouts are added and logged ones corrected in the log editor (F-WO-15). Workout kcal is estimated from the logged sets. Manual activities live on the Train tab.
+  one and log sets/reps/weights. Past workouts are added and logged ones corrected in the log editor (F-WO-15). Workout kcal is estimated from the logged sets. Single exercises are logged without a workout (F-WO-16),
+  also runs and rides. Manual activities were removed on user request (DB schema 7); don't bring them back.
 - **Planned workouts (DB schema 5):** optional, set per workout in its editor: weekdays, every N days, or the one shared
   repeating order with rest days. No planning section or calendar; on its day a workout is proposed in the Overview. Missed ones
   get a notification the next morning and can be skipped or moved; the order always stays the same. The AI may propose
@@ -58,7 +60,7 @@ These two docs are the source of truth. Keep them in sync when decisions change.
   totals and ingredients as plain text, never per-ingredient entries. Its `save` flag is dropped; only the user's
   review edit can set it.
 - **Logging food and workouts:** only in the Overview, for today and any past day. The Food tab is statistics, Train → History and Saved
-  have no log button. Starting a workout and ＋ Activity stay on the Train tab.
+  have no log button. Starting a workout stays on the Train tab.
 - **Food scan:** barcode lookup through Open Food Facts works without AI and caches nothing. Photo and label scans
   go through the AI, and so does a dish described in words (the photo is optional).
 - **UI design:** locked to "07 · Calm Timeline" (`mockups/07-calm-timeline.html`, spec in `docs/Filestructure.md` §7).

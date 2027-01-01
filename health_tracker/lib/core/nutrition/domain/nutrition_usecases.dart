@@ -139,18 +139,6 @@ final class SaveGoalUseCase {
   }
 }
 
-final class AddActivityUseCase {
-  const AddActivityUseCase(this._repo);
-  final NutritionRepo _repo;
-
-  Future<void> call(ActivityEntry a) {
-    if (a.kcal <= 0) {
-      throw const ValidationException('Enter the kcal burned.', code: ErrorCode.burnedMissing);
-    }
-    return _repo.addActivity(a);
-  }
-}
-
 /// Builds per-day summaries with energy in vs out (F-NU-04 / F-NU-05). Pure.
 final class BuildDailySummariesUseCase {
   const BuildDailySummariesUseCase();
@@ -162,7 +150,6 @@ final class BuildDailySummariesUseCase {
     UserProfile? profile,
     List<BodyEntry> body = const [],
     List<Session> sessions = const [],
-    List<ActivityEntry> activities = const [],
   }) {
     final weights = body.where((b) => b.weight != null).toList()..sort((a, b) => a.day.compareTo(b.day));
     return [
@@ -171,18 +158,12 @@ final class BuildDailySummariesUseCase {
           day: day,
           entries: entries.where((e) => e.day.isSameDay(day)).toList(),
           goal: goal,
-          out: profile == null ? null : _out(day, profile, weights, sessions, activities),
+          out: profile == null ? null : _out(day, profile, weights, sessions),
         ),
     ];
   }
 
-  EnergyOut _out(
-    DateTime day,
-    UserProfile p,
-    List<BodyEntry> weights,
-    List<Session> sessions,
-    List<ActivityEntry> acts,
-  ) {
+  EnergyOut _out(DateTime day, UserProfile p, List<BodyEntry> weights, List<Session> sessions) {
     double? w;
     for (final b in weights) {
       if (b.day.isAfter(day)) break;
@@ -193,7 +174,6 @@ final class BuildDailySummariesUseCase {
       bmr: bmr,
       everyday: bmr * (p.activity.factor - 1),
       workouts: sessions.where((s) => s.startedAt.isSameDay(day)).fold(0.0, (a, s) => a + (s.kcalBurned ?? 0)),
-      activities: acts.where((a) => a.day.isSameDay(day)).fold(0.0, (a, x) => a + x.kcal),
     );
   }
 }

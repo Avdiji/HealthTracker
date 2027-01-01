@@ -25,7 +25,6 @@ abstract final class ExceptionMapper {
       ErrorCode.gramsNotPositive => l10n.errGrams,
       ErrorCode.kcalTargetRange => l10n.errKcalTarget(800.grouped, 8000.grouped),
       ErrorCode.proteinTargetRange => l10n.errProteinTarget,
-      ErrorCode.burnedMissing => l10n.errBurnedMissing,
       ErrorCode.exerciseNameMissing => l10n.errExerciseName,
       ErrorCode.exerciseExists => l10n.errExerciseExists(a()),
       ErrorCode.workoutNameMissing => l10n.errWorkoutName,

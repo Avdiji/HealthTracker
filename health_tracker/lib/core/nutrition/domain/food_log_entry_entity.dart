@@ -100,19 +100,3 @@ final class FoodLogEntry {
     if (note.isNotEmpty) 'note': note,
   };
 }
-
-/// Manual activity outside workouts (F-NU-04).
-final class ActivityEntry {
-  const ActivityEntry({this.id, required this.day, required this.name, required this.kcal});
-  final int? id;
-  final DateTime day;
-  final String name;
-  final double kcal;
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'day': day.toIso8601String().substring(0, 10),
-    'name': name,
-    'kcal': kcal,
-  };
-}

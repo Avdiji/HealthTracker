@@ -32,6 +32,15 @@ final class Session {
   /// Stored when no name was given; shown in the current language.
   static const defaultName = 'Workout';
 
+  /// A single exercise is logged as a session without a name and goes by the name of its exercise (F-WO-16).
+  static String nameFor(String name, Iterable<String> exercises) =>
+      name == defaultName && exercises.length == 1 ? exercises.first : name;
+
+  /// The same for a session as JSON: a proposal, an import or a record.
+  static String nameOf(Map<dynamic, dynamic> s) => nameFor(s['name'] as String, [
+    for (final e in s['exercises'] as List? ?? const []) (e as Map)['name'] as String? ?? '',
+  ]);
+
   final int? id;
   final String name;
   final int? workoutId;
@@ -47,6 +56,9 @@ final class Session {
   final List<SkippedSet> skips;
 
   bool get isRunning => endedAt == null;
+
+  /// Logged on its own, without a workout around it.
+  bool get isSingleExercise => !isRunning && workoutId == null && name == defaultName && byExercise.length == 1;
   double get volume => sets.fold(0, (a, s) => a + s.volume);
   int loggedOf(int exerciseId) => sets.where((s) => s.exerciseId == exerciseId).length;
 

@@ -319,14 +319,11 @@
   "cantBeUndone": "This can’t be undone.",
   "reject": "Reject",
   "approve": "Approve",
+  "reviewHint": "Tap an entry to change it, the dot to leave it out.",
+  "proposalEditsLost": "Your changes to this proposal are not saved.",
   "dishesHint": "Each dish becomes its own entry. Tap one to change it, the dot to leave it out.",
   "alreadyInLibrary": "already in library",
   "newExerciseInline": "new exercise",
-  "dailyKcal": "Daily kcal",
-  "workoutName": "Workout name",
-  "changeAmount": "Change amount · values follow",
-  "changeEnergy": "Change energy",
-  "changeProtein": "Change protein",
   "saveForLater": "Save for later",
   "recordsCount": "{n, plural, one{1 record} other{{n} records}}",
   "@recordsCount": {
@@ -428,7 +425,7 @@
       }
     }
   },
-  "recordKind": "{type, select, foodEntry{Food entry} activity{Activity} exercise{Exercise} workout{Workout} session{Logged workout} other{Body entry}}",
+  "recordKind": "{type, select, foodEntry{Food entry} exercise{Exercise} workout{Workout} session{Logged workout} other{Body entry}}",
   "@recordKind": {
     "placeholders": {
       "type": {
@@ -436,7 +433,7 @@
       }
     }
   },
-  "recordKindCount": "{type, select, foodEntry{{n, plural, one{1 food entry} other{{n} food entries}}} activity{{n, plural, one{1 activity} other{{n} activities}}} exercise{{n, plural, one{1 exercise} other{{n} exercises}}} workout{{n, plural, one{1 workout} other{{n} workouts}}} session{{n, plural, one{1 logged workout} other{{n} logged workouts}}} other{{n, plural, one{1 body entry} other{{n} body entries}}}}",
+  "recordKindCount": "{type, select, foodEntry{{n, plural, one{1 food entry} other{{n} food entries}}} exercise{{n, plural, one{1 exercise} other{{n} exercises}}} workout{{n, plural, one{1 workout} other{{n} workouts}}} session{{n, plural, one{1 logged workout} other{{n} logged workouts}}} other{{n, plural, one{1 body entry} other{{n} body entries}}}}",
   "@recordKindCount": {
     "placeholders": {
       "type": {
@@ -635,8 +632,6 @@
       }
     }
   },
-  "activity": "Activity",
-  "activityInline": "activity",
   "clear": "Clear",
   "storedOnPhone": "Stored on this phone only.",
   "noRequests": "No requests yet.",
@@ -961,6 +956,8 @@
   "addExercise": "Add exercise",
   "addSet": "Add set",
   "logWorkout": "Log workout",
+  "exercise": "Exercise",
+  "logExercise": "Log exercise",
   "editWorkout": "Edit workout",
   "blankWorkout": "Empty workout",
   "swapExercise": "Swap exercise",
@@ -1272,7 +1269,7 @@
       }
     }
   },
-  "burnedExplained": "Burned = BMR × activity + workouts + logged activities. An estimate, not a measurement.",
+  "burnedExplained": "Burned = BMR × activity + workouts. An estimate, not a measurement.",
   "enterValues": "Enter values",
   "search": "Search",
   "savedListEmpty": "Nothing saved yet. Switch on “Save for later” when you log something, or add it with ＋ New.",
@@ -1393,10 +1390,6 @@
   "noSetsLogged": "No sets logged.",
   "editNotes": "Edit notes",
   "reestimate": "Re-estimate burned energy",
-  "activitySub": "Burned outside logged workouts, e.g. a long walk or a bike ride.",
-  "what": "What",
-  "activityHint": "Walk 45 min",
-  "addActivity": "Add activity",
   "history": "History",
   "runningNow": "Running now",
   "setsLogged": "{n, plural, one{1 set logged} other{{n} sets logged}}",
@@ -1450,7 +1443,7 @@
   "startEmpty": "Start empty",
   "whatShouldWorkoutDo": "What should the workout do?",
   "workoutRequestHint": "Upper body, dumbbells only, 5 exercises",
-  "historyEmpty": "Nothing logged yet. Start a workout or add an activity.",
+  "historyEmpty": "Nothing logged yet. Start a workout or log an exercise.",
   "sameAsBefore": "same as the week before",
   "vsWeekBefore": "{diff} vs. week before",
   "@vsWeekBefore": {
@@ -1601,7 +1594,6 @@
     }
   },
   "errProteinTarget": "The protein target must be 0 – 500 g.",
-  "errBurnedMissing": "Enter the kcal burned.",
   "errWorkoutName": "A workout needs a name.",
   "errNothingSelected": "Nothing selected.",
   "errRecordGone": "{name} no longer exists. Leave it out or reject this.",

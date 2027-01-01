@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -51,6 +52,7 @@ void main() {
           .get();
       expect(tables, isNot(contains('plans')));
       expect(tables, isNot(contains('plan_days')));
+      expect(tables, isNot(contains('activities')));
       expect(tables, isNot(anyOf(contains('foods'), contains('dishes'), contains('dish_ingredients'))));
 
       Future<List<String>> columns(String t) =>
@@ -117,5 +119,40 @@ void main() {
     });
     final row = await db.select(db.workoutExercises).getSingle();
     expect((row.targetReps, row.targetWeight, row.targetsChangedAt), (5, 100, null));
+  });
+
+  test('v6 → v7: activities go, with the proposals about them; everything else stays', () async {
+    final dir = await Directory.systemTemp.createTemp('health_tracker_test');
+    final file = File('${dir.path}/v6.sqlite');
+    final old = AppDatabase.forTesting(NativeDatabase(file));
+    await old.customStatement(
+      'CREATE TABLE activities (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT NOT NULL, name TEXT NOT NULL, kcal REAL NOT NULL)',
+    );
+    await old.customStatement("INSERT INTO activities (day, name, kcal) VALUES ('2026-12-01', 'Walk', 180)");
+    await old.customStatement("INSERT INTO sessions (name, started_at) VALUES ('Push', 0)");
+    for (final type in ['activity', 'session']) {
+      await old.customStatement('INSERT INTO proposals (kind, payload_json, title, origin) VALUES (?, ?, ?, ?)', [
+        'delete',
+        jsonEncode({
+          'items': [
+            {'include': true, 'type': type, 'id': 1},
+          ],
+        }),
+        type,
+        'propose_delete',
+      ]);
+    }
+    await old.customStatement('PRAGMA user_version = 6');
+    await old.close();
+
+    final db = AppDatabase.forTesting(NativeDatabase(file));
+    addTearDown(() async {
+      await db.close();
+      await dir.delete(recursive: true);
+    });
+    expect((await db.select(db.sessions).getSingle()).name, 'Push');
+    expect((await db.select(db.proposals).get()).map((p) => p.title), ['session']);
+    final left = await db.customSelect("SELECT 1 FROM sqlite_master WHERE name = 'activities'").get();
+    expect(left, isEmpty);
   });
 }

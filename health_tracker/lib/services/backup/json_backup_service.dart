@@ -38,7 +38,6 @@ final class JsonBackupService {
     'sessions': ['started_at'],
     'saved_foods': ['name'],
     'food_log': ['logged_at', 'name'],
-    'activities': ['day', 'name'],
     'body_entries': ['day'],
     'proposals': ['created_at', 'title'],
   };
@@ -191,6 +190,8 @@ final class JsonBackupService {
           final row = Map<String, dynamic>.of(raw)..removeWhere((k, _) => !columns[t]!.contains(k));
           // Plans (v2), foods and dishes (v3) were removed; their proposals can't be approved any more.
           if (t == 'proposals' && const {'plan', 'food', 'dish'}.contains(row['kind'])) continue;
+          // The same goes for changes to activities, which were removed in v7.
+          if (t == 'proposals' && '${row['payload_json']}'.contains('"type":"activity"')) continue;
           if (t == 'key_values') {
             if (_skipKeys.contains(row['key'])) continue;
             await _insert(t, row, orIgnore: mode == ImportMode.merge);

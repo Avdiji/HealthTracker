@@ -5,8 +5,6 @@ import '../../../config/routes.dart';
 import '../../../config/theme.dart';
 import '../../../core/exercises/domain/exercise_entity.dart';
 import '../../../core/exercises/state/exercise_provider.dart';
-import '../../../core/nutrition/domain/food_log_entry_entity.dart';
-import '../../../core/nutrition/state/daily_log_provider.dart';
 import '../../../core/progress/domain/training_week_entity.dart';
 import '../../../core/sessions/domain/session_entity.dart';
 import '../../../core/sessions/state/session_history_provider.dart';
@@ -16,12 +14,11 @@ import '../../../utils/extensions/num_ext.dart';
 import '../../../utils/formatters/units.dart';
 import '../../common/widgets/widgets.dart';
 import '../../session/session_summary_screen.dart';
-import '../activity_sheet.dart';
 import 'training_chart.dart';
 
 /// Train → History: twelve weeks as one chart, a different type per metric (sets as a rose and volume as lines by
 /// muscle category, burned kcal as a calendar).
-/// Selecting a week shows its total and lists its workouts and activities (F-WO-05, F-NU-04).
+/// Selecting a week shows its total and lists its workouts (F-WO-05).
 class HistoryView extends ConsumerStatefulWidget {
   const HistoryView({super.key});
 
@@ -45,21 +42,17 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
     final c = context.c;
     final u = ref.watch(unitsProvider);
     final today = Days.today;
-    // Both providers go back to the same day.
-    final start = DateTime(today.year - 1, today.month - 1);
     final sessions = (ref.watch(recentSessionsProvider).value ?? const <Session>[]).where((s) => !s.isRunning);
-    final activities = ref.watch(activitiesRangeProvider((start, today))).value ?? const <ActivityEntry>[];
-    if (sessions.isEmpty && activities.isEmpty) {
+    if (sessions.isEmpty) {
       return EmptyState(l10n.historyEmpty, top: 40);
     }
     final categories = {for (final e in ref.watch(exercisesProvider).value ?? const <Exercise>[]) e.id!: e.category};
 
     // One extra week in front, to compare the first column with.
-    final all = trainingWeeks(sessions, activities, until: today.addDays(-7 * _count * _page), count: _count + 1);
+    final all = trainingWeeks(sessions, until: today.addDays(-7 * _count * _page), count: _count + 1);
     final weeks = all.sublist(1);
     final splits = [for (final w in weeks) w.split(_metric, categories)];
     var i = weeks.indexWhere((w) => w.monday == _monday);
-    if (i < 0) i = weeks.lastIndexWhere((w) => w.sessions.isNotEmpty);
     if (i < 0) i = weeks.lastIndexWhere((w) => !w.isEmpty);
     if (i < 0) i = weeks.length - 1;
     final week = weeks[i];
@@ -109,7 +102,11 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            ArrowButton('‹', fontSize: 18, onTap: weeks.first.monday.isAfter(start) ? () => _turn(1) : null),
+            ArrowButton(
+              '‹',
+              fontSize: 18,
+              onTap: weeks.first.monday.isAfter(DateTime(today.year - 1, today.month - 1)) ? () => _turn(1) : null,
+            ),
             Text(DateFmt.range(weeks.first.monday, weeks.last.monday.addDays(6)), style: AppText.tiny(c)),
             ArrowButton('›', fontSize: 18, onTap: _page > 0 ? () => _turn(-1) : null),
           ],
@@ -140,36 +137,23 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
     TrainingMetric.energy => u.e,
   };
 
-  /// Newest first; an activity has no time and follows the workouts of its day.
+  /// Newest first.
   List<Widget> _rows(TrainingWeek w, Units u) {
-    final rows = [
-      for (final s in w.sessions)
-        (
-          at: s.startedAt,
-          row: ListRow(
-            title: s.displayName,
-            subtitle: '${DateFmt.dayLong(s.startedAt)} · ${l10n.setsCount(s.sets.length)}',
-            trailing: s.prCount == 0
-                ? null
-                : Padding(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: Tag(l10n.prCount(s.prCount), tone: TagTone.amber),
-                  ),
-            trailingText: s.kcalBurned == null ? null : u.energyWithUnit(s.kcalBurned!),
-            onTap: () => Routes.push(context, SessionSummaryScreen(id: s.id!)),
-          ),
+    final sorted = [...w.sessions]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    return [
+      for (final s in sorted)
+        ListRow(
+          title: s.displayName,
+          subtitle: '${DateFmt.dayLong(s.startedAt)} · ${l10n.setsCount(s.sets.length)}',
+          trailing: s.prCount == 0
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: Tag(l10n.prCount(s.prCount), tone: TagTone.amber),
+                ),
+          trailingText: s.kcalBurned == null ? null : u.energyWithUnit(s.kcalBurned!),
+          onTap: () => Routes.push(context, SessionSummaryScreen(id: s.id!)),
         ),
-      for (final a in w.activities)
-        (
-          at: a.day.dateOnly,
-          row: ListRow(
-            title: a.name,
-            subtitle: '${DateFmt.dayLong(a.day)} · ${l10n.activityInline}',
-            trailingText: u.energyWithUnit(a.kcal),
-            onTap: () => showActivitySheet(context, day: a.day),
-          ),
-        ),
-    ]..sort((a, b) => b.at.compareTo(a.at));
-    return [for (final r in rows) r.row];
+    ];
   }
 }

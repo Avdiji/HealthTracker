@@ -113,7 +113,7 @@ class DayView extends ConsumerWidget {
         TimelineEvent(
           kind: EventKind.done,
           time:
-              '${DateFmt.time(ses.startedAt)} · ${l10n.workout}${ses.prCount > 0 ? ' · ${l10n.prCount(ses.prCount)}' : ''}',
+              '${DateFmt.time(ses.startedAt)} · ${ses.isSingleExercise ? l10n.exercise : l10n.workout}${ses.prCount > 0 ? ' · ${l10n.prCount(ses.prCount)}' : ''}',
           title: '${ses.displayName} · ${l10n.setsCount(ses.sets.length)}',
           trailing: '✓',
           onTap: () => Routes.push(context, SessionSummaryScreen(id: ses.id!)),
@@ -136,7 +136,7 @@ class DayView extends ConsumerWidget {
       ));
     }
 
-    // Always there, last: unlike a meal, a logged workout has no sheet to add another one from (F-WO-15).
+    // Always there, last: unlike a meal, a logged workout has no sheet to add another one from (F-WO-15, F-WO-16).
     if (!day.isAfter(today)) {
       events.add((
         Duration.minutesPerDay,
@@ -146,6 +146,17 @@ class DayView extends ConsumerWidget {
           title: l10n.logWorkout,
           trailing: '＋',
           onTap: () => logWorkout(context, ref, day: day),
+        ),
+      ));
+      // A minute later, so it always comes after the workout.
+      events.add((
+        Duration.minutesPerDay + 1,
+        TimelineEvent(
+          kind: EventKind.future,
+          time: l10n.exercise,
+          title: l10n.logExercise,
+          trailing: '＋',
+          onTap: () => logExercise(context, ref, day: day),
         ),
       ));
     }

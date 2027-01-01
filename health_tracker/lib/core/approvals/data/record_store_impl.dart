@@ -49,8 +49,6 @@ final class RecordStoreImpl implements RecordStore {
     switch (type) {
       case RecordType.foodEntry:
         return (await nutrition.byId(id))?.toJson();
-      case RecordType.activity:
-        return (await nutrition.activityById(id))?.toJson();
       case RecordType.workout:
         return (await workouts.byId(id))?.toJson();
       case RecordType.bodyEntry:
@@ -103,16 +101,6 @@ final class RecordStoreImpl implements RecordStore {
     switch (type) {
       case RecordType.foodEntry:
         await nutrition.update(_food((await nutrition.byId(id))!, set));
-      case RecordType.activity:
-        final a = (await nutrition.activityById(id))!;
-        await nutrition.updateActivity(
-          ActivityEntry(
-            id: id,
-            day: set['day'] == null ? a.day : Days.parse(set['day'] as String),
-            name: set['name'] as String? ?? a.name,
-            kcal: _d(set, 'kcal', a.kcal)!,
-          ),
-        );
       case RecordType.exercise:
         final e = (await exercises.byId(id))!;
         await exercises.save(
@@ -158,7 +146,6 @@ final class RecordStoreImpl implements RecordStore {
   @override
   Future<void> delete(RecordType type, int id) => switch (type) {
     RecordType.foodEntry => nutrition.delete(id),
-    RecordType.activity => nutrition.deleteActivity(id),
     RecordType.exercise => exercises.delete(id),
     RecordType.workout => workouts.delete(id),
     RecordType.session => sessions.delete(id),

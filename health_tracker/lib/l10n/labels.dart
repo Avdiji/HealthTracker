@@ -61,7 +61,7 @@ extension AppLanguageLabel on AppLanguage {
 String sessionName(String stored) => stored == Session.defaultName ? l10n.workout : stored;
 
 extension SessionLabel on Session {
-  String get displayName => sessionName(name);
+  String get displayName => sessionName(isSingleExercise ? byExercise.single.first.exerciseName : name);
 }
 
 extension MealLabel on Meal {

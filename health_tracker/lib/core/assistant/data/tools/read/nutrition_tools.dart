@@ -22,14 +22,13 @@ List<AiTool> nutritionTools(Ref ref) {
     AiTool(
       name: 'get_nutrition_log',
       title: 'Get food log',
-      description: 'Food log entries and manual activities per day with totals (default: today).',
+      description: 'Food log entries per day with totals (default: today).',
       kind: ToolKind.read,
       category: DataCategory.nutrition,
       inputSchema: Args.rangeSchema,
       run: (a) async {
         final (from, to) = range(a, 1);
         final entries = await ref.read(nutritionRepoProvider).getRange(from, to);
-        final activities = await ref.read(nutritionRepoProvider).getActivities(from, to);
         return {
           'days': [
             for (final d in Days.range(from, to))
@@ -39,10 +38,6 @@ List<AiTool> nutritionTools(Ref ref) {
                   'day': d.dayKey,
                   'totals': Macros.sumOf(e.map((x) => x.macros)).toJson(),
                   'entries': e.map((x) => x.toJson()).toList(),
-                  'activities': [
-                    for (final x in activities)
-                      if (x.day.isSameDay(d)) x.toJson(),
-                  ],
                 };
               }(),
           ],
@@ -52,7 +47,8 @@ List<AiTool> nutritionTools(Ref ref) {
     AiTool(
       name: 'get_energy_balance',
       title: 'Get energy balance',
-      description: 'Per day: kcal eaten vs burned (BMR + everyday activity + workouts + manual activities) and targets. Default: last 7 days.',
+      description:
+          'Per day: kcal eaten vs burned (BMR + everyday activity + workouts) and targets. Default: last 7 days.',
       kind: ToolKind.read,
       category: DataCategory.nutrition,
       inputSchema: Args.rangeSchema,
@@ -65,7 +61,6 @@ List<AiTool> nutritionTools(Ref ref) {
           profile: await ref.read(settingsRepoProvider).getProfile(),
           body: await ref.read(bodyRepoProvider).getRange(DateTime(2000), to),
           sessions: await ref.read(sessionRepoProvider).getRange(from, to.addDays(1)),
-          activities: await ref.read(nutritionRepoProvider).getActivities(from, to),
         );
         return {'days': summaries.map((s) => s.toJson()).toList()};
       },

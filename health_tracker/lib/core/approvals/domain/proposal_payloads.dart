@@ -60,7 +60,7 @@ abstract final class ProposalPayloads {
       case ProposalKind.sessionLog:
         final s = included(p['sessions']);
         return (
-          s.length == 1 ? s.first['name'] as String : '${s.length} workouts',
+          s.length == 1 ? Session.nameOf(s.first) : '${s.length} workouts',
           'Workout log · ${s.length} session${s.length == 1 ? '' : 's'}',
         );
       case ProposalKind.bodyEntry:
@@ -471,12 +471,11 @@ abstract final class ProposalPayloads {
     for (final k in m.keys) {
       out[k] = switch ((type, k)) {
         (_, 'name') when type != RecordType.bodyEntry => _str(m, k, where),
-        (RecordType.foodEntry || RecordType.activity, 'day') => day(k),
+        (RecordType.foodEntry, 'day') => day(k),
         (RecordType.foodEntry, 'time') => _time(m[k], where),
         (RecordType.foodEntry, 'meal') => _enum(m, k, meals, where),
         (RecordType.foodEntry, 'grams') => m[k] == null ? null : amount(k, min: 0.1),
         (RecordType.foodEntry, 'kcal' || 'protein_g' || 'carbs_g' || 'fat_g') => amount(k),
-        (RecordType.activity, 'kcal') => amount(k),
         (RecordType.foodEntry || RecordType.bodyEntry, 'note') => text(k),
         (RecordType.exercise || RecordType.workout || RecordType.session, 'notes') => text(k),
         (RecordType.exercise, 'equipment') => text(k),

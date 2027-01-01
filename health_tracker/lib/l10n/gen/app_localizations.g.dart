@@ -953,6 +953,18 @@ abstract class AppLocalizations {
   /// **'Approve'**
   String get approve;
 
+  /// No description provided for @reviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an entry to change it, the dot to leave it out.'**
+  String get reviewHint;
+
+  /// No description provided for @proposalEditsLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes to this proposal are not saved.'**
+  String get proposalEditsLost;
+
   /// No description provided for @dishesHint.
   ///
   /// In en, this message translates to:
@@ -970,36 +982,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'new exercise'**
   String get newExerciseInline;
-
-  /// No description provided for @dailyKcal.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily kcal'**
-  String get dailyKcal;
-
-  /// No description provided for @workoutName.
-  ///
-  /// In en, this message translates to:
-  /// **'Workout name'**
-  String get workoutName;
-
-  /// No description provided for @changeAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Change amount · values follow'**
-  String get changeAmount;
-
-  /// No description provided for @changeEnergy.
-  ///
-  /// In en, this message translates to:
-  /// **'Change energy'**
-  String get changeEnergy;
-
-  /// No description provided for @changeProtein.
-  ///
-  /// In en, this message translates to:
-  /// **'Change protein'**
-  String get changeProtein;
 
   /// No description provided for @saveForLater.
   ///
@@ -1130,13 +1112,13 @@ abstract class AppLocalizations {
   /// No description provided for @recordKind.
   ///
   /// In en, this message translates to:
-  /// **'{type, select, foodEntry{Food entry} activity{Activity} exercise{Exercise} workout{Workout} session{Logged workout} other{Body entry}}'**
+  /// **'{type, select, foodEntry{Food entry} exercise{Exercise} workout{Workout} session{Logged workout} other{Body entry}}'**
   String recordKind(String type);
 
   /// No description provided for @recordKindCount.
   ///
   /// In en, this message translates to:
-  /// **'{type, select, foodEntry{{n, plural, one{1 food entry} other{{n} food entries}}} activity{{n, plural, one{1 activity} other{{n} activities}}} exercise{{n, plural, one{1 exercise} other{{n} exercises}}} workout{{n, plural, one{1 workout} other{{n} workouts}}} session{{n, plural, one{1 logged workout} other{{n} logged workouts}}} other{{n, plural, one{1 body entry} other{{n} body entries}}}}'**
+  /// **'{type, select, foodEntry{{n, plural, one{1 food entry} other{{n} food entries}}} exercise{{n, plural, one{1 exercise} other{{n} exercises}}} workout{{n, plural, one{1 workout} other{{n} workouts}}} session{{n, plural, one{1 logged workout} other{{n} logged workouts}}} other{{n, plural, one{1 body entry} other{{n} body entries}}}}'**
   String recordKindCount(String type, int n);
 
   /// No description provided for @bodyOn.
@@ -1354,18 +1336,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'F {grams}'**
   String macroFat(String grams);
-
-  /// No description provided for @activity.
-  ///
-  /// In en, this message translates to:
-  /// **'Activity'**
-  String get activity;
-
-  /// No description provided for @activityInline.
-  ///
-  /// In en, this message translates to:
-  /// **'activity'**
-  String get activityInline;
 
   /// No description provided for @clear.
   ///
@@ -2195,6 +2165,18 @@ abstract class AppLocalizations {
   /// **'Log workout'**
   String get logWorkout;
 
+  /// No description provided for @exercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get exercise;
+
+  /// No description provided for @logExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Log exercise'**
+  String get logExercise;
+
   /// No description provided for @editWorkout.
   ///
   /// In en, this message translates to:
@@ -2894,7 +2876,7 @@ abstract class AppLocalizations {
   /// No description provided for @burnedExplained.
   ///
   /// In en, this message translates to:
-  /// **'Burned = BMR × activity + workouts + logged activities. An estimate, not a measurement.'**
+  /// **'Burned = BMR × activity + workouts. An estimate, not a measurement.'**
   String get burnedExplained;
 
   /// No description provided for @enterValues.
@@ -3119,30 +3101,6 @@ abstract class AppLocalizations {
   /// **'Re-estimate burned energy'**
   String get reestimate;
 
-  /// No description provided for @activitySub.
-  ///
-  /// In en, this message translates to:
-  /// **'Burned outside logged workouts, e.g. a long walk or a bike ride.'**
-  String get activitySub;
-
-  /// No description provided for @what.
-  ///
-  /// In en, this message translates to:
-  /// **'What'**
-  String get what;
-
-  /// No description provided for @activityHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Walk 45 min'**
-  String get activityHint;
-
-  /// No description provided for @addActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'Add activity'**
-  String get addActivity;
-
   /// No description provided for @history.
   ///
   /// In en, this message translates to:
@@ -3254,7 +3212,7 @@ abstract class AppLocalizations {
   /// No description provided for @historyEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Nothing logged yet. Start a workout or add an activity.'**
+  /// **'Nothing logged yet. Start a workout or log an exercise.'**
   String get historyEmpty;
 
   /// No description provided for @sameAsBefore.
@@ -3550,12 +3508,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The protein target must be 0 – 500 g.'**
   String get errProteinTarget;
-
-  /// No description provided for @errBurnedMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the kcal burned.'**
-  String get errBurnedMissing;
 
   /// No description provided for @errWorkoutName.
   ///

@@ -31,7 +31,9 @@ List<AiTool> trainingProposalTools(Ref ref, ProposalCreated? onCreated) => [
     ref,
     name: 'propose_session_log',
     title: 'Propose logged workouts',
-    description: 'Propose one or more already tracked workouts (e.g. from an imported file), with all sets.',
+    description:
+        'Propose one or more workouts or single exercises the user already did, with all sets. A single exercise (e.g. '
+        'push-ups, a run or a bike ride) is a session with just that exercise and no name.',
     kind: ProposalKind.sessionLog,
     schema: ProposalSchemas.sessionLog,
     onCreated: onCreated,

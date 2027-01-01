@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_tracker/core/exercises/domain/exercise_entity.dart';
-import 'package:health_tracker/core/nutrition/domain/food_log_entry_entity.dart';
 import 'package:health_tracker/core/progress/domain/progress_usecases.dart';
 import 'package:health_tracker/core/progress/domain/training_week_entity.dart';
 import 'package:health_tracker/core/sessions/domain/session_entity.dart';
@@ -46,8 +45,7 @@ void main() {
       s(DateTime(2026, 12, 21), [1, 2, 9]),
       s(DateTime(2026, 12, 7), [1]),
     ];
-    final walk = ActivityEntry(day: DateTime(2026, 12, 22), name: 'Walk', kcal: 100);
-    final weeks = trainingWeeks(sessions, [walk], until: DateTime(2026, 12, 28), count: 4);
+    final weeks = trainingWeeks(sessions, until: DateTime(2026, 12, 28), count: 4);
     expect(weeks.map((w) => w.sessions.fold(0, (a, s) => a + s.sets.length)), [1, 0, 4, 2]);
     expect(weeks[1].isEmpty, isTrue);
 
@@ -58,8 +56,8 @@ void main() {
       (ExerciseCategory.other, 1.0),
     ]);
     expect(weeks[2].total(TrainingMetric.sets), 4);
-    expect(weeks[2].kcalPerDay, [90, 100, 0, 0, 0, 0, 30]);
-    expect(weeks[2].total(TrainingMetric.energy), 220);
+    expect(weeks[2].kcalPerDay, [90, 0, 0, 0, 0, 0, 30]);
+    expect(weeks[2].total(TrainingMetric.energy), 120);
   });
 
   test('sparkline series: best value per finished session, oldest first, capped', () {

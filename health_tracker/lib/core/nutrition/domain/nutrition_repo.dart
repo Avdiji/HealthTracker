@@ -13,11 +13,4 @@ abstract interface class NutritionRepo {
   Stream<NutritionGoal?> watchGoal();
   Future<NutritionGoal?> getGoal();
   Future<void> saveGoal(NutritionGoal goal);
-
-  Stream<List<ActivityEntry>> watchActivities(DateTime from, DateTime to);
-  Future<List<ActivityEntry>> getActivities(DateTime from, DateTime to);
-  Future<ActivityEntry?> activityById(int id);
-  Future<void> addActivity(ActivityEntry a);
-  Future<void> updateActivity(ActivityEntry a);
-  Future<void> deleteActivity(int id);
 }

@@ -7,6 +7,7 @@ import '../../core/body/domain/body_entry_entity.dart';
 import '../../core/exercises/domain/exercise_entity.dart';
 import '../../core/imports/domain/import_kind.dart';
 import '../../core/imports/state/import_provider.dart';
+import '../../core/sessions/domain/session_entity.dart';
 import '../../l10n/proposal_text.dart';
 import '../../utils/exceptions/exception_mapper.dart';
 import '../../utils/extensions/num_ext.dart';
@@ -83,7 +84,7 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
       {'sessions': final List<dynamic> s} => [
         for (final x in l(s))
           (
-            '${DateFmt.dayKey(x['started_at'])} · ${sessionName(x['name'] as String)}',
+            '${DateFmt.dayKey(x['started_at'])} · ${sessionName(Session.nameOf(x))}',
             l(x['exercises']).map((e) => '${e['name']} ${(e['sets'] as List).length}×').join(', '),
           ),
       ],

@@ -177,7 +177,7 @@ void main() {
     expect(after.kcalBurned, greaterThan(before.kcalBurned!), reason: 'one more set burns more');
   });
 
-  test('workouts, exercises, activities and body entries can be edited', () async {
+  test('workouts, exercises and body entries can be edited', () async {
     await c
         .read(proposalCommitterProvider)
         .commit(
@@ -189,7 +189,6 @@ void main() {
             ],
           }),
         );
-    await c.read(nutritionRepoProvider).addActivity(ActivityEntry(day: DateTime(2026, 12, 1), name: 'Walk', kcal: 100));
     await c.read(bodyRepoProvider).upsert(BodyEntry(day: DateTime(2026, 12, 1), weight: 80, waist: 85));
 
     final p = await propose('propose_edit', {
@@ -202,17 +201,14 @@ void main() {
             })['changes']
             as List,
         ...edit('exercise', 1, {'name': 'Bench Press', 'category': 'push'})['changes'] as List,
-        ...edit('activity', 1, {'kcal': 150, 'day': '2026-12-02'})['changes'] as List,
         ...edit('body_entry', 1, {'waist_cm': null, 'weight_kg': 79})['changes'] as List,
       ],
     });
-    expect(p.title, 'Change 4 records');
+    expect(p.title, 'Change 3 records');
     await c.read(approveProposalProvider)(p.id!);
 
     final w = (await c.read(workoutRepoProvider).byId(1))!;
     expect(w.exercises.map((e) => (e.exercise.name, e.targetSets)), [('Bench Press', 5), ('Dips', 3)]);
-    final a = (await c.read(nutritionRepoProvider).activityById(1))!;
-    expect((a.name, a.kcal, a.day), ('Walk', 150, DateTime(2026, 12, 2)));
     final b = (await c.read(bodyRepoProvider).byId(1))!;
     expect((b.weight, b.waist), (79, null));
   });

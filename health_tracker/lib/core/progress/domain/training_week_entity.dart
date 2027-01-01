@@ -1,24 +1,21 @@
 import '../../exercises/domain/exercise_entity.dart';
-import '../../nutrition/domain/food_log_entry_entity.dart';
 import '../../sessions/domain/session_entity.dart';
 import '../../sessions/domain/set_log_entity.dart';
 
 enum TrainingMetric { sets, volume, energy }
 
-/// Finished workouts and manual activities of one calendar week (Monday first), for the history chart.
+/// Finished workouts of one calendar week (Monday first), for the history chart.
 final class TrainingWeek {
-  const TrainingWeek({required this.monday, required this.sessions, required this.activities});
+  const TrainingWeek({required this.monday, required this.sessions});
   final DateTime monday;
   final List<Session> sessions;
-  final List<ActivityEntry> activities;
 
-  bool get isEmpty => sessions.isEmpty && activities.isEmpty;
+  bool get isEmpty => sessions.isEmpty;
 
-  /// Burned kcal per weekday, workouts and activities together, Monday first.
+  /// Burned kcal per weekday, Monday first.
   List<double> get kcalPerDay => [
     for (var d = 1; d <= 7; d++)
-      sessions.where((s) => s.startedAt.weekday == d).fold(0.0, (a, s) => a + (s.kcalBurned ?? 0)) +
-          activities.where((x) => x.day.weekday == d).fold(0.0, (a, x) => a + x.kcal),
+      sessions.where((s) => s.startedAt.weekday == d).fold(0.0, (a, s) => a + (s.kcalBurned ?? 0)),
   ];
 
   double total(TrainingMetric metric) => switch (metric) {
@@ -50,12 +47,7 @@ final class TrainingWeek {
 DateTime mondayOf(DateTime d) => DateTime(d.year, d.month, d.day - d.weekday + 1);
 
 /// [count] weeks up to the one of [until], oldest first, empty weeks included.
-List<TrainingWeek> trainingWeeks(
-  Iterable<Session> sessions,
-  Iterable<ActivityEntry> activities, {
-  required DateTime until,
-  required int count,
-}) {
+List<TrainingWeek> trainingWeeks(Iterable<Session> sessions, {required DateTime until, required int count}) {
   final last = mondayOf(until);
   return [
     for (var i = count - 1; i >= 0; i--)
@@ -63,7 +55,6 @@ List<TrainingWeek> trainingWeeks(
         TrainingWeek(
           monday: monday,
           sessions: [...sessions.where((s) => !s.isRunning && mondayOf(s.startedAt) == monday)],
-          activities: [...activities.where((a) => mondayOf(a.day) == monday)],
         ),
   ];
 }

@@ -16,10 +16,6 @@ final foodLogRangeProvider = StreamProvider.family<List<FoodLogEntry>, (DateTime
   (ref, r) => ref.watch(nutritionRepoProvider).watchRange(r.$1, r.$2),
 );
 
-final activitiesRangeProvider = StreamProvider.family<List<ActivityEntry>, (DateTime, DateTime)>(
-  (ref, r) => ref.watch(nutritionRepoProvider).watchActivities(r.$1, r.$2),
-);
-
 /// Daily summaries (eaten, targets, energy out) for every day of the inclusive range.
 final summariesProvider = Provider.family<List<DailySummary>, (DateTime, DateTime)>((ref, r) {
   final from = r.$1.dateOnly, to = r.$2.dateOnly;
@@ -30,7 +26,6 @@ final summariesProvider = Provider.family<List<DailySummary>, (DateTime, DateTim
     profile: ref.watch(profileProvider).value,
     body: ref.watch(bodyEntriesProvider).value ?? const [],
     sessions: ref.watch(sessionsInRangeProvider((from, to.addDays(1)))).value ?? const [],
-    activities: ref.watch(activitiesRangeProvider((from, to))).value ?? const [],
   );
 });
 
@@ -45,5 +40,3 @@ final addEntryProvider = Provider(
 final saveEntryForLaterProvider = Provider((ref) => SaveEntryForLaterUseCase(ref.watch(savedFoodRepoProvider)));
 final updateLogEntryProvider = Provider((ref) => UpdateLogEntryUseCase(ref.watch(nutritionRepoProvider)));
 final deleteLogEntryProvider = Provider((ref) => DeleteLogEntryUseCase(ref.watch(nutritionRepoProvider)));
-final addActivityProvider = Provider((ref) => AddActivityUseCase(ref.watch(nutritionRepoProvider)));
-final nutritionDeleteActivity = Provider((ref) => ref.watch(nutritionRepoProvider).deleteActivity);

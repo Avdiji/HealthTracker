@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_tracker/core/approvals/state/pending_proposals_provider.dart';
 import 'package:health_tracker/core/assistant/domain/assistant_config_entity.dart';
 import 'package:health_tracker/core/assistant/state/assistant_provider.dart';
 import 'package:health_tracker/core/body/state/body_provider.dart';
+import 'package:health_tracker/core/exercises/domain/exercise_entity.dart';
+import 'package:health_tracker/core/exercises/state/exercise_provider.dart';
 import 'package:health_tracker/core/nutrition/domain/daily_summary_entity.dart';
 import 'package:health_tracker/core/nutrition/domain/food_log_entry_entity.dart';
 import 'package:health_tracker/core/nutrition/state/daily_log_provider.dart';
 import 'package:health_tracker/core/saved_foods/state/saved_food_provider.dart';
 import 'package:health_tracker/core/schedule/domain/schedule_entity.dart';
 import 'package:health_tracker/core/schedule/state/schedule_provider.dart';
+import 'package:health_tracker/core/sessions/data/session_repo_impl.dart';
+import 'package:health_tracker/core/sessions/domain/session_entity.dart';
+import 'package:health_tracker/core/sessions/domain/session_repo.dart';
+import 'package:health_tracker/core/sessions/domain/set_log_entity.dart';
 import 'package:health_tracker/core/sessions/state/active_session_provider.dart';
 import 'package:health_tracker/core/sessions/state/session_history_provider.dart';
 import 'package:health_tracker/core/workouts/data/workout_repo_impl.dart';
@@ -31,8 +38,27 @@ final class _NoWorkouts implements WorkoutRepo {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
+/// Nothing logged before; keeps what is saved.
+final class _Sessions implements SessionRepo {
+  final saved = <Session>[];
+  @override
+  Future<List<SetLog>> lastSetsFor(int exerciseId, {int? excludeSessionId}) async => const [];
+  @override
+  Future<List<DatedSet>> setsForExercise(int exerciseId) async => const [];
+  @override
+  Future<T> atomic<T>(Future<T> Function() f) => f();
+  @override
+  Future<int> insert(Session s) async {
+    saved.add(s);
+    return 1;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
 void main() {
-  Future<void> open(WidgetTester t, Widget screen) => pumpApp(
+  Future<void> open(WidgetTester t, Widget screen, {List<Override> more = const []}) => pumpApp(
     t,
     screen,
     overrides: [
@@ -48,6 +74,7 @@ void main() {
       sessionsInRangeProvider.overrideWith((ref, range) => Stream.value(const [])),
       runningSessionProvider.overrideWith((ref) => Stream.value(null)),
       workoutRepoProvider.overrideWithValue(const _NoWorkouts()),
+      ...more,
     ],
   );
 
@@ -105,5 +132,36 @@ void main() {
       await t.fling(find.byType(DashboardScreen), const Offset(300, 0), 1000);
       await t.pumpAndSettle();
     }
+  });
+
+  testWidgets('a single exercise is logged on a past day, under its own name', (t) async {
+    const pushUps = Exercise(id: 4, name: 'Push-ups', trackingType: TrackingType.reps);
+    final repo = _Sessions();
+    await open(
+      t,
+      const DashboardScreen(),
+      more: [
+        exercisesProvider.overrideWith((ref) => Stream.value(const [pushUps])),
+        sessionRepoProvider.overrideWithValue(repo),
+      ],
+    );
+    await t.fling(find.byType(DashboardScreen), const Offset(300, 0), 1000);
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Log exercise'));
+    await t.tap(find.text('Log exercise'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Push-ups'));
+    await t.pumpAndSettle();
+
+    final editor = t.widget<LogEditorScreen>(find.byType(LogEditorScreen));
+    expect((editor.single, editor.session.startedAt), (true, Days.today.addDays(-1)));
+    expect(find.text('Add exercise'), findsNothing);
+    expect(find.byType(TextField), findsNothing, reason: 'nothing to name');
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    final saved = repo.saved.single;
+    expect((saved.isSingleExercise, saved.displayName, saved.sets.length), (true, 'Push-ups', 1));
+    expect(saved.startedAt.isSameDay(Days.today.addDays(-1)), isTrue);
+    expect(saved.kcalBurned, greaterThan(0));
   });
 }

@@ -49,12 +49,3 @@ class FoodLog extends Table {
   /// Group title of entries logged together before schema 3; new entries leave it null.
   TextColumn get groupTitle => text().nullable()();
 }
-
-/// Manual activity entries (F-NU-04), e.g. "Walk 45 min · 180 kcal".
-@DataClassName('ActivityRow')
-class Activities extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  TextColumn get day => text()();
-  TextColumn get name => text()();
-  RealColumn get kcal => real()();
-}

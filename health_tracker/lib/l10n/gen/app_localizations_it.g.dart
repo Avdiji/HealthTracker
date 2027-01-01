@@ -481,6 +481,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get approve => 'Approva';
 
   @override
+  String get reviewHint => 'Tocca una voce per modificarla, il punto per escluderla.';
+
+  @override
+  String get proposalEditsLost => 'Le tue modifiche a questa proposta non sono salvate.';
+
+  @override
   String get dishesHint => 'Ogni piatto diventa una voce a sé. Tocane uno per modificarlo, il pallino per escluderlo.';
 
   @override
@@ -488,21 +494,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get newExerciseInline => 'nuovo esercizio';
-
-  @override
-  String get dailyKcal => 'Kcal al giorno';
-
-  @override
-  String get workoutName => 'Nome dell’allenamento';
-
-  @override
-  String get changeAmount => 'Cambia quantità · i valori si adeguano';
-
-  @override
-  String get changeEnergy => 'Cambia energia';
-
-  @override
-  String get changeProtein => 'Cambia proteine';
 
   @override
   String get saveForLater => 'Salva per dopo';
@@ -601,7 +592,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String recordKind(String type) {
     String _temp0 = intl.Intl.selectLogic(type, {
       'foodEntry': 'Voce del diario pasti',
-      'activity': 'Attività',
       'exercise': 'Esercizio',
       'workout': 'Allenamento',
       'session': 'Allenamento svolto',
@@ -618,25 +608,23 @@ class AppLocalizationsIt extends AppLocalizations {
       other: '$n voci del diario pasti',
       one: '$n voce del diario pasti',
     );
-    String _temp1 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n attività', one: '$n attività');
-    String _temp2 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n esercizi', one: '$n esercizio');
-    String _temp3 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n allenamenti', one: '$n allenamento');
-    String _temp4 = intl.Intl.pluralLogic(
+    String _temp1 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n esercizi', one: '$n esercizio');
+    String _temp2 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n allenamenti', one: '$n allenamento');
+    String _temp3 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
       other: '$n allenamenti svolti',
       one: '$n allenamento svolto',
     );
-    String _temp5 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n misure', one: '$n misura');
-    String _temp6 = intl.Intl.selectLogic(type, {
+    String _temp4 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n misure', one: '$n misura');
+    String _temp5 = intl.Intl.selectLogic(type, {
       'foodEntry': '$_temp0',
-      'activity': '$_temp1',
-      'exercise': '$_temp2',
-      'workout': '$_temp3',
-      'session': '$_temp4',
-      'other': '$_temp5',
+      'exercise': '$_temp1',
+      'workout': '$_temp2',
+      'session': '$_temp3',
+      'other': '$_temp4',
     });
-    return '$_temp6';
+    return '$_temp5';
   }
 
   @override
@@ -841,12 +829,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String macroFat(String grams) {
     return 'G $grams';
   }
-
-  @override
-  String get activity => 'Attività';
-
-  @override
-  String get activityInline => 'attività';
 
   @override
   String get clear => 'Svuota';
@@ -1328,6 +1310,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get logWorkout => 'Registra allenamento';
 
   @override
+  String get exercise => 'Esercizio';
+
+  @override
+  String get logExercise => 'Registra esercizio';
+
+  @override
   String get editWorkout => 'Modifica allenamento';
 
   @override
@@ -1768,7 +1756,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get burnedExplained =>
-      'Consumo = metabolismo basale × attività + allenamenti + attività registrate. Una stima, non una misurazione.';
+      'Consumo = metabolismo basale × attività + allenamenti. Una stima, non una misurazione.';
 
   @override
   String get enterValues => 'Inserisci i valori';
@@ -1907,18 +1895,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get reestimate => 'Ricalcola l’energia consumata';
 
   @override
-  String get activitySub => 'Energia consumata fuori dagli allenamenti, ad es. una lunga camminata o un giro in bici.';
-
-  @override
-  String get what => 'Che cosa';
-
-  @override
-  String get activityHint => 'Camminata 45 min';
-
-  @override
-  String get addActivity => 'Aggiungi attività';
-
-  @override
   String get history => 'Cronologia';
 
   @override
@@ -1989,7 +1965,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get workoutRequestHint => 'Parte superiore, solo manubri, 5 esercizi';
 
   @override
-  String get historyEmpty => 'Ancora niente registrato. Inizia un allenamento o aggiungi un’attività.';
+  String get historyEmpty => 'Ancora niente registrato. Inizia un allenamento o registra un esercizio.';
 
   @override
   String get sameAsBefore => 'come la settimana precedente';
@@ -2166,9 +2142,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get errProteinTarget => 'L’obiettivo di proteine deve essere tra 0 e 500 g.';
-
-  @override
-  String get errBurnedMissing => 'Inserisci le kcal consumate.';
 
   @override
   String get errWorkoutName => 'L’allenamento ha bisogno di un nome.';

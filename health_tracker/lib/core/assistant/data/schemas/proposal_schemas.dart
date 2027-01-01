@@ -104,7 +104,7 @@ abstract final class ProposalSchemas {
           'type': 'object',
           'required': ['started_at', 'exercises'],
           'properties': {
-            'name': {'type': 'string'},
+            'name': {'type': 'string', 'description': 'Leave out for a single exercise'},
             'started_at': {'type': 'string', 'description': 'ISO 8601 date-time'},
             'notes': {'type': 'string'},
             'kcal_burned': {'type': 'number'},
@@ -220,7 +220,7 @@ abstract final class ProposalSchemas {
 
   static const _recordType = {
     'type': 'string',
-    'enum': ['food_entry', 'activity', 'exercise', 'workout', 'session', 'body_entry'],
+    'enum': ['food_entry', 'exercise', 'workout', 'session', 'body_entry'],
   };
 
   static const _record = {
@@ -248,7 +248,7 @@ abstract final class ProposalSchemas {
               'description':
                   'Only the fields to change, named as in the read tools. food_entry: day, time, meal, name, grams, kcal, '
                   'protein_g, carbs_g, fat_g, note (totals for the portion: when grams change, give the new totals too). '
-                  'activity: day, name, kcal. exercise: name, muscle_groups, equipment, category, notes. '
+                  'exercise: name, muscle_groups, equipment, category, notes. '
                   'workout: name, notes, exercises. session: name, started_at, notes, kcal_burned, exercises (with all '
                   'sets). body_entry: weight_kg, waist_cm, chest_cm, arm_cm, hips_cm, note. '
                   '"exercises" replaces the whole list, so include the ones that stay.',

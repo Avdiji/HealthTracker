@@ -71,6 +71,15 @@ Future<double?> promptNumber(
   double? initial,
   String? unit,
   bool decimal = true,
+}) async => (await promptOptionalNumber(context, title: title, initial: initial, unit: unit, decimal: decimal))?.$1;
+
+/// The same for a value that may be cleared: null when cancelled, `(null,)` when left empty.
+Future<(double?,)?> promptOptionalNumber(
+  BuildContext context, {
+  required String title,
+  double? initial,
+  String? unit,
+  bool decimal = true,
 }) async {
   final v = await showCalmSheet<String>(
     context,
@@ -83,7 +92,7 @@ Future<double?> promptNumber(
       decimal: decimal,
     ),
   );
-  return v == null ? null : parseNum(v, whole: !decimal);
+  return v == null ? null : (parseNum(v, whole: !decimal),);
 }
 
 /// Asks for a line of text in a sheet. Returns null when cancelled. [dictation] is for requests to the AI.

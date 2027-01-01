@@ -93,35 +93,6 @@ final class NutritionRepoImpl implements NutritionRepo {
       NutritionGoal(kcal: goal.kcal, protein: goal.protein, carbs: goal.carbs, changedAt: changedAt).toJson(),
     );
   }
-
-  static ActivityEntry _act(ActivityRow r) =>
-      ActivityEntry(id: r.id, day: Days.parse(r.day), name: r.name, kcal: r.kcal);
-
-  @override
-  Stream<List<ActivityEntry>> watchActivities(DateTime from, DateTime to) => (_db.select(
-    _db.activities,
-  )..where((t) => t.day.isBetweenValues(from.dayKey, to.dayKey))).watch().map((r) => r.map(_act).toList());
-
-  @override
-  Future<List<ActivityEntry>> getActivities(DateTime from, DateTime to) async => (await (_db.select(
-    _db.activities,
-  )..where((t) => t.day.isBetweenValues(from.dayKey, to.dayKey))).get()).map(_act).toList();
-
-  @override
-  Future<ActivityEntry?> activityById(int id) async =>
-      (await (_db.select(_db.activities)..where((t) => t.id.equals(id))).getSingleOrNull())?.let(_act);
-
-  @override
-  Future<void> updateActivity(ActivityEntry a) => (_db.update(_db.activities)..where((t) => t.id.equals(a.id!))).write(
-    ActivitiesCompanion(day: Value(a.day.dayKey), name: Value(a.name), kcal: Value(a.kcal)),
-  );
-
-  @override
-  Future<void> addActivity(ActivityEntry a) =>
-      _db.into(_db.activities).insert(ActivitiesCompanion.insert(day: a.day.dayKey, name: a.name, kcal: a.kcal));
-
-  @override
-  Future<void> deleteActivity(int id) => (_db.delete(_db.activities)..where((t) => t.id.equals(id))).go();
 }
 
 final nutritionRepoProvider = Provider<NutritionRepo>(

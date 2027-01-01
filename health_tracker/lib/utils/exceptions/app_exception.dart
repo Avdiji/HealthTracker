@@ -9,7 +9,6 @@ enum ErrorCode {
   gramsNotPositive,
   kcalTargetRange,
   proteinTargetRange,
-  burnedMissing,
   exerciseNameMissing,
   exerciseExists,
   workoutNameMissing,

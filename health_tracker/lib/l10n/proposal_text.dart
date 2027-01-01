@@ -8,6 +8,7 @@ import '../core/imports/domain/import_kind.dart';
 import '../core/nutrition/domain/food_log_entry_entity.dart';
 import '../core/schedule/domain/plan_json.dart';
 import '../core/schedule/domain/workout_plan_entity.dart';
+import '../core/sessions/domain/session_entity.dart';
 import '../utils/extensions/num_ext.dart';
 import 'date_fmt.dart';
 import 'l10n.dart';
@@ -55,7 +56,7 @@ String _dishes(Map<String, dynamic> p) {
     case ProposalKind.sessionLog:
       final s = ProposalPayloads.included(p['sessions']);
       return (
-        s.length == 1 ? sessionName(s.first['name'] as String) : l10n.workoutsCount(s.length),
+        s.length == 1 ? sessionName(Session.nameOf(s.first)) : l10n.workoutsCount(s.length),
         '${kind.label} · ${l10n.workoutsCount(s.length)}',
       );
     case ProposalKind.bodyEntry:
@@ -133,7 +134,6 @@ String _recordInfo(Map<String, dynamic> item) {
   return [
     ...switch (RecordType.byId(item['type'])!) {
       RecordType.foodEntry => [day, Meal.values.asNameMap()[r['meal']]?.label, kcal()],
-      RecordType.activity => [day, kcal()],
       RecordType.exercise => const <String?>[],
       RecordType.workout => [if (r['exercises'] is List) l10n.exercisesCount((r['exercises'] as List).length)],
       RecordType.session => [

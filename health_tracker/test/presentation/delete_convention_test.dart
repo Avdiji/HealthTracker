@@ -2,14 +2,10 @@ import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_tracker/config/theme.dart';
-import 'package:health_tracker/core/nutrition/domain/food_log_entry_entity.dart';
-import 'package:health_tracker/core/nutrition/state/daily_log_provider.dart';
 import 'package:health_tracker/core/workouts/domain/workout_entity.dart';
 import 'package:health_tracker/core/workouts/state/workout_provider.dart';
 import 'package:health_tracker/presentation/common/widgets/widgets.dart';
-import 'package:health_tracker/presentation/train/activity_sheet.dart';
 import 'package:health_tracker/presentation/workouts/workout_editor_screen.dart';
-import 'package:health_tracker/utils/extensions/date_ext.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -18,17 +14,15 @@ void main() {
     final deleted = <int>[];
     await pumpApp(
       t,
-      Builder(builder: (context) => TextLink('open', onTap: () => showActivitySheet(context))),
-      overrides: [
-        activitiesRangeProvider.overrideWith(
-          (ref, r) => Stream.value([ActivityEntry(id: 7, day: Days.today, name: 'Walk', kcal: 180)]),
+      Builder(
+        builder: (context) => ListRow(
+          title: 'Walk',
+          onDelete: () async {
+            if (await confirmDelete(context, 'Walk')) deleted.add(7);
+          },
         ),
-        nutritionDeleteActivity.overrideWithValue((id) async => deleted.add(id)),
-      ],
+      ),
     );
-    await t.tap(find.text('open'));
-    await t.pumpAndSettle();
-
     Future<void> openConfirm() async {
       expect(t.widget<Icon>(find.byIcon(CupertinoIcons.trash)).color, AppColors.light.warn);
       await t.tap(find.byTooltip('Delete Walk'));

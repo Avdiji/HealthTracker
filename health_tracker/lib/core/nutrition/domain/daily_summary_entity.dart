@@ -6,22 +6,20 @@ enum DayStatus { empty, under, onTarget, over }
 
 /// Energy out for one day (F-NU-04).
 final class EnergyOut {
-  const EnergyOut({required this.bmr, required this.everyday, required this.workouts, required this.activities});
+  const EnergyOut({required this.bmr, required this.everyday, required this.workouts});
 
   final double bmr;
 
   /// BMR × activity factor − BMR: everyday activity without workouts.
   final double everyday;
   final double workouts;
-  final double activities;
 
-  double get total => bmr + everyday + workouts + activities;
+  double get total => bmr + everyday + workouts;
 
   Map<String, dynamic> toJson() => {
     'bmr': bmr.round(),
     'everyday_activity': everyday.round(),
     'workouts': workouts.round(),
-    'manual_activities': activities.round(),
     'total': total.round(),
   };
 }

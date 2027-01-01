@@ -16,7 +16,7 @@ List<AiTool> changeProposalTools(Ref ref, ProposalCreated? onCreated) {
   /// Only records from categories the user shares can be touched (F-AI-09).
   Future<void> checkShared(RecordType t) async {
     final category = switch (t) {
-      RecordType.foodEntry || RecordType.activity => DataCategory.nutrition,
+      RecordType.foodEntry => DataCategory.nutrition,
       RecordType.exercise || RecordType.workout || RecordType.session => DataCategory.training,
       RecordType.bodyEntry => DataCategory.body,
     };
@@ -33,7 +33,7 @@ List<AiTool> changeProposalTools(Ref ref, ProposalCreated? onCreated) {
       name: 'propose_edit',
       title: 'Propose edits',
       description:
-          'Propose changes to existing records: food entries, activities, exercises, workouts, logged workouts '
+          'Propose changes to existing records: food entries, exercises, workouts, logged workouts '
           '(session) and body entries. Read the record first and use its id. Put changes that belong together in one call.',
       kind: ProposalKind.edit,
       schema: ProposalSchemas.edit,
