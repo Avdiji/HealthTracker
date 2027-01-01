@@ -2301,6 +2301,37 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get dictate => 'Diktieren';
+
+  @override
+  String get stopDictation => 'Diktat beenden';
+
+  @override
+  String get listening => 'Hört zu …';
+
+  @override
+  String get dictationNote =>
+      'Das Mikrofon nutzt die Spracherkennung deines Handys. Je nach Handy wird das Gesagte an deren Anbieter gesendet, meist Google. Die KI bekommt nur den Text, den du abschickst.';
+
+  @override
+  String get errMicDenied =>
+      'HealthTracker darf das Mikrofon nicht verwenden. Erlaube es in den Android-Einstellungen der App.';
+
+  @override
+  String get errSpeechUnavailable => 'Dieses Handy hat keine Spracherkennung.';
+
+  @override
+  String errSpeechLanguage(String language) {
+    return 'Die Spracherkennung dieses Handys kennt diese Sprache nicht: $language. Du kannst sie in den Android-Einstellungen für die Spracheingabe hinzufügen.';
+  }
+
+  @override
+  String get errSpeechOffline => 'Die Spracherkennung hat gerade keine Verbindung.';
+
+  @override
+  String get errSpeechFailed => 'Das Diktat hat nicht geklappt. Bitte versuche es noch einmal.';
+
+  @override
   String get errOffUnreachable => 'Open Food Facts ist gerade nicht erreichbar.';
 
   @override

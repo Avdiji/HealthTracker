@@ -98,6 +98,10 @@ class _AiSetupFormState extends ConsumerState<AiSetupForm> {
             padding: const EdgeInsets.only(top: 14),
             child: Text(p.needsKey ? l10n.aiCostNote(p.label) : l10n.aiServerNote, style: AppText.tiny(c)),
           ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(l10n.dictationNote, style: AppText.tiny(c)),
+          ),
         ],
       ],
     );

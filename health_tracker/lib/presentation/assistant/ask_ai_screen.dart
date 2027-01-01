@@ -156,6 +156,7 @@ class _AskAiScreenState extends ConsumerState<AskAiScreen> {
                   label: l10n.questionOrChange,
                   controller: _text,
                   maxLines: 4,
+                  dictation: true,
                   autofocus: widget.task == null,
                   onChanged: (_) => setState(() {}),
                 ),

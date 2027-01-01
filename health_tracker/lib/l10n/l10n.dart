@@ -26,6 +26,18 @@ abstract final class L10n {
     _ => Locale(l.name),
   };
 
+  /// The app's language as a tag for the speech recognition. Takes the region of the phone when it has the same
+  /// language ("de-AT"); [phone] are its languages, the preferred one first.
+  static String speechLocale(List<Locale> phone) {
+    for (final p in phone) {
+      if (p.languageCode == _language.name && (p.countryCode ?? '').isNotEmpty) {
+        return '${p.languageCode}-${p.countryCode}';
+      }
+    }
+    final l = localeOf(_language);
+    return '${l.languageCode}-${l.countryCode ?? l.languageCode.toUpperCase()}';
+  }
+
   /// The name of [l] in [l] itself.
   static String nameOf(AppLanguage l) {
     final l10n = lookupAppLocalizations(Locale(l.name));

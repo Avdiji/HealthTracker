@@ -86,16 +86,18 @@ Future<double?> promptNumber(
   return v == null ? null : parseNum(v, whole: !decimal);
 }
 
-/// Asks for a line of text in a sheet. Returns null when cancelled.
+/// Asks for a line of text in a sheet. Returns null when cancelled. [dictation] is for requests to the AI.
 Future<String?> promptText(
   BuildContext context, {
   required String title,
   String initial = '',
   String? hint,
   int maxLines = 1,
+  bool dictation = false,
 }) => showCalmSheet<String>(
   context,
-  builder: (_) => _PromptSheet(title: title, initial: initial, label: hint ?? '', maxLines: maxLines),
+  builder: (_) =>
+      _PromptSheet(title: title, initial: initial, label: hint ?? '', maxLines: maxLines, dictation: dictation),
 );
 
 /// One input with a Done button; owns its controller so it outlives the closing animation.
@@ -108,6 +110,7 @@ class _PromptSheet extends StatefulWidget {
     this.number = false,
     this.decimal = true,
     this.maxLines = 1,
+    this.dictation = false,
   });
 
   final String title;
@@ -117,6 +120,7 @@ class _PromptSheet extends StatefulWidget {
   final bool number;
   final bool decimal;
   final int maxLines;
+  final bool dictation;
 
   @override
   State<_PromptSheet> createState() => _PromptSheetState();
@@ -149,6 +153,7 @@ class _PromptSheetState extends State<_PromptSheet> {
         decimal: widget.decimal,
         unit: widget.unit,
         maxLines: widget.maxLines,
+        dictation: widget.dictation,
         textInputAction: widget.maxLines == 1 ? TextInputAction.done : null,
         onSubmitted: widget.maxLines == 1 ? (_) => _done() : null,
       ),

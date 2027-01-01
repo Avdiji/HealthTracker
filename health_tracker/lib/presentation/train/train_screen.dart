@@ -151,7 +151,13 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
   }
 
   Future<void> _askWorkout(BuildContext context) async {
-    final req = await promptText(context, title: l10n.whatShouldWorkoutDo, hint: l10n.workoutRequestHint, maxLines: 3);
+    final req = await promptText(
+      context,
+      title: l10n.whatShouldWorkoutDo,
+      hint: l10n.workoutRequestHint,
+      maxLines: 3,
+      dictation: true,
+    );
     if (req == null || req.trim().isEmpty || !context.mounted) return;
     await askAi(context, ref, AiTaskKind.workout, label: req.trim(), params: {'request': req.trim()});
   }

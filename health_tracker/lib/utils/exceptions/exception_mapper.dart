@@ -84,6 +84,11 @@ abstract final class ExceptionMapper {
       ErrorCode.ollamaNoModels => l10n.errOllamaNoModels,
       ErrorCode.ollamaPdf => l10n.errOllamaPdf,
       ErrorCode.modelNoVision => l10n.errModelNoVision(a()),
+      ErrorCode.micDenied => l10n.errMicDenied,
+      ErrorCode.speechUnavailable => l10n.errSpeechUnavailable,
+      ErrorCode.speechLanguage => l10n.errSpeechLanguage(l10n.languageName),
+      ErrorCode.speechOffline => l10n.errSpeechOffline,
+      ErrorCode.speechFailed => l10n.errSpeechFailed,
       ErrorCode.offUnreachable => l10n.errOffUnreachable,
     };
   }
