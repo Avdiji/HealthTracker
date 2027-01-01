@@ -2263,7 +2263,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errImportFormat => 'Ce format de fichier ne peut pas être importé directement.';
 
   @override
-  String get errNotBackup => 'Ce n’est pas une sauvegarde HealthTracker.';
+  String get errNotBackup => 'Ce n’est pas une sauvegarde FitRep.';
 
   @override
   String get errBackupNewer => 'Cette sauvegarde vient d’une version plus récente de l’app. Mets d’abord l’app à jour.';
@@ -2391,7 +2391,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errMicDenied =>
-      'HealthTracker ne peut pas utiliser le micro. Autorise-le dans les réglages Android de l’application.';
+      'FitRep ne peut pas utiliser le micro. Autorise-le dans les réglages Android de l’application.';
 
   @override
   String get errSpeechUnavailable => 'Ce téléphone n’a pas de reconnaissance vocale.';
@@ -2416,7 +2416,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get appName => 'HealthTracker';
+  String get appName => 'FitRep';
 
   @override
   String get languageName => 'Français';

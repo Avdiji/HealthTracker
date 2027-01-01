@@ -3686,7 +3686,7 @@ abstract class AppLocalizations {
   /// No description provided for @errNotBackup.
   ///
   /// In en, this message translates to:
-  /// **'This is not a HealthTracker backup.'**
+  /// **'This is not a FitRep backup.'**
   String get errNotBackup;
 
   /// No description provided for @errBackupNewer.
@@ -3866,7 +3866,7 @@ abstract class AppLocalizations {
   /// No description provided for @errMicDenied.
   ///
   /// In en, this message translates to:
-  /// **'HealthTracker may not use the microphone. Allow it in the Android settings of the app.'**
+  /// **'FitRep may not use the microphone. Allow it in the Android settings of the app.'**
   String get errMicDenied;
 
   /// No description provided for @errSpeechUnavailable.
@@ -3908,7 +3908,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'HealthTracker'**
+  /// **'FitRep'**
   String get appName;
 
   /// No description provided for @languageName.

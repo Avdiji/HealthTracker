@@ -2,7 +2,7 @@ import '../../approvals/domain/proposal_entity.dart';
 
 /// How a picked file is handled (F-IM-01 / F-IM-02).
 enum ImportRoute {
-  /// Full HealthTracker backup → backup import (merge | replace).
+  /// Full FitRep backup → backup import (merge | replace).
   backup,
 
   /// Parsed in the app → preview → saved after confirmation.

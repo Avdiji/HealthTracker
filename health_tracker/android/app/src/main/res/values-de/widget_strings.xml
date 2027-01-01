@@ -12,5 +12,5 @@
     <string name="widget_muscles_sub">Sätze pro Muskel in den letzten 7 Tagen</string>
     <string name="widget_day_sub">Workout, Muskeln und eine Statistik in einem Widget</string>
     <string name="widget_progress_sub">Workout, Gewicht, Kalorien und Monat in einem Widget</string>
-    <string name="widget_open_app">Öffne HealthTracker einmal, um das Widget zu füllen</string>
+    <string name="widget_open_app">Öffne FitRep einmal, um das Widget zu füllen</string>
 </resources>

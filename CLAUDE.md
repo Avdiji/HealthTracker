@@ -1,4 +1,4 @@
-# CLAUDE.md – HealthTracker
+# CLAUDE.md – FitRep
 
 Fitness & nutrition tracker written in Flutter. **Status: v0.1 implemented** (app in `health_tracker/`).
 
@@ -15,6 +15,9 @@ These two docs are the source of truth. Keep them in sync when decisions change.
 - Use the **fvm**-pinned Flutter for every Flutter/Dart command (`fvm flutter …`, `fvm dart …`).
 
 ## Fixed decisions (don't re-litigate)
+- **Name:** the app is called **FitRep** (renamed from HealthTracker). Only the visible name changed: the application ID
+  (`app.healthtracker.health_tracker`), Dart package, database name and backup format marker (`healthtracker-backup`) stay,
+  so updates and old backups keep working.
 - **Platform:** Android only. No iOS, HealthKit or iOS-specific code.
 - **Storage:** local only (Drift/SQLite). No account, no cloud storage. Backups are JSON export/import (merge | replace).
 - **App location:** the Flutter app lives in `health_tracker/`.

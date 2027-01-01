@@ -10,7 +10,7 @@ final class ExportBackupUseCase {
     final json = await _repo.exportJson();
     final d = DateTime.now();
     String two(int v) => v.toString().padLeft(2, '0');
-    return ('healthtracker-${d.year}-${two(d.month)}-${two(d.day)}.json', json);
+    return ('fitrep-${d.year}-${two(d.month)}-${two(d.day)}.json', json);
   }
 }
 

@@ -1,6 +1,6 @@
 /// App-wide constants.
 abstract final class AppConstants {
-  static const appName = 'HealthTracker';
+  static const appName = 'FitRep';
 
   /// Version of the JSON backup format (F-DS-02 / F-DS-03).
   static const backupSchemaVersion = 1;
@@ -17,5 +17,5 @@ abstract final class AppConstants {
 
   /// Open Food Facts.
   static const offBaseUrl = 'https://world.openfoodfacts.org';
-  static const offUserAgent = 'HealthTracker-Android/0.1 (local-first fitness app)';
+  static const offUserAgent = 'FitRep-Android/0.1 (local-first fitness app)';
 }

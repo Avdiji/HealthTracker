@@ -12,5 +12,5 @@
     <string name="widget_muscles_sub">Séries par muscle sur 7 jours</string>
     <string name="widget_day_sub">Séance, muscles et une statistique en un widget</string>
     <string name="widget_progress_sub">Séance, poids, calories et mois en un widget</string>
-    <string name="widget_open_app">Ouvre HealthTracker une fois pour remplir ce widget</string>
+    <string name="widget_open_app">Ouvre FitRep une fois pour remplir ce widget</string>
 </resources>

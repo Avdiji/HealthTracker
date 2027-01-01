@@ -1,4 +1,4 @@
-"""Draws the HealthTracker app icon ("Calm Timeline" mark) with Pillow.
+"""Draws the FitRep app icon ("Calm Timeline" mark) with Pillow.
 
 Outputs into health_tracker/assets/branding/:
   icon.png             1024 px, full icon (teal square + white mark), legacy launcher icon / splash

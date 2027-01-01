@@ -69,11 +69,7 @@ final class ToolRegistry implements AiToolProvider {
     if (tool == null) return _log(name, ToolKind.read, AiToolResult('Unknown tool "$name".', isError: true));
     final policy = await _repo.getPolicy();
     if (tool.kind == ToolKind.proposal && !policy.proposalsEnabled) {
-      return _log(
-        name,
-        tool.kind,
-        const AiToolResult('The user turned off proposals in HealthTracker.', isError: true),
-      );
+      return _log(name, tool.kind, const AiToolResult('The user turned off proposals in FitRep.', isError: true));
     }
     if (tool.category != null && !policy.allows(tool.category!)) {
       return _log(

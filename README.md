@@ -1,4 +1,4 @@
-# HealthTracker
+# FitRep
 
 A calm fitness and nutrition tracker for Android, built with Flutter. Everything stays on the phone (Drift/SQLite);
 backups are JSON files you export yourself.

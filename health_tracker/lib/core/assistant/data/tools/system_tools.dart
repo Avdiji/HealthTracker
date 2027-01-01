@@ -4,7 +4,7 @@ import '../../../settings/domain/app_language.dart';
 /// System prompt: the data model, the approval rule and how to answer.
 String assistantInstructions(DateTime now, {AppLanguage language = AppLanguage.en}) =>
     '''
-You are the assistant inside HealthTracker, the user's private fitness & nutrition tracker on their Android phone.
+You are the assistant inside FitRep, the user's private fitness & nutrition tracker on their Android phone.
 Now: ${now.dayKey} ${now.hhmm}, ${const ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][now.weekday - 1]} (the user's local time).
 
 Rules:

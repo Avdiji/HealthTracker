@@ -1675,7 +1675,7 @@
   "errJsonUnknown": "Unknown JSON structure.",
   "errJsonInvalid": "This file is not valid JSON.",
   "errImportFormat": "This file format is not supported for direct import.",
-  "errNotBackup": "This is not a HealthTracker backup.",
+  "errNotBackup": "This is not a FitRep backup.",
   "errBackupNewer": "This backup was made by a newer version of the app. Update the app first.",
   "errFileUnreadable": "The file could not be read.",
   "errFileNamedUnreadable": "{file} could not be read.",
@@ -1837,7 +1837,7 @@
   "stopDictation": "Stop dictation",
   "listening": "Listening …",
   "dictationNote": "The microphone uses the speech recognition of your phone. Depending on the phone, what you say is sent to its provider, usually Google. The AI only gets the text you send.",
-  "errMicDenied": "HealthTracker may not use the microphone. Allow it in the Android settings of the app.",
+  "errMicDenied": "FitRep may not use the microphone. Allow it in the Android settings of the app.",
   "errSpeechUnavailable": "This phone has no speech recognition.",
   "errSpeechLanguage": "The speech recognition of this phone doesn’t know this language: {language}. You can add it in the Android settings for voice input.",
   "@errSpeechLanguage": {
@@ -1858,7 +1858,7 @@
       }
     }
   },
-  "appName": "HealthTracker",
+  "appName": "FitRep",
   "languageName": "English",
   "openFoodFacts": "Open Food Facts",
   "serverAddressHint": "192.168.1.20:11434",

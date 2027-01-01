@@ -1,4 +1,4 @@
-# HealthTracker – File Structure
+# FitRep – File Structure
 
 > Flutter (managed via **fvm**) · **Android only** · local-only persistence (Drift/SQLite) ·
 > optional AI with the user's own API key (Claude, ChatGPT, Mistral or Ollama), called directly from the app.
@@ -514,7 +514,7 @@ Pushing a tag `vX.Y.Z` runs:
    Flutter version is read from `health_tracker/.fvmrc`.
 2. **Build:** `flutter build apk --release --build-name=X.Y.Z --build-number=<workflow run number>`. The pubspec
    `version` is not used for releases.
-3. **Release:** GitHub release for the tag with generated notes, `health-tracker-vX.Y.Z.apk` and its `.sha256`.
+3. **Release:** GitHub release for the tag with generated notes, `fitrep-vX.Y.Z.apk` and its `.sha256`.
 
 Cutting a release: `fvm dart format lib test` + `fvm flutter analyze` locally, then `git tag v0.2.0 && git push origin v0.2.0`.
 

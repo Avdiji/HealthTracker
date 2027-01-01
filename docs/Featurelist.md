@@ -1,4 +1,4 @@
-# HealthTracker – Feature List
+# FitRep – Feature List
 
 **Legend**
 
@@ -102,7 +102,7 @@ Bring external files into the app: workout routines, health/nutrition plans, tra
 Bring your own API key. The app calls the provider itself: no redirects, no server in between, no account with us.
 
 ```
-HealthTracker on Android ──HTTPS──► api.anthropic.com | api.openai.com | api.mistral.ai | Ollama (own server or ollama.com)
+FitRep on Android ──HTTPS──► api.anthropic.com | api.openai.com | api.mistral.ai | Ollama (own server or ollama.com)
    runs the tools locally ◄── tool calls ──
 ```
 

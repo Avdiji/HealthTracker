@@ -8,7 +8,7 @@
     <!-- Optional: without it the app only loses dictation (F-AI-15). -->
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <application
-        android:label="HealthTracker"
+        android:label="FitRep"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

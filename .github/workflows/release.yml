@@ -64,7 +64,7 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           echo "name=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "apk_name=health-tracker-${GITHUB_REF_NAME}.apk" >> "$GITHUB_OUTPUT"
+          echo "apk_name=fitrep-${GITHUB_REF_NAME}.apk" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@v4
         with:

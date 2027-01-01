@@ -81,7 +81,7 @@ final class JsonBackupService {
       throw const ImportException('This file is not valid JSON.', code: ErrorCode.jsonInvalid);
     }
     if (j is! Map || j['format'] != format || j['tables'] is! Map) {
-      throw const ImportException('This is not a HealthTracker backup.', code: ErrorCode.notABackup);
+      throw const ImportException('This is not a FitRep backup.', code: ErrorCode.notABackup);
     }
     if ((j['schema_version'] as num? ?? 0) > AppConstants.backupSchemaVersion) {
       throw const ImportException('This backup was made by a newer version of the app.', code: ErrorCode.backupTooNew);

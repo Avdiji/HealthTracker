@@ -12,5 +12,5 @@
     <string name="widget_muscles_sub">Series por músculo en los últimos 7 días</string>
     <string name="widget_day_sub">Entrenamiento, músculos y una estadística en un widget</string>
     <string name="widget_progress_sub">Entrenamiento, peso, calorías y mes en un widget</string>
-    <string name="widget_open_app">Abre HealthTracker una vez para llenar este widget</string>
+    <string name="widget_open_app">Abre FitRep una vez para llenar este widget</string>
 </resources>

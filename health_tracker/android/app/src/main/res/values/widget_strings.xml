@@ -13,5 +13,5 @@
     <string name="widget_muscles_sub">Sets per muscle in the last 7 days</string>
     <string name="widget_day_sub">Workout, muscles and one statistic in one widget</string>
     <string name="widget_progress_sub">Workout, weight, calories and month in one widget</string>
-    <string name="widget_open_app">Open HealthTracker once to fill this widget</string>
+    <string name="widget_open_app">Open FitRep once to fill this widget</string>
 </resources>
