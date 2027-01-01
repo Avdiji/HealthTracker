@@ -91,52 +91,41 @@ final class ActiveSessionNotifier extends Notifier<LoggerState> {
     final s = await ref.read(sessionRepoProvider).byId(sessionId);
     if (s == null) return;
     final workout = s.workoutId == null ? null : await ref.read(workoutRepoProvider).byId(s.workoutId!);
-    final items = <WorkoutExercise>[...?workout?.exercises];
-    for (final g in s.byExercise) {
-      if (!items.any((i) => i.exercise.id == g.first.exerciseId)) {
-        items.add(
-          WorkoutExercise(
-            exercise: Exercise(id: g.first.exerciseId, name: g.first.exerciseName, trackingType: g.first.trackingType),
-          ),
-        );
-      }
-    }
-    // Continue at the first exercise that still has open sets.
-    var index = 0;
-    for (var i = 0; i < items.length; i++) {
-      final done = s.sets.where((x) => x.exerciseId == items[i].exercise.id).length;
-      if (done < items[i].targetSets) {
-        index = i;
-        break;
-      }
-      index = i;
-    }
+    final items = sessionItems(s, workout);
     state = LoggerState(sessionId: sessionId, items: items);
-    await goTo(index, s);
+    await goTo(continueAt(s, items), s);
+  }
+
+  /// Takes over what a widget changed in the database: logged or removed sets, or the end of the workout.
+  Future<void> sync() async {
+    final id = state.sessionId;
+    if (id == null) return;
+    final s = await ref.read(sessionRepoProvider).byId(id);
+    if (s == null || !s.isRunning) {
+      state = const LoggerState();
+      return;
+    }
+    // Exercises added here that have no set yet are only known to this logger.
+    final workout = s.workoutId == null ? null : await ref.read(workoutRepoProvider).byId(s.workoutId!);
+    final items = sessionItems(s, workout);
+    items.addAll(state.items.where((x) => !items.any((i) => i.exercise.id == x.exercise.id)).toList());
+    state = state.copyWith(items: items);
+    await goTo(continueAt(s, items), s);
   }
 
   Future<void> goTo(int index, [Session? session]) async {
     if (index < 0 || index >= state.items.length) return;
     final item = state.items[index];
     final s = session ?? await ref.read(sessionRepoProvider).byId(state.sessionId!);
-    final last = await ref.read(sessionRepoProvider).lastSetsFor(item.exercise.id!, excludeSessionId: state.sessionId);
-    final doneHere = s?.sets.where((x) => x.exerciseId == item.exercise.id).toList() ?? const <SetLog>[];
-    final ref0 = doneHere.isNotEmpty
-        ? doneHere.last
-        : (last.isNotEmpty ? last[doneHere.length.clamp(0, last.length - 1)] : null);
-    final workoutId = s?.workoutId;
-    final newTarget = workoutId != null && await IsNewTargetUseCase(ref.read(sessionRepoProvider))(workoutId, item);
-    // The first set starts from a new target, the next ones from what was just logged.
-    final useTarget = newTarget && doneHere.isEmpty;
-    T? pick<T>(T? logged, T? target) => useTarget ? target ?? logged : logged ?? target;
+    final p = await PrefillSetUseCase(ref.read(sessionRepoProvider))(s, item);
     state = state.copyWith(
       index: index,
-      lastSets: last,
-      newTarget: newTarget,
-      weight: pick(ref0?.weight, item.targetWeight) ?? state.weight,
-      reps: pick(ref0?.reps, item.targetReps) ?? state.reps,
-      durationSec: pick(ref0?.durationSec, item.targetDurationSec) ?? state.durationSec,
-      distance: pick(ref0?.distance, item.targetDistance) ?? state.distance,
+      lastSets: p.lastSets,
+      newTarget: p.newTarget,
+      weight: p.weight ?? state.weight,
+      reps: p.reps ?? state.reps,
+      durationSec: p.durationSec ?? state.durationSec,
+      distance: p.distance ?? state.distance,
     );
   }
 

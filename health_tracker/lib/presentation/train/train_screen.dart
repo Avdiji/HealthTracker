@@ -27,6 +27,15 @@ import 'widgets/workout_views.dart';
 
 enum TrainTab { workouts, exercises, history }
 
+final class TrainTabNotifier extends Notifier<TrainTab> {
+  @override
+  TrainTab build() => TrainTab.workouts;
+  void show(TrainTab t) => state = t;
+}
+
+/// The part of the Train tab that is open; widgets open one of them.
+final trainTabProvider = NotifierProvider<TrainTabNotifier, TrainTab>(TrainTabNotifier.new);
+
 /// Train tab: saved workouts to start, the exercise library, and the history of
 /// logged workouts and activities (F-WO-*, F-NU-04). The planned workout comes first. No clock.
 class TrainScreen extends ConsumerStatefulWidget {
@@ -37,7 +46,7 @@ class TrainScreen extends ConsumerStatefulWidget {
 }
 
 class _TrainScreenState extends ConsumerState<TrainScreen> {
-  TrainTab _tab = TrainTab.workouts;
+  TrainTab get _tab => ref.read(trainTabProvider);
   final _search = TextEditingController();
 
   @override
@@ -48,6 +57,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(trainTabProvider);
     return CalmScaffold(
       embedded: true,
       scroll: true,
@@ -60,7 +70,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
             TrainTab.exercises => l10n.exercises,
             TrainTab.history => l10n.history,
           },
-          onChanged: (t) => setState(() => _tab = t),
+          onChanged: ref.read(trainTabProvider.notifier).show,
         ),
         right: TextLink('＋ ${l10n.activity}', size: 13, onTap: () => showActivitySheet(context)),
       ),

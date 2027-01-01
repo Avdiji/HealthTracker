@@ -20,6 +20,21 @@ Future<void> allowReminders(WidgetRef ref) async {
   }
 }
 
+/// Asks for the new day of a planned workout.
+Future<void> movePlanned(BuildContext context, WidgetRef ref, PlannedWorkout planned) async {
+  final today = Days.today;
+  final d = await showDatePicker(
+    context: context,
+    helpText: l10n.moveNamedTo(planned.name),
+    initialDate: planned.isMissed(today) ? today : today.addDays(1),
+    firstDate: today,
+    lastDate: today.addDays(365),
+  );
+  if (d == null || !context.mounted) return;
+  await ref.read(movePlannedProvider)(planned, d);
+  if (context.mounted) context.toast(l10n.movedNamed(planned.name, DateFmt.dayLong(d)));
+}
+
 /// A planned workout on Today: due, or missed and waiting for a decision (F-WO-12).
 class PlannedEvent extends ConsumerWidget {
   const PlannedEvent(this.planned, {super.key, required this.canStart});
@@ -38,7 +53,7 @@ class PlannedEvent extends ConsumerWidget {
       trailingWidget: canStart ? RowAction(l10n.start, onTap: () => _start(context, ref)) : null,
       child: Row(
         children: [
-          TextLink(l10n.move, size: 13, onTap: () => _move(context, ref)),
+          TextLink(l10n.move, size: 13, onTap: () => movePlanned(context, ref, planned)),
           const SizedBox(width: 20),
           TextLink(l10n.skip, size: 13, onTap: () => _skip(context, ref)),
         ],
@@ -56,19 +71,5 @@ class PlannedEvent extends ConsumerWidget {
   Future<void> _skip(BuildContext context, WidgetRef ref) async {
     await ref.read(skipPlannedProvider)(planned);
     if (context.mounted) context.toast(l10n.skippedNamed(planned.name));
-  }
-
-  Future<void> _move(BuildContext context, WidgetRef ref) async {
-    final today = Days.today;
-    final d = await showDatePicker(
-      context: context,
-      helpText: l10n.moveNamedTo(planned.name),
-      initialDate: planned.isMissed(today) ? today : today.addDays(1),
-      firstDate: today,
-      lastDate: today.addDays(365),
-    );
-    if (d == null || !context.mounted) return;
-    await ref.read(movePlannedProvider)(planned, d);
-    if (context.mounted) context.toast(l10n.movedNamed(planned.name, DateFmt.dayLong(d)));
   }
 }

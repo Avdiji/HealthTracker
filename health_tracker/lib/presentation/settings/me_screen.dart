@@ -19,6 +19,7 @@ import '../progress/progress_screen.dart';
 import 'app_settings_screen.dart';
 import 'profile_screen.dart';
 import 'targets_screen.dart';
+import 'widgets_screen.dart';
 
 /// Me tab: profile, progress, body, targets, AI, backup, settings.
 class MeScreen extends ConsumerWidget {
@@ -112,6 +113,12 @@ class MeScreen extends ConsumerWidget {
               subtitle: l10n.backupImportSub,
               trailingText: '›',
               onTap: () => Routes.push(context, const BackupScreen()),
+            ),
+            ListRow(
+              title: l10n.widgets,
+              subtitle: l10n.widgetsSub,
+              trailingText: '›',
+              onTap: () => Routes.push(context, const WidgetsScreen()),
             ),
             ListRow(
               title: l10n.settings,

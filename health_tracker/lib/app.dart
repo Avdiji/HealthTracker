@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:home_widget/home_widget.dart';
 
 import 'config/routes.dart';
 import 'config/theme.dart';
@@ -11,7 +14,9 @@ import 'l10n/l10n.dart';
 import 'presentation/approvals/proposal_review_screen.dart';
 import 'presentation/onboarding/onboarding_screen.dart';
 import 'presentation/shell/home_shell.dart';
+import 'presentation/shell/widget_launch.dart';
 import 'services/android/notification_service.dart';
+import 'services/android/widget_sync.dart';
 
 class HealthTrackerApp extends ConsumerStatefulWidget {
   const HealthTrackerApp({super.key});
@@ -22,6 +27,7 @@ class HealthTrackerApp extends ConsumerStatefulWidget {
 
 class _HealthTrackerAppState extends ConsumerState<HealthTrackerApp> {
   late final AppLifecycleListener _lifecycle;
+  late final StreamSubscription<Uri> _widgetTaps;
 
   @override
   void initState() {
@@ -32,13 +38,25 @@ class _HealthTrackerAppState extends ConsumerState<HealthTrackerApp> {
       ref.read(homeTabProvider.notifier).go(0);
     };
     ref.read(notificationServiceProvider).init();
-    _lifecycle = AppLifecycleListener(onResume: _scheduleReminders);
+    ref.read(widgetSyncProvider).start();
+    _widgetTaps = HomeWidget.launches<Uri>((uri) => uri).listen((uri) => openFromWidget(ref, uri), onError: (_) {});
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
+    _widgetTaps.cancel();
     super.dispose();
+  }
+
+  /// Reminders and widgets depend on the day and the language, not only on the data.
+  void _refresh() {
+    _scheduleReminders();
+    // After the next frame, which takes over a new language.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(widgetSyncProvider).publishSoon();
+    });
   }
 
   /// After every change of the plans or the log, and after a language change, which the texts only follow with the
@@ -55,7 +73,7 @@ class _HealthTrackerAppState extends ConsumerState<HealthTrackerApp> {
     final settings = ref.watch(settingsProvider);
     final language = settings.value?.language;
     ref.listen(scheduleProvider, (_, _) => _scheduleReminders());
-    ref.listen(settingsProvider.select((s) => s.value?.language), (_, _) => _scheduleReminders());
+    ref.listen(settingsProvider.select((s) => s.value?.language), (_, _) => _refresh());
     final theme = settings.value?.theme ?? ThemePref.system;
     return MaterialApp(
       onGenerateTitle: (_) => l10n.appName,

@@ -46,6 +46,88 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
+        <!-- Home-screen widgets (F-HW-*), see docs/Filestructure.md §6e. -->
+        <receiver
+            android:name=".widgets.FoodWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_food">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_food" />
+        </receiver>
+        <receiver
+            android:name=".widgets.WorkoutWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_workout">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_workout" />
+        </receiver>
+        <receiver
+            android:name=".widgets.StatsWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_stats">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_stats" />
+        </receiver>
+        <receiver
+            android:name=".widgets.MonthWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_month">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_month" />
+        </receiver>
+        <receiver
+            android:name=".widgets.MuscleWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_muscles">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_muscles" />
+        </receiver>
+        <receiver
+            android:name=".widgets.DaySetWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_day">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_day" />
+        </receiver>
+        <receiver
+            android:name=".widgets.ProgressSetWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_progress">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_progress" />
+        </receiver>
+        <receiver android:name=".widgets.WidgetActionReceiver" android:exported="false" />
+        <receiver android:name=".widgets.WidgetPinnedReceiver" android:exported="false" />
+        <receiver android:name=".widgets.WidgetRefreshReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver" android:exported="false" />
+        <activity
+            android:name=".widgets.WidgetConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@style/NormalTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

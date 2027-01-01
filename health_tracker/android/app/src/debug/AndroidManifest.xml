@@ -4,4 +4,8 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <application>
+        <!-- Draws every widget in every size, see docs/Filestructure.md §6e. Exported so that adb can start it. -->
+        <receiver android:name=".widgets.WidgetGallery" android:exported="true" />
+    </application>
 </manifest>

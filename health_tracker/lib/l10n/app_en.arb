@@ -2164,5 +2164,166 @@
       }
     }
   },
-  "notifMissedBody": "Skip it or move it to another day."
+  "notifMissedBody": "Skip it or move it to another day.",
+  "widgets": "Widgets",
+  "widgetsSub": "Food, workouts and progress on your home screen",
+  "widgetsHint": "Add one here, or hold an empty spot on your home screen and pick Widgets. Every widget can be resized.",
+  "widgetsPrivacy": "Widgets show your data to everyone who sees your home screen.",
+  "widgetsNoPin": "Your launcher can’t add widgets from here. Hold an empty spot on your home screen and pick Widgets.",
+  "widgetAdd": "Add",
+  "widgetSets": "Whole pages",
+  "widgetSingle": "Single widgets",
+  "widgetDaySet": "Day page",
+  "widgetDaySetSub": "Food, workout, muscles and one statistic in one widget",
+  "widgetProgressSet": "Progress page",
+  "widgetProgressSetSub": "Workout, weight, calories and month in one widget",
+  "widgetFoodSub": "Log a meal, dictate or ask the AI",
+  "widgetWorkoutSub": "Start, log sets, skip or move",
+  "widgetStatistics": "Statistics",
+  "widgetStatisticsSub": "An exercise, weight, calories or records",
+  "widgetMonthSub": "Days on target and workouts",
+  "widgetMuscles": "Muscle balance",
+  "widgetMusclesSub": "Sets per muscle in the last 7 days",
+  "widgetPickStat": "What should it show?",
+  "widgetPickFood": "Button of the smallest size",
+  "widgetUnitLeft": "{unit} left",
+  "@widgetUnitLeft": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetUnitOver": "{unit} over",
+  "@widgetUnitOver": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetLeft": "left",
+  "widgetOver": "over",
+  "widgetLogged": "Logged",
+  "widgetUndo": "Undo",
+  "widgetSkipQ": "Skip {name}?",
+  "@widgetSkipQ": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetKeep": "Keep",
+  "widgetTomorrow": "Tomorrow",
+  "widgetOtherDay": "Other day",
+  "widgetOrderStays": "The order of your plan stays the same.",
+  "widgetAfterThat": "After that",
+  "widgetSetOf": "Set {n} of {total}",
+  "@widgetSetOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetLogSet": "Log set",
+  "widgetDoneToday": "Done today",
+  "widgetNextNamed": "Next: {name} · {day}",
+  "@widgetNextNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetStartEarly": "Start early",
+  "widgetOpenApp": "Open app",
+  "widgetBodyWeight": "Body weight",
+  "widgetAverage": "Average {unit}",
+  "@widgetAverage": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetBalance": "Energy balance",
+  "widgetBalanceShort": "Balance",
+  "widgetLatestRecord": "Latest record",
+  "widget3Months": "3 months",
+  "widget7Days": "7 days",
+  "widget8Weeks": "8 weeks",
+  "widgetBestVolume": "Best volume",
+  "widgetLastDone": "Last done",
+  "widgetTarget": "Target",
+  "widgetToGo": "To go",
+  "widgetPerWeek": "Per week",
+  "widgetHighest": "Highest",
+  "widgetLowest": "Lowest",
+  "widgetWeighIns": "Weigh-ins",
+  "widgetOnTarget": "On target",
+  "widgetOverTarget": "Over",
+  "widgetUnderTarget": "Under",
+  "widgetOfDays": "{n} of {total}",
+  "@widgetOfDays": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetEaten": "Eaten",
+  "widgetWeekTotal": "Week",
+  "widgetFromWorkouts": "From workouts",
+  "widgetDaysBelow": "Days below zero",
+  "widgetBestWeek": "Best week",
+  "widgetThisMonth": "This month",
+  "widgetThisYear": "This year",
+  "widgetNoData": "No data yet",
+  "widgetLast7Days": "Last 7 days",
+  "widgetMusclesWeek": "Muscles, last 7 days",
+  "widgetLeastTrained": "Least trained",
+  "widgetLeast": "Least",
+  "widgetFront": "Front of the body",
+  "widgetBack": "Back of the body",
+  "widgetMore": "More {what}",
+  "@widgetMore": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetLess": "Less {what}",
+  "@widgetLess": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "muscleChest": "Chest",
+  "muscleShoulders": "Shoulders",
+  "muscleTriceps": "Triceps",
+  "muscleBiceps": "Biceps",
+  "muscleForearms": "Forearms",
+  "muscleAbs": "Abs",
+  "muscleObliques": "Obliques",
+  "muscleQuads": "Quads",
+  "muscleHamstrings": "Hamstrings",
+  "muscleGlutes": "Glutes",
+  "muscleCalves": "Calves",
+  "muscleBack": "Back",
+  "muscleTraps": "Traps",
+  "muscleLowerBack": "Lower back"
 }

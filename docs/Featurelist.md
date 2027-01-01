@@ -172,10 +172,29 @@ that it waits for approval. No tool writes user data directly. The Saved list is
 | F-AP-06  | No silent writes | MVP | Enforced architecturally: AI tools can only read or create proposals, and only `ApproveProposalUseCase` writes. Covered by tests |
 | F-AP-07  | Edits & deletions | MVP | `propose_edit` / `propose_delete` name a record; **the app** looks it up and stores what it looks like now, so the review never depends on what the model claims. If any record changed or disappeared before approval, nothing is applied and the user is told. Editing a logged workout recomputes its burned kcal and the personal records |
 
+## 9a. Home-screen Widgets (F-HW)
+
+Native Android widgets in the app's design, in the app's language and units. They always follow the light/dark mode of
+the **phone**, not the theme chosen in the app. Buttons save without opening the app. They only show and save the
+user's own records; what the AI estimates still goes through the approval gate in the app.
+
+| ID       | Feature | Prio | Notes / Acceptance |
+|----------|---------|------|--------------------|
+| F-HW-01  | Food | v1.x | kcal left and the four meals. Larger sizes: pick a meal, log a Saved item with one tap, "Undo" in its row. "＋" opens the entry form. Microphone (opens Ask AI already listening, never sends by itself) in every size but 1×1, plus Ask AI, photo and barcode; the AI ones only while AI is on. The button of 1×1 is chosen: add food, microphone or barcode |
+| F-HW-02  | Workout | v1.x | The due, missed or next workout with Start, Skip (asks) and Move (today, tomorrow, other day in the app). While it runs: kg and reps with − / +, Log set, Undo, Finish. Ends by itself after the last set. Small sizes log the prefilled values |
+| F-HW-03  | Statistics | v1.x | Chosen per widget: an exercise, body weight, calories and protein, energy balance, workouts per week or records |
+| F-HW-04  | Month | v1.x | Heat map: on target, over, under, nothing logged, a dot for a workout. One cell high: this week |
+| F-HW-05  | Muscle balance | v1.x | Body figure, front and back: sets per muscle in the last 7 days in four shades of coral (0, 1–4, 5–9, 10+), and the least trained muscles |
+| F-HW-06  | Sets and Widgets screen | v1.x | "Day page" and "Progress page": several widgets arranged as one. Me → Widgets shows all of them with the user's data and adds them to the home screen |
+
+Sizes (width × height): F-HW-01 to 04 in 1×1, 2×1, 2×2 and everything 3 or 4 wide; F-HW-05 in 2×2, 2×3 and everything
+3 or 4 wide; the sets are 4 wide and 3 or more high. Sizes in between show the next smaller design. Not wanted: a
+weigh-in widget.
+
 ## 10. Later / Ideas
 
 - Health Connect import of steps and burned kcal
-- Reminders (on the day of a workout, meal logging), home-screen widgets
+- Reminders (on the day of a workout, meal logging)
 - More languages (e.g. PT, NL, PL): one ARB file each, see Filestructure §6
 - Wear OS companion
 

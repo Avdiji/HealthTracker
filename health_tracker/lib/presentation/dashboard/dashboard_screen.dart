@@ -9,6 +9,15 @@ import 'widgets/week_view.dart';
 
 enum Period { day, week, month }
 
+/// The period of the Today tab; a widget opens the month.
+final class PeriodNotifier extends Notifier<Period> {
+  @override
+  Period build() => Period.day;
+  void show(Period p) => state = p;
+}
+
+final periodProvider = NotifierProvider<PeriodNotifier, Period>(PeriodNotifier.new);
+
 /// Today tab: Day / Week / Month overview (docs/Filestructure.md §7).
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -18,7 +27,7 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
-  Period _period = Period.day;
+  Period get _period => ref.read(periodProvider);
   DateTime _anchor = Days.today;
 
   String get _label => switch (_period) {
@@ -44,6 +53,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(periodProvider);
     return PeriodSwipe(
       atPresent: _atPresent,
       onShift: _shift,
@@ -65,7 +75,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               Period.week => l10n.week,
               Period.month => l10n.month,
             },
-            onChanged: (p) => setState(() => _period = p),
+            onChanged: ref.read(periodProvider.notifier).show,
           ),
         ),
         children: switch (_period) {
@@ -79,6 +89,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   void _openDay(DateTime d) => setState(() {
     _anchor = d;
-    _period = Period.day;
+    ref.read(periodProvider.notifier).show(Period.day);
   });
 }

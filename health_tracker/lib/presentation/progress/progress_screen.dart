@@ -16,18 +16,19 @@ import '../common/widgets/widgets.dart';
 import '../exercises/exercise_detail_screen.dart';
 import 'widgets/trend_panel.dart';
 
-enum _Tab { exercises, records, energy }
+enum ProgressTab { exercises, records, energy }
 
 /// Progress overview: exercise trends, personal records, energy in vs. out (F-PR-*, F-NU-04).
 class ProgressScreen extends ConsumerStatefulWidget {
-  const ProgressScreen({super.key});
+  const ProgressScreen({super.key, this.tab = ProgressTab.exercises});
+  final ProgressTab tab;
 
   @override
   ConsumerState<ProgressScreen> createState() => _ProgressScreenState();
 }
 
 class _ProgressScreenState extends ConsumerState<ProgressScreen> {
-  _Tab _tab = _Tab.exercises;
+  late ProgressTab _tab = widget.tab;
   ProgressRange _range = ProgressRange.m3;
 
   @override
@@ -38,23 +39,23 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 26),
-          child: Seg<_Tab>(
-            values: _Tab.values,
+          child: Seg<ProgressTab>(
+            values: ProgressTab.values,
             selected: _tab,
             fontSize: 20,
             gap: 20,
             label: (t) => switch (t) {
-              _Tab.exercises => l10n.exercises,
-              _Tab.records => l10n.records,
-              _Tab.energy => l10n.energy,
+              ProgressTab.exercises => l10n.exercises,
+              ProgressTab.records => l10n.records,
+              ProgressTab.energy => l10n.energy,
             },
             onChanged: (t) => setState(() => _tab = t),
           ),
         ),
         ...switch (_tab) {
-          _Tab.exercises => _exercises(),
-          _Tab.records => _records(),
-          _Tab.energy => _energy(),
+          ProgressTab.exercises => _exercises(),
+          ProgressTab.records => _records(),
+          ProgressTab.energy => _energy(),
         },
       ],
     );

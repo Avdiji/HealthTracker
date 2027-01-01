@@ -2641,4 +2641,291 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifMissedBody => 'Skip it or move it to another day.';
+
+  @override
+  String get widgets => 'Widgets';
+
+  @override
+  String get widgetsSub => 'Food, workouts and progress on your home screen';
+
+  @override
+  String get widgetsHint =>
+      'Add one here, or hold an empty spot on your home screen and pick Widgets. Every widget can be resized.';
+
+  @override
+  String get widgetsPrivacy => 'Widgets show your data to everyone who sees your home screen.';
+
+  @override
+  String get widgetsNoPin =>
+      'Your launcher can’t add widgets from here. Hold an empty spot on your home screen and pick Widgets.';
+
+  @override
+  String get widgetAdd => 'Add';
+
+  @override
+  String get widgetSets => 'Whole pages';
+
+  @override
+  String get widgetSingle => 'Single widgets';
+
+  @override
+  String get widgetDaySet => 'Day page';
+
+  @override
+  String get widgetDaySetSub => 'Food, workout, muscles and one statistic in one widget';
+
+  @override
+  String get widgetProgressSet => 'Progress page';
+
+  @override
+  String get widgetProgressSetSub => 'Workout, weight, calories and month in one widget';
+
+  @override
+  String get widgetFoodSub => 'Log a meal, dictate or ask the AI';
+
+  @override
+  String get widgetWorkoutSub => 'Start, log sets, skip or move';
+
+  @override
+  String get widgetStatistics => 'Statistics';
+
+  @override
+  String get widgetStatisticsSub => 'An exercise, weight, calories or records';
+
+  @override
+  String get widgetMonthSub => 'Days on target and workouts';
+
+  @override
+  String get widgetMuscles => 'Muscle balance';
+
+  @override
+  String get widgetMusclesSub => 'Sets per muscle in the last 7 days';
+
+  @override
+  String get widgetPickStat => 'What should it show?';
+
+  @override
+  String get widgetPickFood => 'Button of the smallest size';
+
+  @override
+  String widgetUnitLeft(String unit) {
+    return '$unit left';
+  }
+
+  @override
+  String widgetUnitOver(String unit) {
+    return '$unit over';
+  }
+
+  @override
+  String get widgetLeft => 'left';
+
+  @override
+  String get widgetOver => 'over';
+
+  @override
+  String get widgetLogged => 'Logged';
+
+  @override
+  String get widgetUndo => 'Undo';
+
+  @override
+  String widgetSkipQ(String name) {
+    return 'Skip $name?';
+  }
+
+  @override
+  String get widgetKeep => 'Keep';
+
+  @override
+  String get widgetTomorrow => 'Tomorrow';
+
+  @override
+  String get widgetOtherDay => 'Other day';
+
+  @override
+  String get widgetOrderStays => 'The order of your plan stays the same.';
+
+  @override
+  String get widgetAfterThat => 'After that';
+
+  @override
+  String widgetSetOf(String n, String total) {
+    return 'Set $n of $total';
+  }
+
+  @override
+  String get widgetLogSet => 'Log set';
+
+  @override
+  String get widgetDoneToday => 'Done today';
+
+  @override
+  String widgetNextNamed(String name, String day) {
+    return 'Next: $name · $day';
+  }
+
+  @override
+  String get widgetStartEarly => 'Start early';
+
+  @override
+  String get widgetOpenApp => 'Open app';
+
+  @override
+  String get widgetBodyWeight => 'Body weight';
+
+  @override
+  String widgetAverage(String unit) {
+    return 'Average $unit';
+  }
+
+  @override
+  String get widgetBalance => 'Energy balance';
+
+  @override
+  String get widgetBalanceShort => 'Balance';
+
+  @override
+  String get widgetLatestRecord => 'Latest record';
+
+  @override
+  String get widget3Months => '3 months';
+
+  @override
+  String get widget7Days => '7 days';
+
+  @override
+  String get widget8Weeks => '8 weeks';
+
+  @override
+  String get widgetBestVolume => 'Best volume';
+
+  @override
+  String get widgetLastDone => 'Last done';
+
+  @override
+  String get widgetTarget => 'Target';
+
+  @override
+  String get widgetToGo => 'To go';
+
+  @override
+  String get widgetPerWeek => 'Per week';
+
+  @override
+  String get widgetHighest => 'Highest';
+
+  @override
+  String get widgetLowest => 'Lowest';
+
+  @override
+  String get widgetWeighIns => 'Weigh-ins';
+
+  @override
+  String get widgetOnTarget => 'On target';
+
+  @override
+  String get widgetOverTarget => 'Over';
+
+  @override
+  String get widgetUnderTarget => 'Under';
+
+  @override
+  String widgetOfDays(String n, String total) {
+    return '$n of $total';
+  }
+
+  @override
+  String get widgetEaten => 'Eaten';
+
+  @override
+  String get widgetWeekTotal => 'Week';
+
+  @override
+  String get widgetFromWorkouts => 'From workouts';
+
+  @override
+  String get widgetDaysBelow => 'Days below zero';
+
+  @override
+  String get widgetBestWeek => 'Best week';
+
+  @override
+  String get widgetThisMonth => 'This month';
+
+  @override
+  String get widgetThisYear => 'This year';
+
+  @override
+  String get widgetNoData => 'No data yet';
+
+  @override
+  String get widgetLast7Days => 'Last 7 days';
+
+  @override
+  String get widgetMusclesWeek => 'Muscles, last 7 days';
+
+  @override
+  String get widgetLeastTrained => 'Least trained';
+
+  @override
+  String get widgetLeast => 'Least';
+
+  @override
+  String get widgetFront => 'Front of the body';
+
+  @override
+  String get widgetBack => 'Back of the body';
+
+  @override
+  String widgetMore(String what) {
+    return 'More $what';
+  }
+
+  @override
+  String widgetLess(String what) {
+    return 'Less $what';
+  }
+
+  @override
+  String get muscleChest => 'Chest';
+
+  @override
+  String get muscleShoulders => 'Shoulders';
+
+  @override
+  String get muscleTriceps => 'Triceps';
+
+  @override
+  String get muscleBiceps => 'Biceps';
+
+  @override
+  String get muscleForearms => 'Forearms';
+
+  @override
+  String get muscleAbs => 'Abs';
+
+  @override
+  String get muscleObliques => 'Obliques';
+
+  @override
+  String get muscleQuads => 'Quads';
+
+  @override
+  String get muscleHamstrings => 'Hamstrings';
+
+  @override
+  String get muscleGlutes => 'Glutes';
+
+  @override
+  String get muscleCalves => 'Calves';
+
+  @override
+  String get muscleBack => 'Back';
+
+  @override
+  String get muscleTraps => 'Traps';
+
+  @override
+  String get muscleLowerBack => 'Lower back';
 }
