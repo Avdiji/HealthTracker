@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_food">Essen</string>
+    <string name="widget_workout">Workout</string>
+    <string name="widget_stats">Statistik</string>
+    <string name="widget_month">Monat</string>
+    <string name="widget_muscles">Muskelbalance</string>
+    <string name="widget_day">Tagesseite</string>
+    <string name="widget_progress">Fortschrittsseite</string>
+    <string name="widget_food_sub">Mahlzeit eintragen, diktieren oder die KI fragen</string>
+    <string name="widget_workout_sub">Starten, Sätze eintragen, auslassen oder verschieben</string>
+    <string name="widget_stats_sub">Eine Übung, Gewicht, Kalorien oder Rekorde</string>
+    <string name="widget_month_sub">Tage im Ziel und Workouts</string>
+    <string name="widget_muscles_sub">Sätze pro Muskel in den letzten 7 Tagen</string>
+    <string name="widget_day_sub">Essen, Workout, Muskeln und eine Statistik in einem Widget</string>
+    <string name="widget_progress_sub">Workout, Gewicht, Kalorien und Monat in einem Widget</string>
+    <string name="widget_open_app">Öffne HealthTracker einmal, um das Widget zu füllen</string>
+</resources>

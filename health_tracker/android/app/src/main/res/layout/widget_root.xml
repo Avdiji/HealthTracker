@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Holds both pictures. The launcher takes this layout or the one in layout-night, depending on the colour mode of the phone. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <ImageView
+        android:id="@+id/widget_light"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:visibility="visible" />
+    <ImageView
+        android:id="@+id/widget_dark"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:visibility="gone" />
+    <FrameLayout
+        android:id="@+id/widget_zones"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

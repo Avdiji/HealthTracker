@@ -38,9 +38,15 @@ final class TrainingCheckRunner {
   TrainingCheckRunner(this._ref);
   final Ref _ref;
   bool _running = false;
+  Future<void> _last = Future.value();
+
+  /// Completes when the last check ended, for a caller that has to keep the database open until then.
+  Future<void> get done => _last;
 
   /// Never throws: the workout is saved already.
-  Future<void> afterWorkout(Session finished) async {
+  Future<void> afterWorkout(Session finished) => _last = _check(finished);
+
+  Future<void> _check(Session finished) async {
     if (_running) return;
     _running = true;
     AssistantConfig? cfg;

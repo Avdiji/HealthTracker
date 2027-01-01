@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_day_sub"
+    android:initialLayout="@layout/widget_root"
+    android:minWidth="250dp"
+    android:minHeight="300dp"
+    android:minResizeWidth="250dp"
+    android:minResizeHeight="250dp"
+    android:previewImage="@drawable/widget_day_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="5"
+    android:updatePeriodMillis="3600000"
+    android:widgetCategory="home_screen"
+    android:configure="app.healthtracker.health_tracker.widgets.WidgetConfigActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

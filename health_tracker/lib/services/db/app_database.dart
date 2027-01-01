@@ -28,7 +28,14 @@ part 'app_database.g.dart';
   ],
 )
 final class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(driftDatabase(name: 'health_tracker'));
+  /// Widgets save through a second connection (`widget_sync.dart`), so each one waits for the other instead of failing.
+  AppDatabase()
+    : super(
+        driftDatabase(
+          name: 'health_tracker',
+          native: DriftNativeOptions(setup: (db) => db.execute('PRAGMA busy_timeout = 5000')),
+        ),
+      );
 
   /// In-memory or custom executor, used by tests.
   AppDatabase.forTesting(super.executor);

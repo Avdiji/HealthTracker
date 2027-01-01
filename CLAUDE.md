@@ -3,7 +3,7 @@
 Fitness & nutrition tracker written in Flutter. **Status: v0.1 implemented** (app in `health_tracker/`).
 
 ## Read first
-- `docs/Featurelist.md`: every feature, with IDs (F-WO, F-PR, F-NU, F-FS, F-DI, F-IM, F-AI, F-DS, F-AP) and priorities (MVP / v1.x / Later)
+- `docs/Featurelist.md`: every feature, with IDs (F-WO, F-PR, F-NU, F-FS, F-DI, F-IM, F-AI, F-DS, F-AP, F-HW) and priorities (MVP / v1.x / Later)
 - `docs/Filestructure.md`: architecture, the full `lib/` tree, packages and conventions
 
 These two docs are the source of truth. Keep them in sync when decisions change.
@@ -56,6 +56,10 @@ These two docs are the source of truth. Keep them in sync when decisions change.
 - **UI design:** locked to "07 · Calm Timeline" (`mockups/07-calm-timeline.html`, spec in `docs/Filestructure.md` §7).
   Sparse screens, light + dark themes, Day/Week/Month overview. Don't re-propose other styles.
   Reuse the shared widgets and follow the component rules in §7 (one delete convention, always confirmed).
+- **Home-screen widgets (F-HW):** Food, Workout, Statistics, Month, Muscle balance, plus two sets ("Day page", "Progress
+  page") and Me → Widgets. Design: `mockups/07-widgets.html`. They save without opening the app and always follow the
+  phone's light/dark mode, never the app's theme. Muscle balance is coral in four shades, no grey. No weigh-in widget.
+  Details: `docs/Filestructure.md` §6e.
 - **Languages:** English, German, French, Spanish and Italian (ARB files in `lib/l10n/`, see `docs/Filestructure.md` §6). Chosen in the first
   onboarding step, changed in Me → Settings; without a choice the app follows the phone. No fixed texts in Dart code.
   Everything the AI or the database sees stays language-independent (English).

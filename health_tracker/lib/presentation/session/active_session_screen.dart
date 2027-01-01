@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/routes.dart';
 import '../../config/theme.dart';
 import '../../core/exercises/domain/exercise_entity.dart';
+import '../../core/sessions/data/session_repo_impl.dart';
 import '../../core/sessions/domain/set_log_entity.dart';
 import '../../core/sessions/state/active_session_provider.dart';
 import '../../core/sessions/state/session_history_provider.dart';
@@ -25,11 +26,17 @@ class ActiveSessionScreen extends ConsumerStatefulWidget {
 }
 
 class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
+  /// Ended here, so this screen closes itself.
+  bool _leaving = false;
+
   @override
   void initState() {
     super.initState();
     Future.microtask(() async {
-      final running = await ref.read(runningSessionProvider.future);
+      // Not through the stream of the start page: it is paused while this screen covers it, and when a widget opens the
+      // app right here it may not have delivered anything yet.
+      final running = await ref.read(sessionRepoProvider).getRunning();
+      if (!mounted) return;
       final st = ref.read(activeSessionProvider);
       if (running != null && st.sessionId != running.id) {
         await ref.read(activeSessionProvider.notifier).resume(running.id!);
@@ -49,9 +56,19 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     }
   }
 
+  /// The widget ended the workout while this screen was open.
+  void _onSession(int? before, int? now) {
+    if (before == null || now != null || _leaving || !mounted) return;
+    final route = ModalRoute.of(context);
+    if (route == null || !route.isActive) return;
+    Navigator.of(context).popUntil((r) => r == route);
+    Routes.replace<void>(context, SessionSummaryScreen(id: before, justFinished: true));
+  }
+
   Future<void> _finish() async {
     final ok = await confirm(context, title: l10n.finishWorkoutQ, confirmLabel: l10n.finish);
     if (!ok) return;
+    _leaving = true;
     final s = await ref.read(activeSessionProvider.notifier).finish();
     if (mounted) await Routes.replace(context, SessionSummaryScreen(id: s.id!, justFinished: true));
   }
@@ -61,6 +78,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     final c = context.c;
     final u = ref.watch(unitsProvider);
     final st = ref.watch(activeSessionProvider);
+    ref.listen<int?>(activeSessionProvider.select((s) => s.sessionId), _onSession);
     final n = ref.read(activeSessionProvider.notifier);
     final session = st.sessionId == null ? null : ref.watch(sessionByIdProvider(st.sessionId!)).value;
     final item = st.current;
@@ -96,6 +114,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                   message: l10n.allSetsDeleted,
                   verb: l10n.discard,
                 )) {
+              _leaving = true;
               await n.discard();
               if (context.mounted) Navigator.pop(context);
             }

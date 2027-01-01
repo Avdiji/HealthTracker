@@ -162,6 +162,8 @@ void main() {
     await start(t, seed: () => c.read(settingsRepoProvider).saveSettings(const AppSettings(onboarded: true)));
     await t.tap(find.text('Me'));
     await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Settings'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Settings'));
     await t.pumpAndSettle();
     await t.tap(find.text('Language'));
@@ -175,6 +177,8 @@ void main() {
     expect(find.text('Heute'), findsOneWidget);
     expect(find.text('Body'), findsNothing);
     // And back to following the phone.
+    await t.ensureVisible(find.text('Einstellungen'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Einstellungen'));
     await t.pumpAndSettle();
     await t.tap(find.text('Sprache'));

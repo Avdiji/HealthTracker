@@ -4288,6 +4288,540 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip it or move it to another day.'**
   String get notifMissedBody;
+
+  /// No description provided for @widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Widgets'**
+  String get widgets;
+
+  /// No description provided for @widgetsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Food, workouts and progress on your home screen'**
+  String get widgetsSub;
+
+  /// No description provided for @widgetsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one here, or hold an empty spot on your home screen and pick Widgets. Every widget can be resized.'**
+  String get widgetsHint;
+
+  /// No description provided for @widgetsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Widgets show your data to everyone who sees your home screen.'**
+  String get widgetsPrivacy;
+
+  /// No description provided for @widgetsNoPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Your launcher can’t add widgets from here. Hold an empty spot on your home screen and pick Widgets.'**
+  String get widgetsNoPin;
+
+  /// No description provided for @widgetAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get widgetAdd;
+
+  /// No description provided for @widgetSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole pages'**
+  String get widgetSets;
+
+  /// No description provided for @widgetSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Single widgets'**
+  String get widgetSingle;
+
+  /// No description provided for @widgetDaySet.
+  ///
+  /// In en, this message translates to:
+  /// **'Day page'**
+  String get widgetDaySet;
+
+  /// No description provided for @widgetDaySetSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Food, workout, muscles and one statistic in one widget'**
+  String get widgetDaySetSub;
+
+  /// No description provided for @widgetProgressSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress page'**
+  String get widgetProgressSet;
+
+  /// No description provided for @widgetProgressSetSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout, weight, calories and month in one widget'**
+  String get widgetProgressSetSub;
+
+  /// No description provided for @widgetFoodSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a meal, dictate or ask the AI'**
+  String get widgetFoodSub;
+
+  /// No description provided for @widgetWorkoutSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Start, log sets, skip or move'**
+  String get widgetWorkoutSub;
+
+  /// No description provided for @widgetStatistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get widgetStatistics;
+
+  /// No description provided for @widgetStatisticsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'An exercise, weight, calories or records'**
+  String get widgetStatisticsSub;
+
+  /// No description provided for @widgetMonthSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Days on target and workouts'**
+  String get widgetMonthSub;
+
+  /// No description provided for @widgetMuscles.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscle balance'**
+  String get widgetMuscles;
+
+  /// No description provided for @widgetMusclesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets per muscle in the last 7 days'**
+  String get widgetMusclesSub;
+
+  /// No description provided for @widgetPickStat.
+  ///
+  /// In en, this message translates to:
+  /// **'What should it show?'**
+  String get widgetPickStat;
+
+  /// No description provided for @widgetPickFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Button of the smallest size'**
+  String get widgetPickFood;
+
+  /// No description provided for @widgetUnitLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} left'**
+  String widgetUnitLeft(String unit);
+
+  /// No description provided for @widgetUnitOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} over'**
+  String widgetUnitOver(String unit);
+
+  /// No description provided for @widgetLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'left'**
+  String get widgetLeft;
+
+  /// No description provided for @widgetOver.
+  ///
+  /// In en, this message translates to:
+  /// **'over'**
+  String get widgetOver;
+
+  /// No description provided for @widgetLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged'**
+  String get widgetLogged;
+
+  /// No description provided for @widgetUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get widgetUndo;
+
+  /// No description provided for @widgetSkipQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip {name}?'**
+  String widgetSkipQ(String name);
+
+  /// No description provided for @widgetKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get widgetKeep;
+
+  /// No description provided for @widgetTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get widgetTomorrow;
+
+  /// No description provided for @widgetOtherDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Other day'**
+  String get widgetOtherDay;
+
+  /// No description provided for @widgetOrderStays.
+  ///
+  /// In en, this message translates to:
+  /// **'The order of your plan stays the same.'**
+  String get widgetOrderStays;
+
+  /// No description provided for @widgetAfterThat.
+  ///
+  /// In en, this message translates to:
+  /// **'After that'**
+  String get widgetAfterThat;
+
+  /// No description provided for @widgetSetOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {n} of {total}'**
+  String widgetSetOf(String n, String total);
+
+  /// No description provided for @widgetLogSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Log set'**
+  String get widgetLogSet;
+
+  /// No description provided for @widgetDoneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get widgetDoneToday;
+
+  /// No description provided for @widgetNextNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {name} · {day}'**
+  String widgetNextNamed(String name, String day);
+
+  /// No description provided for @widgetStartEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'Start early'**
+  String get widgetStartEarly;
+
+  /// No description provided for @widgetOpenApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app'**
+  String get widgetOpenApp;
+
+  /// No description provided for @widgetBodyWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Body weight'**
+  String get widgetBodyWeight;
+
+  /// No description provided for @widgetAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average {unit}'**
+  String widgetAverage(String unit);
+
+  /// No description provided for @widgetBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy balance'**
+  String get widgetBalance;
+
+  /// No description provided for @widgetBalanceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get widgetBalanceShort;
+
+  /// No description provided for @widgetLatestRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest record'**
+  String get widgetLatestRecord;
+
+  /// No description provided for @widget3Months.
+  ///
+  /// In en, this message translates to:
+  /// **'3 months'**
+  String get widget3Months;
+
+  /// No description provided for @widget7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get widget7Days;
+
+  /// No description provided for @widget8Weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'8 weeks'**
+  String get widget8Weeks;
+
+  /// No description provided for @widgetBestVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Best volume'**
+  String get widgetBestVolume;
+
+  /// No description provided for @widgetLastDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Last done'**
+  String get widgetLastDone;
+
+  /// No description provided for @widgetTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get widgetTarget;
+
+  /// No description provided for @widgetToGo.
+  ///
+  /// In en, this message translates to:
+  /// **'To go'**
+  String get widgetToGo;
+
+  /// No description provided for @widgetPerWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Per week'**
+  String get widgetPerWeek;
+
+  /// No description provided for @widgetHighest.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get widgetHighest;
+
+  /// No description provided for @widgetLowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest'**
+  String get widgetLowest;
+
+  /// No description provided for @widgetWeighIns.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh-ins'**
+  String get widgetWeighIns;
+
+  /// No description provided for @widgetOnTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'On target'**
+  String get widgetOnTarget;
+
+  /// No description provided for @widgetOverTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Over'**
+  String get widgetOverTarget;
+
+  /// No description provided for @widgetUnderTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Under'**
+  String get widgetUnderTarget;
+
+  /// No description provided for @widgetOfDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total}'**
+  String widgetOfDays(String n, String total);
+
+  /// No description provided for @widgetEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'Eaten'**
+  String get widgetEaten;
+
+  /// No description provided for @widgetWeekTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get widgetWeekTotal;
+
+  /// No description provided for @widgetFromWorkouts.
+  ///
+  /// In en, this message translates to:
+  /// **'From workouts'**
+  String get widgetFromWorkouts;
+
+  /// No description provided for @widgetDaysBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Days below zero'**
+  String get widgetDaysBelow;
+
+  /// No description provided for @widgetBestWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Best week'**
+  String get widgetBestWeek;
+
+  /// No description provided for @widgetThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get widgetThisMonth;
+
+  /// No description provided for @widgetThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get widgetThisYear;
+
+  /// No description provided for @widgetNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet'**
+  String get widgetNoData;
+
+  /// No description provided for @widgetLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get widgetLast7Days;
+
+  /// No description provided for @widgetMusclesWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscles, last 7 days'**
+  String get widgetMusclesWeek;
+
+  /// No description provided for @widgetLeastTrained.
+  ///
+  /// In en, this message translates to:
+  /// **'Least trained'**
+  String get widgetLeastTrained;
+
+  /// No description provided for @widgetLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'Least'**
+  String get widgetLeast;
+
+  /// No description provided for @widgetFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front of the body'**
+  String get widgetFront;
+
+  /// No description provided for @widgetBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back of the body'**
+  String get widgetBack;
+
+  /// No description provided for @widgetMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More {what}'**
+  String widgetMore(String what);
+
+  /// No description provided for @widgetLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Less {what}'**
+  String widgetLess(String what);
+
+  /// No description provided for @muscleChest.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest'**
+  String get muscleChest;
+
+  /// No description provided for @muscleShoulders.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoulders'**
+  String get muscleShoulders;
+
+  /// No description provided for @muscleTriceps.
+  ///
+  /// In en, this message translates to:
+  /// **'Triceps'**
+  String get muscleTriceps;
+
+  /// No description provided for @muscleBiceps.
+  ///
+  /// In en, this message translates to:
+  /// **'Biceps'**
+  String get muscleBiceps;
+
+  /// No description provided for @muscleForearms.
+  ///
+  /// In en, this message translates to:
+  /// **'Forearms'**
+  String get muscleForearms;
+
+  /// No description provided for @muscleAbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Abs'**
+  String get muscleAbs;
+
+  /// No description provided for @muscleObliques.
+  ///
+  /// In en, this message translates to:
+  /// **'Obliques'**
+  String get muscleObliques;
+
+  /// No description provided for @muscleQuads.
+  ///
+  /// In en, this message translates to:
+  /// **'Quads'**
+  String get muscleQuads;
+
+  /// No description provided for @muscleHamstrings.
+  ///
+  /// In en, this message translates to:
+  /// **'Hamstrings'**
+  String get muscleHamstrings;
+
+  /// No description provided for @muscleGlutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Glutes'**
+  String get muscleGlutes;
+
+  /// No description provided for @muscleCalves.
+  ///
+  /// In en, this message translates to:
+  /// **'Calves'**
+  String get muscleCalves;
+
+  /// No description provided for @muscleBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get muscleBack;
+
+  /// No description provided for @muscleTraps.
+  ///
+  /// In en, this message translates to:
+  /// **'Traps'**
+  String get muscleTraps;
+
+  /// No description provided for @muscleLowerBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower back'**
+  String get muscleLowerBack;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -2665,4 +2665,291 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get notifMissedBody => 'Saltalo o spostalo a un altro giorno.';
+
+  @override
+  String get widgets => 'Widget';
+
+  @override
+  String get widgetsSub => 'Pasti, allenamenti e progressi nella schermata Home';
+
+  @override
+  String get widgetsHint =>
+      'Aggiungine uno qui, oppure tieni premuto un punto vuoto della schermata Home e scegli Widget. Tutti si possono ridimensionare.';
+
+  @override
+  String get widgetsPrivacy => 'I widget mostrano i tuoi dati a chiunque veda la schermata Home.';
+
+  @override
+  String get widgetsNoPin =>
+      'Il tuo launcher non può aggiungere widget da qui. Tieni premuto un punto vuoto della schermata Home e scegli Widget.';
+
+  @override
+  String get widgetAdd => 'Aggiungi';
+
+  @override
+  String get widgetSets => 'Pagine intere';
+
+  @override
+  String get widgetSingle => 'Widget singoli';
+
+  @override
+  String get widgetDaySet => 'Pagina del giorno';
+
+  @override
+  String get widgetDaySetSub => 'Pasti, allenamento, muscoli e una statistica in un widget';
+
+  @override
+  String get widgetProgressSet => 'Pagina dei progressi';
+
+  @override
+  String get widgetProgressSetSub => 'Allenamento, peso, calorie e mese in un widget';
+
+  @override
+  String get widgetFoodSub => 'Registra un pasto, detta o chiedi all’IA';
+
+  @override
+  String get widgetWorkoutSub => 'Inizia, registra le serie, salta o sposta';
+
+  @override
+  String get widgetStatistics => 'Statistiche';
+
+  @override
+  String get widgetStatisticsSub => 'Un esercizio, peso, calorie o record';
+
+  @override
+  String get widgetMonthSub => 'Giorni in obiettivo e allenamenti';
+
+  @override
+  String get widgetMuscles => 'Equilibrio muscolare';
+
+  @override
+  String get widgetMusclesSub => 'Serie per muscolo negli ultimi 7 giorni';
+
+  @override
+  String get widgetPickStat => 'Cosa deve mostrare?';
+
+  @override
+  String get widgetPickFood => 'Pulsante della misura più piccola';
+
+  @override
+  String widgetUnitLeft(String unit) {
+    return '$unit rimaste';
+  }
+
+  @override
+  String widgetUnitOver(String unit) {
+    return '$unit in più';
+  }
+
+  @override
+  String get widgetLeft => 'rimaste';
+
+  @override
+  String get widgetOver => 'in più';
+
+  @override
+  String get widgetLogged => 'Registrato';
+
+  @override
+  String get widgetUndo => 'Annulla';
+
+  @override
+  String widgetSkipQ(String name) {
+    return 'Saltare $name?';
+  }
+
+  @override
+  String get widgetKeep => 'Mantieni';
+
+  @override
+  String get widgetTomorrow => 'Domani';
+
+  @override
+  String get widgetOtherDay => 'Altro giorno';
+
+  @override
+  String get widgetOrderStays => 'L’ordine del tuo piano non cambia.';
+
+  @override
+  String get widgetAfterThat => 'Dopo';
+
+  @override
+  String widgetSetOf(String n, String total) {
+    return 'Serie $n di $total';
+  }
+
+  @override
+  String get widgetLogSet => 'Registra serie';
+
+  @override
+  String get widgetDoneToday => 'Fatto oggi';
+
+  @override
+  String widgetNextNamed(String name, String day) {
+    return 'Prossimo: $name · $day';
+  }
+
+  @override
+  String get widgetStartEarly => 'Inizia ora';
+
+  @override
+  String get widgetOpenApp => 'Apri app';
+
+  @override
+  String get widgetBodyWeight => 'Peso corporeo';
+
+  @override
+  String widgetAverage(String unit) {
+    return '$unit in media';
+  }
+
+  @override
+  String get widgetBalance => 'Bilancio energetico';
+
+  @override
+  String get widgetBalanceShort => 'Bilancio';
+
+  @override
+  String get widgetLatestRecord => 'Ultimo record';
+
+  @override
+  String get widget3Months => '3 mesi';
+
+  @override
+  String get widget7Days => '7 giorni';
+
+  @override
+  String get widget8Weeks => '8 settimane';
+
+  @override
+  String get widgetBestVolume => 'Volume massimo';
+
+  @override
+  String get widgetLastDone => 'Ultima volta';
+
+  @override
+  String get widgetTarget => 'Obiettivo';
+
+  @override
+  String get widgetToGo => 'Mancano';
+
+  @override
+  String get widgetPerWeek => 'A settimana';
+
+  @override
+  String get widgetHighest => 'Massimo';
+
+  @override
+  String get widgetLowest => 'Minimo';
+
+  @override
+  String get widgetWeighIns => 'Pesate';
+
+  @override
+  String get widgetOnTarget => 'In obiettivo';
+
+  @override
+  String get widgetOverTarget => 'Sopra';
+
+  @override
+  String get widgetUnderTarget => 'Sotto';
+
+  @override
+  String widgetOfDays(String n, String total) {
+    return '$n di $total';
+  }
+
+  @override
+  String get widgetEaten => 'Apporto';
+
+  @override
+  String get widgetWeekTotal => 'Settimana';
+
+  @override
+  String get widgetFromWorkouts => 'Da allenamenti';
+
+  @override
+  String get widgetDaysBelow => 'Giorni in negativo';
+
+  @override
+  String get widgetBestWeek => 'Settimana migliore';
+
+  @override
+  String get widgetThisMonth => 'Questo mese';
+
+  @override
+  String get widgetThisYear => 'Quest’anno';
+
+  @override
+  String get widgetNoData => 'Ancora nessun dato';
+
+  @override
+  String get widgetLast7Days => 'Ultimi 7 giorni';
+
+  @override
+  String get widgetMusclesWeek => 'Muscoli, ultimi 7 giorni';
+
+  @override
+  String get widgetLeastTrained => 'Meno allenato';
+
+  @override
+  String get widgetLeast => 'Meno';
+
+  @override
+  String get widgetFront => 'Corpo davanti';
+
+  @override
+  String get widgetBack => 'Corpo dietro';
+
+  @override
+  String widgetMore(String what) {
+    return 'Più $what';
+  }
+
+  @override
+  String widgetLess(String what) {
+    return 'Meno $what';
+  }
+
+  @override
+  String get muscleChest => 'Petto';
+
+  @override
+  String get muscleShoulders => 'Spalle';
+
+  @override
+  String get muscleTriceps => 'Tricipiti';
+
+  @override
+  String get muscleBiceps => 'Bicipiti';
+
+  @override
+  String get muscleForearms => 'Avambracci';
+
+  @override
+  String get muscleAbs => 'Addominali';
+
+  @override
+  String get muscleObliques => 'Obliqui';
+
+  @override
+  String get muscleQuads => 'Quadricipiti';
+
+  @override
+  String get muscleHamstrings => 'Femorali';
+
+  @override
+  String get muscleGlutes => 'Glutei';
+
+  @override
+  String get muscleCalves => 'Polpacci';
+
+  @override
+  String get muscleBack => 'Schiena';
+
+  @override
+  String get muscleTraps => 'Trapezi';
+
+  @override
+  String get muscleLowerBack => 'Lombari';
 }

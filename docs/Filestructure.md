@@ -187,6 +187,11 @@ lib/
 │   │   ├── domain/       speech_recognizer.dart (contract), dictated_text.dart
 │   │   └── state/        dictation_provider.dart     # one dictation per text field
 │   │
+│   ├── home_widgets/                 # home-screen widgets (F-HW), see §6e
+│   │   ├── domain/   home_widget_entity.dart (kinds, statistics), muscle.dart (free text → muscles of the figure)
+│   │   ├── data/     widget_snapshot.dart            # everything the widgets show, as JSON with finished texts
+│   │   └── state/    widget_actions.dart             # what their buttons save
+│   │
 │   ├── training_check/               # the AI checks progress and proposes changes (F-WO-14)
 │   │   ├── domain/   training_check_entity.dart (on/off, last run, limits), training_check_repo.dart,
 │   │   │             training_check_usecases.dart   # enough data? should the automatic check run?
@@ -287,7 +292,8 @@ lib/
 │   │   ├── ai_setup_screen.dart              # the form + "Test & connect"
 │   │   ├── assistant_settings_screen.dart    # switch provider, model, key, data access
 │   │   └── activity_log_screen.dart
-│   └── settings/                     # settings_screen.dart, backup_screen.dart, profile_screen.dart
+│   └── settings/                     # settings_screen.dart, backup_screen.dart, profile_screen.dart,
+│                                     #   widgets_screen.dart (Me → Widgets)
 │
 ├── services/
 │   ├── db/
@@ -306,6 +312,8 @@ lib/
 │   │                                 #  added workout_exercises.targets_changed_at)
 │   ├── android/
 │   │   ├── speech_service.dart       # speech recognition of the phone (speech_to_text), microphone permission (F-AI-15)
+│   │   ├── home_widget_service.dart  # stores the snapshot, adds widgets, previews (F-HW)
+│   │   ├── widget_sync.dart          # publishes after every change; widgetCallback runs the buttons in the background
 │   │   └── notification_service.dart # new proposals while the app is in the background (F-AI-13), missed workouts (F-WO-12)
 │   ├── client/
 │   │   ├── ai/                       # one client per provider, no feature knowledge
@@ -354,6 +362,8 @@ test/
 ├── core/proposal_payloads_test.dart  # normalisation (totals → per 100 g) and validation errors
 ├── core/energy_calculator_test.dart  # Mifflin-St Jeor, goal adjustment, rounding
 ├── core/exercise_stats_test.dart     # records, rep maxes, totals; presentation/exercise_stats_test.dart: the screen
+├── core/home_widgets_test.dart       # muscles, snapshot, buttons (stale taps, units, auto-finish); writes the gallery files
+├── presentation/widgets_screen_test.dart # Me → Widgets, and the food screen that starts listening
 ├── core/schedule_test.dart           # due, missed, skip, move, order, reminders
 ├── core/plan_proposals_test.dart     # plans in the database and backup; propose_workout_plan
 ├── presentation/plan_test.dart       # plan screen, skip and move
@@ -388,6 +398,7 @@ Planned: widget tests per screen, OFF client with mocked Dio.
 | Share / links               | `share_plus`, `url_launcher`                                      |
 | Charts                      | own `CustomPainter`s (thin line, week columns, month heat map)    |
 | Barcode / camera / gallery  | `mobile_scanner`, `image_picker`                                  |
+| Home-screen widgets         | `home_widget` (shared data, background callback, launches); drawn in Kotlin |
 | Dictation                   | `speech_to_text` (the phone's recognizer, no extra key)           |
 | Files / CSV                 | `file_picker`, `path_provider`, `csv`                             |
 | Payload validation          | `ProposalPayloads.normalize` (hand-written, shared by AI proposals and file import) |
@@ -465,6 +476,30 @@ Planned: widget tests per screen, OFF client with mocked Dio.
 
 ---
 
+## 6e. Home-screen widgets
+
+- **Data flow:** `WidgetSync` listens to every table and stores one JSON snapshot (`WidgetSnapshotBuilder`, finished and
+  translated texts). Kotlin (`android/app/src/main/kotlin/…/widgets/`) only draws it.
+- **Drawing:** `Layout.kt` is a small flex layout on a canvas, because widgets can't use the app's fonts or charts.
+  `WidgetUpdater` sends a light and a dark picture; `layout/` and `layout-night/widget_root.xml` show one of them, so the
+  launcher switches with the phone even when the app is not running. Invisible buttons lie on top (`widget_zone.xml`).
+  Both pictures together stay below 1.5 screens, Android's limit.
+- **Buttons:** `htwidget://do/…` changes only the widget (picked meal, − / +, questions; `WidgetState`).
+  `htwidget://save/…` runs `widgetCallback` in an isolate with a database connection of its own, hence the `busy_timeout`
+  in `AppDatabase`; an open app hears about it through a named port. `htwidget://open/…` opens the app
+  (`presentation/shell/widget_launch.dart`). A save names what the user saw (session, exercise, sets done, planned day),
+  so an old or double tap changes nothing.
+- **New day:** an inexact alarm after midnight and an hourly update ask the app for a new snapshot.
+- **Screens opened from a widget** cover the start page before its streams delivered anything, and Riverpod pauses
+  those. Such a screen must not wait for `someStreamProvider.future`; read the repo instead.
+- **Look at all sizes** (debug build on an emulator): `GALLERY=<folder> fvm flutter test test/core/home_widgets_test.dart
+  --plain-name gallery` writes demo snapshots in five languages and a demo database. Copy the JSON files to
+  `files/gallery/` of the app, then `adb shell am broadcast -n
+  app.healthtracker.health_tracker/.widgets.WidgetGallery` draws everything there as PNG and logs what does not fit.
+  `GALLERY_DAY=2026-12-18` writes the file behind the pictures of the widget picker (`drawable-nodpi/`).
+
+---
+
 ## 6b. CI / Releases (`.github/workflows/release.yml`)
 
 Pushing a tag `vX.Y.Z` runs:
@@ -510,6 +545,7 @@ Screen mockups in the same style share `mockups/07-kit.css` and `07-kit.js`:
 | `07-progress.html` | Progress overview · exercise chart + PRs · body weight & measurements · energy trend |
 | `07-me.html` | Me tab · settings · Claude connection & data access · backup · CSV import · PDF → Claude import |
 | `07-setup.html` | Onboarding 1–3 (profile, activity & goal, targets) · Claude setup wizard (replaced by the AI step) |
+| `07-widgets.html` (built, see §6e) | Home-screen widgets: food, workout, statistics and month in 1×1, 2×1–2 and all sizes 3–4 wide; muscle balance in 2×2–3 and all sizes 3–4 wide (coral in four shades for 0, 1–4, 5–9 and 10+ sets) |
 
 Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of cards, one accent pill button per screen, a warn dot for pending proposals (also on the Today tab), and timelines for sequences (the day, wizard steps, connection checks).
 
