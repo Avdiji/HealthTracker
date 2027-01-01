@@ -7,7 +7,9 @@ flutter_native_splash:
   color: "#FBFCFC"
   color_dark: "#121817"
   image: assets/branding/splash.png
+  image_dark: assets/branding/splash_dark.png
   android_12:
     color: "#FBFCFC"
     color_dark: "#121817"
     image: assets/branding/splash.png
+    image_dark: assets/branding/splash_dark.png

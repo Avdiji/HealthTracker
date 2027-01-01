@@ -19,6 +19,8 @@ These two docs are the source of truth. Keep them in sync when decisions change.
   (`app.healthtracker.health_tracker`), Dart package, database name and backup format marker (`healthtracker-backup`) stay,
   so updates and old backups keep working.
 - **Platform:** Android only. No iOS, HealthKit or iOS-specific code.
+- **App icon:** kettlebell (shape: `mockups/icons/round6/42-shine.svg`), off-white with a mint grip on the app's accent teal, drawn by
+  `tools/branding/make_icon.py`. Only calm theme colours: no black, no coral, no white background (user's choice).
 - **Storage:** local only (Drift/SQLite). No account, no cloud storage. Backups are JSON export/import (merge | replace).
 - **App location:** the Flutter app lives in `health_tracker/`.
 - **Architecture:** MVVM-ish with Riverpod, modelled on https://github.com/Avdiji/flutter_supabase_login:
