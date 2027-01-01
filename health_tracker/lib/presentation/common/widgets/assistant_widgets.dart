@@ -26,7 +26,13 @@ Future<void> askAi(
     if (done != true || !context.mounted) return;
   }
   final screen = AskAiScreen(
-    task: AiTask(instruction: aiTaskInstruction(kind, params), label: label, filePath: filePath, fileName: fileName),
+    task: AiTask(
+      kind: kind,
+      instruction: aiTaskInstruction(kind, params),
+      label: label,
+      filePath: filePath,
+      fileName: fileName,
+    ),
   );
   await (replace ? Routes.replace<void>(context, screen) : Routes.push<void>(context, screen));
 }

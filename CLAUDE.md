@@ -39,6 +39,11 @@ These two docs are the source of truth. Keep them in sync when decisions change.
   repeating order with rest days. No planning section or calendar; on its day a workout is proposed on Today. Missed ones
   get a notification the next morning and can be skipped or moved; the order always stays the same. The AI may propose
   plans (`propose_workout_plan`), behind the approval gate like everything else. Details: `docs/Filestructure.md` §6c.
+- **Training check (F-WO-14, DB schema 6):** the AI goes through every exercise with enough data and proposes more (or less)
+  intensity or other exercises, only where needed, also considering profile, body weight, energy intake (weekly averages,
+  cheat days) and the workout plan (rest days, missed workouts), which it never changes. The same check re-evaluates the
+  calorie and protein targets. It runs by button on Today or automatically after a workout. Automatic is off
+  by default, at most every 7 days, and needs 3 logged workouts of an exercise. Details: `docs/Filestructure.md` §6d.
 - **Calories & targets:** burned kcal uses profile data (height, age, weight, sex). Onboarding asks for kcal/protein
   targets, prefilled by the Mifflin-St Jeor calculator, and "Ask AI" can propose different values.
 - **Food log (DB schema 3):** no food vs dish distinction and no food/dish library. Every entry stands alone (name,

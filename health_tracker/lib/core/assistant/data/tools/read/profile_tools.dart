@@ -32,7 +32,7 @@ List<AiTool> profileTools(Ref ref) => [
   AiTool(
     name: 'get_intake_targets',
     title: 'Get intake targets',
-    description: 'Current daily kcal / protein / carbs targets and the calculator suggestion (Mifflin-St Jeor).',
+    description: 'Current daily kcal / protein / carbs targets, when they were set (changed_at), and the calculator suggestion (Mifflin-St Jeor).',
     kind: ToolKind.read,
     category: DataCategory.profile,
     run: (_) async {

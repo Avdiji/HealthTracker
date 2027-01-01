@@ -880,6 +880,15 @@ class $WorkoutExercisesTable extends WorkoutExercises with TableInfo<$WorkoutExe
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _targetsChangedAtMeta = const VerificationMeta('targetsChangedAt');
+  @override
+  late final GeneratedColumn<DateTime> targetsChangedAt = GeneratedColumn<DateTime>(
+    'targets_changed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -891,6 +900,7 @@ class $WorkoutExercisesTable extends WorkoutExercises with TableInfo<$WorkoutExe
     targetWeight,
     targetDurationSec,
     targetDistance,
+    targetsChangedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -940,6 +950,12 @@ class $WorkoutExercisesTable extends WorkoutExercises with TableInfo<$WorkoutExe
         targetDistance.isAcceptableOrUnknown(data['target_distance']!, _targetDistanceMeta),
       );
     }
+    if (data.containsKey('targets_changed_at')) {
+      context.handle(
+        _targetsChangedAtMeta,
+        targetsChangedAt.isAcceptableOrUnknown(data['targets_changed_at']!, _targetsChangedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -961,6 +977,10 @@ class $WorkoutExercisesTable extends WorkoutExercises with TableInfo<$WorkoutExe
         data['${effectivePrefix}target_duration_sec'],
       ),
       targetDistance: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}target_distance']),
+      targetsChangedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}targets_changed_at'],
+      ),
     );
   }
 
@@ -980,6 +1000,9 @@ class WorkoutExerciseRow extends DataClass implements Insertable<WorkoutExercise
   final double? targetWeight;
   final int? targetDurationSec;
   final double? targetDistance;
+
+  /// When reps, weight, duration or distance were last changed; null = never.
+  final DateTime? targetsChangedAt;
   const WorkoutExerciseRow({
     required this.id,
     required this.workoutId,
@@ -990,6 +1013,7 @@ class WorkoutExerciseRow extends DataClass implements Insertable<WorkoutExercise
     this.targetWeight,
     this.targetDurationSec,
     this.targetDistance,
+    this.targetsChangedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1011,6 +1035,9 @@ class WorkoutExerciseRow extends DataClass implements Insertable<WorkoutExercise
     if (!nullToAbsent || targetDistance != null) {
       map['target_distance'] = Variable<double>(targetDistance);
     }
+    if (!nullToAbsent || targetsChangedAt != null) {
+      map['targets_changed_at'] = Variable<DateTime>(targetsChangedAt);
+    }
     return map;
   }
 
@@ -1025,6 +1052,7 @@ class WorkoutExerciseRow extends DataClass implements Insertable<WorkoutExercise
       targetWeight: targetWeight == null && nullToAbsent ? const Value.absent() : Value(targetWeight),
       targetDurationSec: targetDurationSec == null && nullToAbsent ? const Value.absent() : Value(targetDurationSec),
       targetDistance: targetDistance == null && nullToAbsent ? const Value.absent() : Value(targetDistance),
+      targetsChangedAt: targetsChangedAt == null && nullToAbsent ? const Value.absent() : Value(targetsChangedAt),
     );
   }
 
@@ -1040,6 +1068,7 @@ class WorkoutExerciseRow extends DataClass implements Insertable<WorkoutExercise
       targetWeight: serializer.fromJson<double?>(json['targetWeight']),
       targetDurationSec: serializer.fromJson<int?>(json['targetDurationSec']),
       targetDistance: serializer.fromJson<double?>(json['targetDistance']),
+      targetsChangedAt: serializer.fromJson<DateTime?>(json['targetsChangedAt']),
     );
   }
   @override
@@ -1055,6 +1084,7 @@ class WorkoutExerciseRow extends DataClass implements Insertable<WorkoutExercise
       'targetWeight': serializer.toJson<double?>(targetWeight),
       'targetDurationSec': serializer.toJson<int?>(targetDurationSec),
       'targetDistance': serializer.toJson<double?>(targetDistance),
+      'targetsChangedAt': serializer.toJson<DateTime?>(targetsChangedAt),
     };
   }
 
@@ -1068,6 +1098,7 @@ class WorkoutExerciseRow extends DataClass implements Insertable<WorkoutExercise
     Value<double?> targetWeight = const Value.absent(),
     Value<int?> targetDurationSec = const Value.absent(),
     Value<double?> targetDistance = const Value.absent(),
+    Value<DateTime?> targetsChangedAt = const Value.absent(),
   }) => WorkoutExerciseRow(
     id: id ?? this.id,
     workoutId: workoutId ?? this.workoutId,
@@ -1078,6 +1109,7 @@ class WorkoutExerciseRow extends DataClass implements Insertable<WorkoutExercise
     targetWeight: targetWeight.present ? targetWeight.value : this.targetWeight,
     targetDurationSec: targetDurationSec.present ? targetDurationSec.value : this.targetDurationSec,
     targetDistance: targetDistance.present ? targetDistance.value : this.targetDistance,
+    targetsChangedAt: targetsChangedAt.present ? targetsChangedAt.value : this.targetsChangedAt,
   );
   WorkoutExerciseRow copyWithCompanion(WorkoutExercisesCompanion data) {
     return WorkoutExerciseRow(
@@ -1090,6 +1122,7 @@ class WorkoutExerciseRow extends DataClass implements Insertable<WorkoutExercise
       targetWeight: data.targetWeight.present ? data.targetWeight.value : this.targetWeight,
       targetDurationSec: data.targetDurationSec.present ? data.targetDurationSec.value : this.targetDurationSec,
       targetDistance: data.targetDistance.present ? data.targetDistance.value : this.targetDistance,
+      targetsChangedAt: data.targetsChangedAt.present ? data.targetsChangedAt.value : this.targetsChangedAt,
     );
   }
 
@@ -1104,7 +1137,8 @@ class WorkoutExerciseRow extends DataClass implements Insertable<WorkoutExercise
           ..write('targetReps: $targetReps, ')
           ..write('targetWeight: $targetWeight, ')
           ..write('targetDurationSec: $targetDurationSec, ')
-          ..write('targetDistance: $targetDistance')
+          ..write('targetDistance: $targetDistance, ')
+          ..write('targetsChangedAt: $targetsChangedAt')
           ..write(')'))
         .toString();
   }
@@ -1120,6 +1154,7 @@ class WorkoutExerciseRow extends DataClass implements Insertable<WorkoutExercise
     targetWeight,
     targetDurationSec,
     targetDistance,
+    targetsChangedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -1133,7 +1168,8 @@ class WorkoutExerciseRow extends DataClass implements Insertable<WorkoutExercise
           other.targetReps == this.targetReps &&
           other.targetWeight == this.targetWeight &&
           other.targetDurationSec == this.targetDurationSec &&
-          other.targetDistance == this.targetDistance);
+          other.targetDistance == this.targetDistance &&
+          other.targetsChangedAt == this.targetsChangedAt);
 }
 
 class WorkoutExercisesCompanion extends UpdateCompanion<WorkoutExerciseRow> {
@@ -1146,6 +1182,7 @@ class WorkoutExercisesCompanion extends UpdateCompanion<WorkoutExerciseRow> {
   final Value<double?> targetWeight;
   final Value<int?> targetDurationSec;
   final Value<double?> targetDistance;
+  final Value<DateTime?> targetsChangedAt;
   const WorkoutExercisesCompanion({
     this.id = const Value.absent(),
     this.workoutId = const Value.absent(),
@@ -1156,6 +1193,7 @@ class WorkoutExercisesCompanion extends UpdateCompanion<WorkoutExerciseRow> {
     this.targetWeight = const Value.absent(),
     this.targetDurationSec = const Value.absent(),
     this.targetDistance = const Value.absent(),
+    this.targetsChangedAt = const Value.absent(),
   });
   WorkoutExercisesCompanion.insert({
     this.id = const Value.absent(),
@@ -1167,6 +1205,7 @@ class WorkoutExercisesCompanion extends UpdateCompanion<WorkoutExerciseRow> {
     this.targetWeight = const Value.absent(),
     this.targetDurationSec = const Value.absent(),
     this.targetDistance = const Value.absent(),
+    this.targetsChangedAt = const Value.absent(),
   }) : workoutId = Value(workoutId),
        exerciseId = Value(exerciseId),
        position = Value(position);
@@ -1180,6 +1219,7 @@ class WorkoutExercisesCompanion extends UpdateCompanion<WorkoutExerciseRow> {
     Expression<double>? targetWeight,
     Expression<int>? targetDurationSec,
     Expression<double>? targetDistance,
+    Expression<DateTime>? targetsChangedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1191,6 +1231,7 @@ class WorkoutExercisesCompanion extends UpdateCompanion<WorkoutExerciseRow> {
       if (targetWeight != null) 'target_weight': targetWeight,
       if (targetDurationSec != null) 'target_duration_sec': targetDurationSec,
       if (targetDistance != null) 'target_distance': targetDistance,
+      if (targetsChangedAt != null) 'targets_changed_at': targetsChangedAt,
     });
   }
 
@@ -1204,6 +1245,7 @@ class WorkoutExercisesCompanion extends UpdateCompanion<WorkoutExerciseRow> {
     Value<double?>? targetWeight,
     Value<int?>? targetDurationSec,
     Value<double?>? targetDistance,
+    Value<DateTime?>? targetsChangedAt,
   }) {
     return WorkoutExercisesCompanion(
       id: id ?? this.id,
@@ -1215,6 +1257,7 @@ class WorkoutExercisesCompanion extends UpdateCompanion<WorkoutExerciseRow> {
       targetWeight: targetWeight ?? this.targetWeight,
       targetDurationSec: targetDurationSec ?? this.targetDurationSec,
       targetDistance: targetDistance ?? this.targetDistance,
+      targetsChangedAt: targetsChangedAt ?? this.targetsChangedAt,
     );
   }
 
@@ -1248,6 +1291,9 @@ class WorkoutExercisesCompanion extends UpdateCompanion<WorkoutExerciseRow> {
     if (targetDistance.present) {
       map['target_distance'] = Variable<double>(targetDistance.value);
     }
+    if (targetsChangedAt.present) {
+      map['targets_changed_at'] = Variable<DateTime>(targetsChangedAt.value);
+    }
     return map;
   }
 
@@ -1262,7 +1308,8 @@ class WorkoutExercisesCompanion extends UpdateCompanion<WorkoutExerciseRow> {
           ..write('targetReps: $targetReps, ')
           ..write('targetWeight: $targetWeight, ')
           ..write('targetDurationSec: $targetDurationSec, ')
-          ..write('targetDistance: $targetDistance')
+          ..write('targetDistance: $targetDistance, ')
+          ..write('targetsChangedAt: $targetsChangedAt')
           ..write(')'))
         .toString();
   }
@@ -7059,6 +7106,7 @@ typedef $$WorkoutExercisesTableCreateCompanionBuilder = WorkoutExercisesCompanio
   Value<double?> targetWeight,
   Value<int?> targetDurationSec,
   Value<double?> targetDistance,
+  Value<DateTime?> targetsChangedAt,
 });
 typedef $$WorkoutExercisesTableUpdateCompanionBuilder = WorkoutExercisesCompanion Function({
   Value<int> id,
@@ -7070,6 +7118,7 @@ typedef $$WorkoutExercisesTableUpdateCompanionBuilder = WorkoutExercisesCompanio
   Value<double?> targetWeight,
   Value<int?> targetDurationSec,
   Value<double?> targetDistance,
+  Value<DateTime?> targetsChangedAt,
 });
 
 final class $$WorkoutExercisesTableReferences
@@ -7128,6 +7177,9 @@ class $$WorkoutExercisesTableFilterComposer extends Composer<_$AppDatabase, $Wor
 
   ColumnFilters<double> get targetDistance =>
       $composableBuilder(column: $table.targetDistance, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get targetsChangedAt =>
+      $composableBuilder(column: $table.targetsChangedAt, builder: (column) => ColumnFilters(column));
 
   $$WorkoutsTableFilterComposer get workoutId {
     final $$WorkoutsTableFilterComposer composer = $composerBuilder(
@@ -7194,6 +7246,9 @@ class $$WorkoutExercisesTableOrderingComposer extends Composer<_$AppDatabase, $W
   ColumnOrderings<double> get targetDistance =>
       $composableBuilder(column: $table.targetDistance, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<DateTime> get targetsChangedAt =>
+      $composableBuilder(column: $table.targetsChangedAt, builder: (column) => ColumnOrderings(column));
+
   $$WorkoutsTableOrderingComposer get workoutId {
     final $$WorkoutsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7255,6 +7310,9 @@ class $$WorkoutExercisesTableAnnotationComposer extends Composer<_$AppDatabase, 
 
   GeneratedColumn<double> get targetDistance =>
       $composableBuilder(column: $table.targetDistance, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get targetsChangedAt =>
+      $composableBuilder(column: $table.targetsChangedAt, builder: (column) => column);
 
   $$WorkoutsTableAnnotationComposer get workoutId {
     final $$WorkoutsTableAnnotationComposer composer = $composerBuilder(
@@ -7327,6 +7385,7 @@ class $$WorkoutExercisesTableTableManager
                 Value<double?> targetWeight = const Value.absent(),
                 Value<int?> targetDurationSec = const Value.absent(),
                 Value<double?> targetDistance = const Value.absent(),
+                Value<DateTime?> targetsChangedAt = const Value.absent(),
               }) => WorkoutExercisesCompanion(
                 id: id,
                 workoutId: workoutId,
@@ -7337,6 +7396,7 @@ class $$WorkoutExercisesTableTableManager
                 targetWeight: targetWeight,
                 targetDurationSec: targetDurationSec,
                 targetDistance: targetDistance,
+                targetsChangedAt: targetsChangedAt,
               ),
           createCompanionCallback:
               ({
@@ -7349,6 +7409,7 @@ class $$WorkoutExercisesTableTableManager
                 Value<double?> targetWeight = const Value.absent(),
                 Value<int?> targetDurationSec = const Value.absent(),
                 Value<double?> targetDistance = const Value.absent(),
+                Value<DateTime?> targetsChangedAt = const Value.absent(),
               }) => WorkoutExercisesCompanion.insert(
                 id: id,
                 workoutId: workoutId,
@@ -7359,6 +7420,7 @@ class $$WorkoutExercisesTableTableManager
                 targetWeight: targetWeight,
                 targetDurationSec: targetDurationSec,
                 targetDistance: targetDistance,
+                targetsChangedAt: targetsChangedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(

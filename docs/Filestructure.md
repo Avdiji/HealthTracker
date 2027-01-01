@@ -187,6 +187,12 @@ lib/
 │   │   ├── domain/       speech_recognizer.dart (contract), dictated_text.dart
 │   │   └── state/        dictation_provider.dart     # one dictation per text field
 │   │
+│   ├── training_check/               # the AI checks progress and proposes changes (F-WO-14)
+│   │   ├── domain/   training_check_entity.dart (on/off, last run, limits), training_check_repo.dart,
+│   │   │             training_check_usecases.dart   # enough data? should the automatic check run?
+│   │   ├── data/     training_check_repo_impl.dart  # key_values, not part of backups
+│   │   └── state/    training_check_provider.dart   # TrainingCheckRunner: runs after a finished workout
+│   │
 │   ├── assistant/                    # AI with the user's own key (F-AI)
 │   │   ├── domain/
 │   │   │   ├── ai_provider_entity.dart           # claude | openai | mistral | ollama: label, key page, default model
@@ -197,7 +203,7 @@ lib/
 │   │   │   ├── data_access_policy_entity.dart    # per-category read toggles, proposals on/off (F-AI-09)
 │   │   │   ├── tool_call_log_entity.dart         # activity log entry (F-AI-10)
 │   │   │   ├── assistant_repo.dart
-│   │   │   └── assistant_usecases.dart           # Connect, Activate, SetModel, Forget, RunAssistant (tool loop)
+│   │   │   └── assistant_usecases.dart           # Connect, Activate, SetModel, Forget, LogAiRequest, RunAssistant (tool loop)
 │   │   ├── data/
 │   │   │   ├── assistant_repo_impl.dart          # config + policy in key_values, keys in secure storage
 │   │   │   ├── tools/                            # tool definitions = thin adapters onto the features
@@ -289,14 +295,15 @@ lib/
 │   │   ├── tables/                   # exercises, workouts, sessions, set_logs, workout_plans, plan_changes, order_slots, body_entries, saved_foods,
 │   │   │                             # food_log, proposals, import_sources,
 │   │   │                             # tool_calls, key_values
-│   │   └── kv_store.dart             # JSON key-value table: profile, settings, targets, assistant config/policy
+│   │   └── kv_store.dart             # JSON key-value table: profile, settings, targets, assistant config/policy, training check
 │   │                                 # (no seed data: the app starts with an empty library)
 │   │                                 # (no DAOs: repo impls query Drift directly; schema 2 dropped plans and rest
 │   │                                 #  times: onUpgrade rebuilds sessions/workouts/workout_exercises; schema 3
 │   │                                 #  dropped foods/dishes/dish_ingredients and food_log.food_id/dish_id, after
 │   │                                 #  converting foods and dishes into saved_foods; schema 4
 │   │                                 #  dropped handoffs and turned source 'claude' into 'ai'; schema 5
-│   │                                 #  added workout_plans, plan_changes, order_slots)
+│   │                                 #  added workout_plans, plan_changes, order_slots; schema 6
+│   │                                 #  added workout_exercises.targets_changed_at)
 │   ├── android/
 │   │   ├── speech_service.dart       # speech recognition of the phone (speech_to_text), microphone permission (F-AI-15)
 │   │   └── notification_service.dart # new proposals while the app is in the background (F-AI-13), missed workouts (F-WO-12)
@@ -350,6 +357,7 @@ test/
 ├── core/schedule_test.dart           # due, missed, skip, move, order, reminders
 ├── core/plan_proposals_test.dart     # plans in the database and backup; propose_workout_plan
 ├── presentation/plan_test.dart       # plan screen, skip and move
+├── core/training_check_test.dart    # when the check runs, proposals, new targets in the logger; presentation/training_check_test.dart: button, switch
 ├── core/session_kcal_test.dart       # workout kcal from sets (not time), timed/distance sets
 ├── core/import_parsers_test.dart     # Strong-style workout CSV, body CSV (; and decimal commas), routing
 ├── core/train_overview_test.dart     # sets per category, sparkline series
@@ -362,7 +370,7 @@ test/
 ├── services/speech_service_test.dart     # the plugin's events and errors on a simulated phone
 ├── services/ai/                      # each provider's request format, errors, retries; attachment loader
 ├── services/backup_test.dart         # export → replace restores; merge adds no duplicates; pre-v2 backups import
-├── services/migration_test.dart      # schema v1 → v5 (fixtures/schema_v1.dart): plans and rest columns dropped, foods/dishes → saved_foods, claude → ai
+├── services/migration_test.dart      # v5 → v6; schema v1 → v6 (fixtures/schema_v1.dart): plans and rest columns dropped, foods/dishes → saved_foods, claude → ai
 └── helpers/                          # test_container.dart (in-memory Drift database), pump_app.dart (phone-sized widget tests), fake_ai.dart, fake_speech.dart
 ```
 Planned: widget tests per screen, OFF client with mocked Dio.
@@ -446,6 +454,17 @@ Planned: widget tests per screen, OFF client with mocked Dio.
 
 ---
 
+## 6d. Training check
+
+- `TrainingCheckRunner.afterWorkout` is called by `ActiveSessionNotifier.finish` and never throws. It uses its own
+  conversation, so an open "Ask AI" screen is not touched. The button is a normal `askAi()` task.
+- `WorkoutRepoImpl.save` sets `targets_changed_at` when reps, weight, duration or distance of an exercise change, not for
+  the number of sets. The logger prefers such a target over the last session until the exercise was done in that workout
+  (`IsNewTargetUseCase`); `list_workouts` marks it with `new_target`, so a check never changes it twice in a row.
+- `NutritionRepoImpl.saveGoal` stamps `changed_at` into the intake targets, so a check can wait for the effect of the last change.
+
+---
+
 ## 6b. CI / Releases (`.github/workflows/release.yml`)
 
 Pushing a tag `vX.Y.Z` runs:
@@ -503,7 +522,8 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
   confirmed.
 - **Dictation:** `FieldInput(dictation: true)` / `promptText(dictation: true)`, only for texts that go to the AI.
 - **Rows:** `RowAction` for a second action on the right (Start, Log), `AddRow` to grow a list, `SwitchRow` for switches.
-- **Secondary actions of a screen:** `ActionBar` (round symbols with a label). Don't repeat one as a row in the content.
+- **Secondary actions of a screen:** `ActionBar` (round symbols in the accent color with a very quiet label, `AppText.hint`; side by side, or below
+  each other with `vertical`, as on Today). Don't repeat one as a row in the content.
 - **Changing the date (Today, Food):** `PeriodSwipe` + `PeriodLabel`. Swipe to move, never past the present; tap the date
   for the calendar; "· now" or a long press for today. No arrows.
 - **Exercise categories:** `CategoryMark` and `CategorySplit`; each category has its own colour everywhere (below).

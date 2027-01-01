@@ -34,7 +34,7 @@ final class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -50,7 +50,7 @@ final class AppDatabase extends _$AppDatabase {
         // v2: no plans, no rest times. Rebuilding drops the removed columns, including sessions.plan_id.
         await m.alterTable(TableMigration(sessions));
         await m.alterTable(TableMigration(workouts));
-        await m.alterTable(TableMigration(workoutExercises));
+        await m.alterTable(TableMigration(workoutExercises, newColumns: [workoutExercises.targetsChangedAt]));
         await customStatement('DROP TABLE IF EXISTS plan_days');
         await customStatement('DROP TABLE IF EXISTS plans');
         await customStatement('CREATE INDEX IF NOT EXISTS sessions_started ON sessions (started_at)');
@@ -71,6 +71,8 @@ final class AppDatabase extends _$AppDatabase {
         await m.createTable(planChanges);
         await m.createTable(orderSlots);
       }
+      // v6: new targets win over the last session in the logger. Rebuilding the table for v2 already added the column.
+      if (from >= 2 && from < 6) await m.addColumn(workoutExercises, workoutExercises.targetsChangedAt);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

@@ -31,6 +31,7 @@ final class WorkoutRepoImpl implements WorkoutRepo {
           targetWeight: we.targetWeight,
           targetDurationSec: we.targetDurationSec,
           targetDistance: we.targetDistance,
+          targetsChangedAt: we.targetsChangedAt,
         ),
       );
     }
@@ -67,6 +68,7 @@ final class WorkoutRepoImpl implements WorkoutRepo {
   @override
   Future<int> save(Workout w) => _db.transaction(() async {
     final comp = WorkoutsCompanion(name: Value(w.name), notes: Value(w.notes), source: Value(w.source));
+    final before = w.id == null ? <WorkoutExercise>[] : [...?(await byId(w.id!))?.exercises];
     final id = w.id ?? await _db.into(_db.workouts).insert(comp);
     if (w.id != null) {
       await (_db.update(_db.workouts)..where((t) => t.id.equals(id))).write(comp);
@@ -74,6 +76,8 @@ final class WorkoutRepoImpl implements WorkoutRepo {
     }
     var pos = 0;
     for (final e in w.exercises) {
+      final i = before.indexWhere((b) => b.exercise.id == e.exercise.id);
+      final old = i < 0 ? null : before.removeAt(i);
       await _db
           .into(_db.workoutExercises)
           .insert(
@@ -86,6 +90,7 @@ final class WorkoutRepoImpl implements WorkoutRepo {
               targetWeight: Value(e.targetWeight),
               targetDurationSec: Value(e.targetDurationSec),
               targetDistance: Value(e.targetDistance),
+              targetsChangedAt: Value(old == null || old.sameTargets(e) ? old?.targetsChangedAt : DateTime.now()),
             ),
           );
     }

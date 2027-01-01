@@ -85,7 +85,14 @@ final class NutritionRepoImpl implements NutritionRepo {
   }
 
   @override
-  Future<void> saveGoal(NutritionGoal goal) => _kv.write(KvKeys.targets, goal.toJson());
+  Future<void> saveGoal(NutritionGoal goal) async {
+    final old = await getGoal();
+    final changedAt = old != null && old.sameValues(goal) ? old.changedAt : DateTime.now();
+    await _kv.write(
+      KvKeys.targets,
+      NutritionGoal(kcal: goal.kcal, protein: goal.protein, carbs: goal.carbs, changedAt: changedAt).toJson(),
+    );
+  }
 
   static ActivityEntry _act(ActivityRow r) =>
       ActivityEntry(id: r.id, day: Days.parse(r.day), name: r.name, kcal: r.kcal);

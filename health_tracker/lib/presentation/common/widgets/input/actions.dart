@@ -117,15 +117,43 @@ final class ActionBarItem {
   final VoidCallback onTap;
 }
 
-/// Round secondary actions side by side: "▥ Barcode · ◎ Ask AI · ＋ New entry".
+/// Round secondary actions side by side: "▥ Barcode · ◎ Ask AI · ＋ New entry". With [vertical] they are below each
+/// other, with the label next to the circle. The labels stay quiet, the symbols carry the color.
 class ActionBar extends StatelessWidget {
-  const ActionBar(this.items, {super.key, this.top = 0});
+  const ActionBar(this.items, {super.key, this.top = 0, this.vertical = false});
   final List<ActionBarItem> items;
   final double top;
+  final bool vertical;
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    Widget button(ActionBarItem a) => StepButton(a.symbol, onTap: a.onTap, color: c.accent);
+    Widget tappable(ActionBarItem a, Widget child) =>
+        GestureDetector(behavior: HitTestBehavior.opaque, onTap: a.onTap, child: child);
+    if (vertical) {
+      return Padding(
+        padding: EdgeInsets.only(top: top),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            for (final a in items)
+              tappable(
+                a,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    button(a),
+                    const SizedBox(width: 12),
+                    Flexible(child: Text(a.label, style: AppText.hint(c))),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      );
+    }
     return Container(
       margin: EdgeInsets.only(top: top),
       padding: const EdgeInsets.only(top: 14),
@@ -137,18 +165,13 @@ class ActionBar extends StatelessWidget {
         children: [
           for (final a in items)
             Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: a.onTap,
-                child: Column(
+              child: tappable(
+                a,
+                Column(
                   children: [
-                    StepButton(a.symbol, onTap: a.onTap, color: c.accent),
+                    button(a),
                     const SizedBox(height: 6),
-                    Text(
-                      a.label,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: c.text),
-                    ),
+                    Text(a.label, textAlign: TextAlign.center, style: AppText.hint(c)),
                   ],
                 ),
               ),

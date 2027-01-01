@@ -169,9 +169,18 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
             ),
           ),
           ..._inputs(t, st, n, u, c),
-          if (st.lastSets.isNotEmpty)
+          if (st.newTarget)
             Padding(
               padding: const EdgeInsets.only(top: 22),
+              child: Text(
+                l10n.newTarget(item.summary(u)),
+                style: AppText.tiny(c).copyWith(color: c.accent),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          if (st.lastSets.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.only(top: st.newTarget ? 6 : 22),
               child: Text(
                 l10n.lastTime(st.lastSets.map((s) => s.compact).join(' · ')),
                 style: AppText.tiny(c),

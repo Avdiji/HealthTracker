@@ -232,6 +232,10 @@ abstract final class ProposalSchemas {
     'type': 'object',
     'required': ['changes'],
     'properties': {
+      'rationale': {
+        'type': 'string',
+        'description': 'Why, briefly, shown to the user. One short sentence per changed exercise',
+      },
       'changes': {
         'type': 'array',
         'items': {

@@ -1987,6 +1987,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noWorkoutsYet => 'Aún no hay entrenamientos. Crea uno, importa una rutina o pregunta a la IA.';
 
   @override
+  String newTarget(String target) {
+    return 'Nuevo objetivo  $target';
+  }
+
+  @override
+  String get checkTraining => 'Revisar progreso';
+
+  @override
+  String get checkTrainingRequest => 'Revisa mi entrenamiento y mis objetivos de calorías y propón qué debería cambiar';
+
+  @override
+  String checkTrainingTooEarly(int n) {
+    return 'Aún no hay datos suficientes. Registra primero un ejercicio en al menos $n entrenamientos.';
+  }
+
+  @override
+  String get autoCheckTraining => 'Revisar el entrenamiento automáticamente';
+
+  @override
+  String autoCheckTrainingSub(int days) {
+    return 'Después de entrenar, como máximo cada $days días: ejercicios y objetivos de calorías. Usa tu clave API. Tú apruebas cada propuesta.';
+  }
+
+  @override
   String get startEmpty => 'Empezar vacío';
 
   @override

@@ -290,6 +290,7 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
       case ProposalKind.edit:
       case ProposalKind.delete:
         return [
+          if (d['rationale'] is String) SubText(d['rationale'] as String, top: 16),
           Hairlines(
             top: 18,
             children: [for (final (i, it) in _items(d['items']).indexed) _changeRow(i, it, c, editable)],

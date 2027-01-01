@@ -14,6 +14,8 @@ import 'package:health_tracker/core/body/state/body_provider.dart';
 import 'package:health_tracker/core/imports/domain/import_kind.dart';
 import 'package:health_tracker/core/nutrition/state/nutrition_goal_provider.dart';
 import 'package:health_tracker/core/settings/state/profile_provider.dart';
+import 'package:health_tracker/core/training_check/domain/training_check_entity.dart';
+import 'package:health_tracker/core/training_check/state/training_check_provider.dart';
 import 'package:health_tracker/l10n/l10n.dart';
 import 'package:health_tracker/presentation/assistant/ask_ai_screen.dart';
 import 'package:health_tracker/presentation/assistant/assistant_settings_screen.dart';
@@ -60,6 +62,7 @@ void main() {
   );
   final ai = [
     assistantConfigProvider.overrideWith((ref) => Stream.value(cfg)),
+    trainingCheckProvider.overrideWith((ref) => Stream.value(const TrainingCheck())),
     dataAccessPolicyProvider.overrideWith((ref) => Stream.value(const DataAccessPolicy())),
   ];
 

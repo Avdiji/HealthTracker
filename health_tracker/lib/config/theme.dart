@@ -115,6 +115,9 @@ abstract final class AppText {
   static TextStyle small(AppColors c) => TextStyle(fontSize: 13, color: c.mute, height: 1.45);
   static TextStyle tiny(AppColors c) => TextStyle(fontSize: 12, color: c.mute);
   static TextStyle caption(AppColors c) => TextStyle(fontSize: 11, color: c.mute, letterSpacing: 0.3);
+
+  /// Labels of round action buttons: the symbol says it, the text only helps.
+  static TextStyle hint(AppColors c) => TextStyle(fontSize: 11, color: Color.lerp(c.mute, c.bg, 0.3));
   static TextStyle section(AppColors c) =>
       TextStyle(fontSize: 11, color: c.mute, letterSpacing: 1, fontWeight: FontWeight.w400);
   static TextStyle link(AppColors c) => TextStyle(fontSize: 14, color: c.accent, fontWeight: FontWeight.w500);

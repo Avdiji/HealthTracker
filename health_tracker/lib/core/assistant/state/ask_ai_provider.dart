@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n.dart';
 import '../../../services/files/attachment_loader.dart';
 import '../../../utils/exceptions/exception_mapper.dart';
+import '../../training_check/data/training_check_repo_impl.dart';
 import '../data/assistant_repo_impl.dart';
 import '../data/tools/tool_registry.dart';
 import '../domain/ai_client.dart';
@@ -10,7 +11,6 @@ import '../domain/ai_task_entity.dart';
 import '../domain/ai_tools.dart';
 import '../domain/assistant_config_entity.dart';
 import '../domain/assistant_usecases.dart';
-import '../domain/tool_call_log_entity.dart';
 import 'assistant_provider.dart';
 
 final class AskMessage {
@@ -84,7 +84,13 @@ class AskAiNotifier extends Notifier<AskState> {
         onTool: (t) => _activity(t.startsWith('propose_') ? AskActivity.proposing : AskActivity.reading),
         onProposal: proposals.add,
       );
-      await _logUsage('${reply.inputTokens} tokens in, ${reply.outputTokens} out');
+      if (ref.mounted) {
+        await LogAiRequestUseCase(ref.read(assistantRepoProvider)).usage(_cfg!, reply);
+      }
+      if (ref.mounted && task.kind == AiTaskKind.trainingCheck) {
+        // The automatic check waits again from here on.
+        await ref.read(trainingCheckRepoProvider).markRun(DateTime.now());
+      }
       if (!ref.mounted) return proposals;
       state = AskState(
         messages: [
@@ -94,7 +100,7 @@ class AskAiNotifier extends Notifier<AskState> {
       );
     } catch (e) {
       if (!ref.mounted) return proposals;
-      await _logUsage(ExceptionMapper.message(e), ok: false);
+      await _logFailure(e);
       if (!ref.mounted) return proposals;
       state = AskState(
         messages: [
@@ -119,20 +125,9 @@ class AskAiNotifier extends Notifier<AskState> {
     if (ref.mounted) state = AskState(messages: state.messages, activity: activity);
   }
 
-  /// One line per request in the activity log, so the user can follow what it costs (F-AI-10).
-  Future<void> _logUsage(String message, {bool ok = true}) async {
+  Future<void> _logFailure(Object e) async {
     if (_cfg == null || !ref.mounted) return;
-    await ref
-        .read(assistantRepoProvider)
-        .addLog(
-          ToolCallLog(
-            at: DateTime.now(),
-            tool: '${_cfg!.provider!.label} · ${_cfg!.model}',
-            kind: ToolKind.system,
-            ok: ok,
-            message: message,
-          ),
-        );
+    await LogAiRequestUseCase(ref.read(assistantRepoProvider))(_cfg!, ExceptionMapper.message(e), ok: false);
   }
 }
 
