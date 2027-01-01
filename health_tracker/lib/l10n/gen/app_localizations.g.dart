@@ -1781,18 +1781,6 @@ abstract class AppLocalizations {
   /// **'{unit} over {total}'**
   String unitOver(String unit, String total);
 
-  /// No description provided for @leftOf.
-  ///
-  /// In en, this message translates to:
-  /// **'left of {total}'**
-  String leftOf(String total);
-
-  /// No description provided for @overTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'over {total}'**
-  String overTotal(String total);
-
   /// No description provided for @burnedBalance.
   ///
   /// In en, this message translates to:
@@ -1810,12 +1798,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI'**
   String get ai;
-
-  /// No description provided for @nothingOnDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing logged on this day.'**
-  String get nothingOnDay;
 
   /// No description provided for @sinceDate.
   ///
@@ -2585,30 +2567,6 @@ abstract class AppLocalizations {
   /// **'Saved'**
   String get saved;
 
-  /// No description provided for @burnedLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Burned ≈ {total} · {parts}'**
-  String burnedLine(String total, String parts);
-
-  /// No description provided for @burnedWorkouts.
-  ///
-  /// In en, this message translates to:
-  /// **'workouts {energy}'**
-  String burnedWorkouts(String energy);
-
-  /// No description provided for @burnedActivities.
-  ///
-  /// In en, this message translates to:
-  /// **'activities {energy}'**
-  String burnedActivities(String energy);
-
-  /// No description provided for @burnedBase.
-  ///
-  /// In en, this message translates to:
-  /// **'BMR + everyday'**
-  String get burnedBase;
-
   /// No description provided for @nothingYet.
   ///
   /// In en, this message translates to:
@@ -2944,12 +2902,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter values'**
   String get enterValues;
-
-  /// No description provided for @addedToToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Added to today'**
-  String get addedToToday;
 
   /// No description provided for @search.
   ///
@@ -4007,12 +3959,6 @@ abstract class AppLocalizations {
   /// **'{value} KB'**
   String kilobytesValue(String value);
 
-  /// No description provided for @gramsOfGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'{value} / {goal} g'**
-  String gramsOfGoal(String value, String goal);
-
   /// No description provided for @errFieldEmpty.
   ///
   /// In en, this message translates to:
@@ -4792,6 +4738,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lower back'**
   String get muscleLowerBack;
+
+  /// No description provided for @averageByMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Average by meal'**
+  String get averageByMeal;
+
+  /// No description provided for @topFoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Where most of it comes from'**
+  String get topFoods;
+
+  /// No description provided for @lowestHighest.
+  ///
+  /// In en, this message translates to:
+  /// **'lowest – highest day'**
+  String get lowestHighest;
+
+  /// No description provided for @foodStatsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing logged in this range. Add food in the Overview.'**
+  String get foodStatsEmpty;
+
+  /// No description provided for @oneBarIs.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, day{One bar = one day} week{One bar = average of one week} other{One bar = average of one month}}'**
+  String oneBarIs(String period);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

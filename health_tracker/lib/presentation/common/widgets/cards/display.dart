@@ -133,10 +133,18 @@ class HairlineProgress extends StatelessWidget {
 
 /// "Protein ──── 96 / 160 g"
 class MacroBar extends StatelessWidget {
-  const MacroBar({super.key, required this.label, this.fraction, required this.value, this.valueWidth = 74});
+  const MacroBar({
+    super.key,
+    required this.label,
+    this.fraction,
+    required this.value,
+    this.labelWidth = 62,
+    this.valueWidth = 74,
+  });
   final String label;
   final double? fraction;
   final String value;
+  final double labelWidth;
   final double valueWidth;
 
   @override
@@ -147,7 +155,7 @@ class MacroBar extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: 62,
+            width: labelWidth,
             child: Text(label, style: TextStyle(fontSize: 13, color: c.mute)),
           ),
           const SizedBox(width: 10),

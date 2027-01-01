@@ -317,6 +317,161 @@ class _LinePainter extends CustomPainter {
   bool shouldRepaint(covariant _LinePainter old) => true;
 }
 
+/// Tappable columns with a grid and an optional dashed target line (Food tab). Null leaves the slot empty.
+class ValueBars extends StatelessWidget {
+  const ValueBars(
+    this.values, {
+    super.key,
+    required this.labels,
+    required this.semantics,
+    required this.selected,
+    required this.onSelect,
+    this.target,
+    required this.colors,
+    this.height = 170,
+    this.top = 24,
+  });
+
+  final List<double?> values;
+
+  /// Under the columns; null where there is no room for one.
+  final List<String?> labels;
+
+  /// Read out for each column.
+  final List<String> semantics;
+  final int selected;
+  final ValueChanged<int> onSelect;
+  final double? target;
+
+  /// One per column.
+  final List<Color> colors;
+  final double height;
+  final double top;
+
+  /// Room for the grid values on the right.
+  static const _gutter = 38.0, _footer = 26.0;
+
+  /// Wide enough to tap. When the columns don't fit, they scroll sideways, starting at the newest.
+  static const _minSlot = 24.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final max = [1.0, target ?? 0, ...values.whereType<double>()].reduce(math.max) * 1.08;
+    final style = TextStyle(fontSize: 10, color: c.mute);
+    return Padding(
+      padding: EdgeInsets.only(top: top),
+      child: SizedBox(
+        height: height + _footer,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final room = box.maxWidth - _gutter;
+            final slot = math.max(_minSlot, room / values.length);
+            final columns = SizedBox(width: slot * values.length, child: _columns(c, style, slot, max));
+            return Stack(
+              children: [
+                for (final g in ThinLineChart._niceGrid(0, max)) ...[
+                  Positioned(
+                    left: 0,
+                    right: _gutter,
+                    top: height * (1 - g / max),
+                    child: Container(height: 1, color: c.line),
+                  ),
+                  Positioned(
+                    right: 0,
+                    top: height * (1 - g / max) - 7,
+                    child: Text(g.grouped, style: style),
+                  ),
+                ],
+                Positioned(
+                  left: 0,
+                  right: _gutter,
+                  top: 0,
+                  bottom: 0,
+                  child: slot * values.length <= room + 0.5
+                      ? columns
+                      : ScrollConfiguration(
+                          behavior: ScrollConfiguration.of(context)
+                              .copyWith(scrollbars: false, dragDevices: PointerDeviceKind.values.toSet()),
+                          child: SingleChildScrollView(
+                            // Another range starts at its newest column again.
+                            key: ValueKey(values.length),
+                            scrollDirection: Axis.horizontal,
+                            reverse: true,
+                            child: columns,
+                          ),
+                        ),
+                ),
+                if (target != null)
+                  Positioned(
+                    left: 0,
+                    right: _gutter,
+                    top: height * (1 - target! / max),
+                    child: IgnorePointer(
+                      child: CustomPaint(size: const Size(double.infinity, 1), painter: _DashPainter(c.text)),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _columns(AppColors c, TextStyle style, double slot, double max) {
+    final gap = math.min(slot * 0.3, 12.0);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        for (final (i, l) in labels.indexed)
+          if (l != null)
+            Positioned(
+              left: slot * (i + 0.5) - 30,
+              width: 60,
+              top: height + 11,
+              child: Text(l, style: style, textAlign: TextAlign.center, maxLines: 1, softWrap: false),
+            ),
+        Row(
+          children: [
+            for (final (i, v) in values.indexed)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: i == selected,
+                  label: semantics[i],
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onSelect(i),
+                    child: Container(
+                      alignment: Alignment.bottomCenter,
+                      margin: const EdgeInsets.only(bottom: _footer),
+                      padding: EdgeInsets.symmetric(horizontal: gap / 2),
+                      child: Container(
+                        height: v == null ? 2 : math.max(3, height * v / max),
+                        decoration: BoxDecoration(
+                          color: v == null ? c.line : colors[i],
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        // The selected one is underlined, as in the training charts.
+        Positioned(
+          left: slot * selected + gap / 2,
+          width: slot - gap,
+          top: height + 5,
+          child: Container(height: 1.5, color: c.text),
+        ),
+      ],
+    );
+  }
+}
+
 /// One column of the week view: kcal per meal part and a workout marker.
 final class WeekColumn {
   const WeekColumn({required this.label, required this.parts, this.workout = WorkoutMark.none, this.isToday = false});

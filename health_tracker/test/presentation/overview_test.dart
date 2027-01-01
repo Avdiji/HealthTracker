@@ -5,7 +5,9 @@ import 'package:health_tracker/core/assistant/domain/assistant_config_entity.dar
 import 'package:health_tracker/core/assistant/state/assistant_provider.dart';
 import 'package:health_tracker/core/body/state/body_provider.dart';
 import 'package:health_tracker/core/nutrition/domain/daily_summary_entity.dart';
+import 'package:health_tracker/core/nutrition/domain/food_log_entry_entity.dart';
 import 'package:health_tracker/core/nutrition/state/daily_log_provider.dart';
+import 'package:health_tracker/core/saved_foods/state/saved_food_provider.dart';
 import 'package:health_tracker/core/schedule/domain/schedule_entity.dart';
 import 'package:health_tracker/core/schedule/state/schedule_provider.dart';
 import 'package:health_tracker/core/sessions/state/active_session_provider.dart';
@@ -15,6 +17,7 @@ import 'package:health_tracker/core/workouts/domain/workout_entity.dart';
 import 'package:health_tracker/core/workouts/domain/workout_repo.dart';
 import 'package:health_tracker/presentation/common/widgets/widgets.dart';
 import 'package:health_tracker/presentation/dashboard/dashboard_screen.dart';
+import 'package:health_tracker/presentation/nutrition/add_food_screen.dart';
 import 'package:health_tracker/presentation/session/log_editor_screen.dart';
 import 'package:health_tracker/utils/extensions/date_ext.dart';
 
@@ -39,6 +42,7 @@ void main() {
       summariesProvider.overrideWith(
         (ref, r) => [for (final d in Days.range(r.$1, r.$2)) DailySummary(day: d, entries: const [])],
       ),
+      savedFoodsProvider.overrideWith((ref) => Stream.value(const [])),
       bodyEntriesProvider.overrideWith((ref) => Stream.value(const [])),
       pendingProposalsProvider.overrideWith((ref) => Stream.value(const [])),
       sessionsInRangeProvider.overrideWith((ref, range) => Stream.value(const [])),
@@ -72,6 +76,19 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text(now), findsOneWidget, reason: tab);
     }
+  });
+
+  testWidgets('every meal of a past day can be filled in', (t) async {
+    await open(t, const DashboardScreen());
+    for (var i = 0; i < 3; i++) {
+      await t.fling(find.byType(DashboardScreen), const Offset(300, 0), 1000);
+      await t.pumpAndSettle();
+    }
+    expect(find.text('Add food'), findsNWidgets(Meal.values.length));
+    await t.tap(find.text('Add food').first);
+    await t.pumpAndSettle();
+    final screen = t.widget<AddFoodScreen>(find.byType(AddFoodScreen));
+    expect((screen.day, screen.meal), (Days.today.addDays(-3), Meal.breakfast));
   });
 
   testWidgets('a workout is logged from the timeline, today and on a past day', (t) async {

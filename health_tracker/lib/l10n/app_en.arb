@@ -771,22 +771,6 @@
       }
     }
   },
-  "leftOf": "left of {total}",
-  "@leftOf": {
-    "placeholders": {
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "overTotal": "over {total}",
-  "@overTotal": {
-    "placeholders": {
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "burnedBalance": "burned ≈ {burned} · balance {balance}",
   "@burnedBalance": {
     "placeholders": {
@@ -807,7 +791,6 @@
     }
   },
   "ai": "AI",
-  "nothingOnDay": "Nothing logged on this day.",
   "sinceDate": "{unit} since {date}",
   "@sinceDate": {
     "placeholders": {
@@ -1120,34 +1103,6 @@
   "savedEmptyHint": "Nothing saved yet. Switch on “Save for later” on an entry to find it here next time.",
   "savedNoMatch": "No match in Saved. Add it as a new entry or scan the barcode.",
   "saved": "Saved",
-  "burnedLine": "Burned ≈ {total} · {parts}",
-  "@burnedLine": {
-    "placeholders": {
-      "total": {
-        "type": "String"
-      },
-      "parts": {
-        "type": "String"
-      }
-    }
-  },
-  "burnedWorkouts": "workouts {energy}",
-  "@burnedWorkouts": {
-    "placeholders": {
-      "energy": {
-        "type": "String"
-      }
-    }
-  },
-  "burnedActivities": "activities {energy}",
-  "@burnedActivities": {
-    "placeholders": {
-      "energy": {
-        "type": "String"
-      }
-    }
-  },
-  "burnedBase": "BMR + everyday",
   "nothingYet": "nothing yet",
   "entriesKeepValues": "Logged entries keep their values.",
   "savedItem": "Saved item",
@@ -1319,7 +1274,6 @@
   },
   "burnedExplained": "Burned = BMR × activity + workouts + logged activities. An estimate, not a measurement.",
   "enterValues": "Enter values",
-  "addedToToday": "Added to today",
   "search": "Search",
   "savedListEmpty": "Nothing saved yet. Switch on “Save for later” when you log something, or add it with ＋ New.",
   "newRecordToast": "New personal record · {exercise}",
@@ -1927,17 +1881,6 @@
       }
     }
   },
-  "gramsOfGoal": "{value} / {goal} g",
-  "@gramsOfGoal": {
-    "placeholders": {
-      "value": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
   "errFieldEmpty": "“{field}” must not be empty.",
   "@errFieldEmpty": {
     "placeholders": {
@@ -2306,5 +2249,17 @@
   "muscleCalves": "Calves",
   "muscleBack": "Back",
   "muscleTraps": "Traps",
-  "muscleLowerBack": "Lower back"
+  "muscleLowerBack": "Lower back",
+  "averageByMeal": "Average by meal",
+  "topFoods": "Where most of it comes from",
+  "lowestHighest": "lowest – highest day",
+  "foodStatsEmpty": "Nothing logged in this range. Add food in the Overview.",
+  "oneBarIs": "{period, select, day{One bar = one day} week{One bar = average of one week} other{One bar = average of one month}}",
+  "@oneBarIs": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  }
 }

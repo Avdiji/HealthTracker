@@ -57,6 +57,8 @@ These two docs are the source of truth. Keep them in sync when decisions change.
   (`core/saved_foods/`). The AI can't read or write Saved. It logs food with `propose_meal_log`, one entry per dish with
   totals and ingredients as plain text, never per-ingredient entries. Its `save` flag is dropped; only the user's
   review edit can set it.
+- **Logging food and workouts:** only in the Overview, for today and any past day. The Food tab is statistics, Train → History and Saved
+  have no log button. Starting a workout and ＋ Activity stay on the Train tab.
 - **Food scan:** barcode lookup through Open Food Facts works without AI and caches nothing. Photo and label scans
   go through the AI, and so does a dish described in words (the photo is optional).
 - **UI design:** locked to "07 · Calm Timeline" (`mockups/07-calm-timeline.html`, spec in `docs/Filestructure.md` §7).

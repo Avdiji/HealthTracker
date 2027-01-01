@@ -7,7 +7,7 @@ import '../../core/approvals/state/pending_proposals_provider.dart';
 import '../../core/sessions/state/active_session_provider.dart';
 import '../common/widgets/widgets.dart';
 import '../dashboard/dashboard_screen.dart';
-import '../nutrition/daily_log_screen.dart';
+import '../nutrition/food_stats_screen.dart';
 import '../session/active_session_screen.dart';
 import '../settings/me_screen.dart';
 import '../train/train_screen.dart';
@@ -43,7 +43,7 @@ class HomeShell extends ConsumerWidget {
           bottom: false,
           child: IndexedStack(
             index: tab,
-            children: const [DashboardScreen(), TrainScreen(), DailyLogScreen(), MeScreen()],
+            children: const [DashboardScreen(), TrainScreen(), FoodStatsScreen(), MeScreen()],
           ),
         ),
         bottomNavigationBar: SafeArea(

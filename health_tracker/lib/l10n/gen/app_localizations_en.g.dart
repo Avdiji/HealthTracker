@@ -1060,16 +1060,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String leftOf(String total) {
-    return 'left of $total';
-  }
-
-  @override
-  String overTotal(String total) {
-    return 'over $total';
-  }
-
-  @override
   String burnedBalance(String burned, String balance) {
     return 'burned ≈ $burned · balance $balance';
   }
@@ -1087,9 +1077,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ai => 'AI';
-
-  @override
-  String get nothingOnDay => 'Nothing logged on this day.';
 
   @override
   String sinceDate(String unit, String date) {
@@ -1542,24 +1529,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saved => 'Saved';
 
   @override
-  String burnedLine(String total, String parts) {
-    return 'Burned ≈ $total · $parts';
-  }
-
-  @override
-  String burnedWorkouts(String energy) {
-    return 'workouts $energy';
-  }
-
-  @override
-  String burnedActivities(String energy) {
-    return 'activities $energy';
-  }
-
-  @override
-  String get burnedBase => 'BMR + everyday';
-
-  @override
   String get nothingYet => 'nothing yet';
 
   @override
@@ -1788,9 +1757,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enterValues => 'Enter values';
-
-  @override
-  String get addedToToday => 'Added to today';
 
   @override
   String get search => 'Search';
@@ -2445,11 +2411,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String gramsOfGoal(String value, String goal) {
-    return '$value / $goal g';
-  }
-
-  @override
   String errFieldEmpty(String field) {
     return '“$field” must not be empty.';
   }
@@ -2909,4 +2870,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get muscleLowerBack => 'Lower back';
+
+  @override
+  String get averageByMeal => 'Average by meal';
+
+  @override
+  String get topFoods => 'Where most of it comes from';
+
+  @override
+  String get lowestHighest => 'lowest – highest day';
+
+  @override
+  String get foodStatsEmpty => 'Nothing logged in this range. Add food in the Overview.';
+
+  @override
+  String oneBarIs(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'day': 'One bar = one day',
+      'week': 'One bar = average of one week',
+      'other': 'One bar = average of one month',
+    });
+    return '$_temp0';
+  }
 }

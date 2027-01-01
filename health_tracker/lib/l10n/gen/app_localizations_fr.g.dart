@@ -1087,16 +1087,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String leftOf(String total) {
-    return 'disponibles sur $total';
-  }
-
-  @override
-  String overTotal(String total) {
-    return 'au-dessus de $total';
-  }
-
-  @override
   String burnedBalance(String burned, String balance) {
     return 'dépense ≈ $burned · bilan $balance';
   }
@@ -1114,9 +1104,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ai => 'IA';
-
-  @override
-  String get nothingOnDay => 'Rien de noté ce jour-là.';
 
   @override
   String sinceDate(String unit, String date) {
@@ -1574,24 +1561,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get saved => 'Enregistrés';
 
   @override
-  String burnedLine(String total, String parts) {
-    return 'Dépense ≈ $total · $parts';
-  }
-
-  @override
-  String burnedWorkouts(String energy) {
-    return 'séances $energy';
-  }
-
-  @override
-  String burnedActivities(String energy) {
-    return 'activités $energy';
-  }
-
-  @override
-  String get burnedBase => 'métabolisme + quotidien';
-
-  @override
   String get nothingYet => 'encore rien';
 
   @override
@@ -1821,9 +1790,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enterValues => 'Saisir les valeurs';
-
-  @override
-  String get addedToToday => 'Ajouté à aujourd’hui';
 
   @override
   String get search => 'Rechercher';
@@ -2480,11 +2446,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String gramsOfGoal(String value, String goal) {
-    return '$value / $goal g';
-  }
-
-  @override
   String errFieldEmpty(String field) {
     return '« $field » ne doit pas être vide.';
   }
@@ -2944,4 +2905,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get muscleLowerBack => 'Lombaires';
+
+  @override
+  String get averageByMeal => 'Moyenne par repas';
+
+  @override
+  String get topFoods => 'D’où vient l’essentiel';
+
+  @override
+  String get lowestHighest => 'jour le plus bas – le plus haut';
+
+  @override
+  String get foodStatsEmpty => 'Rien de noté sur cette période. Ajoute des aliments dans l’Aperçu.';
+
+  @override
+  String oneBarIs(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'day': 'Une barre = un jour',
+      'week': 'Une barre = moyenne d’une semaine',
+      'other': 'Une barre = moyenne d’un mois',
+    });
+    return '$_temp0';
+  }
 }

@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/routes.dart';
-
-import '../../core/nutrition/domain/food_log_entry_entity.dart';
 import '../../core/saved_foods/domain/saved_food_entity.dart';
 import '../../core/saved_foods/state/saved_food_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
-import '../../utils/extensions/date_ext.dart';
 import '../../utils/formatters/units.dart';
 import '../common/widgets/widgets.dart';
 import '../food_scan/barcode_scan_screen.dart';
@@ -16,7 +13,7 @@ import '../nutrition/entry_screen.dart';
 enum _New { enter, barcode }
 
 /// Saved (F-NU-08): what the user chose to keep. One flat list, no foods vs dishes. Creating or editing here never
-/// logs anything; "Log" on a row adds a new, independent entry to today.
+/// logs anything; that happens through "Add food" in the Overview.
 class SavedListScreen extends ConsumerStatefulWidget {
   const SavedListScreen({super.key});
 
@@ -45,15 +42,6 @@ class _SavedListScreenState extends ConsumerState<SavedListScreen> {
       context,
       a == _New.enter ? EntryScreen.saved(draft: EntryDraft(name: _q.text.trim())) : const BarcodeScanScreen(),
     );
-  }
-
-  /// Opens the entry for today, at the meal that fits the current time.
-  Future<void> _log(SavedFood s) async {
-    final added = await Routes.push<bool>(
-      context,
-      EntryScreen(logTo: (Meal.forTime(DateTime.now()), Days.today), draft: EntryDraft.fromSaved(s)),
-    );
-    if (added == true && mounted) context.toast(l10n.addedToToday);
   }
 
   @override
@@ -91,6 +79,5 @@ class _SavedListScreenState extends ConsumerState<SavedListScreen> {
       if (s.source == SavedFoodSource.off) l10n.openFoodFacts,
     ].join(' · '),
     onTap: () => Routes.push(context, EntryScreen.saved(saved: s)),
-    trailing: RowAction(l10n.log, onTap: () => _log(s)),
   );
 }

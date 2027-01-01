@@ -259,7 +259,7 @@ lib/
 │   │       ├── widgets.dart          # exports all of them except assistant_widgets.dart
 │   │       ├── layout.dart           # CalmScaffold, TopRow, links, titles, SectionLabel, AsyncView, toast
 │   │       ├── lists.dart            # ListRow, Hairlines, Seg, CalmTimeline
-│   │       ├── period_nav.dart       # PeriodLabel, PeriodSwipe (changing the date on the Overview and Food tabs)
+│   │       ├── period_nav.dart       # PeriodLabel, PeriodSwipe (changing the date on the Overview)
 │   │       ├── category.dart         # CategoryMark, CategorySplit (look of an exercise category)
 │   │       ├── input/                # controls.dart (pills, steppers, switch, fields), actions.dart (DeleteButton, DangerLink,
 │   │       │                         #   RowAction, AddRow, SwitchRow, ActionBar, ArrowButton)
@@ -280,10 +280,10 @@ lib/
 │   ├── session/                      # active_session_screen.dart (logger, no clock or rest timer), session_summary_screen.dart,
 │   │                                 #   log_editor_screen.dart (add past workouts, correct logged ones; F-WO-15), widgets/set_inputs.dart
 │   ├── progress/                     # progress_screen.dart, exercise_progress_screen.dart, body_screen.dart, widgets/
-│   ├── nutrition/                    # daily_log_screen.dart, add_food_screen.dart (search Saved), entry_screen.dart
+│   ├── nutrition/                    # food_stats_screen.dart (Food tab), add_food_screen.dart (search Saved), entry_screen.dart
 │   │                                 #   (new entry | saved item; "Save for later" switch), goals_screen.dart, widgets/
 │   ├── food_scan/                    # barcode_scan_screen.dart, ask_ai_food_screen.dart (text and/or photo → Ask AI)
-│   ├── saved_foods/                  # saved_list_screen.dart ("Saved": edit/delete without logging, "Log" per row)
+│   ├── saved_foods/                  # saved_list_screen.dart ("Saved": edit/delete, never logs)
 │   ├── imports/                      # import_screen.dart (pick/share-in, JSON/CSV preview, or AI), widgets/
 │   ├── approvals/                    # approvals_inbox_screen.dart, proposal_review_screen.dart,
 │   │                                 # widgets/ (per-kind editable previews: workout, session, meal, body, targets, edits, deletions)
@@ -566,7 +566,7 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
 - **Rows:** `RowAction` for a second action on the right (Start, Log), `AddRow` to grow a list, `SwitchRow` for switches.
 - **Secondary actions of a screen:** `ActionBar` (round symbols in the accent color with a very quiet label, `AppText.hint`; side by side, or below
   each other with `vertical`, as in the overview). Don't repeat one as a row in the content.
-- **Changing the date (Overview, Food):** `PeriodSwipe` + `PeriodLabel`. Swipe to move, never past the present; tap the date
+- **Changing the date (Overview):** `PeriodSwipe` + `PeriodLabel`. Swipe to move, never past the present; tap the date
   for the calendar; "· now" or a long press for today. No arrows.
 - **Exercise categories:** `CategoryMark` and `CategorySplit`; each category has its own colour everywhere (below).
 
@@ -594,7 +594,7 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
   - **Week:** average kcal as the main number, **one column per day** split by meal, a dashed target line and a dot for each workout day. Summary at the bottom: workouts done, average protein, weight change.
   - **Month:** weight change as the main number, then a **heat map with one row per week** (teal = on target, amber = over, pale = under, dot = workout). Each row shows that week's workouts and average kcal. Summary at the bottom: workouts, days on target, average protein.
 - **Workout logger:** completed sets, the current set with large − / + steppers for kg and reps, and one full-width "Log set" button. No clock and no rest timer.
-- **Train tab:** `Workouts | Exercises | History` text tabs, "＋ Activity" top right. Workouts opens with one workout and a big Start/Resume button: the running one, else the planned one (due today, then missed, then the next coming up), and only without any plans the last one; the others follow with their exercises, muscle split and when they were last done. Exercises has search, a category filter and groups by category with best set and a small trend line; one exercise shows its chart (scrolls sideways once the workouts no longer fit, newest first in view) and totals for a range, then records, rep maxes and the record history of all time. History is mainly one chart over 12 weeks, ‹ › for older ones, with its own type per metric: **Sets** = a rose with one petal per week (area = sets, split by muscle category, workouts of the week in the middle), **Volume** = one line per category, **Burned** = calendar heat map with a square per day. Tapping a week shows its total and lists only that week's workouts and activities; "＋ Workout" there logs a past one.
+- **Train tab:** `Workouts | Exercises | History` text tabs, "＋ Activity" top right. Workouts opens with one workout and a big Start/Resume button: the running one, else the planned one (due today, then missed, then the next coming up), and only without any plans the last one; the others follow with their exercises, muscle split and when they were last done. Exercises has search, a category filter and groups by category with best set and a small trend line; one exercise shows its chart (scrolls sideways once the workouts no longer fit, newest first in view) and totals for a range, then records, rep maxes and the record history of all time. History is mainly one chart over 12 weeks, ‹ › for older ones, with its own type per metric: **Sets** = a rose with one petal per week (area = sets, split by muscle category, workouts of the week in the middle), **Volume** = one line per category, **Burned** = calendar heat map with a square per day. Tapping a week shows its total and lists only that week's workouts and activities; past ones are logged in the Overview.
 - **Progress (Me):** Exercises and Records plot every exercise full width (`TrendPanel`): a curve with amber dots for PRs, and for records the best so far as stairs. Records per month as columns on top.
-- **Food tab:** "Saved" top right opens the saved list (edit without logging, "Log" per row). Every log entry stands alone; there is no food vs dish distinction.
+- **Food tab:** statistics only (F-NU-11), built like the Train history: average as the main number, metric tabs, `ValueBars` in the month's colours (teal = on target, pale = under, amber = over; protein is never over) with a dashed target line, the tapped bar underlined and its value below; bars keep a tappable width and scroll sideways when they don't fit, then averages by meal and the top foods. "Saved" top right opens the saved list (edit, never log). Every log entry stands alone; there is no food vs dish distinction.
 - **Navigation:** 4 text tabs (Overview, Train, Food, Me). No icon-heavy chrome.

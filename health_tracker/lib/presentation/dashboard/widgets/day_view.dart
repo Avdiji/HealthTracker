@@ -46,7 +46,6 @@ class DayView extends ConsumerWidget {
     final pending = ref.watch(pendingProposalsProvider).value ?? const <Proposal>[];
     final sessions = ref.watch(sessionsInRangeProvider((day.dateOnly, day.dateOnly.addDays(1)))).value ?? const [];
     final running = ref.watch(runningSessionProvider).value;
-    final isPast = day.isBefore(Days.today);
 
     final events = <(int, Widget)>[];
 
@@ -93,7 +92,7 @@ class DayView extends ConsumerWidget {
             onTap: () => showMealSheet(context, day: day, meal: meal),
           ),
         ));
-      } else if (mealProposals.isEmpty && !isPast) {
+      } else if (mealProposals.isEmpty) {
         events.add((
           meal.defaultMinutes,
           TimelineEvent(
@@ -137,7 +136,6 @@ class DayView extends ConsumerWidget {
       ));
     }
 
-    final nothing = events.isEmpty;
     // Always there, last: unlike a meal, a logged workout has no sheet to add another one from (F-WO-15).
     if (!day.isAfter(today)) {
       events.add((
@@ -208,7 +206,6 @@ class DayView extends ConsumerWidget {
             ActionBarItem('◎', l10n.askAi, () => Routes.push(context, const AskAiScreen())),
             if (day.isSameDay(today)) ActionBarItem('↗', l10n.checkTraining, () => _checkProgress(context, ref)),
           ]),
-        if (nothing) EmptyState(l10n.nothingOnDay, top: 10),
       ],
     );
   }
