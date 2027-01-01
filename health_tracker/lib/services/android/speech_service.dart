@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import '../../core/dictation/domain/dictated_text.dart';
 import '../../core/dictation/domain/speech_recognizer.dart';
 import '../../utils/exceptions/app_exception.dart';
 
@@ -16,18 +17,25 @@ final class SpeechService implements SpeechRecognizer {
 
   /// A pause this long ends the dictation.
   static const _pause = Duration(seconds: 4);
+
+  /// For holding the microphone. Many phones stop earlier by themselves.
+  static const _patientPause = Duration(minutes: 1);
   static const _startTimeout = Duration(seconds: 5);
 
   void Function(Object? error)? _onEnd;
   Completer<void>? _started;
+  bool _patient = false;
+  Future<void>? _stopping;
 
   @override
   Future<void> listen({
     required String locale,
     required void Function(String words) onWords,
     required void Function(Object? error) onEnd,
+    bool patient = false,
   }) async {
     _onEnd = null;
+    _patient = patient;
     final started = _started = Completer<void>();
     final bool allowed;
     try {
@@ -43,24 +51,34 @@ final class SpeechService implements SpeechRecognizer {
     // Cancelled while the permission dialog was open.
     if (!identical(started, _started)) return;
     if (!allowed) throw const SpeechException('No microphone permission', code: ErrorCode.micDenied);
+    // A stop that is still running would end the new session too.
+    await _stopping;
+    if (!identical(started, _started)) return;
     if (_speech.isListening) await _speech.cancel();
     if (!identical(started, _started)) return;
     _onEnd = onEnd;
+    final startedPatient = _patient;
+    final phrases = SpokenPhrases();
     try {
       await _speech.listen(
         onResult: (r) {
           if (!identical(started, _started)) return;
-          onWords(r.recognizedWords);
+          onWords(phrases.add(r.recognizedWords, settled: r.hasConfidenceRating));
           if (r.finalResult && _onEnd != null) {
+            _stopping = _speech.stop();
             _end();
-            _speech.stop();
           }
         },
         // `SpeechToText.locales()` is not asked first: on some phones it never answers. A missing language is an error.
-        listenOptions: SpeechListenOptions(localeId: locale, listenMode: ListenMode.dictation, pauseFor: _pause),
+        listenOptions: SpeechListenOptions(
+          localeId: locale,
+          listenMode: ListenMode.dictation,
+          pauseFor: startedPatient ? _patientPause : _pause,
+        ),
       );
       // The plugin does not tell when the phone refuses to listen.
       await started.future.timeout(_startTimeout);
+      if (identical(started, _started) && _patient != startedPatient) setPatient(_patient);
     } on ListenFailedException catch (e) {
       _onEnd = null;
       throw SpeechException('Listening failed: ${e.message}', code: ErrorCode.speechFailed);
@@ -69,6 +87,13 @@ final class SpeechService implements SpeechRecognizer {
       unawaited(_speech.cancel());
       throw const SpeechException('Listening did not start', code: ErrorCode.speechFailed);
     }
+  }
+
+  @override
+  void setPatient(bool patient) {
+    _patient = patient;
+    // Otherwise [listen] does it once the phone listens.
+    if (_speech.isListening) _speech.changePauseFor(patient ? _patientPause : _pause);
   }
 
   @override
@@ -98,7 +123,7 @@ final class SpeechService implements SpeechRecognizer {
   void _onStatus(String status) {
     if (status == SpeechToText.listeningStatus) {
       if (!(_started?.isCompleted ?? true)) _started!.complete();
-    } else if (status == SpeechToText.notListeningStatus || status == SpeechToText.doneStatus) {
+    } else if (status == SpeechToText.doneStatus || (status == SpeechToText.notListeningStatus && !_patient)) {
       if (_started?.isCompleted ?? false) _end();
     }
   }

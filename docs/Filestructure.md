@@ -562,9 +562,10 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
   "Discard" (menu, `danger:`) is not a deletion and stays red text. Approving an AI deletion is a red "Delete" pill, also
   confirmed.
 - **Dictation:** `FieldInput(dictation: true)` / `promptText(dictation: true)`, only for texts that go to the AI.
+  Tap: until a pause. Hold: until the release; when the phone stops by itself, `DictationNotifier` starts it again.
 - **Rows:** `RowAction` for a second action on the right (Start, Log), `AddRow` to grow a list, `SwitchRow` for switches.
 - **Secondary actions of a screen:** `ActionBar` (round symbols in the accent color with a very quiet label, `AppText.hint`; side by side, or below
-  each other with `vertical`, as in the overview). An item without `onTap` is greyed out. Don't repeat one as a row in the content.
+  each other with `vertical`, as in the overview). Don't repeat one as a row in the content.
 - **Changing the date (Overview, Food):** `PeriodSwipe` + `PeriodLabel`. Swipe to move, never past the present; tap the date
   for the calendar; "· now" or a long press for today. No arrows.
 - **Exercise categories:** `CategoryMark` and `CategorySplit`; each category has its own colour everywhere (below).

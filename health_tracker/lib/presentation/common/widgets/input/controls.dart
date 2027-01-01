@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -395,51 +398,118 @@ class FieldInput extends ConsumerWidget {
                 DictationButton(
                   listening: speech.listening,
                   onTap: ref.read(dictationProvider(controller).notifier).toggle,
+                  onHold: ref.read(dictationProvider(controller).notifier).hold,
+                  onRelease: ref.read(dictationProvider(controller).notifier).release,
                 ),
             ],
           ),
         ],
       ),
     );
-    if (speech.error == null) return field;
+    if (!dictation) return field;
+    // The same structure with and without an error, or a held microphone would lose its finger.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         field,
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          // Not a toast: that would be hidden behind a sheet.
-          child: Text(ExceptionMapper.message(speech.error!), style: AppText.tiny(c).copyWith(color: c.warn)),
-        ),
+        if (speech.error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            // Not a toast: that would be hidden behind a sheet.
+            child: Text(ExceptionMapper.message(speech.error!), style: AppText.tiny(c).copyWith(color: c.warn)),
+          ),
       ],
     );
   }
 }
 
-/// Microphone at the end of a [FieldInput]; filled while it listens.
-class DictationButton extends StatelessWidget {
-  const DictationButton({super.key, required this.listening, required this.onTap});
+/// Microphone at the end of a [FieldInput]; filled while it listens. A tap listens until a pause, holding it listens
+/// until the finger is lifted, wherever it is by then.
+class DictationButton extends StatefulWidget {
+  const DictationButton({
+    super.key,
+    required this.listening,
+    required this.onTap,
+    required this.onHold,
+    required this.onRelease,
+  });
   final bool listening;
   final VoidCallback onTap;
+  final VoidCallback onHold;
+
+  /// `short` when the press was hardly longer than a tap.
+  final void Function({bool short}) onRelease;
+
+  @override
+  State<DictationButton> createState() => _DictationButtonState();
+}
+
+class _DictationButtonState extends State<DictationButton> {
+  /// Early, so that the first words are not missed. A release before [_shortPress] is over still counts as a tap.
+  static const _holdAfter = Duration(milliseconds: 300);
+  static const _shortPress = Duration(milliseconds: 250);
+
+  bool _held = false;
+  Timer? _short;
+
+  @override
+  void dispose() {
+    _short?.cancel();
+    super.dispose();
+  }
+
+  void _hold() {
+    HapticFeedback.mediumImpact();
+    _short = Timer(_shortPress, () {});
+    setState(() => _held = true);
+    widget.onHold();
+  }
+
+  void _release({bool short = false}) {
+    if (!_held) return;
+    _short?.cancel();
+    setState(() => _held = false);
+    widget.onRelease(short: short);
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.c;
     return Tooltip(
-      message: listening ? l10n.stopDictation : l10n.dictate,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        child: SizedBox(
-          width: 40,
-          height: 40,
-          child: Icon(
-            listening ? CupertinoIcons.mic_fill : CupertinoIcons.mic,
-            size: 21,
-            color: listening ? c.accent : c.mute,
+      message: widget.listening ? l10n.stopDictation : l10n.dictate,
+      triggerMode: TooltipTriggerMode.manual, // a long press is taken
+      child: Listener(
+        // The system took the finger away, e.g. for the permission dialog. The recognizer doesn't tell.
+        onPointerCancel: (_) => _release(),
+        child: RawGestureDetector(
+          behavior: HitTestBehavior.opaque,
+          gestures: {
+            TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+              TapGestureRecognizer.new,
+              (r) => r.onTap = () {
+                HapticFeedback.selectionClick();
+                widget.onTap();
+              },
+            ),
+            LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+              () => LongPressGestureRecognizer(duration: _holdAfter),
+              (r) => r
+                ..onLongPress = _hold
+                ..onLongPressUp = () => _release(short: _short?.isActive ?? false),
+            ),
+          },
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: AnimatedScale(
+              scale: _held ? 1.4 : 1,
+              duration: const Duration(milliseconds: 120),
+              child: Icon(
+                widget.listening ? CupertinoIcons.mic_fill : CupertinoIcons.mic,
+                size: 21,
+                color: widget.listening ? c.accent : c.mute,
+              ),
+            ),
           ),
         ),
       ),

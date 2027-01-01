@@ -85,6 +85,107 @@ void main() {
     expect(micOn, findsNothing);
   });
 
+  /// Presses the microphone long enough to count as holding.
+  Future<TestGesture> hold(WidgetTester t) async {
+    final g = await t.startGesture(t.getCenter(mic));
+    await t.pump(const Duration(milliseconds: 310));
+    await t.pump(const Duration(milliseconds: 300));
+    return g;
+  }
+
+  testWidgets('holding listens through pauses until the finger is lifted', (t) async {
+    await pumpApp(t, const AskAiScreen(), overrides: overrides());
+    final g = await hold(t);
+    expect(micOn, findsOneWidget);
+    expect(speech.patient, isTrue);
+    await say(t, 'two eggs');
+    speech.end!(null);
+    await t.pump();
+    expect(speech.listens, 2, reason: 'the phone stopped, the finger did not');
+    expect(micOn, findsOneWidget);
+    await g.moveBy(const Offset(-150, -200));
+    await say(t, 'and toast');
+    expect(text(t), 'two eggs and toast');
+    expect(speech.stops, 0, reason: 'sliding off is no release');
+
+    await g.up();
+    await t.pump();
+    expect(speech.stops, 1);
+    expect(micOn, findsNothing);
+    await say(t, 'and toast with butter');
+    expect(text(t), 'two eggs and toast with butter', reason: 'the last words come after the release');
+    speech.end!(null);
+    await t.pump();
+    expect(speech.listens, 2);
+    expect(_FakeAsk.sent, isEmpty);
+  });
+
+  testWidgets('a slow tap is still a tap', (t) async {
+    await pumpApp(t, const AskAiScreen(), overrides: overrides());
+    Future<void> slowTap(Finder f) async {
+      final g = await t.startGesture(t.getCenter(f));
+      await t.pump(const Duration(milliseconds: 310));
+      await t.pump(const Duration(milliseconds: 100));
+      await g.up();
+      await t.pumpAndSettle();
+    }
+
+    await slowTap(mic);
+    expect(micOn, findsOneWidget);
+    expect(speech.patient, isFalse, reason: 'ends by itself after a pause');
+    expect((speech.listens, speech.cancels), (1, 0), reason: 'the same session goes on');
+    await slowTap(micOn);
+    expect(micOn, findsNothing);
+  });
+
+  testWidgets('holding ends when the system takes the finger away, and when typing', (t) async {
+    await pumpApp(t, const AskAiScreen(), overrides: overrides());
+    await (await hold(t)).cancel();
+    await t.pumpAndSettle();
+    expect(speech.stops, 1);
+    expect(micOn, findsNothing);
+
+    final g = await hold(t);
+    await t.enterText(find.byType(TextField), 'typed');
+    await t.pumpAndSettle();
+    expect(micOn, findsNothing);
+    speech.end!(null);
+    await g.up();
+    await t.pumpAndSettle();
+    expect(speech.listens, 2);
+    expect(text(t), 'typed');
+  });
+
+  testWidgets('holding: errors end it, also a phone that keeps stopping, and the next hold survives the error', (
+    t,
+  ) async {
+    await pumpApp(t, const AskAiScreen(), overrides: overrides());
+    var g = await hold(t);
+    speech.end!(const SpeechException('x', code: ErrorCode.speechOffline));
+    await t.pumpAndSettle();
+    expect(speech.listens, 1);
+    expect(micOn, findsNothing);
+    await g.up();
+
+    g = await hold(t); // the error text disappears under the finger
+    expect(micOn, findsOneWidget);
+    await g.up();
+    await t.pumpAndSettle();
+    expect(speech.stops, 1);
+    expect(micOn, findsNothing);
+
+    speech.listens = 0;
+    g = await hold(t);
+    for (var i = 0; i < 3; i++) {
+      speech.end!(null);
+      await t.pump(const Duration(milliseconds: 310));
+    }
+    expect(speech.listens, 3);
+    expect(micOn, findsNothing);
+    expect(find.textContaining('Dictation didn’t work'), findsOneWidget);
+    await g.up();
+  });
+
   testWidgets('typing ends the dictation and is not overwritten', (t) async {
     await pumpApp(t, const AskAiScreen(), overrides: overrides());
     await tap(t, mic);

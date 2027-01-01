@@ -16,10 +16,10 @@ final class _Phone extends SpeechToTextPlatform {
   List<String> asked = [];
   int cancels = 0;
 
-  void words(String w, {bool last = false}) => onTextRecognition!(
+  void words(String w, {bool last = false, double confidence = 0.9}) => onTextRecognition!(
     jsonEncode({
       'alternates': [
-        {'recognizedWords': w, 'confidence': 0.9},
+        {'recognizedWords': w, 'confidence': confidence},
       ],
       'resultType': last ? 2 : 0,
     }),
@@ -102,6 +102,75 @@ void main() {
       phone.words('zwei');
       a.elapse(const Duration(seconds: 6));
       expect(ends, [null]);
+    });
+  });
+
+  test('patient: a pause does not end it, and the end comes after the last words, ready to listen again', () {
+    fakeAsync((a) {
+      final log = <String>[];
+      void listen() => service.listen(
+        locale: 'de-AT',
+        patient: true,
+        onWords: log.add,
+        onEnd: (e) {
+          log.add('end');
+          if (log.length < 5) listen();
+        },
+      );
+      listen();
+      a.flushMicrotasks();
+      phone.words('zwei');
+      a.elapse(const Duration(seconds: 20));
+      phone.onStatus!('notListening'); // the phone stops by itself
+      a.flushMicrotasks();
+      expect(log, ['zwei']);
+      phone.words('zwei Eier', last: true);
+      a.flushMicrotasks();
+      expect(log, ['zwei', 'zwei Eier', 'end']);
+      phone.words('und');
+      a.elapse(const Duration(seconds: 10));
+      expect(log.last, 'und', reason: 'the old session does not end the new one');
+      service.cancel();
+      a.flushMicrotasks();
+    });
+  });
+
+  test('no longer patient, also while it is starting: a pause ends it again', () {
+    for (final early in [true, false]) {
+      fakeAsync((a) {
+        ends.clear();
+        service.listen(locale: 'de-AT', onWords: heard.add, onEnd: ends.add, patient: true);
+        if (!early) a.flushMicrotasks();
+        service.setPatient(false);
+        a.flushMicrotasks();
+        phone.words('zwei $early');
+        a.elapse(const Duration(seconds: 3));
+        expect(ends, isEmpty);
+        a.elapse(const Duration(seconds: 3));
+        expect(ends, [null]);
+        service.cancel();
+        a.flushMicrotasks();
+      });
+    }
+  });
+
+  test('phrases after a pause go behind the earlier ones, as Google sends them', () {
+    fakeAsync((a) {
+      listen();
+      a.flushMicrotasks();
+      for (final (w, c) in [
+        ('', -1.0), ('two', -1.0), ('to eggs', -1.0), ('two eggs', 0.9), //
+        ('', -1.0), (' a', -1.0), (' a glass', -1.0), (' a glass of juice', 0.9), //
+        (' and', -1.0), (' and a banana', 0.9),
+      ]) {
+        phone.words(w, confidence: c);
+      }
+      expect(heard, containsAllInOrder(['two', 'to eggs', 'two eggs', 'two eggs a', 'two eggs a glass of juice']));
+      service.stop();
+      a.flushMicrotasks();
+      phone.words(' and a banana', last: true);
+      a.elapse(const Duration(seconds: 5));
+      expect(heard.last, 'two eggs a glass of juice and a banana');
     });
   });
 
