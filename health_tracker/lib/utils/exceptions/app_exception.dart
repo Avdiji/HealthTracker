@@ -77,6 +77,13 @@ enum ErrorCode {
   ollamaPdf,
   modelNoVision,
 
+  // Dictation
+  micDenied,
+  speechUnavailable,
+  speechLanguage,
+  speechOffline,
+  speechFailed,
+
   // Barcode lookup
   offUnreachable,
 }
@@ -114,6 +121,11 @@ final class AuthException extends AppException {
 /// A problem reported by the AI provider, or an answer that can't be used.
 final class AiException extends AppException {
   const AiException(super.message, {super.code, super.args});
+}
+
+/// Dictation is not possible, or stopped working.
+final class SpeechException extends AppException {
+  const SpeechException(super.message, {super.code, super.args});
 }
 
 final class ImportException extends AppException {

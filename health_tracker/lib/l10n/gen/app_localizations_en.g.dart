@@ -2266,6 +2266,36 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get dictate => 'Dictate';
+
+  @override
+  String get stopDictation => 'Stop dictation';
+
+  @override
+  String get listening => 'Listening …';
+
+  @override
+  String get dictationNote =>
+      'The microphone uses the speech recognition of your phone. Depending on the phone, what you say is sent to its provider, usually Google. The AI only gets the text you send.';
+
+  @override
+  String get errMicDenied => 'HealthTracker may not use the microphone. Allow it in the Android settings of the app.';
+
+  @override
+  String get errSpeechUnavailable => 'This phone has no speech recognition.';
+
+  @override
+  String errSpeechLanguage(String language) {
+    return 'The speech recognition of this phone doesn’t know this language: $language. You can add it in the Android settings for voice input.';
+  }
+
+  @override
+  String get errSpeechOffline => 'The speech recognition has no connection right now.';
+
+  @override
+  String get errSpeechFailed => 'Dictation didn’t work. Please try again.';
+
+  @override
   String get errOffUnreachable => 'Open Food Facts is not reachable right now.';
 
   @override

@@ -12,7 +12,7 @@ backups are JSON files you export yourself.
 - **Languages:** English, German, French, Spanish and Italian, chosen at the first start.
 - **AI (optional, off by default):** Claude, ChatGPT, Mistral or Ollama with **your own API key**. It logs meals from a
   photo or a description, reads files, answers questions and *proposes* new entries, changes and deletions; nothing is
-  saved until you approve it.
+  saved until you approve it. Requests can be dictated.
 
 ## Repository
 

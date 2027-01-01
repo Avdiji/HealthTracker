@@ -27,6 +27,8 @@ These two docs are the source of truth. Keep them in sync when decisions change.
   - Asked in the last onboarding step ("No AI" is the default), changed in Me → AI assistant.
   - **"Ask AI"**: buttons (F-AI-08) and a free screen (F-AI-12). Everything happens in the app, no redirects to other apps.
     Conversations are not stored.
+  - **Dictation** (F-AI-15): a microphone in every field that goes to the AI, through the phone's own speech recognition
+    (`speech_to_text`) in the app's language. Never sends by itself.
   - Removed on user request: MCP server for outside apps, Cloudflare relay, pairing, background service, Claude app hand-off.
 - **Approval gate (F-AP):** nothing AI-generated is saved without user approval. AI tools only *read* or `propose_*`.
   Only `ApproveProposalUseCase` writes approved proposals. The AI may also propose edits and deletions of existing records

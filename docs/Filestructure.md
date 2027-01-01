@@ -66,7 +66,7 @@ HealthTracker/
     ├── analysis_options.yaml       # flutter_lints + project rules
     ├── l10n.yaml                  # translations: input lib/l10n/*.arb, output lib/l10n/gen/
     ├── pubspec.yaml
-    ├── android/                    # incl. camera + notification permissions in AndroidManifest.xml
+    ├── android/                    # incl. camera, microphone + notification permissions in AndroidManifest.xml
     ├── assets/
     │   ├── images/
     │   ├── icons/
@@ -172,6 +172,10 @@ lib/
 │   │   └── state/
 │   │       ├── pending_proposals_provider.dart  # inbox badge count + list
 │   │       └── proposal_review_provider.dart    # editable working copy of one proposal
+│   │
+│   ├── dictation/                    # speech to text for requests to the AI (F-AI-15)
+│   │   ├── domain/       speech_recognizer.dart (contract), dictated_text.dart
+│   │   └── state/        dictation_provider.dart     # one dictation per text field
 │   │
 │   ├── assistant/                    # AI with the user's own key (F-AI)
 │   │   ├── domain/
@@ -281,6 +285,7 @@ lib/
 │   │                                 #  converting foods and dishes into saved_foods; schema 4
 │   │                                 #  dropped handoffs and turned source 'claude' into 'ai')
 │   ├── android/
+│   │   ├── speech_service.dart       # speech recognition of the phone (speech_to_text), microphone permission (F-AI-15)
 │   │   └── notification_service.dart # new-proposal notifications while the app is in the background (F-AI-13)
 │   ├── client/
 │   │   ├── ai/                       # one client per provider, no feature knowledge
@@ -336,10 +341,12 @@ test/
 ├── presentation/language_test.dart   # language choice; every screen in EN and DE on a 360 px phone, no overflow, no English left
 ├── presentation/delete_convention_test.dart  # red bin in rows and top bars, always confirmed
 ├── presentation/ask_ai_food_test.dart    # text-only request → review, label needs a photo, deletion review, setup form
+├── presentation/dictation_test.dart      # words, typing over them, sending, errors, language and region
+├── services/speech_service_test.dart     # the plugin's events and errors on a simulated phone
 ├── services/ai/                      # each provider's request format, errors, retries; attachment loader
 ├── services/backup_test.dart         # export → replace restores; merge adds no duplicates; pre-v2 backups import
 ├── services/migration_test.dart      # schema v1 → v4 (fixtures/schema_v1.dart): plans and rest columns dropped, foods/dishes → saved_foods, claude → ai
-└── helpers/                          # test_container.dart (in-memory Drift database), pump_app.dart (phone-sized widget tests), fake_ai.dart
+└── helpers/                          # test_container.dart (in-memory Drift database), pump_app.dart (phone-sized widget tests), fake_ai.dart, fake_speech.dart
 ```
 Planned: widget tests per screen, OFF client with mocked Dio.
 
@@ -356,6 +363,7 @@ Planned: widget tests per screen, OFF client with mocked Dio.
 | Share / links               | `share_plus`, `url_launcher`                                      |
 | Charts                      | own `CustomPainter`s (thin line, week columns, month heat map)    |
 | Barcode / camera / gallery  | `mobile_scanner`, `image_picker`                                  |
+| Dictation                   | `speech_to_text` (the phone's recognizer, no extra key)           |
 | Files / CSV                 | `file_picker`, `path_provider`, `csv`                             |
 | Payload validation          | `ProposalPayloads.normalize` (hand-written, shared by AI proposals and file import) |
 | Secrets / prefs             | `flutter_secure_storage`; settings live in the Drift `key_values` table |
@@ -466,6 +474,7 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
   through `confirmDelete`. Taking something out of an unsaved draft needs no question.
   "Discard" (menu, `danger:`) is not a deletion and stays red text. Approving an AI deletion is a red "Delete" pill, also
   confirmed.
+- **Dictation:** `FieldInput(dictation: true)` / `promptText(dictation: true)`, only for texts that go to the AI.
 - **Rows:** `RowAction` for a second action on the right (Start, Log), `AddRow` to grow a list, `SwitchRow` for switches.
 - **Secondary actions of a screen:** `ActionBar` (round symbols with a label). Don't repeat one as a row in the content.
 - **Changing the date (Today, Food):** `PeriodSwipe` + `PeriodLabel`. Swipe to move, never past the present; tap the date

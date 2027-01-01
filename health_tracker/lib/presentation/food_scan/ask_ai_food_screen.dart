@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/assistant/domain/ai_task_entity.dart';
+import '../../core/dictation/state/dictation_provider.dart';
 import '../../core/nutrition/domain/food_log_entry_entity.dart';
 import '../../utils/exceptions/exception_mapper.dart';
 import '../../utils/extensions/date_ext.dart';
@@ -47,6 +48,8 @@ class _AskAiFoodScreenState extends ConsumerState<AskAiFoodScreen> {
   }
 
   void _send() {
+    // This screen stays open below the next one during the transition.
+    ref.read(dictationProvider(_text).notifier).cancel();
     final text = _text.text.trim();
     askAi(
       context,
@@ -93,6 +96,7 @@ class _AskAiFoodScreenState extends ConsumerState<AskAiFoodScreen> {
           controller: _text,
           hint: _label ? l10n.labelNoteHint : l10n.dishHint,
           maxLines: 5,
+          dictation: true,
           autofocus: !_label && widget.initialText.isEmpty,
           onChanged: (_) => setState(() {}),
         ),

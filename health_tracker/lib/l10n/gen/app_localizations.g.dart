@@ -3707,6 +3707,60 @@ abstract class AppLocalizations {
   /// **'{model} can’t see photos. Pick a vision model in Me → AI assistant.'**
   String errModelNoVision(String model);
 
+  /// No description provided for @dictate.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictate'**
+  String get dictate;
+
+  /// No description provided for @stopDictation.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop dictation'**
+  String get stopDictation;
+
+  /// No description provided for @listening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening …'**
+  String get listening;
+
+  /// No description provided for @dictationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone uses the speech recognition of your phone. Depending on the phone, what you say is sent to its provider, usually Google. The AI only gets the text you send.'**
+  String get dictationNote;
+
+  /// No description provided for @errMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'HealthTracker may not use the microphone. Allow it in the Android settings of the app.'**
+  String get errMicDenied;
+
+  /// No description provided for @errSpeechUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no speech recognition.'**
+  String get errSpeechUnavailable;
+
+  /// No description provided for @errSpeechLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'The speech recognition of this phone doesn’t know this language: {language}. You can add it in the Android settings for voice input.'**
+  String errSpeechLanguage(String language);
+
+  /// No description provided for @errSpeechOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The speech recognition has no connection right now.'**
+  String get errSpeechOffline;
+
+  /// No description provided for @errSpeechFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation didn’t work. Please try again.'**
+  String get errSpeechFailed;
+
   /// No description provided for @errOffUnreachable.
   ///
   /// In en, this message translates to:

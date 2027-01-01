@@ -115,6 +115,7 @@ HealthTracker on Android ──HTTPS──► api.anthropic.com | api.openai.com
 | F-AI-12  | "Ask AI" screen | MVP | Free question or change request with an optional photo or file (PDF, HTML, CSV, text; an unreadable file is refused when picked), from Me and Today. Follow-up questions work while the screen is open; the conversation is not stored. Proposals appear below the answer with "Review" |
 | F-AI-13  | New-proposal notification | MVP | When a proposal arrives while the app is in the background, a notification opens its review |
 | F-AI-14  | Model choice | MVP | A sensible default model per provider (Ollama: the first installed model that can use tools, preferably with vision). Can be changed in Me → AI assistant from the provider's own list |
+| F-AI-15  | 🤖 Dictation | MVP | A microphone in every field whose text goes to the AI: Ask AI (incl. follow-up questions), Ask AI for food (dish, label note) and the workout request. Uses the phone's speech recognition, in the app's language with the phone's region (`de-AT`). The words go behind the text that is there and are never sent by themselves; typing, sending or leaving ends it. Asks for the microphone at first use. The AI setup says that the phone may send the speech to its provider |
 
 ### Tools
 

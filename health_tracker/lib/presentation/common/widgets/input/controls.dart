@@ -1,7 +1,12 @@
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../config/theme.dart';
+import '../../../../core/dictation/state/dictation_provider.dart';
+import '../../../../l10n/l10n.dart';
+import '../../../../utils/exceptions/exception_mapper.dart';
 
 /// The one accent pill button of a screen.
 class PillButton extends StatelessWidget {
@@ -301,7 +306,7 @@ class FieldRow extends StatelessWidget {
 }
 
 /// Editable field in the same look as [FieldRow].
-class FieldInput extends StatelessWidget {
+class FieldInput extends ConsumerWidget {
   const FieldInput({
     super.key,
     required this.label,
@@ -316,6 +321,7 @@ class FieldInput extends StatelessWidget {
     this.textInputAction,
     this.onSubmitted,
     this.secret = false,
+    this.dictation = false,
   });
 
   final String label;
@@ -333,10 +339,19 @@ class FieldInput extends StatelessWidget {
   /// Hides the text and keeps it out of the keyboard's suggestions (API keys).
   final bool secret;
 
+  /// Adds a microphone (F-AI-15). Only for texts that go to the AI. Dictated words call [onChanged] too.
+  final bool dictation;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.c;
-    return Container(
+    final speech = dictation ? ref.watch(dictationProvider(controller)) : const DictationState();
+    if (dictation) {
+      ref.listen(dictationProvider(controller).select((s) => s.text), (_, text) {
+        if (text != null) onChanged?.call(text);
+      });
+    }
+    final field = Container(
       padding: const EdgeInsets.only(top: 12, bottom: 4),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.line)),
@@ -344,8 +359,12 @@ class FieldInput extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(label, style: TextStyle(fontSize: 11, color: c.mute)),
+          Text(
+            speech.listening ? l10n.listening : label,
+            style: TextStyle(fontSize: 11, color: speech.listening ? c.accent : c.mute),
+          ),
           Row(
+            crossAxisAlignment: dictation ? CrossAxisAlignment.end : CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: TextField(
@@ -372,9 +391,57 @@ class FieldInput extends StatelessWidget {
                 ),
               ),
               if (unit != null) Text(unit!, style: TextStyle(fontSize: 14, color: c.mute)),
+              if (dictation)
+                DictationButton(
+                  listening: speech.listening,
+                  onTap: ref.read(dictationProvider(controller).notifier).toggle,
+                ),
             ],
           ),
         ],
+      ),
+    );
+    if (speech.error == null) return field;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        field,
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          // Not a toast: that would be hidden behind a sheet.
+          child: Text(ExceptionMapper.message(speech.error!), style: AppText.tiny(c).copyWith(color: c.warn)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Microphone at the end of a [FieldInput]; filled while it listens.
+class DictationButton extends StatelessWidget {
+  const DictationButton({super.key, required this.listening, required this.onTap});
+  final bool listening;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Tooltip(
+      message: listening ? l10n.stopDictation : l10n.dictate,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: SizedBox(
+          width: 40,
+          height: 40,
+          child: Icon(
+            listening ? CupertinoIcons.mic_fill : CupertinoIcons.mic,
+            size: 21,
+            color: listening ? c.accent : c.mute,
+          ),
+        ),
       ),
     );
   }

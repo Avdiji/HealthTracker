@@ -2289,6 +2289,37 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get dictate => 'Detta';
+
+  @override
+  String get stopDictation => 'Termina la dettatura';
+
+  @override
+  String get listening => 'In ascolto …';
+
+  @override
+  String get dictationNote =>
+      'Il microfono usa il riconoscimento vocale del tuo telefono. A seconda del telefono, ciò che dici viene inviato al suo fornitore, di solito Google. L’IA riceve solo il testo che invii.';
+
+  @override
+  String get errMicDenied =>
+      'HealthTracker non può usare il microfono. Consentilo nelle impostazioni Android dell’app.';
+
+  @override
+  String get errSpeechUnavailable => 'Questo telefono non ha il riconoscimento vocale.';
+
+  @override
+  String errSpeechLanguage(String language) {
+    return 'Il riconoscimento vocale di questo telefono non conosce questa lingua: $language. Puoi aggiungerla nelle impostazioni Android dell’inserimento vocale.';
+  }
+
+  @override
+  String get errSpeechOffline => 'Il riconoscimento vocale non ha connessione al momento.';
+
+  @override
+  String get errSpeechFailed => 'La dettatura non ha funzionato. Riprova.';
+
+  @override
   String get errOffUnreachable => 'Open Food Facts non è raggiungibile al momento.';
 
   @override
