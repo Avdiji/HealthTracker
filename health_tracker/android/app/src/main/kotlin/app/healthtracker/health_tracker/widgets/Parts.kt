@@ -45,10 +45,6 @@ object Icons {
     val plus = parsePath("M12 5L12 19M5 12L19 12")
     val check = parsePath("M5 12.5L9.5 17L19 7.5")
     val play = parsePath("M8 5.5L8 18.5L18.5 12Z")
-    val ai = parsePath("M12 3.5C12.8 8.5 15 11 20.5 12C15 13 12.8 15.5 12 20.5C11.2 15.5 9 13 3.5 12C9 11 11.2 8.5 12 3.5Z")
-    val barcode = parsePath("M4 6L4 18M8 6L8 18M11 6L11 18M15 6L15 18M17.5 6L17.5 18M20.5 6L20.5 18")
-    val camera = parsePath("M4 8L7.5 8L9 5.5L15 5.5L16.5 8L20 8L20 19L4 19Z O12 13 3.3")
-    val mic = parsePath("R9 3.5 6 11 3 M5.5 11.5C5.5 15.09 8.41 18 12 18C15.59 18 18.5 15.09 18.5 11.5M12 18L12 21")
     val minus = parsePath("M6 12L18 12")
 }
 
@@ -65,7 +61,6 @@ fun JSONObject.pairs(k: String): List<Pair<String, String>> =
 class Scope(val data: JSONObject, val state: WidgetState, val c: Colors) {
     private val texts = data.getJSONObject("t")
     fun t(k: String): String = texts.optString(k)
-    val ai = data.optBoolean("ai")
 
     fun text(s: String, size: Float = 13f, color: Int = c.text, weight: Int = 400, lines: Int = 1, center: Boolean = false) =
         Text(s, size, color, weight, lines, if (center) Align.CENTER else Align.START)
@@ -118,8 +113,8 @@ class Scope(val data: JSONObject, val state: WidgetState, val c: Colors) {
     }
 
     /** The button with its text if that fits into [room], otherwise only with its icon. */
-    fun fitPill(label: String, action: String, icon: Path, room: Float, quiet: Boolean = false, always: Boolean = true): Node {
-        val full = pill(label, action, if (always) icon else null, quiet)
+    fun fitPill(label: String, action: String, icon: Path, room: Float, quiet: Boolean = false): Node {
+        val full = pill(label, action, icon, quiet)
         if (full.size(Float.MAX_VALUE / 4).w * 0.85f <= room) return full
         return pill("", action, icon, quiet).apply { this.label = label }
     }
@@ -143,8 +138,6 @@ class Scope(val data: JSONObject, val state: WidgetState, val c: Colors) {
     fun facts(list: List<Pair<String, String>>): Node = between(
         *list.map { (k, v) -> col(text(v, 15f).soft(), mute(k, 10f).soft()).soft() }.toTypedArray(), align = Align.START,
     )
-
-    fun meal(i: Int): JSONObject = data.getJSONObject("food").objects("meals")[i]
 }
 
 /** A row that draws the line between list entries. */
@@ -156,7 +149,7 @@ class HairlineRow(private val color: Int, private val content: Node) : Node() {
     }
 }
 
-/** `save/log?saved=3&meal=1` */
+/** `open/stat?key=weight` */
 fun action(path: String, vararg args: Pair<String, Any?>): String {
     val b = Uri.Builder()
     args.forEach { (k, v) -> if (v != null) b.appendQueryParameter(k, v.toString()) }

@@ -142,7 +142,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get perDay => 'pro Tag';
 
   @override
-  String get navToday => 'Heute';
+  String get navOverview => 'Übersicht';
 
   @override
   String get navTrain => 'Training';
@@ -1341,6 +1341,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get addExercise => 'Übung hinzufügen';
+
+  @override
+  String get addSet => 'Satz hinzufügen';
+
+  @override
+  String get logWorkout => 'Workout eintragen';
+
+  @override
+  String get editWorkout => 'Workout bearbeiten';
+
+  @override
+  String get blankWorkout => 'Leeres Workout';
 
   @override
   String get swapExercise => 'Übung tauschen';
@@ -2688,7 +2700,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get widgets => 'Widgets';
 
   @override
-  String get widgetsSub => 'Essen, Workouts und Fortschritt auf dem Startbildschirm';
+  String get widgetsSub => 'Workouts und Fortschritt auf dem Startbildschirm';
 
   @override
   String get widgetsHint =>
@@ -2714,16 +2726,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get widgetDaySet => 'Tagesseite';
 
   @override
-  String get widgetDaySetSub => 'Essen, Workout, Muskeln und eine Statistik in einem Widget';
+  String get widgetDaySetSub => 'Workout, Muskeln und eine Statistik in einem Widget';
 
   @override
   String get widgetProgressSet => 'Fortschrittsseite';
 
   @override
   String get widgetProgressSetSub => 'Workout, Gewicht, Kalorien und Monat in einem Widget';
-
-  @override
-  String get widgetFoodSub => 'Mahlzeit eintragen, diktieren oder die KI fragen';
 
   @override
   String get widgetWorkoutSub => 'Starten, Sätze eintragen, auslassen oder verschieben';
@@ -2745,28 +2754,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get widgetPickStat => 'Was soll es zeigen?';
-
-  @override
-  String get widgetPickFood => 'Knopf in der kleinsten Größe';
-
-  @override
-  String widgetUnitLeft(String unit) {
-    return '$unit übrig';
-  }
-
-  @override
-  String widgetUnitOver(String unit) {
-    return '$unit drüber';
-  }
-
-  @override
-  String get widgetLeft => 'übrig';
-
-  @override
-  String get widgetOver => 'drüber';
-
-  @override
-  String get widgetLogged => 'Eingetragen';
 
   @override
   String get widgetUndo => 'Rückgängig';

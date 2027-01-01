@@ -26,7 +26,6 @@ import kotlin.math.sqrt
 
 /** `kind` is the name of the Dart enum HomeWidgetKind. */
 enum class Kind(val kind: String, val provider: Class<out WidgetProvider>) {
-    FOOD("food", FoodWidgetProvider::class.java),
     WORKOUT("workout", WorkoutWidgetProvider::class.java),
     STATS("stats", StatsWidgetProvider::class.java),
     MONTH("month", MonthWidgetProvider::class.java),
@@ -142,9 +141,8 @@ object WidgetUpdater {
                 val h0 = y1 - GAP
                 val h1 = parts[1] * unit - GAP
                 if (kind == Kind.DAY_SET) {
-                    card(Kind.FOOD, "", 0f, 0f, w, h0)
-                    card(Kind.WORKOUT, "", 0f, y1, half, h1)
-                    card(Kind.MUSCLES, "", half + GAP, y1, half, h1)
+                    card(Kind.WORKOUT, "", 0f, 0f, w, h0)
+                    card(Kind.MUSCLES, "", 0f, y1, w, h1)
                     card(Kind.STATS, config, 0f, y2, w, h - y2)
                 } else {
                     card(Kind.WORKOUT, "", 0f, 0f, w, h0)
@@ -190,7 +188,6 @@ object WidgetUpdater {
     }
 
     private fun Scope.render(kind: Kind, config: String, w: Int, h: Int) = when (kind) {
-        Kind.FOOD -> food(w, h, config)
         Kind.WORKOUT -> workout(w, h)
         Kind.STATS -> stats(w, h, config)
         Kind.MONTH -> month(w, h)
@@ -212,7 +209,7 @@ object WidgetUpdater {
         return data != null && data.str("day") != today
     }
 
-    /** A new day changes everything: meals start empty, and another workout may be due. Inexact, so no permission is needed. */
+    /** A new day changes everything: the numbers start again, and another workout may be due. Inexact, so no permission is needed. */
     private fun refreshAtMidnight(context: Context) {
         val at = Calendar.getInstance().apply {
             add(Calendar.DAY_OF_MONTH, 1)

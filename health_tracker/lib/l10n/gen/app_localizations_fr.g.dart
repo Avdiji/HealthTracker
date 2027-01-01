@@ -148,7 +148,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get perDay => 'par jour';
 
   @override
-  String get navToday => 'Aujourd’hui';
+  String get navOverview => 'Aperçu';
 
   @override
   String get navTrain => 'Sport';
@@ -1344,6 +1344,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get addExercise => 'Ajouter un exercice';
+
+  @override
+  String get addSet => 'Ajouter une série';
+
+  @override
+  String get logWorkout => 'Noter une séance';
+
+  @override
+  String get editWorkout => 'Modifier la séance';
+
+  @override
+  String get blankWorkout => 'Séance vide';
 
   @override
   String get swapExercise => 'Remplacer l’exercice';
@@ -2682,7 +2694,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get widgets => 'Widgets';
 
   @override
-  String get widgetsSub => 'Repas, séances et progrès sur l’écran d’accueil';
+  String get widgetsSub => 'Séances et progrès sur l’écran d’accueil';
 
   @override
   String get widgetsHint =>
@@ -2708,16 +2720,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get widgetDaySet => 'Page du jour';
 
   @override
-  String get widgetDaySetSub => 'Repas, séance, muscles et une statistique en un widget';
+  String get widgetDaySetSub => 'Séance, muscles et une statistique en un widget';
 
   @override
   String get widgetProgressSet => 'Page des progrès';
 
   @override
   String get widgetProgressSetSub => 'Séance, poids, calories et mois en un widget';
-
-  @override
-  String get widgetFoodSub => 'Noter un repas, dicter ou demander à l’IA';
 
   @override
   String get widgetWorkoutSub => 'Démarrer, noter les séries, passer ou déplacer';
@@ -2739,28 +2748,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get widgetPickStat => 'Que doit-il afficher ?';
-
-  @override
-  String get widgetPickFood => 'Bouton de la plus petite taille';
-
-  @override
-  String widgetUnitLeft(String unit) {
-    return '$unit restants';
-  }
-
-  @override
-  String widgetUnitOver(String unit) {
-    return '$unit en trop';
-  }
-
-  @override
-  String get widgetLeft => 'restants';
-
-  @override
-  String get widgetOver => 'en trop';
-
-  @override
-  String get widgetLogged => 'Noté';
 
   @override
   String get widgetUndo => 'Annuler';

@@ -52,7 +52,10 @@ class PeriodLabel extends StatelessWidget {
       onLongPress: () => onChanged(Days.today),
       child: Row(
         children: [
-          Text(text, style: AppText.small(c)),
+          // Shortened before "· now" gets pushed out.
+          Flexible(
+            child: Text(text, style: AppText.small(c), maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
           if (!atPresent)
             GestureDetector(
               behavior: HitTestBehavior.opaque,

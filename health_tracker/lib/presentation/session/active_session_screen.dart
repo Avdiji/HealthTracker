@@ -11,11 +11,10 @@ import '../../core/sessions/state/active_session_provider.dart';
 import '../../core/sessions/state/session_history_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
 import '../../utils/exceptions/exception_mapper.dart';
-import '../../utils/extensions/num_ext.dart';
-import '../../utils/formatters/units.dart';
 import '../common/widgets/widgets.dart';
 import '../exercises/exercise_picker_screen.dart';
 import 'session_summary_screen.dart';
+import 'widgets/set_inputs.dart';
 
 /// Live session logger: one exercise at a time, big steppers. No clock, no rest timer (F-WO-04).
 class ActiveSessionScreen extends ConsumerStatefulWidget {
@@ -86,7 +85,6 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
       return const Scaffold(body: SizedBox.shrink());
     }
     final done = item == null ? <SetLog>[] : session.sets.where((s) => s.exerciseId == item.exercise.id).toList();
-    final t = item?.exercise.trackingType ?? TrackingType.repsWeight;
 
     return CalmScaffold(
       top: TopRow(
@@ -187,7 +185,17 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
               ],
             ),
           ),
-          ..._inputs(t, st, n, u, c),
+          SetInputs(
+            exercise: item.exercise,
+            weight: st.weight,
+            reps: st.reps,
+            durationSec: st.durationSec,
+            distance: st.distance,
+            onWeight: n.setWeight,
+            onReps: n.setReps,
+            onDuration: n.setDuration,
+            onDistance: n.setDistance,
+          ),
           if (st.newTarget)
             Padding(
               padding: const EdgeInsets.only(top: 22),
@@ -236,80 +244,6 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
         ],
       ],
     );
-  }
-
-  List<Widget> _inputs(TrackingType t, LoggerState st, ActiveSessionNotifier n, Units u, AppColors c) {
-    Future<void> edit(String title, double initial, String unit, bool dec, void Function(double) set) async {
-      final v = await promptNumber(context, title: title, initial: initial, unit: unit, decimal: dec);
-      if (v != null) set(v);
-    }
-
-    switch (t) {
-      case TrackingType.repsWeight:
-        final step = u.weightStep;
-        return [
-          StepperValue(
-            top: 26,
-            value: u.fmtWeight(st.weight),
-            unit: u.w,
-            onMinus: () => n.setWeight(st.weight - u.weightIn(step)),
-            onPlus: () => n.setWeight(st.weight + u.weightIn(step)),
-            onTapValue: () => edit(l10n.weight, u.weightOut(st.weight), u.w, true, (v) => n.setWeight(u.weightIn(v))),
-          ),
-          StepperValue(
-            top: 14,
-            value: '${st.reps}',
-            unit: l10n.repsUnit,
-            onMinus: () => n.setReps(st.reps - 1),
-            onPlus: () => n.setReps(st.reps + 1),
-            onTapValue: () => edit(l10n.reps, st.reps.toDouble(), l10n.repsUnit, false, (v) => n.setReps(v.round())),
-          ),
-        ];
-      case TrackingType.reps:
-        return [
-          StepperValue(
-            top: 26,
-            value: '${st.reps}',
-            unit: l10n.repsUnit,
-            onMinus: () => n.setReps(st.reps - 1),
-            onPlus: () => n.setReps(st.reps + 1),
-            onTapValue: () => edit(l10n.reps, st.reps.toDouble(), l10n.repsUnit, false, (v) => n.setReps(v.round())),
-          ),
-        ];
-      case TrackingType.time:
-        return [
-          StepperValue(
-            top: 26,
-            value: formatDuration(st.durationSec),
-            unit: l10n.minSec,
-            onMinus: () => n.setDuration(st.durationSec - 15),
-            onPlus: () => n.setDuration(st.durationSec + 15),
-            onTapValue: () =>
-                edit(l10n.seconds, st.durationSec.toDouble(), l10n.secUnit, false, (v) => n.setDuration(v.round())),
-          ),
-        ];
-      case TrackingType.distance:
-        return [
-          StepperValue(
-            top: 26,
-            value: st.distance.trim,
-            unit: st.current?.exercise.unitLabel ?? l10n.unitKm,
-            onMinus: () => n.setDistance(st.distance - 0.5),
-            onPlus: () => n.setDistance(st.distance + 0.5),
-            onTapValue: () =>
-                edit(l10n.distance, st.distance, st.current?.exercise.unitLabel ?? l10n.unitKm, true, n.setDistance),
-          ),
-          StepperValue(
-            top: 14,
-            value: formatDuration(st.durationSec),
-            unit: l10n.timeOptional,
-            onMinus: () => n.setDuration(st.durationSec - 60),
-            onPlus: () => n.setDuration(st.durationSec + 60),
-            onTapValue: () =>
-                edit(l10n.minutes, st.durationSec / 60, 'min', true, (v) => n.setDuration((v * 60).round())),
-          ),
-        ];
-    }
   }
 
   Future<void> _pickExercise(LoggerState st, List<SetLog> sets) async {

@@ -1,13 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../utils/extensions/date_ext.dart';
-import '../../../utils/extensions/iterable_ext.dart';
 import '../../body/data/body_repo_impl.dart';
 import '../../exercises/domain/exercise_entity.dart';
 import '../../nutrition/domain/energy_calculator.dart';
-import '../../nutrition/domain/food_log_entry_entity.dart';
-import '../../nutrition/state/daily_log_provider.dart';
-import '../../saved_foods/data/saved_food_repo_impl.dart';
 import '../../schedule/data/schedule_repo_impl.dart';
 import '../../schedule/state/schedule_provider.dart';
 import '../../sessions/data/session_repo_impl.dart';
@@ -17,7 +13,8 @@ import '../../sessions/domain/set_log_entity.dart';
 import '../../settings/data/settings_repo_impl.dart';
 import '../../training_check/state/training_check_provider.dart';
 import '../../workouts/data/workout_repo_impl.dart';
-import '../domain/home_widget_entity.dart';
+import '../../workouts/domain/workout_entity.dart';
+import '../../workouts/domain/workout_exercise_entity.dart';
 
 /// Carries out the buttons of the widgets that save something: `htwidget://save/<action>?…`. The widget may be older
 /// than the data, so every action first checks that what it is about is still there, and else does nothing.
@@ -27,21 +24,17 @@ final class WidgetActions {
 
   static const scheme = 'htwidget';
 
-  /// Returns what can be undone in the food widget after this action; null when nothing can.
-  Future<WidgetUndo?> call(Uri uri, {WidgetUndo? undo, DateTime? now}) async {
+  Future<void> call(Uri uri, {DateTime? now}) async {
     final q = uri.queryParameters, action = uri.pathSegments.firstOrNull;
     int? id(String k) => int.tryParse(q[k] ?? '');
     final at = now ?? DateTime.now();
     switch (action) {
-      case 'log':
-        return _log(id('saved'), id('meal'), at) ?? undo;
-      case 'undo':
-        if (undo != null && id('entry') == undo.entryId) await _ref.read(deleteLogEntryProvider)(undo.entryId);
-        return null;
       case 'start':
         await _start(id('workout'));
       case 'set':
         await _set(q);
+      case 'skipSet':
+        await _skipSet(q);
       case 'unset':
         await _unset(id('session'));
       case 'finish':
@@ -49,26 +42,6 @@ final class WidgetActions {
       case 'skip' || 'move':
         await _plan(q, at);
     }
-    return undo;
-  }
-
-  Future<WidgetUndo>? _log(int? savedId, int? meal, DateTime now) {
-    if (savedId == null || meal == null || meal < 0 || meal >= Meal.values.length) return null;
-    return _ref.read(savedFoodRepoProvider).getAll().then((all) async {
-      final s = all.firstWhereOrNull((f) => f.id == savedId);
-      if (s == null) throw StateError('Saved item $savedId is gone');
-      final entry = await _ref.read(addEntryProvider)(
-        name: s.name,
-        grams: s.grams,
-        macros: s.macros,
-        note: s.note,
-        meal: Meal.values[meal],
-        day: now.dateOnly,
-        source: LogSource.saved,
-        savedId: savedId,
-      );
-      return (entryId: entry, savedId: savedId, meal: meal);
-    });
   }
 
   Future<void> _start(int? workoutId) async {
@@ -81,17 +54,37 @@ final class WidgetActions {
     return s != null && s.id == id ? s : null;
   }
 
-  Future<void> _set(Map<String, String> q) async {
-    final repo = _ref.read(sessionRepoProvider);
+  /// The set a button is about. Null when it was tapped twice, or when the app logged meanwhile.
+  Future<({Session session, Workout? workout, WorkoutExercise item, int index})?> _shown(Map<String, String> q) async {
     final s = await _running(int.tryParse(q['session'] ?? ''));
-    if (s == null) return;
+    if (s == null) return null;
     final workout = s.workoutId == null ? null : await _ref.read(workoutRepoProvider).byId(s.workoutId!);
     final items = sessionItems(s, workout);
     final i = items.indexWhere((x) => '${x.exercise.id}' == q['exercise']);
-    if (i < 0) return;
-    final e = items[i].exercise, done = s.sets.where((x) => x.exerciseId == e.id).length;
-    // Tapped twice, or logged in the app meanwhile.
-    if ('$done' != q['done']) return;
+    if (i < 0 || '${s.doneOf(items[i].exercise.id!)}' != q['done']) return null;
+    return (session: s, workout: workout, item: items[i], index: i);
+  }
+
+  Future<void> _finishIfComplete(int sessionId, Workout? workout) async {
+    final s = (await _ref.read(sessionRepoProvider).byId(sessionId))!;
+    if (isComplete(s, workout)) await _finish(sessionId);
+  }
+
+  Future<void> _skipSet(Map<String, String> q) async {
+    final at = await _shown(q);
+    if (at == null) return;
+    final s = at.session, id = at.item.exercise.id!;
+    // Without a target there is no set to leave out.
+    if (s.doneOf(id) >= at.item.targetSets) return;
+    await _ref.read(sessionRepoProvider).saveSkips(s, [...s.skips, s.skipOf(id)]);
+    await _finishIfComplete(s.id!, at.workout);
+  }
+
+  Future<void> _set(Map<String, String> q) async {
+    final repo = _ref.read(sessionRepoProvider);
+    final at = await _shown(q);
+    if (at == null) return;
+    final s = at.session, e = at.item.exercise;
     final units = (await _ref.read(settingsRepoProvider).getSettings()).units;
     final t = e.trackingType;
     final weight = double.tryParse(q['weight'] ?? ''), seconds = int.tryParse(q['seconds'] ?? '');
@@ -101,20 +94,22 @@ final class WidgetActions {
         exerciseId: e.id!,
         exerciseName: e.name,
         trackingType: t,
-        exerciseOrder: i,
-        setIndex: done,
+        exerciseOrder: at.index,
+        setIndex: s.loggedOf(e.id!),
         weight: t == TrackingType.repsWeight && weight != null ? units.weightIn(weight) : null,
         reps: t == TrackingType.repsWeight || t == TrackingType.reps ? int.tryParse(q['reps'] ?? '') : null,
         durationSec: t == TrackingType.time || (t == TrackingType.distance && (seconds ?? 0) > 0) ? seconds : null,
         distance: t == TrackingType.distance ? double.tryParse(q['distance'] ?? '') : null,
       ),
     );
-    if (isComplete((await repo.byId(s.id!))!, workout)) await _finish(s.id);
+    await _finishIfComplete(s.id!, at.workout);
   }
 
   Future<void> _unset(int? sessionId) async {
     final s = await _running(sessionId);
-    if (s == null || s.sets.isEmpty) return;
+    if (s == null) return;
+    if (s.lastWasSkip) return _ref.read(sessionRepoProvider).saveSkips(s, s.skips.sublist(0, s.skips.length - 1));
+    if (s.sets.isEmpty) return;
     await _ref.read(sessionRepoProvider).deleteSet(s.sets.reduce((a, b) => a.id! > b.id! ? a : b).id!);
   }
 

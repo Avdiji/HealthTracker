@@ -35,7 +35,7 @@ Future<void> movePlanned(BuildContext context, WidgetRef ref, PlannedWorkout pla
   if (context.mounted) context.toast(l10n.movedNamed(planned.name, DateFmt.dayLong(d)));
 }
 
-/// A planned workout on Today: due, or missed and waiting for a decision (F-WO-12).
+/// A planned workout in the overview: due, or missed and waiting for a decision (F-WO-12).
 class PlannedEvent extends ConsumerWidget {
   const PlannedEvent(this.planned, {super.key, required this.canStart});
   final PlannedWorkout planned;

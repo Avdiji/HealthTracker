@@ -12,7 +12,7 @@ import '../session/active_session_screen.dart';
 import '../settings/me_screen.dart';
 import '../train/train_screen.dart';
 
-/// Index of the current tab; other screens can switch tabs (e.g. "Start →" on Today).
+/// Index of the current tab; other screens can switch tabs (e.g. "Start →" in the overview).
 final class HomeTabNotifier extends Notifier<int> {
   @override
   int build() => 0;
@@ -21,11 +21,11 @@ final class HomeTabNotifier extends Notifier<int> {
 
 final homeTabProvider = NotifierProvider<HomeTabNotifier, int>(HomeTabNotifier.new);
 
-/// Four text tabs: Today, Train, Food, Me. A warn dot on Today when proposals wait (F-AP-04).
+/// Four text tabs: Overview, Train, Food, Me. A warn dot on Overview when proposals wait (F-AP-04).
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key});
 
-  static List<String> get _tabs => [l10n.navToday, l10n.navTrain, l10n.navFood, l10n.navMe];
+  static List<String> get _tabs => [l10n.navOverview, l10n.navTrain, l10n.navFood, l10n.navMe];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -9,7 +9,7 @@ import 'widgets/week_view.dart';
 
 enum Period { day, week, month }
 
-/// The period of the Today tab; a widget opens the month.
+/// The period of the Overview tab; a widget opens the month.
 final class PeriodNotifier extends Notifier<Period> {
   @override
   Period build() => Period.day;
@@ -18,7 +18,7 @@ final class PeriodNotifier extends Notifier<Period> {
 
 final periodProvider = NotifierProvider<PeriodNotifier, Period>(PeriodNotifier.new);
 
-/// Today tab: Day / Week / Month overview (docs/Filestructure.md §7).
+/// Overview tab: Day / Week / Month overview (docs/Filestructure.md §7).
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
@@ -31,7 +31,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   DateTime _anchor = Days.today;
 
   String get _label => switch (_period) {
-    Period.day => _anchor.isToday ? DateFmt.dayLong(_anchor) : DateFmt.dayLong(_anchor),
+    Period.day => DateFmt.dayLong(_anchor),
     Period.week => DateFmt.range(_anchor.weekStart, _anchor.weekStart.addDays(6)),
     Period.month =>
       _anchor.year == Days.today.year ? DateFmt.month(_anchor) : '${DateFmt.month(_anchor)} ${_anchor.year}',

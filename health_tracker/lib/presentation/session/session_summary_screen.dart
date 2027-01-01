@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../config/routes.dart';
 import '../../config/theme.dart';
 import '../../core/sessions/domain/session_entity.dart';
 import '../../core/sessions/state/session_history_provider.dart';
@@ -8,6 +9,7 @@ import '../../core/settings/state/settings_provider.dart';
 import '../../utils/extensions/num_ext.dart';
 import '../../utils/formatters/units.dart';
 import '../common/widgets/widgets.dart';
+import 'log_editor_screen.dart';
 
 /// Session summary: sets, volume, PRs, kcal (estimated from the sets, editable), sets per exercise (F-WO-05).
 class SessionSummaryScreen extends ConsumerWidget {
@@ -28,6 +30,8 @@ class SessionSummaryScreen extends ConsumerWidget {
             left: justFinished ? CloseLink(onTap: () => Navigator.pop(context)) : BackLink(l10n.back),
             right: Row(
               children: [
+                TextLink(l10n.edit, size: 13, onTap: () => Routes.push(context, LogEditorScreen.edit(s))),
+                const SizedBox(width: 18),
                 TextLink('···', size: 16, onTap: () => _more(context, ref, s)),
                 DeleteButton(
                   l10n.deleteLoggedWorkout,

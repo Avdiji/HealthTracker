@@ -72,6 +72,19 @@ final class SetLog {
     loggedAt: loggedAt,
   );
 
+  /// The same values for another set, without what belongs to this one.
+  SetLog copyAsNew() => SetLog(
+    exerciseId: exerciseId,
+    exerciseName: exerciseName,
+    trackingType: trackingType,
+    exerciseOrder: exerciseOrder,
+    setIndex: setIndex,
+    weight: weight,
+    reps: reps,
+    durationSec: durationSec,
+    distance: distance,
+  );
+
   Map<String, dynamic> toJson() => {
     if (weight != null) 'weight_kg': weight,
     if (reps != null) 'reps': reps,

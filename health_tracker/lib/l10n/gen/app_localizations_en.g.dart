@@ -142,7 +142,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get perDay => 'per day';
 
   @override
-  String get navToday => 'Today';
+  String get navOverview => 'Overview';
 
   @override
   String get navTrain => 'Train';
@@ -1317,6 +1317,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addExercise => 'Add exercise';
+
+  @override
+  String get addSet => 'Add set';
+
+  @override
+  String get logWorkout => 'Log workout';
+
+  @override
+  String get editWorkout => 'Edit workout';
+
+  @override
+  String get blankWorkout => 'Empty workout';
 
   @override
   String get swapExercise => 'Swap exercise';
@@ -2646,7 +2658,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgets => 'Widgets';
 
   @override
-  String get widgetsSub => 'Food, workouts and progress on your home screen';
+  String get widgetsSub => 'Workouts and progress on your home screen';
 
   @override
   String get widgetsHint =>
@@ -2672,16 +2684,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetDaySet => 'Day page';
 
   @override
-  String get widgetDaySetSub => 'Food, workout, muscles and one statistic in one widget';
+  String get widgetDaySetSub => 'Workout, muscles and one statistic in one widget';
 
   @override
   String get widgetProgressSet => 'Progress page';
 
   @override
   String get widgetProgressSetSub => 'Workout, weight, calories and month in one widget';
-
-  @override
-  String get widgetFoodSub => 'Log a meal, dictate or ask the AI';
 
   @override
   String get widgetWorkoutSub => 'Start, log sets, skip or move';
@@ -2703,28 +2712,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetPickStat => 'What should it show?';
-
-  @override
-  String get widgetPickFood => 'Button of the smallest size';
-
-  @override
-  String widgetUnitLeft(String unit) {
-    return '$unit left';
-  }
-
-  @override
-  String widgetUnitOver(String unit) {
-    return '$unit over';
-  }
-
-  @override
-  String get widgetLeft => 'left';
-
-  @override
-  String get widgetOver => 'over';
-
-  @override
-  String get widgetLogged => 'Logged';
 
   @override
   String get widgetUndo => 'Undo';

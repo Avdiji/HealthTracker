@@ -2,21 +2,12 @@ package app.healthtracker.health_tracker.widgets
 
 import android.content.Context
 import org.json.JSONObject
-import java.util.Calendar
 
-/** What only the widgets know: the picked meal, an open question, changed weights, and what is being saved right now. */
+/** What only the widgets know: an open question, changed weights, and what is being saved right now. */
 class WidgetState(context: Context) {
     private val p = context.getSharedPreferences("widget_state", Context.MODE_PRIVATE)
 
     class Input(val weight: Double, val reps: Int, val seconds: Int, val distance: Double)
-
-    /** The picked meal for an hour, after that the one that fits the time of day. */
-    fun meal(data: JSONObject): Int {
-        if (System.currentTimeMillis() - p.getLong("mealAt", 0) < HOUR) return p.getInt("meal", 0)
-        return data.getJSONArray("mealAt").getInt(Calendar.getInstance().get(Calendar.HOUR_OF_DAY))
-    }
-
-    fun pickMeal(i: Int) = p.edit().putInt("meal", i).putLong("mealAt", System.currentTimeMillis()).apply()
 
     private fun planned(d: JSONObject) = d.str("id") + "/" + d.str("planDay")
 

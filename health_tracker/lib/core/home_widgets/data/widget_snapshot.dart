@@ -9,7 +9,6 @@ import '../../../utils/extensions/date_ext.dart';
 import '../../../utils/extensions/iterable_ext.dart';
 import '../../../utils/extensions/num_ext.dart';
 import '../../../utils/formatters/units.dart';
-import '../../assistant/data/assistant_repo_impl.dart';
 import '../../body/data/body_repo_impl.dart';
 import '../../body/domain/body_entry_entity.dart';
 import '../../exercises/data/exercise_repo_impl.dart';
@@ -23,8 +22,6 @@ import '../../progress/domain/exercise_stats_entity.dart';
 import '../../progress/domain/progress_point_entity.dart';
 import '../../progress/domain/progress_usecases.dart';
 import '../../progress/domain/training_week_entity.dart';
-import '../../saved_foods/data/saved_food_repo_impl.dart';
-import '../../saved_foods/domain/saved_food_entity.dart';
 import '../../schedule/data/schedule_repo_impl.dart';
 import '../../schedule/domain/schedule_entity.dart';
 import '../../sessions/data/session_repo_impl.dart';
@@ -48,10 +45,9 @@ final class WidgetSnapshotBuilder {
   const WidgetSnapshotBuilder(this._ref);
   final Ref _ref;
 
-  static const _savedShown = 12;
   static const _exercisesShown = 60;
 
-  Future<Map<String, Object?>> call({DateTime? now, WidgetUndo? undo}) async {
+  Future<Map<String, Object?>> call({DateTime? now}) async {
     final at = now ?? DateTime.now(), today = at.dateOnly;
     final settings = await _ref.read(settingsRepoProvider).getSettings();
     final from = [today.monthStart, today.weekStart, today.addDays(-7)].reduce((a, b) => a.isBefore(b) ? a : b);
@@ -69,24 +65,18 @@ final class WidgetSnapshotBuilder {
       running: await _ref.read(sessionRepoProvider).getRunning(),
       entries: await food.getRange(from, to),
       activities: await food.getActivities(from.isBefore(today.addDays(-56)) ? from : today.addDays(-56), to),
-      saved: await _ref.read(savedFoodRepoProvider).getAll(),
       schedule: await _ref.read(scheduleRepoProvider).get(),
       workouts: await _ref.read(workoutRepoProvider).getAll(),
       exercises: {for (final e in await _ref.read(exerciseRepoProvider).getAll()) e.id!: e},
       from: from,
       to: to,
     );
-    final ai = (await _ref.read(assistantRepoProvider).getConfig()).isReady;
     return {
       'v': 1,
       'day': today.dayKey,
-      'ai': ai,
       'dec': 1.5.trim[1],
       'onboarded': settings.onboarded,
       't': _texts(d.u),
-      // The meal that fits each hour of the day.
-      'mealAt': [for (var h = 0; h < 24; h++) Meal.forTime(DateTime(2000, 1, 1, h, 31)).index],
-      'food': _food(d, undo),
       'workout': await _workout(d),
       'stats': _stats(d),
       'month': _month(d),
@@ -95,18 +85,7 @@ final class WidgetSnapshotBuilder {
   }
 
   static _Json _texts(Units u) => {
-    'saved': l10n.saved,
-    'new': l10n.newItem,
-    'protein': l10n.protein,
-    'left': l10n.widgetLeft,
-    'over': l10n.widgetOver,
-    'logged': l10n.widgetLogged,
     'undo': l10n.widgetUndo,
-    'askAi': l10n.askAi,
-    'dictate': l10n.dictate,
-    'photo': l10n.takePhoto,
-    'barcode': l10n.barcode,
-    'addFood': l10n.addFood,
     'start': l10n.start,
     'skip': l10n.skip,
     'move': l10n.move,
@@ -146,45 +125,7 @@ final class WidgetSnapshotBuilder {
     'front': l10n.widgetFront,
     'backSide': l10n.widgetBack,
     'pickStat': l10n.widgetPickStat,
-    'pickFood': l10n.widgetPickFood,
   };
-
-  // ---------------------------------------------------------------- food
-
-  static _Json _food(_Data d, WidgetUndo? undo) {
-    final s = d.summary(d.today);
-    final left = s.kcalLeft, u = d.u, goal = d.goal;
-    return {
-      'value': u.fmtEnergy((left ?? s.eaten.kcal).abs()),
-      'label': left == null
-          ? l10n.eatenUnit(u.e)
-          : left < 0
-          ? l10n.widgetUnitOver(u.e)
-          : l10n.widgetUnitLeft(u.e),
-      'short': left == null
-          ? l10n.eaten
-          : left < 0
-          ? l10n.widgetOver
-          : l10n.widgetLeft,
-      'meals': [
-        for (final m in Meal.values)
-          {
-            'id': m.name,
-            'name': m.tab,
-            'kcal': s.entries.any((e) => e.meal == m) ? u.fmtEnergy(s.mealTotal(m).kcal) : '',
-          },
-      ],
-      'protein': goal == null
-          ? l10n.gramsValue('${s.eaten.protein.round()}')
-          : l10n.gramsOfGoal('${s.eaten.protein.round()}', '${goal.protein.round()}'),
-      'proteinPart': goal == null || goal.protein <= 0 ? 0 : math.min(1, s.eaten.protein / goal.protein),
-      'saved': [
-        for (final f in d.saved.take(_savedShown)) {'id': f.id, 'name': f.name, 'kcal': u.fmtEnergy(f.macros.kcal)},
-      ],
-      if (undo != null && s.entries.any((e) => e.id == undo.entryId))
-        'undo': {'entry': undo.entryId, 'saved': undo.savedId, 'meal': undo.meal},
-    };
-  }
 
   // ------------------------------------------------------------- workout
 
@@ -249,7 +190,8 @@ final class WidgetSnapshotBuilder {
     'exercises': [for (final e in w?.exercises ?? const <WorkoutExercise>[]) _exercise(d, e)],
   };
 
-  static _Json _exercise(_Data d, WorkoutExercise e, {int? done}) {
+  /// [done] sets are logged, [skipped] ones left out.
+  static _Json _exercise(_Data d, WorkoutExercise e, {int? done, int skipped = 0}) {
     final s = e.summary(d.u), i = s.indexOf(' · ');
     return {
       'name': e.exercise.name,
@@ -257,7 +199,7 @@ final class WidgetSnapshotBuilder {
       'short': (i < 0 ? s : s.substring(0, i)).replaceAll(' × ', '×'),
       'cat': e.exercise.category.name,
       if (done != null) 'progress': '$done/${e.targetSets}',
-      if (done != null) 'complete': done >= e.targetSets,
+      if (done != null) 'complete': done + skipped >= e.targetSets,
     };
   }
 
@@ -269,15 +211,17 @@ final class WidgetSnapshotBuilder {
       'session': s.id,
       'id': w?.id,
       'name': s.displayName,
-      'hasSets': s.sets.isNotEmpty,
+      'canUndo': s.sets.isNotEmpty || s.skips.isNotEmpty,
       'exercises': [
-        for (final i in items) _exercise(d, i, done: s.sets.where((x) => x.exerciseId == i.exercise.id).length),
+        for (final i in items)
+          if ((s.loggedOf(i.exercise.id!), s.doneOf(i.exercise.id!)) case (final logged, final all))
+            _exercise(d, i, done: logged, skipped: all - logged),
       ],
     };
     if (items.isEmpty) return {...base, 'text': l10n.emptyWorkout};
     final at = continueAt(s, items), item = items[at];
     final e = item.exercise;
-    final done = s.sets.where((x) => x.exerciseId == e.id).length;
+    final done = s.doneOf(e.id!);
     final p = await PrefillSetUseCase(_ref.read(sessionRepoProvider))(s, item);
     // Saved exercises carry their unit; the ones taken from the log do not.
     final unit = (d.exercises[e.id] ?? e).unitLabel;
@@ -287,7 +231,10 @@ final class WidgetSnapshotBuilder {
       'exercise': e.id,
       'exerciseName': e.name,
       'type': e.trackingType.name,
+      // Logged or skipped; the marks say which, in order.
       'done': done,
+      'marks': _marks(s, e.id!),
+      'canSkip': done < item.targetSets,
       'target': math.max(item.targetSets, done),
       'setOf': l10n.widgetSetOf('${done + 1}', '${math.max(item.targetSets, done + 1)}'),
       'setShort': '${done + 1}/${math.max(item.targetSets, done + 1)}',
@@ -300,6 +247,16 @@ final class WidgetSnapshotBuilder {
       'distanceUnit': unit,
     };
   }
+
+  static List<String> _marks(Session s, int exerciseId) => [
+    for (final (_, _, mark) in <(int, int, String)>[
+      for (final x in s.sets)
+        if (x.exerciseId == exerciseId) (x.id!, 0, 'set'),
+      for (final (i, x) in s.skips.indexed)
+        if (x.exerciseId == exerciseId) (x.after, i + 1, 'skip'),
+    ]..sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2)))
+      mark,
+  ];
 
   static _Json _doneWorkout(_Data d, Session s, PlannedWorkout? next) {
     final w = d.workouts.firstWhereOrNull((w) => w.id == s.workoutId);
@@ -724,7 +681,6 @@ final class _Data {
     required this.running,
     required this.entries,
     required this.activities,
-    required this.saved,
     required this.schedule,
     required this.workouts,
     required this.exercises,
@@ -757,7 +713,6 @@ final class _Data {
   final Session? running;
   final List<FoodLogEntry> entries;
   final List<ActivityEntry> activities;
-  final List<SavedFood> saved;
   final Schedule schedule;
   final List<Workout> workouts;
   final Map<int, Exercise> exercises;

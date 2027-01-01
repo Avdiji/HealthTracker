@@ -10,7 +10,7 @@ import '../../core/home_widgets/domain/home_widget_entity.dart';
 /// previews. Storage and background calls come from the `home_widget` package.
 final class HomeWidgetService {
   static const _channel = MethodChannel('app.healthtracker/widgets');
-  static const _snapshot = 'snapshot', _undo = 'undo';
+  static const _snapshot = 'snapshot';
 
   /// Stores [snapshot] and redraws every placed widget.
   Future<void> publish(Map<String, Object?> snapshot) async {
@@ -21,18 +21,6 @@ final class HomeWidgetService {
   /// Redraws with the data that is there, e.g. after an action failed.
   Future<void> _redraw() => HomeWidget.updateWidget(qualifiedAndroidName: '$_package.WidgetRefreshReceiver');
   static const _package = 'app.healthtracker.health_tracker.widgets';
-
-  Future<WidgetUndo?> undo() async {
-    final raw = await HomeWidget.getWidgetData<String>(_undo);
-    if (raw == null) return null;
-    final j = jsonDecode(raw) as Map<String, dynamic>;
-    return (entryId: j['entry'] as int, savedId: j['saved'] as int, meal: j['meal'] as int);
-  }
-
-  Future<void> saveUndo(WidgetUndo? u) => HomeWidget.saveWidgetData<String>(
-    _undo,
-    u == null ? null : jsonEncode({'entry': u.entryId, 'saved': u.savedId, 'meal': u.meal}),
-  );
 
   /// Whether the launcher lets apps add widgets.
   Future<bool> canPin() async {

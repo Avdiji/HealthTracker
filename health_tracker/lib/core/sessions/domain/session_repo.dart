@@ -25,9 +25,18 @@ abstract interface class SessionRepo {
   Future<void> update(Session session);
   Future<void> delete(int id);
 
+  /// Replaces every set of a session.
+  Future<void> replaceSets(int sessionId, List<SetLog> sets);
+
+  /// Replaces the skipped sets of a running session.
+  Future<void> saveSkips(Session session, List<SkippedSet> skips);
+
   Future<int> addSet(int sessionId, SetLog set);
   Future<void> updateSet(SetLog set);
   Future<void> deleteSet(int setId);
+
+  /// Runs [action] as one change: all of it is stored, or nothing.
+  Future<T> atomic<T>(Future<T> Function() action);
 
   /// Every set of an exercise, oldest first.
   Future<List<DatedSet>> setsForExercise(int exerciseId);

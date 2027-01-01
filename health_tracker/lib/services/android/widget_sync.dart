@@ -75,8 +75,7 @@ typedef _Read = T Function<T>(ProviderListenable<T>);
 /// Never throws: widgets are a bonus and keep showing what they have.
 Future<void> _publish(_Read read) async {
   try {
-    final service = read(homeWidgetServiceProvider);
-    await service.publish(await read(widgetSnapshotProvider)(undo: await service.undo()));
+    await read(homeWidgetServiceProvider).publish(await read(widgetSnapshotProvider)());
   } catch (e) {
     debugPrint('Widgets not updated: $e');
   }
@@ -100,10 +99,9 @@ Future<void> _run(Uri? uri) async {
           ? L10n.localeOf(language)
           : basicLocaleListResolution(PlatformDispatcher.instance.locales, L10n.supportedLocales),
     );
-    final service = c.read(homeWidgetServiceProvider);
     if (uri != null && uri.host == 'save') {
       try {
-        await service.saveUndo(await c.read(widgetActionsProvider)(uri, undo: await service.undo()));
+        await c.read(widgetActionsProvider)(uri);
       } catch (e) {
         debugPrint('Widget action failed: $e');
       }

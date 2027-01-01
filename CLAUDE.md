@@ -34,15 +34,15 @@ These two docs are the source of truth. Keep them in sync when decisions change.
   Only `ApproveProposalUseCase` writes approved proposals. The AI may also propose edits and deletions of existing records
   (`propose_edit`, `propose_delete`); the app adds the current record itself and refuses when it changed meanwhile.
 - **Training:** no time tracking (no workout clock, rest timer or durations). You register exercises and workouts, start
-  one and log sets/reps/weights. Workout kcal is estimated from the logged sets. Manual activities live on the Train tab.
+  one and log sets/reps/weights. Past workouts are added and logged ones corrected in the log editor (F-WO-15). Workout kcal is estimated from the logged sets. Manual activities live on the Train tab.
 - **Planned workouts (DB schema 5):** optional, set per workout in its editor: weekdays, every N days, or the one shared
-  repeating order with rest days. No planning section or calendar; on its day a workout is proposed on Today. Missed ones
+  repeating order with rest days. No planning section or calendar; on its day a workout is proposed in the Overview. Missed ones
   get a notification the next morning and can be skipped or moved; the order always stays the same. The AI may propose
   plans (`propose_workout_plan`), behind the approval gate like everything else. Details: `docs/Filestructure.md` §6c.
 - **Training check (F-WO-14, DB schema 6):** the AI goes through every exercise with enough data and proposes more (or less)
   intensity or other exercises, only where needed, also considering profile, body weight, energy intake (weekly averages,
   cheat days) and the workout plan (rest days, missed workouts), which it never changes. The same check re-evaluates the
-  calorie and protein targets. It runs by button on Today or automatically after a workout. Automatic is off
+  calorie and protein targets. It runs by button in the Overview or automatically after a workout. Automatic is off
   by default, at most every 7 days, and needs 3 logged workouts of an exercise. Details: `docs/Filestructure.md` §6d.
 - **Calories & targets:** burned kcal uses profile data (height, age, weight, sex). Onboarding asks for kcal/protein
   targets, prefilled by the Mifflin-St Jeor calculator, and "Ask AI" can propose different values.
@@ -54,11 +54,12 @@ These two docs are the source of truth. Keep them in sync when decisions change.
 - **Food scan:** barcode lookup through Open Food Facts works without AI and caches nothing. Photo and label scans
   go through the AI, and so does a dish described in words (the photo is optional).
 - **UI design:** locked to "07 · Calm Timeline" (`mockups/07-calm-timeline.html`, spec in `docs/Filestructure.md` §7).
-  Sparse screens, light + dark themes, Day/Week/Month overview. Don't re-propose other styles.
+  Sparse screens, light + dark themes, Day/Week/Month in the Overview tab. Don't re-propose other styles.
   Reuse the shared widgets and follow the component rules in §7 (one delete convention, always confirmed).
-- **Home-screen widgets (F-HW):** Food, Workout, Statistics, Month, Muscle balance, plus two sets ("Day page", "Progress
+- **Home-screen widgets (F-HW):** Workout, Statistics, Month, Muscle balance, plus two sets ("Day page", "Progress
   page") and Me → Widgets. Design: `mockups/07-widgets.html`. They save without opening the app and always follow the
-  phone's light/dark mode, never the app's theme. Muscle balance is coral in four shades, no grey. No weigh-in widget.
+  phone's light/dark mode, never the app's theme. Muscle balance is coral in four shades, no grey. No weigh-in or food
+  widget (removed on user request).
   Details: `docs/Filestructure.md` §6e.
 - **Languages:** English, German, French, Spanish and Italian (ARB files in `lib/l10n/`, see `docs/Filestructure.md` §6). Chosen in the first
   onboarding step, changed in Me → Settings; without a choice the app follows the phone. No fixed texts in Dart code.

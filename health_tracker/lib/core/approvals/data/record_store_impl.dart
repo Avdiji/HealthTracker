@@ -213,27 +213,10 @@ final class RecordStoreImpl implements RecordStore {
     }
     await sessions.update(next);
     if (set['exercises'] != null) {
-      for (final x in s.sets) {
-        await sessions.deleteSet(x.id!);
-      }
-      for (final x in sets) {
-        await sessions.addSet(s.id!, x);
-      }
+      await sessions.replaceSets(s.id!, sets);
     }
     if (set['exercises'] != null || set['started_at'] != null) {
-      for (final id in {...s.sets.map((x) => x.exerciseId), ...sets.map((x) => x.exerciseId)}) {
-        await _recomputeRecords(id);
-      }
-    }
-  }
-
-  /// Personal records depend on the order and values of all sets (F-PR-02); the first set is a baseline.
-  Future<void> _recomputeRecords(int exerciseId) async {
-    double? best;
-    for (final d in await sessions.setsForExercise(exerciseId)) {
-      final pr = best != null && d.set.score > best;
-      if (best == null || d.set.score > best) best = d.set.score;
-      if (pr != d.set.isPr) await sessions.updateSet(d.set.copyWith(isPr: pr));
+      await RecomputeRecordsUseCase(sessions)([...s.sets, ...sets].map((x) => x.exerciseId));
     }
   }
 }

@@ -61,7 +61,6 @@ class _WidgetCardState extends ConsumerState<_WidgetCard> {
   };
 
   (String, String) get _text => switch (widget.kind) {
-    HomeWidgetKind.food => (l10n.navFood, l10n.widgetFoodSub),
     HomeWidgetKind.workout => (l10n.workout, l10n.widgetWorkoutSub),
     HomeWidgetKind.stats => (l10n.widgetStatistics, l10n.widgetStatisticsSub),
     HomeWidgetKind.month => (l10n.month, l10n.widgetMonthSub),

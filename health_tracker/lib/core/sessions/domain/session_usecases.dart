@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../../utils/extensions/date_ext.dart';
 import '../../exercises/domain/exercise_entity.dart';
 import '../../nutrition/domain/energy_calculator.dart';
 import '../../workouts/domain/workout_entity.dart';
@@ -81,15 +82,17 @@ List<WorkoutExercise> sessionItems(Session s, Workout? workout) => [
       ),
 ];
 
-int _setsOf(Session s, WorkoutExercise i) => s.sets.where((x) => x.exerciseId == i.exercise.id).length;
+int _setsOf(Session s, WorkoutExercise i) => s.doneOf(i.exercise.id!);
 
-/// Where to go on: at the exercise of the last set while it has open sets, else at the next one that has.
+/// Where to go on: at the exercise of the last logged or skipped set while it has open sets, else at the next one that has.
 int continueAt(Session s, List<WorkoutExercise> items) {
   if (items.isEmpty) return 0;
   var at = 0;
-  if (s.sets.isNotEmpty) {
-    final last = s.sets.reduce((a, b) => (a.id ?? 0) > (b.id ?? 0) ? a : b);
-    at = items.indexWhere((i) => i.exercise.id == last.exerciseId);
+  if (s.sets.isNotEmpty || s.skips.isNotEmpty) {
+    final last = s.lastWasSkip
+        ? s.skips.last.exerciseId
+        : s.sets.reduce((a, b) => (a.id ?? 0) > (b.id ?? 0) ? a : b).exerciseId;
+    at = items.indexWhere((i) => i.exercise.id == last);
     if (at < 0) at = 0;
   }
   for (var n = 0; n < items.length; n++) {
@@ -99,7 +102,7 @@ int continueAt(Session s, List<WorkoutExercise> items) {
   return at;
 }
 
-/// Whether every set of the workout is logged. Never for a session without one: nobody said how much it should be.
+/// Whether every set of the workout is logged or skipped. Never for a session without one: nobody said how much it should be.
 bool isComplete(Session s, Workout? workout) =>
     workout != null && workout.exercises.isNotEmpty && workout.exercises.every((i) => _setsOf(s, i) >= i.targetSets);
 
@@ -177,6 +180,146 @@ final class DeleteSessionUseCase {
   final SessionRepo _repo;
 
   Future<void> call(int id) => _repo.delete(id);
+}
+
+/// Flags the personal records of the given exercises again. They depend on the order and values of all sets (F-PR-02);
+/// the first set is a baseline.
+final class RecomputeRecordsUseCase {
+  const RecomputeRecordsUseCase(this._repo);
+  final SessionRepo _repo;
+
+  Future<void> call(Iterable<int> exerciseIds) async {
+    for (final id in exerciseIds.toSet()) {
+      double? best;
+      for (final d in await _repo.setsForExercise(id)) {
+        final pr = best != null && d.set.score > best;
+        if (best == null || d.set.score > best) best = d.set.score;
+        if (pr != d.set.isPr) await _repo.updateSet(d.set.copyWith(isPr: pr));
+      }
+    }
+  }
+}
+
+/// One exercise with its sets in the log editor.
+typedef LoggedExercise = ({Exercise exercise, List<SetLog> sets});
+
+/// The exercises of [workout] to start the log editor with, all sets filled in like the logger would.
+final class DraftLogUseCase {
+  const DraftLogUseCase(this._repo);
+  final SessionRepo _repo;
+
+  Future<List<LoggedExercise>> call(Workout workout) async => [
+    for (final item in workout.exercises) await _draft(workout.id!, item),
+  ];
+
+  /// An exercise added by hand: the sets of last time, else one to fill in.
+  Future<LoggedExercise> added(Exercise e) async {
+    final last = await _repo.lastSetsFor(e.id!);
+    return (exercise: e, sets: last.isEmpty ? [newSet(e)] : [for (final s in last) s.copyAsNew()]);
+  }
+
+  Future<LoggedExercise> _draft(int workoutId, WorkoutExercise item) async {
+    final newTarget = await IsNewTargetUseCase(_repo)(workoutId, item);
+    final last = newTarget ? const <SetLog>[] : await _repo.lastSetsFor(item.exercise.id!);
+    final target = newSet(item.exercise, item);
+    return (
+      exercise: item.exercise,
+      sets: [
+        for (var i = 0; i < item.targetSets; i++)
+          last.isEmpty ? target : last[math.min(i, last.length - 1)].copyAsNew(),
+      ],
+    );
+  }
+
+  /// A set to start from: the target where there is one. Order and index are given when saving.
+  static SetLog newSet(Exercise e, [WorkoutExercise? target]) {
+    final t = e.trackingType;
+    return SetLog(
+      exerciseId: e.id!,
+      exerciseName: e.name,
+      trackingType: t,
+      exerciseOrder: 0,
+      setIndex: 0,
+      weight: t == TrackingType.repsWeight ? target?.targetWeight ?? 0 : null,
+      reps: t == TrackingType.repsWeight || t == TrackingType.reps ? target?.targetReps ?? 10 : null,
+      durationSec: t == TrackingType.time ? target?.targetDurationSec ?? 60 : null,
+      distance: t == TrackingType.distance ? target?.targetDistance ?? 1 : null,
+    );
+  }
+}
+
+/// Saves a workout from the log editor: a new one on any day up to today, or the changed sets, day or name of an
+/// existing one. Never touches a running workout (F-WO-15).
+final class SaveLogUseCase {
+  const SaveLogUseCase(this._repo, this._estimate);
+  final SessionRepo _repo;
+  final EstimateSessionKcalUseCase _estimate;
+
+  Future<int> call(
+    Session s,
+    List<LoggedExercise> exercises, {
+    required DateTime day,
+    required double bmr,
+    DateTime? now,
+  }) async {
+    final at = _at(s, day, now ?? DateTime.now());
+    var order = 0;
+    final sets = [
+      for (final e in exercises.where((e) => e.sets.isNotEmpty))
+        for (final (o, list) in [(order++, e.sets)])
+          for (final (i, x) in list.indexed) _placed(x, o, i, at),
+    ];
+    final changed = s.id == null || !_same(s.sets, sets);
+    final next = s.copyWith(
+      startedAt: at,
+      endedAt: s.endedAt == null ? at : at.add(s.endedAt!.difference(s.startedAt)),
+      sets: sets,
+    );
+    final saved = changed && !s.kcalManual
+        ? next.copyWith(kcalBurned: _estimate(next, bmr: bmr).roundToDouble())
+        : next;
+    return _repo.atomic(() async {
+      var id = s.id;
+      if (id == null) {
+        id = await _repo.insert(saved);
+      } else {
+        await _repo.update(saved);
+        if (changed) await _repo.replaceSets(id, sets);
+      }
+      if (changed || at != s.startedAt) {
+        await RecomputeRecordsUseCase(_repo)([...s.sets, ...sets].map((x) => x.exerciseId));
+      }
+      return id;
+    });
+  }
+
+  /// An existing workout keeps its time of day. A new one gets noon on a past day: the time isn't asked for.
+  static DateTime _at(Session s, DateTime day, DateTime now) {
+    if (s.id != null && s.startedAt.isSameDay(day)) return s.startedAt;
+    if (s.id == null && day.isSameDay(now)) return now;
+    final t = s.id == null ? DateTime(day.year, day.month, day.day, 12) : s.startedAt;
+    final at = DateTime(day.year, day.month, day.day, t.hour, t.minute, t.second);
+    return at.isAfter(now) ? now : at;
+  }
+
+  static SetLog _placed(SetLog x, int order, int index, DateTime at) => SetLog(
+    exerciseId: x.exerciseId,
+    exerciseName: x.exerciseName,
+    trackingType: x.trackingType,
+    exerciseOrder: order,
+    setIndex: index,
+    weight: x.weight,
+    reps: x.reps,
+    durationSec: x.durationSec,
+    distance: x.distance,
+    isPr: x.isPr,
+    loggedAt: x.loggedAt ?? at,
+  );
+
+  static bool _same(List<SetLog> a, List<SetLog> b) {
+    (int, double?, int?, int?, double?) key(SetLog s) => (s.exerciseId, s.weight, s.reps, s.durationSec, s.distance);
+    return a.length == b.length && a.indexed.every((e) => key(e.$2) == key(b[e.$1]));
+  }
 }
 
 /// Saves a complete, already finished session (imports and approved proposals) and recomputes PR flags.

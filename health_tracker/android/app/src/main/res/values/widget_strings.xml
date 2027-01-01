@@ -1,19 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Names in the widget picker of the launcher. Texts inside the widgets come from the app (lib/l10n). -->
 <resources>
-    <string name="widget_food">Food</string>
     <string name="widget_workout">Workout</string>
     <string name="widget_stats">Statistics</string>
     <string name="widget_month">Month</string>
     <string name="widget_muscles">Muscle balance</string>
     <string name="widget_day">Day page</string>
     <string name="widget_progress">Progress page</string>
-    <string name="widget_food_sub">Log a meal, dictate or ask the AI</string>
     <string name="widget_workout_sub">Start, log sets, skip or move</string>
     <string name="widget_stats_sub">An exercise, weight, calories or records</string>
     <string name="widget_month_sub">Days on target and workouts</string>
     <string name="widget_muscles_sub">Sets per muscle in the last 7 days</string>
-    <string name="widget_day_sub">Food, workout, muscles and one statistic in one widget</string>
+    <string name="widget_day_sub">Workout, muscles and one statistic in one widget</string>
     <string name="widget_progress_sub">Workout, weight, calories and month in one widget</string>
     <string name="widget_open_app">Open HealthTracker once to fill this widget</string>
 </resources>

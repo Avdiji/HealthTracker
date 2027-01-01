@@ -12,23 +12,13 @@ import '../../utils/extensions/date_ext.dart';
 import '../common/widgets/assistant_widgets.dart';
 import '../common/widgets/widgets.dart';
 
-/// What the screen starts with when it was opened from a widget.
-enum AskAiFoodStart { text, dictation, camera }
-
 /// A dish in words, as a photo, or both; or a photo of a nutrition label. The user's AI estimates it.
 /// The result is a proposal to review (F-FS-03 / F-FS-04 / F-FS-06).
 class AskAiFoodScreen extends ConsumerStatefulWidget {
-  const AskAiFoodScreen({
-    super.key,
-    required this.meal,
-    required this.day,
-    this.initialText = '',
-    this.start = AskAiFoodStart.text,
-  });
+  const AskAiFoodScreen({super.key, required this.meal, required this.day, this.initialText = ''});
   final Meal meal;
   final DateTime day;
   final String initialText;
-  final AskAiFoodStart start;
 
   @override
   ConsumerState<AskAiFoodScreen> createState() => _AskAiFoodScreenState();
@@ -38,22 +28,6 @@ class _AskAiFoodScreenState extends ConsumerState<AskAiFoodScreen> {
   late final _text = TextEditingController(text: widget.initialText);
   bool _label = false;
   String? _photo;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      switch (widget.start) {
-        case AskAiFoodStart.text:
-          break;
-        case AskAiFoodStart.dictation:
-          ref.read(dictationProvider(_text).notifier).start();
-        case AskAiFoodStart.camera:
-          _pick(ImageSource.camera);
-      }
-    });
-  }
 
   @override
   void dispose() {
@@ -123,7 +97,7 @@ class _AskAiFoodScreenState extends ConsumerState<AskAiFoodScreen> {
           hint: _label ? l10n.labelNoteHint : l10n.dishHint,
           maxLines: 5,
           dictation: true,
-          autofocus: !_label && widget.initialText.isEmpty && widget.start == AskAiFoodStart.text,
+          autofocus: !_label && widget.initialText.isEmpty,
           onChanged: (_) => setState(() {}),
         ),
         SectionLabel(_label ? l10n.photo : l10n.photoOptional),

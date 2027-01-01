@@ -23,7 +23,6 @@ open class WidgetProvider(private val kindName: String) : AppWidgetProvider() {
     override fun onDeleted(context: Context, ids: IntArray) = WidgetState(context).forget(ids).let { }
 }
 
-class FoodWidgetProvider : WidgetProvider("food")
 class WorkoutWidgetProvider : WidgetProvider("workout")
 class StatsWidgetProvider : WidgetProvider("stats")
 class MonthWidgetProvider : WidgetProvider("month")
@@ -48,7 +47,6 @@ class WidgetActionReceiver : BroadcastReceiver() {
             return
         }
         when (uri.lastPathSegment) {
-            "meal" -> state.pickMeal(uri.getQueryParameter("i")?.toIntOrNull() ?: 0)
             "ask" -> state.setAsk(workout, uri.getQueryParameter("m"))
             "back" -> state.setAsk(workout, null)
             "step" -> state.step(workout, uri.getQueryParameter("f") ?: "", uri.getQueryParameter("d")?.toIntOrNull() ?: 0)

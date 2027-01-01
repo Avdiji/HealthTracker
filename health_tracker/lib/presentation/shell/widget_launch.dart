@@ -2,19 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/routes.dart';
-import '../../core/assistant/data/assistant_repo_impl.dart';
 import '../../core/exercises/data/exercise_repo_impl.dart';
 import '../../core/home_widgets/domain/home_widget_entity.dart';
-import '../../core/nutrition/domain/food_log_entry_entity.dart';
 import '../../core/schedule/data/schedule_repo_impl.dart';
 import '../../core/settings/data/settings_repo_impl.dart';
 import '../../utils/extensions/date_ext.dart';
 import '../../utils/extensions/iterable_ext.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../exercises/exercise_detail_screen.dart';
-import '../food_scan/ask_ai_food_screen.dart';
-import '../food_scan/barcode_scan_screen.dart';
-import '../nutrition/entry_screen.dart';
 import '../progress/body_screen.dart';
 import '../progress/progress_screen.dart';
 import '../session/active_session_screen.dart';
@@ -31,33 +26,7 @@ Future<void> openFromWidget(WidgetRef ref, Uri uri) async {
     await Future<void>.delayed(const Duration(milliseconds: 60));
   }
   final q = uri.queryParameters;
-  final meal = Meal.values.asNameMap()[q['meal']] ?? Meal.forTime(DateTime.now());
-  Future<void> ai(AskAiFoodStart start) async {
-    // Set up when the widget was drawn, but maybe not any more.
-    if ((await ref.read(assistantRepoProvider).getConfig()).isReady) {
-      await _open(
-        ref,
-        tab: 2,
-        screen: AskAiFoodScreen(meal: meal, day: Days.today, start: start),
-      );
-    } else {
-      await _open(ref, tab: 2);
-    }
-  }
-
   switch (uri.pathSegments.firstOrNull) {
-    case 'entry':
-      await _open(ref, tab: 2, screen: EntryScreen(logTo: (meal, Days.today)));
-    case 'barcode':
-      await _open(ref, tab: 2, screen: BarcodeScanScreen(logTo: (meal, Days.today)));
-    case 'ai':
-      await ai(AskAiFoodStart.text);
-    case 'dictate':
-      await ai(AskAiFoodStart.dictation);
-    case 'photo':
-      await ai(AskAiFoodStart.camera);
-    case 'food':
-      await _open(ref, tab: 2);
     case 'session':
       await _open(ref, tab: 1, screen: const ActiveSessionScreen());
     case 'train':

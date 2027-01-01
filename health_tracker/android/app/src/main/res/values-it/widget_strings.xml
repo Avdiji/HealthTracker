@@ -1,18 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_food">Cibo</string>
     <string name="widget_workout">Allenamento</string>
     <string name="widget_stats">Statistiche</string>
     <string name="widget_month">Mese</string>
     <string name="widget_muscles">Equilibrio muscolare</string>
     <string name="widget_day">Pagina del giorno</string>
     <string name="widget_progress">Pagina dei progressi</string>
-    <string name="widget_food_sub">Registra un pasto, detta o chiedi all’IA</string>
     <string name="widget_workout_sub">Inizia, registra le serie, salta o sposta</string>
     <string name="widget_stats_sub">Un esercizio, peso, calorie o record</string>
     <string name="widget_month_sub">Giorni in obiettivo e allenamenti</string>
     <string name="widget_muscles_sub">Serie per muscolo negli ultimi 7 giorni</string>
-    <string name="widget_day_sub">Pasti, allenamento, muscoli e una statistica in un widget</string>
+    <string name="widget_day_sub">Allenamento, muscoli e una statistica in un widget</string>
     <string name="widget_progress_sub">Allenamento, peso, calorie e mese in un widget</string>
     <string name="widget_open_app">Apri HealthTracker una volta per riempire il widget</string>
 </resources>

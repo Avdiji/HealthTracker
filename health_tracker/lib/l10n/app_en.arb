@@ -91,7 +91,7 @@
   },
   "unitGramsProtein": "g protein",
   "perDay": "per day",
-  "navToday": "Today",
+  "navOverview": "Overview",
   "navTrain": "Train",
   "navFood": "Food",
   "navMe": "Me",
@@ -976,6 +976,10 @@
   "catCardio": "Cardio",
   "catOther": "Other",
   "addExercise": "Add exercise",
+  "addSet": "Add set",
+  "logWorkout": "Log workout",
+  "editWorkout": "Edit workout",
+  "blankWorkout": "Empty workout",
   "swapExercise": "Swap exercise",
   "noExercisesYetNoAi": "No exercises yet. Add one to get started.",
   "noExercisesYetLong": "No exercises yet. Add one, or import a routine under Train → Workouts.",
@@ -2166,7 +2170,7 @@
   },
   "notifMissedBody": "Skip it or move it to another day.",
   "widgets": "Widgets",
-  "widgetsSub": "Food, workouts and progress on your home screen",
+  "widgetsSub": "Workouts and progress on your home screen",
   "widgetsHint": "Add one here, or hold an empty spot on your home screen and pick Widgets. Every widget can be resized.",
   "widgetsPrivacy": "Widgets show your data to everyone who sees your home screen.",
   "widgetsNoPin": "Your launcher can’t add widgets from here. Hold an empty spot on your home screen and pick Widgets.",
@@ -2174,10 +2178,9 @@
   "widgetSets": "Whole pages",
   "widgetSingle": "Single widgets",
   "widgetDaySet": "Day page",
-  "widgetDaySetSub": "Food, workout, muscles and one statistic in one widget",
+  "widgetDaySetSub": "Workout, muscles and one statistic in one widget",
   "widgetProgressSet": "Progress page",
   "widgetProgressSetSub": "Workout, weight, calories and month in one widget",
-  "widgetFoodSub": "Log a meal, dictate or ask the AI",
   "widgetWorkoutSub": "Start, log sets, skip or move",
   "widgetStatistics": "Statistics",
   "widgetStatisticsSub": "An exercise, weight, calories or records",
@@ -2185,26 +2188,6 @@
   "widgetMuscles": "Muscle balance",
   "widgetMusclesSub": "Sets per muscle in the last 7 days",
   "widgetPickStat": "What should it show?",
-  "widgetPickFood": "Button of the smallest size",
-  "widgetUnitLeft": "{unit} left",
-  "@widgetUnitLeft": {
-    "placeholders": {
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "widgetUnitOver": "{unit} over",
-  "@widgetUnitOver": {
-    "placeholders": {
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "widgetLeft": "left",
-  "widgetOver": "over",
-  "widgetLogged": "Logged",
   "widgetUndo": "Undo",
   "widgetSkipQ": "Skip {name}?",
   "@widgetSkipQ": {

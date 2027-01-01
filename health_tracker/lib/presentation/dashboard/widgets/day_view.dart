@@ -27,6 +27,7 @@ import '../../common/widgets/widgets.dart';
 import '../../nutrition/add_food_screen.dart';
 import '../../nutrition/widgets/meal_sheet.dart';
 import '../../session/active_session_screen.dart';
+import '../../session/log_editor_screen.dart';
 import '../../session/session_summary_screen.dart';
 import '../../workouts/planned_actions.dart';
 
@@ -136,6 +137,21 @@ class DayView extends ConsumerWidget {
       ));
     }
 
+    final nothing = events.isEmpty;
+    // Always there, last: unlike a meal, a logged workout has no sheet to add another one from (F-WO-15).
+    if (!day.isAfter(today)) {
+      events.add((
+        Duration.minutesPerDay,
+        TimelineEvent(
+          kind: EventKind.future,
+          time: l10n.workout,
+          title: l10n.logWorkout,
+          trailing: '＋',
+          onTap: () => logWorkout(context, ref, day: day),
+        ),
+      ));
+    }
+
     events.sort((a, b) => a.$1.compareTo(b.$1));
 
     // Other proposals waiting (not meals of this day).
@@ -192,7 +208,7 @@ class DayView extends ConsumerWidget {
             ActionBarItem('◎', l10n.askAi, () => Routes.push(context, const AskAiScreen())),
             if (day.isSameDay(today)) ActionBarItem('↗', l10n.checkTraining, () => _checkProgress(context, ref)),
           ]),
-        if (events.isEmpty) EmptyState(l10n.nothingOnDay, top: 10),
+        if (nothing) EmptyState(l10n.nothingOnDay, top: 10),
       ],
     );
   }

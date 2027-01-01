@@ -331,7 +331,7 @@ object Current {
     lateinit var fonts: Fonts
 }
 
-/** Path data with absolute M, L, C and Z, plus O (circle: x y r) and R (round rect: x y w h r). */
+/** Path data with absolute M, L, C and Z. */
 fun parsePath(d: String): Path {
     val path = Path()
     val t = Regex("[A-Z]|-?[0-9]*\\.?[0-9]+").findAll(d).map { it.value }.toList()
@@ -344,8 +344,6 @@ fun parsePath(d: String): Path {
             'M' -> { path.moveTo(n(), n()); cmd = 'L' }
             'L' -> path.lineTo(n(), n())
             'C' -> path.cubicTo(n(), n(), n(), n(), n(), n())
-            'O' -> path.addCircle(n(), n(), n(), Path.Direction.CW)
-            'R' -> { val x = n(); val y = n(); val w = n(); val h = n(); val r = n(); path.addRoundRect(x, y, x + w, y + h, r, r, Path.Direction.CW) }
             'Z' -> path.close()
         }
     }

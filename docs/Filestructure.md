@@ -259,7 +259,7 @@ lib/
 │   │       ├── widgets.dart          # exports all of them except assistant_widgets.dart
 │   │       ├── layout.dart           # CalmScaffold, TopRow, links, titles, SectionLabel, AsyncView, toast
 │   │       ├── lists.dart            # ListRow, Hairlines, Seg, CalmTimeline
-│   │       ├── period_nav.dart       # PeriodLabel, PeriodSwipe (changing the date on the Today and Food tabs)
+│   │       ├── period_nav.dart       # PeriodLabel, PeriodSwipe (changing the date on the Overview and Food tabs)
 │   │       ├── category.dart         # CategoryMark, CategorySplit (look of an exercise category)
 │   │       ├── input/                # controls.dart (pills, steppers, switch, fields), actions.dart (DeleteButton, DangerLink,
 │   │       │                         #   RowAction, AddRow, SwitchRow, ActionBar, ArrowButton)
@@ -270,14 +270,15 @@ lib/
 │   ├── shell/                        # home_shell.dart: bottom navigation + approvals inbox badge
 │   ├── onboarding/                   # onboarding_screen.dart: language → profile → goal → intake targets (calculator prefill)
 │   │                                 #   → which AI, if any (AiSetupForm)
-│   ├── dashboard/                    # dashboard_screen.dart: today's timeline, kcal balance, macros, pending approvals
+│   ├── dashboard/                    # dashboard_screen.dart (Overview tab): the day's timeline, kcal balance, macros, pending approvals
 │   ├── exercises/                    # exercise_detail_screen.dart, exercise_editor_screen.dart, exercise_picker_screen.dart,
 │   │                                 #   widgets/exercise_library.dart (shared by the Train tab and the picker)
 │   ├── workouts/                     # workout_editor_screen.dart, plan_screen.dart (the plan of one workout),
-│   │                                 #   planned_actions.dart (proposed or missed workout on Today: Start, Move, Skip)
+│   │                                 #   planned_actions.dart (proposed or missed workout in the overview: Start, Move, Skip)
 │   ├── train/                        # train_screen.dart: Workouts | Exercises | History (workouts + activities),
 │   │                                 #   activity_sheet.dart ("＋ Activity"), widgets/ (workout_views, history_view, training_chart)
-│   ├── session/                      # active_session_screen.dart (logger, no clock or rest timer), session_summary_screen.dart
+│   ├── session/                      # active_session_screen.dart (logger, no clock or rest timer), session_summary_screen.dart,
+│   │                                 #   log_editor_screen.dart (add past workouts, correct logged ones; F-WO-15), widgets/set_inputs.dart
 │   ├── progress/                     # progress_screen.dart, exercise_progress_screen.dart, body_screen.dart, widgets/
 │   ├── nutrition/                    # daily_log_screen.dart, add_food_screen.dart (search Saved), entry_screen.dart
 │   │                                 #   (new entry | saved item; "Save for later" switch), goals_screen.dart, widgets/
@@ -363,11 +364,13 @@ test/
 ├── core/energy_calculator_test.dart  # Mifflin-St Jeor, goal adjustment, rounding
 ├── core/exercise_stats_test.dart     # records, rep maxes, totals; presentation/exercise_stats_test.dart: the screen
 ├── core/home_widgets_test.dart       # muscles, snapshot, buttons (stale taps, units, auto-finish); writes the gallery files
-├── presentation/widgets_screen_test.dart # Me → Widgets, and the food screen that starts listening
+├── presentation/widgets_screen_test.dart # Me → Widgets
 ├── core/schedule_test.dart           # due, missed, skip, move, order, reminders
 ├── core/plan_proposals_test.dart     # plans in the database and backup; propose_workout_plan
 ├── presentation/plan_test.dart       # plan screen, skip and move
 ├── core/training_check_test.dart    # when the check runs, proposals, new targets in the logger; presentation/training_check_test.dart: button, switch
+├── core/log_editor_test.dart         # past workouts: day, records in date order, kcal, missed plans
+├── presentation/overview_test.dart   # swiping the periods, logging a workout from a day
 ├── core/session_kcal_test.dart       # workout kcal from sets (not time), timed/distance sets
 ├── core/import_parsers_test.dart     # Strong-style workout CSV, body CSV (; and decimal commas), routing
 ├── core/train_overview_test.dart     # sets per category, sparkline series
@@ -484,11 +487,13 @@ Planned: widget tests per screen, OFF client with mocked Dio.
   `WidgetUpdater` sends a light and a dark picture; `layout/` and `layout-night/widget_root.xml` show one of them, so the
   launcher switches with the phone even when the app is not running. Invisible buttons lie on top (`widget_zone.xml`).
   Both pictures together stay below 1.5 screens, Android's limit.
-- **Buttons:** `htwidget://do/…` changes only the widget (picked meal, − / +, questions; `WidgetState`).
+- **Buttons:** `htwidget://do/…` changes only the widget (− / +, questions; `WidgetState`).
   `htwidget://save/…` runs `widgetCallback` in an isolate with a database connection of its own, hence the `busy_timeout`
   in `AppDatabase`; an open app hears about it through a named port. `htwidget://open/…` opens the app
   (`presentation/shell/widget_launch.dart`). A save names what the user saw (session, exercise, sets done, planned day),
   so an old or double tap changes nothing.
+- **Skipped sets** live in `key_values` (`skipped_sets`) for the running session only: where to go on and what Undo takes
+  back. The log never contains them. `done` in the snapshot and in the buttons counts logged and skipped sets.
 - **New day:** an inexact alarm after midnight and an hourly update ask the app for a new snapshot.
 - **Screens opened from a widget** cover the start page before its streams delivered anything, and Riverpod pauses
   those. Such a screen must not wait for `someStreamProvider.future`; read the repo instead.
@@ -545,9 +550,9 @@ Screen mockups in the same style share `mockups/07-kit.css` and `07-kit.js`:
 | `07-progress.html` | Progress overview · exercise chart + PRs · body weight & measurements · energy trend |
 | `07-me.html` | Me tab · settings · Claude connection & data access · backup · CSV import · PDF → Claude import |
 | `07-setup.html` | Onboarding 1–3 (profile, activity & goal, targets) · Claude setup wizard (replaced by the AI step) |
-| `07-widgets.html` (built, see §6e) | Home-screen widgets: food, workout, statistics and month in 1×1, 2×1–2 and all sizes 3–4 wide; muscle balance in 2×2–3 and all sizes 3–4 wide (coral in four shades for 0, 1–4, 5–9 and 10+ sets) |
+| `07-widgets.html` (built without the food widget, see §6e) | Home-screen widgets: workout, statistics and month in 1×1, 2×1–2 and all sizes 3–4 wide; muscle balance in 2×2–3 and all sizes 3–4 wide (coral in four shades for 0, 1–4, 5–9 and 10+ sets) |
 
-Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of cards, one accent pill button per screen, a warn dot for pending proposals (also on the Today tab), and timelines for sequences (the day, wizard steps, connection checks).
+Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of cards, one accent pill button per screen, a warn dot for pending proposals (also on the Overview tab), and timelines for sequences (the day, wizard steps, connection checks).
 
 **Component rules** (use the shared widgets in `presentation/common/widgets/`, don't build one-off versions):
 
@@ -559,8 +564,8 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
 - **Dictation:** `FieldInput(dictation: true)` / `promptText(dictation: true)`, only for texts that go to the AI.
 - **Rows:** `RowAction` for a second action on the right (Start, Log), `AddRow` to grow a list, `SwitchRow` for switches.
 - **Secondary actions of a screen:** `ActionBar` (round symbols in the accent color with a very quiet label, `AppText.hint`; side by side, or below
-  each other with `vertical`, as on Today). An item without `onTap` is greyed out. Don't repeat one as a row in the content.
-- **Changing the date (Today, Food):** `PeriodSwipe` + `PeriodLabel`. Swipe to move, never past the present; tap the date
+  each other with `vertical`, as in the overview). An item without `onTap` is greyed out. Don't repeat one as a row in the content.
+- **Changing the date (Overview, Food):** `PeriodSwipe` + `PeriodLabel`. Swipe to move, never past the present; tap the date
   for the calendar; "· now" or a long press for today. No arrows.
 - **Exercise categories:** `CategoryMark` and `CategorySplit`; each category has its own colour everywhere (below).
 
@@ -584,11 +589,11 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
   legs/pull and push/cardio are too close on colour alone, so always show names with the colours.
 
 - **Overview periods:** a plain-text **Day / Week / Month** switcher (underlined when active) at the top of the overview.
-  - **Day:** "kcal left" as the main number, a protein line, then the day as a **timeline** (planned or missed workouts on top, meals, AI proposals with "Review", workouts done or running, and empty slots with "Add food").
+  - **Day:** "kcal left" as the main number, a protein line, then the day as a **timeline** (planned or missed workouts on top, meals, AI proposals with "Review", workouts done or running, empty slots with "Add food", and "Log workout" at the end, on past days too).
   - **Week:** average kcal as the main number, **one column per day** split by meal, a dashed target line and a dot for each workout day. Summary at the bottom: workouts done, average protein, weight change.
   - **Month:** weight change as the main number, then a **heat map with one row per week** (teal = on target, amber = over, pale = under, dot = workout). Each row shows that week's workouts and average kcal. Summary at the bottom: workouts, days on target, average protein.
 - **Workout logger:** completed sets, the current set with large − / + steppers for kg and reps, and one full-width "Log set" button. No clock and no rest timer.
-- **Train tab:** `Workouts | Exercises | History` text tabs, "＋ Activity" top right. Workouts opens with one workout and a big Start/Resume button: the running one, else the planned one (due today, then missed, then the next coming up), and only without any plans the last one; the others follow with their exercises, muscle split and when they were last done. Exercises has search, a category filter and groups by category with best set and a small trend line; one exercise shows its chart (scrolls sideways once the workouts no longer fit, newest first in view) and totals for a range, then records, rep maxes and the record history of all time. History is mainly one chart over 12 weeks, ‹ › for older ones, with its own type per metric: **Sets** = a rose with one petal per week (area = sets, split by muscle category, workouts of the week in the middle), **Volume** = one line per category, **Burned** = calendar heat map with a square per day. Tapping a week shows its total and lists only that week's workouts and activities.
+- **Train tab:** `Workouts | Exercises | History` text tabs, "＋ Activity" top right. Workouts opens with one workout and a big Start/Resume button: the running one, else the planned one (due today, then missed, then the next coming up), and only without any plans the last one; the others follow with their exercises, muscle split and when they were last done. Exercises has search, a category filter and groups by category with best set and a small trend line; one exercise shows its chart (scrolls sideways once the workouts no longer fit, newest first in view) and totals for a range, then records, rep maxes and the record history of all time. History is mainly one chart over 12 weeks, ‹ › for older ones, with its own type per metric: **Sets** = a rose with one petal per week (area = sets, split by muscle category, workouts of the week in the middle), **Volume** = one line per category, **Burned** = calendar heat map with a square per day. Tapping a week shows its total and lists only that week's workouts and activities; "＋ Workout" there logs a past one.
 - **Progress (Me):** Exercises and Records plot every exercise full width (`TrendPanel`): a curve with amber dots for PRs, and for records the best so far as stairs. Records per month as columns on top.
 - **Food tab:** "Saved" top right opens the saved list (edit without logging, "Log" per row). Every log entry stands alone; there is no food vs dish distinction.
-- **Navigation:** 4 text tabs (Today, Train, Food, Me). No icon-heavy chrome.
+- **Navigation:** 4 text tabs (Overview, Train, Food, Me). No icon-heavy chrome.

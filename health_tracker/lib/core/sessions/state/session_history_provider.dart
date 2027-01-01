@@ -33,6 +33,10 @@ final sessionByIdProvider = StreamProvider.family<Session?, int>(
 final updateSessionProvider = Provider((ref) => UpdateSessionUseCase(ref.watch(sessionRepoProvider)));
 final deleteSessionProvider = Provider((ref) => DeleteSessionUseCase(ref.watch(sessionRepoProvider)));
 final estimateKcalProvider = Provider((ref) => const EstimateSessionKcalUseCase());
+final draftLogProvider = Provider((ref) => DraftLogUseCase(ref.watch(sessionRepoProvider)));
+final saveLogProvider = Provider(
+  (ref) => SaveLogUseCase(ref.watch(sessionRepoProvider), ref.watch(estimateKcalProvider)),
+);
 
 /// Re-estimates the burn of a finished session from the current profile.
 final reestimateKcalProvider = Provider((ref) {

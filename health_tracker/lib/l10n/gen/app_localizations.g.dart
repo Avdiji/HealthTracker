@@ -335,11 +335,11 @@ abstract class AppLocalizations {
   /// **'per day'**
   String get perDay;
 
-  /// No description provided for @navToday.
+  /// No description provided for @navOverview.
   ///
   /// In en, this message translates to:
-  /// **'Today'**
-  String get navToday;
+  /// **'Overview'**
+  String get navOverview;
 
   /// No description provided for @navTrain.
   ///
@@ -2200,6 +2200,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add exercise'**
   String get addExercise;
+
+  /// No description provided for @addSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add set'**
+  String get addSet;
+
+  /// No description provided for @logWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log workout'**
+  String get logWorkout;
+
+  /// No description provided for @editWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit workout'**
+  String get editWorkout;
+
+  /// No description provided for @blankWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty workout'**
+  String get blankWorkout;
 
   /// No description provided for @swapExercise.
   ///
@@ -4298,7 +4322,7 @@ abstract class AppLocalizations {
   /// No description provided for @widgetsSub.
   ///
   /// In en, this message translates to:
-  /// **'Food, workouts and progress on your home screen'**
+  /// **'Workouts and progress on your home screen'**
   String get widgetsSub;
 
   /// No description provided for @widgetsHint.
@@ -4346,7 +4370,7 @@ abstract class AppLocalizations {
   /// No description provided for @widgetDaySetSub.
   ///
   /// In en, this message translates to:
-  /// **'Food, workout, muscles and one statistic in one widget'**
+  /// **'Workout, muscles and one statistic in one widget'**
   String get widgetDaySetSub;
 
   /// No description provided for @widgetProgressSet.
@@ -4360,12 +4384,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Workout, weight, calories and month in one widget'**
   String get widgetProgressSetSub;
-
-  /// No description provided for @widgetFoodSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Log a meal, dictate or ask the AI'**
-  String get widgetFoodSub;
 
   /// No description provided for @widgetWorkoutSub.
   ///
@@ -4408,42 +4426,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What should it show?'**
   String get widgetPickStat;
-
-  /// No description provided for @widgetPickFood.
-  ///
-  /// In en, this message translates to:
-  /// **'Button of the smallest size'**
-  String get widgetPickFood;
-
-  /// No description provided for @widgetUnitLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'{unit} left'**
-  String widgetUnitLeft(String unit);
-
-  /// No description provided for @widgetUnitOver.
-  ///
-  /// In en, this message translates to:
-  /// **'{unit} over'**
-  String widgetUnitOver(String unit);
-
-  /// No description provided for @widgetLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'left'**
-  String get widgetLeft;
-
-  /// No description provided for @widgetOver.
-  ///
-  /// In en, this message translates to:
-  /// **'over'**
-  String get widgetOver;
-
-  /// No description provided for @widgetLogged.
-  ///
-  /// In en, this message translates to:
-  /// **'Logged'**
-  String get widgetLogged;
 
   /// No description provided for @widgetUndo.
   ///

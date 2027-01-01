@@ -48,15 +48,6 @@
         </receiver>
         <!-- Home-screen widgets (F-HW-*), see docs/Filestructure.md §6e. -->
         <receiver
-            android:name=".widgets.FoodWidgetProvider"
-            android:exported="false"
-            android:label="@string/widget_food">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_food" />
-        </receiver>
-        <receiver
             android:name=".widgets.WorkoutWidgetProvider"
             android:exported="false"
             android:label="@string/widget_workout">

@@ -15,8 +15,6 @@ import 'package:health_tracker/core/home_widgets/state/widget_actions.dart';
 import 'package:health_tracker/core/nutrition/data/nutrition_repo_impl.dart';
 import 'package:health_tracker/core/nutrition/domain/food_log_entry_entity.dart';
 import 'package:health_tracker/core/nutrition/domain/nutrition_goal_entity.dart';
-import 'package:health_tracker/core/saved_foods/data/saved_food_repo_impl.dart';
-import 'package:health_tracker/core/saved_foods/domain/saved_food_entity.dart';
 import 'package:health_tracker/core/schedule/data/schedule_repo_impl.dart';
 import 'package:health_tracker/core/schedule/domain/workout_plan_entity.dart';
 import 'package:health_tracker/core/sessions/data/session_repo_impl.dart';
@@ -37,8 +35,8 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import '../helpers/test_container.dart';
 
-/// "Lower B" (squat 2 × 6 at 100 kg, plank 1 × 60 s), planned for every day, and one saved item.
-Future<({int workout, int squat, int plank, int saved})> _seed(ProviderContainer c) async {
+/// "Lower B" (squat 2 × 6 at 100 kg, plank 1 × 60 s), planned for every day.
+Future<({int workout, int squat, int plank})> _seed(ProviderContainer c) async {
   final ex = c.read(exerciseRepoProvider);
   final squat = await ex.save(
     const Exercise(name: 'Back squat', muscleGroups: ['quads', 'glutes'], category: ExerciseCategory.legs),
@@ -60,14 +58,11 @@ Future<({int workout, int squat, int plank, int saved})> _seed(ProviderContainer
   await c
       .read(scheduleRepoProvider)
       .savePlan(workout, WeekdaysPlan(days: const {1, 2, 3, 4, 5, 6, 7}, since: Days.today));
-  final saved = await c
-      .read(savedFoodRepoProvider)
-      .save(const SavedFood(name: 'Skyr', grams: 200, macros: Macros(kcal: 380, protein: 32, carbs: 40, fat: 5)));
   await c.read(nutritionRepoProvider).saveGoal(const NutritionGoal(kcal: 2400, protein: 160));
   await c
       .read(settingsRepoProvider)
       .saveProfile(UserProfile(birthDate: DateTime(1990), sex: Sex.male, heightCm: 180, weightKg: 82));
-  return (workout: workout, squat: squat, plank: plank, saved: saved);
+  return (workout: workout, squat: squat, plank: plank);
 }
 
 Uri _save(String action, Map<String, Object> q) => Uri(
@@ -87,11 +82,10 @@ void main() {
   });
   tearDown(() => disposeAll(c, db));
 
-  Future<Map<String, dynamic>> snapshot({WidgetUndo? undo, DateTime? now}) async =>
-      jsonDecode(jsonEncode(await c.read(widgetSnapshotProvider)(undo: undo, now: now))) as Map<String, dynamic>;
+  Future<Map<String, dynamic>> snapshot() async =>
+      jsonDecode(jsonEncode(await c.read(widgetSnapshotProvider)())) as Map<String, dynamic>;
   Future<Map<String, dynamic>> workout() async => (await snapshot())['workout'] as Map<String, dynamic>;
-  Future<WidgetUndo?> act(String a, Map<String, Object> q, {WidgetUndo? undo}) =>
-      c.read(widgetActionsProvider)(_save(a, q), undo: undo);
+  Future<void> act(String a, Map<String, Object> q) => c.read(widgetActionsProvider)(_save(a, q));
 
   test('muscle groups are found in free text, in every language', () {
     Muscle one(String s) => musclesNamed(s).single;
@@ -123,26 +117,6 @@ void main() {
     expect((s['workout'] as Map)['state'], 'none');
     expect((s['stats'] as Map)['default'], StatKey.weight);
     expect(((s['month'] as Map)['cells'] as List).length % 7, 0);
-  });
-
-  test('a saved item is logged to the meal and can be undone', () async {
-    final ids = await _seed(c);
-    final undo = await act('log', {'saved': ids.saved, 'meal': Meal.lunch.index});
-    final food = (await snapshot(undo: undo))['food'] as Map;
-    expect(((food['meals'] as List)[Meal.lunch.index] as Map)['kcal'], '380');
-    expect(food['value'], '2,020');
-    expect((food['undo'] as Map)['saved'], ids.saved);
-
-    expect(await act('undo', {'entry': undo!.entryId}, undo: undo), isNull);
-    expect(await c.read(nutritionRepoProvider).getRange(Days.today, Days.today), isEmpty);
-  });
-
-  test('an old undo button deletes nothing', () async {
-    final ids = await _seed(c);
-    final first = await act('log', {'saved': ids.saved, 'meal': 0});
-    final second = await act('log', {'saved': ids.saved, 'meal': 0}, undo: first);
-    await act('undo', {'entry': first!.entryId}, undo: second);
-    expect(await c.read(nutritionRepoProvider).getRange(Days.today, Days.today), hasLength(2));
   });
 
   test('a whole workout runs from the widget and ends by itself', () async {
@@ -182,6 +156,77 @@ void main() {
       (null, null, 75),
     ]);
     expect(s.kcalBurned, greaterThan(0));
+  });
+
+  test('sets can be skipped, and undo takes back what came last', () async {
+    final ids = await _seed(c);
+    await act('start', {'workout': ids.workout});
+    Map<String, Object> at(Map<String, dynamic> w) => {
+      'session': w['session'] as int,
+      'exercise': w['exercise'] as int,
+      'done': w['done'] as int,
+      'weight': 100,
+      'reps': 6,
+      'seconds': 60,
+    };
+    final first = await workout();
+    await act('skipSet', at(first));
+    await act('skipSet', at(first)); // tapped twice
+    var w = await workout();
+    expect((w['exerciseName'], w['done'], w['canUndo']), ('Back squat', 1, true));
+    expect(w['marks'], ['skip']);
+    await act('set', at(w));
+    w = await workout();
+    expect((w['exerciseName'], (w['exercises'] as List).first['complete']), ('Plank', true));
+    expect((w['exercises'] as List).first['progress'], '1/2');
+
+    // The set came after the skip, so it goes first.
+    final session = {'session': w['session'] as int};
+    await act('unset', session);
+    w = await workout();
+    expect(w['exerciseName'], 'Back squat');
+    expect(w['marks'], ['skip']);
+    await act('unset', session);
+    w = await workout();
+    expect((w['done'], w['canUndo']), (0, false));
+    expect(w['marks'], isEmpty);
+
+    // Set, skip, skip: the workout is over, and only the logged set is kept.
+    await act('set', at(w));
+    await act('skipSet', at(await workout()));
+    expect((await workout())['exerciseName'], 'Plank');
+    await act('skipSet', at(await workout()));
+    expect((await workout())['state'], 'done');
+    final s = (await c.read(sessionRepoProvider).getRange(Days.today, Days.today.addDays(1))).single;
+    expect(s.sets.single.setIndex, 0);
+    expect(s.skips, isEmpty);
+  });
+
+  test('skipping everything leaves nothing behind', () async {
+    final ids = await _seed(c);
+    await act('start', {'workout': ids.workout});
+    for (var i = 0; i < 3; i++) {
+      final w = await workout();
+      await act('skipSet', {
+        'session': w['session'] as int,
+        'exercise': w['exercise'] as int,
+        'done': w['done'] as int,
+      });
+    }
+    expect((await workout())['state'], 'plan');
+    expect(await c.read(sessionRepoProvider).getRange(DateTime(2000), DateTime(2100)), isEmpty);
+  });
+
+  test('the open logger goes on behind a skipped set', () async {
+    final ids = await _seed(c);
+    final logger = c.read(activeSessionProvider.notifier);
+    await logger.start(workout: await c.read(workoutRepoProvider).byId(ids.workout));
+    final id = c.read(activeSessionProvider).sessionId!;
+    for (var i = 0; i < 2; i++) {
+      await act('skipSet', {'session': id, 'exercise': ids.squat, 'done': i});
+    }
+    await logger.sync();
+    expect(c.read(activeSessionProvider).current!.exercise.name, 'Plank');
   });
 
   test('weights go back in the unit of the user', () async {
@@ -259,8 +304,7 @@ void main() {
     await _demo(c, day ?? Days.today);
     if (day != null) {
       await c.read(settingsRepoProvider).saveSettings(const AppSettings(onboarded: true));
-      final s = await c.read(widgetSnapshotProvider)(now: day.add(const Duration(hours: 12)))
-        ..['ai'] = true;
+      final s = await c.read(widgetSnapshotProvider)(now: day.add(const Duration(hours: 12)));
       File('$gallery/en_preview.json').writeAsStringSync(jsonEncode(s));
       return;
     }
@@ -272,8 +316,7 @@ void main() {
     for (final l in ['en', 'de', 'fr', 'es', 'it']) {
       L10n.use(Locale(l));
       Future<void> write(String state) async {
-        final s = await c.read(widgetSnapshotProvider)()
-          ..['ai'] = true;
+        final s = await c.read(widgetSnapshotProvider)();
         File('$gallery/${l}_$state.json').writeAsStringSync(jsonEncode(s));
       }
 
@@ -290,6 +333,8 @@ void main() {
         'reps': 6,
       });
       await write('run');
+      await act('skipSet', {'session': s.id!, 'exercise': w.exercises.first.exercise.id!, 'done': 1});
+      await write('skip');
       await act('finish', {'session': s.id!});
       await write('done');
       await c.read(sessionRepoProvider).delete(s.id!);
@@ -405,23 +450,6 @@ Future<void> _demo(ProviderContainer c, DateTime today) async {
         ),
       );
     }
-  }
-  for (final (n, k) in [
-    ('Chicken rice bowl', 640.0),
-    ('Skyr with oats', 380.0),
-    ('Protein shake', 180.0),
-    ('Tuna wrap', 450.0),
-    ('Banana', 105.0),
-    ('Cheese bread', 320.0),
-  ]) {
-    await c
-        .read(savedFoodRepoProvider)
-        .save(
-          SavedFood(
-            name: n,
-            macros: Macros(kcal: k, protein: 20, carbs: 30, fat: 8),
-          ),
-        );
   }
   await c
       .read(settingsRepoProvider)

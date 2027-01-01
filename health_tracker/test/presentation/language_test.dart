@@ -49,6 +49,7 @@ import 'package:health_tracker/presentation/progress/body_screen.dart';
 import 'package:health_tracker/presentation/progress/progress_screen.dart';
 import 'package:health_tracker/presentation/saved_foods/saved_list_screen.dart';
 import 'package:health_tracker/presentation/session/active_session_screen.dart';
+import 'package:health_tracker/presentation/session/log_editor_screen.dart';
 import 'package:health_tracker/presentation/session/session_summary_screen.dart';
 import 'package:health_tracker/presentation/settings/app_settings_screen.dart';
 import 'package:health_tracker/presentation/settings/profile_screen.dart';
@@ -174,7 +175,7 @@ void main() {
     await t.tap(find.text('← Ich'));
     await t.pumpAndSettle();
     expect(find.text('Körper'), findsOneWidget);
-    expect(find.text('Heute'), findsOneWidget);
+    expect(find.text('Übersicht'), findsOneWidget);
     expect(find.text('Body'), findsNothing);
     // And back to following the phone.
     await t.ensureVisible(find.text('Einstellungen'));
@@ -438,6 +439,8 @@ void main() {
       await visit(const ProgressScreen(), [l10n.records, l10n.energy]);
       await visit(const SavedListScreen());
       await visit(SessionSummaryScreen(id: session, justFinished: true));
+      final logged = (await t.runAsync(() => c.read(sessionRepoProvider).byId(session)))!;
+      await visit(LogEditorScreen.edit(logged));
       await visit(const AppSettingsScreen());
       await visit(const ProfileScreen());
       await visit(const TargetsScreen());

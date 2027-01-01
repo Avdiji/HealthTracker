@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../services/db/app_database.dart';
+import '../../../services/db/kv_store.dart';
 import '../../exercises/domain/exercise_entity.dart';
 import '../domain/session_entity.dart';
 import '../domain/session_repo.dart';
@@ -37,6 +38,7 @@ final class SessionRepoImpl implements SessionRepo {
       final s = r.readTable(_db.setLogs);
       (bySession[s.sessionId] ??= []).add(_set(s, r.readTable(_db.exercises)));
     }
+    final skips = rows.any((r) => r.endedAt == null) ? await KvStore(_db).read(KvKeys.skippedSets) : null;
     return [
       for (final r in rows)
         Session(
@@ -50,9 +52,29 @@ final class SessionRepoImpl implements SessionRepo {
           notes: r.notes,
           source: r.source,
           sets: bySession[r.id] ?? const [],
+          skips: r.endedAt == null ? _skips(skips, r) : const [],
         ),
     ];
   }
+
+  /// One workout runs at a time, so there is one document. The start time keeps it from matching another session after
+  /// a backup was imported.
+  static List<SkippedSet> _skips(Map<String, dynamic>? j, SessionRow r) =>
+      j == null || j['session'] != r.id || j['started'] != r.startedAt.millisecondsSinceEpoch
+      ? const []
+      : [
+          for (final s in (j['sets'] as List).cast<Map<String, dynamic>>())
+            SkippedSet(exerciseId: s['exercise'] as int, after: s['after'] as int),
+        ];
+
+  @override
+  Future<void> saveSkips(Session s, List<SkippedSet> skips) => KvStore(_db).write(KvKeys.skippedSets, {
+    'session': s.id,
+    'started': s.startedAt.millisecondsSinceEpoch,
+    'sets': [
+      for (final x in skips) {'exercise': x.exerciseId, 'after': x.after},
+    ],
+  });
 
   List<ResultSetImplementation<dynamic, dynamic>> get _tables => [_db.sessions, _db.setLogs, _db.exercises];
 
@@ -128,6 +150,17 @@ final class SessionRepoImpl implements SessionRepo {
 
   @override
   Future<void> delete(int id) => (_db.delete(_db.sessions)..where((t) => t.id.equals(id))).go();
+
+  @override
+  Future<void> replaceSets(int sessionId, List<SetLog> sets) => _db.transaction(() async {
+    await (_db.delete(_db.setLogs)..where((t) => t.sessionId.equals(sessionId))).go();
+    for (final set in sets) {
+      await _db.into(_db.setLogs).insert(_setComp(sessionId, set));
+    }
+  });
+
+  @override
+  Future<T> atomic<T>(Future<T> Function() action) => _db.transaction(action);
 
   @override
   Future<int> addSet(int sessionId, SetLog set) => _db.into(_db.setLogs).insert(_setComp(sessionId, set));

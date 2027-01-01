@@ -15,6 +15,7 @@ import '../../../utils/extensions/date_ext.dart';
 import '../../../utils/extensions/num_ext.dart';
 import '../../../utils/formatters/units.dart';
 import '../../common/widgets/widgets.dart';
+import '../../session/log_editor_screen.dart';
 import '../../session/session_summary_screen.dart';
 import '../activity_sheet.dart';
 import 'training_chart.dart';
@@ -50,7 +51,13 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
     final sessions = (ref.watch(recentSessionsProvider).value ?? const <Session>[]).where((s) => !s.isRunning);
     final activities = ref.watch(activitiesRangeProvider((start, today))).value ?? const <ActivityEntry>[];
     if (sessions.isEmpty && activities.isEmpty) {
-      return EmptyState(l10n.historyEmpty, top: 40);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          EmptyState(l10n.historyEmpty, top: 40),
+          ActionBar(top: 30, [ActionBarItem('＋', l10n.logWorkout, () => logWorkout(context, ref, day: today))]),
+        ],
+      );
     }
     final categories = {for (final e in ref.watch(exercisesProvider).value ?? const <Exercise>[]) e.id!: e.category};
 
@@ -114,7 +121,17 @@ class _HistoryViewState extends ConsumerState<HistoryView> {
             ArrowButton('›', fontSize: 18, onTap: _page > 0 ? () => _turn(-1) : null),
           ],
         ),
-        SectionLabel(_weekLabel(week, today), top: 10),
+        SectionLabel(
+          _weekLabel(week, today),
+          top: 10,
+          trailing: TextLink(
+            '＋ ${l10n.workout}',
+            size: 13,
+            // In an older week its last day, else today.
+            onTap: () =>
+                logWorkout(context, ref, day: [week.monday.addDays(6), today].reduce((a, b) => a.isBefore(b) ? a : b)),
+          ),
+        ),
         if (week.isEmpty) EmptyState(l10n.nothingInWeek, top: 8) else Hairlines(top: 6, children: _rows(week, u)),
       ],
     );

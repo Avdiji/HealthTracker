@@ -3,7 +3,7 @@ package app.healthtracker.health_tracker.widgets
 import org.json.JSONObject
 import java.util.Locale
 
-/** Workout (F-HW-02): start, log every set, finish, skip or move the planned workout. */
+/** Workout (F-HW-02): start, log or skip every set, finish, skip or move the planned workout. */
 fun Scope.workout(w: Int, h: Int): Node {
     val d = data.getJSONObject("workout")
     val rowHeight = if (h == 4) 36f else 28f
@@ -157,12 +157,15 @@ private fun Scope.running(d: JSONObject, w: Int, h: Int, rowHeight: Float): Node
         return col(mute(d.str("exerciseName"), 10f, true, 2), round(Icons.check, log, t("logSet") + " · " + short, true), text(short, 10f).soft(), gap = 6f, align = Align.CENTER, justify = Justify.CENTER)
     }
     val title = name(d.str("exerciseName"), if (h > 1 && w > 2) 16f else if (h > 1) 14f else 13f, weight = 500).tap("open/session", d.str("exerciseName"))
+    val marks = d.strings("marks")
     val dots = row(
         *Array(minOf(target, 10)) { i ->
-            Draw(7f, 7f) { p, r -> if (i < done) p.round(r.left, r.top, 7f, 7f, 3.5f, c.accent) else p.outline(r.left, r.top, 7f, 7f, 3.5f, c.accent, 1.5f) }.w(7f).h(7f)
+            Draw(7f, 7f) { p, r -> if (i < done) p.round(r.left, r.top, 7f, 7f, 3.5f, if (marks.getOrNull(i) == "skip") c.line else c.accent) else p.outline(r.left, r.top, 7f, 7f, 3.5f, c.accent, 1.5f) }.w(7f).h(7f)
         },
         gap = 4f,
     )
+    fun skip(height: Float, size: Float = 13f) =
+        if (d.optBoolean("canSkip")) link(t("skip"), action("save/skipSet", "session" to session, "exercise" to d.optInt("exercise"), "done" to done), height, size).pad(2f).soft() else null
     fun stepper(field: String, value: String, unit: String, size: Float): Node {
         val less = if (field == "weight") t("lessWeight") else if (field == "reps") t("lessReps") else "− $unit"
         val more = if (field == "weight") t("moreWeight") else if (field == "reps") t("moreReps") else "+ $unit"
@@ -183,7 +186,7 @@ private fun Scope.running(d: JSONObject, w: Int, h: Int, rowHeight: Float): Node
         else -> listOf(stepper("distance", n(v.distance), d.str("distanceUnit"), small), stepper("seconds", if (v.seconds == 0) "–" else clock(v.seconds), t("time"), small))
     }
     if (h == 1) {
-        val head = between(title, if (w > 2) dots else mute(d.str("setShort")))
+        val head = between(title, if (w > 2) row(dots, skip(26f, 12f), gap = 8f) else mute(d.str("setShort")))
         return when (w) {
             2 -> col(head, space(), pill(short, log, Icons.check).apply { label = t("logSet") + " · " + short })
             3 -> col(head, space(), between(text(if (type == "repsWeight") n(v.weight) + " " + t("weightUnit") + " × " + v.reps else short, 19f, weight = 300).soft(), round(Icons.check, log, t("logSet"), true)))
@@ -191,14 +194,15 @@ private fun Scope.running(d: JSONObject, w: Int, h: Int, rowHeight: Float): Node
         }
     }
     val foot = if (h > 2) row(
-        if (d.optBoolean("hasSets")) link(t("undo"), action("save/unset", "session" to session)).grow() else null,
+        if (d.optBoolean("canUndo")) link(t("undo"), action("save/unset", "session" to session)).grow() else null,
         link(t("finish"), action("save/finish", "session" to session)).grow(),
     ) else null
     return col(
         between(title, if (w > 2) mute(d.str("setOf")) else null),
         dots,
         if (w == 4) row(*steppers.onEach { it.grow(if (it === steppers[0]) 1.2f else 1f) }.toTypedArray(), gap = 18f) else col(*steppers.toTypedArray(), gap = if (h == 2) 6f else 8f),
-        pill(t("logSet"), log).apply { label = t("logSet") + " · " + short },
+        pill(t("logSet"), log).apply { label = t("logSet") + " · " + short }.let { if (w > 2) row(it.grow(), skip(36f)) else it },
+        if (w == 2) skip(24f, 11.5f) else null,
         exercises(d, w, rowHeight, d.optInt("current")).grow(),
         foot,
         gap = if (h == 2) 7f else 8f,

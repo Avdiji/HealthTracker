@@ -1,17 +1,9 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:health_tracker/core/assistant/domain/assistant_config_entity.dart';
-import 'package:health_tracker/core/assistant/state/assistant_provider.dart';
 import 'package:health_tracker/core/home_widgets/domain/home_widget_entity.dart';
-import 'package:health_tracker/core/nutrition/domain/food_log_entry_entity.dart';
 import 'package:health_tracker/core/settings/domain/app_language.dart';
-import 'package:health_tracker/presentation/food_scan/ask_ai_food_screen.dart';
 import 'package:health_tracker/presentation/settings/widgets_screen.dart';
-import 'package:health_tracker/services/android/speech_service.dart';
-import 'package:health_tracker/utils/extensions/date_ext.dart';
 
-import '../helpers/fake_speech.dart';
 import '../helpers/pump_app.dart';
 
 void main() {
@@ -55,20 +47,4 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
-
-  testWidgets('the microphone of a widget starts listening, but sends nothing', (t) async {
-    final speech = FakeSpeech();
-    await pumpApp(
-      t,
-      AskAiFoodScreen(meal: Meal.lunch, day: Days.today, start: AskAiFoodStart.dictation),
-      overrides: [
-        speechRecognizerProvider.overrideWithValue(speech),
-        assistantConfigProvider.overrideWith((ref) => Stream.value(const AssistantConfig())),
-      ],
-    );
-    expect(find.byIcon(CupertinoIcons.mic_fill), findsOneWidget);
-    speech.say!('two eggs');
-    await t.pump();
-    expect(find.text('two eggs'), findsOneWidget);
-  });
 }

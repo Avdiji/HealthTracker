@@ -8,7 +8,7 @@ backups are JSON files you export yourself.
 - **Food:** daily log by meal where every entry stands alone, an optional "Saved" list you fill yourself, barcode
   lookup via Open Food Facts (no account),
   kcal / protein targets prefilled with Mifflin-St Jeor.
-- **Today:** Day / Week / Month overview in the "Calm Timeline" design (light and dark).
+- **Overview:** Day / Week / Month in the "Calm Timeline" design (light and dark).
 - **Languages:** English, German, French, Spanish and Italian, chosen at the first start.
 - **AI (optional, off by default):** Claude, ChatGPT, Mistral or Ollama with **your own API key**. It logs meals from a
   photo or a description, reads files, answers questions and *proposes* new entries, changes and deletions; nothing is

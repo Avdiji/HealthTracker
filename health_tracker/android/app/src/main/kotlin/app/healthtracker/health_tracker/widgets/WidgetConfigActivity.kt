@@ -46,8 +46,8 @@ class WidgetConfigActivity : Activity() {
             minHeight = dp(height)
             list.addView(this, LinearLayout.LayoutParams(-1, -2))
         }
-        add(t.optString(if (kind == Kind.FOOD) "pickFood" else "pickStat"), 22f, c.text, "Regular", 56)
-        options(kind, data).forEach { (value, label) ->
+        add(t.optString("pickStat"), 22f, c.text, "Regular", 56)
+        options(data).forEach { (value, label) ->
             list.addView(View(this).apply { setBackgroundColor(c.line) }, LinearLayout.LayoutParams(-1, dp(1)))
             val on = value == current
             add(label, 16f, if (on) c.accent else c.text, if (on) "Medium" else "Regular", 54).apply {
@@ -80,11 +80,7 @@ class WidgetConfigActivity : Activity() {
         }
     }
 
-    private fun options(kind: Kind, data: JSONObject): List<Pair<String, String>> {
-        val t = data.getJSONObject("t")
-        if (kind == Kind.FOOD) {
-            return listOfNotNull("add" to t.optString("addFood"), if (data.optBoolean("ai")) "mic" to t.optString("dictate") else null, "barcode" to t.optString("barcode"))
-        }
+    private fun options(data: JSONObject): List<Pair<String, String>> {
         val items = data.getJSONObject("stats").getJSONObject("items")
         return items.keys().asSequence().map { it to items.getJSONObject(it).let { s -> s.str("option").ifEmpty { s.str("title") } } }.toList()
     }
