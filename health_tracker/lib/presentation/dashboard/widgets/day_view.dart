@@ -7,6 +7,8 @@ import '../../../core/approvals/domain/proposal_entity.dart';
 import '../../../core/approvals/state/pending_proposals_provider.dart';
 import '../../../core/nutrition/domain/food_log_entry_entity.dart';
 import '../../../core/nutrition/state/daily_log_provider.dart';
+import '../../../core/schedule/domain/schedule_entity.dart';
+import '../../../core/schedule/state/schedule_provider.dart';
 import '../../../core/sessions/state/active_session_provider.dart';
 import '../../../core/sessions/state/session_history_provider.dart';
 import '../../../core/settings/state/settings_provider.dart';
@@ -22,6 +24,7 @@ import '../../nutrition/add_food_screen.dart';
 import '../../nutrition/widgets/meal_sheet.dart';
 import '../../session/active_session_screen.dart';
 import '../../session/session_summary_screen.dart';
+import '../../workouts/planned_actions.dart';
 
 /// Day: "kcal left" as the main number, a protein line, then the day as a timeline.
 class DayView extends ConsumerWidget {
@@ -41,6 +44,14 @@ class DayView extends ConsumerWidget {
     final isPast = day.isBefore(Days.today);
 
     final events = <(int, Widget)>[];
+
+    // Planned workouts are proposed on top until they are done, skipped or moved (F-WO-10, F-WO-12).
+    final today = Days.today;
+    final planned = [
+      if (day.isSameDay(today))
+        for (final p in ref.watch(scheduleProvider).value?.open(today) ?? const <PlannedWorkout>[])
+          if (running == null || running.workoutId != p.workoutId) p,
+    ];
 
     // Meals: one event per meal that has entries.
     for (final meal in Meal.values) {
@@ -165,7 +176,13 @@ class DayView extends ConsumerWidget {
               ),
             ],
           ),
-        CalmTimeline(top: others.isEmpty ? 30 : 0, children: [for (final e in events) e.$2]),
+        CalmTimeline(
+          top: others.isEmpty ? 30 : 0,
+          children: [
+            for (final p in planned) PlannedEvent(p, canStart: running == null),
+            for (final e in events) e.$2,
+          ],
+        ),
         Padding(
           padding: const EdgeInsets.only(top: 18),
           child: Align(

@@ -14,46 +14,35 @@ double mainValue(SetLog s) => switch (s.trackingType) {
   TrackingType.distance => s.distance ?? 0,
 };
 
+/// Per-session series for one exercise (F-PR-01) plus its records (F-PR-02).
 final class ExerciseProgress {
-  const ExerciseProgress({required this.points, required this.records, this.best, this.bestAt, this.change = 0});
+  const ExerciseProgress({required this.points, required this.records, this.change = 0});
+
+  /// [all] sets of the exercise, oldest first.
+  factory ExerciseProgress.of(List<DatedSet> all, ProgressMetric metric, {DateTime? from}) {
+    double max(Iterable<double> v) => v.reduce((a, b) => a > b ? a : b);
+    final inRange = from == null ? all : all.where((d) => !d.at.isBefore(from));
+    final points = [
+      for (final sets in inRange.groupBy((d) => d.sessionId).values)
+        ProgressPoint(sets.first.at, switch (metric) {
+          ProgressMetric.max => max(sets.map((d) => mainValue(d.set))),
+          ProgressMetric.volume => sets.fold<double>(0, (a, d) => a + d.set.volume),
+          ProgressMetric.reps => max(sets.map((d) => (d.set.reps ?? 0).toDouble())),
+        }),
+    ]..sort((a, b) => a.at.compareTo(b.at));
+    return ExerciseProgress(
+      points: points,
+      records: [
+        for (final d in all.reversed.where((d) => d.set.isPr))
+          PersonalRecord(set: d.set, at: d.at, sessionName: d.sessionName),
+      ],
+      change: points.length < 2 ? 0 : points.last.value - points.first.value,
+    );
+  }
+
   final List<ProgressPoint> points;
   final List<PersonalRecord> records;
-  final SetLog? best;
-  final DateTime? bestAt;
   final double change;
-}
-
-/// Per-session series for one exercise (F-PR-01) plus its records (F-PR-02).
-final class GetExerciseProgressUseCase {
-  const GetExerciseProgressUseCase(this._sessions);
-  final SessionRepo _sessions;
-
-  Future<ExerciseProgress> call(int exerciseId, ProgressMetric metric, {DateTime? from}) async {
-    final all = await _sessions.setsForExercise(exerciseId);
-    final inRange = from == null ? all : all.where((d) => !d.at.isBefore(from)).toList();
-    final bySession = inRange.groupBy((d) => d.sessionId);
-    final points = <ProgressPoint>[];
-    for (final sets in bySession.values) {
-      final at = sets.first.at;
-      final v = switch (metric) {
-        ProgressMetric.max => sets.map((d) => mainValue(d.set)).reduce((a, b) => a > b ? a : b),
-        ProgressMetric.volume => sets.fold<double>(0, (a, d) => a + d.set.volume),
-        ProgressMetric.e1rm => sets.map((d) => d.set.e1rm ?? mainValue(d.set)).reduce((a, b) => a > b ? a : b),
-      };
-      points.add(ProgressPoint(at, v));
-    }
-    points.sort((a, b) => a.at.compareTo(b.at));
-    DatedSet? best;
-    for (final d in inRange) {
-      if (best == null || d.set.score >= best.set.score) best = d;
-    }
-    final records = [
-      for (final d in all.reversed.where((d) => d.set.isPr))
-        PersonalRecord(set: d.set, at: d.at, sessionName: d.sessionName),
-    ];
-    final change = points.length < 2 ? 0.0 : points.last.value - points.first.value;
-    return ExerciseProgress(points: points, records: records, best: best?.set, bestAt: best?.at, change: change);
-  }
 }
 
 /// Exercise lines of the progress overview, most recently trained first.

@@ -33,9 +33,6 @@ final class SetLog {
 
   double get volume => (weight ?? 0) * (reps ?? 0);
 
-  /// Estimated one-rep max (Epley).
-  double? get e1rm => weight == null || reps == null || reps == 0 ? null : weight! * (1 + reps! / 30);
-
   /// Comparable score: higher is better. Used for PR detection.
   double get score => switch (trackingType) {
     TrackingType.repsWeight => (weight ?? 0) * 1000 + (reps ?? 0),

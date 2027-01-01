@@ -28,6 +28,11 @@ abstract final class DateFmt {
     for (var d = 1; d <= 7; d++) DateFormat('ccccc').format(DateTime(2024, 1, d)), // 2024-01-01 is a Monday
   ];
 
+  /// "Mon", "Tue", … Monday first.
+  static List<String> get weekdays => [
+    for (var d = 1; d <= 7; d++) DateFormat('ccc').format(DateTime(2024, 1, d)).replaceAll('.', ''),
+  ];
+
   /// "14 – 20 Dec"
   static String range(DateTime a, DateTime b) =>
       a.month == b.month ? l10n.dateRange('${a.day}', dayMonth(b)) : '${dayMonth(a)} – ${dayMonth(b)}';

@@ -15,6 +15,7 @@ import 'ai_tool.dart';
 import 'propose/body_proposal_tools.dart';
 import 'propose/change_proposal_tools.dart';
 import 'propose/nutrition_proposal_tools.dart';
+import 'propose/plan_proposal_tools.dart';
 import 'propose/propose_tool.dart';
 import 'propose/training_proposal_tools.dart';
 import 'read/body_tools.dart';
@@ -37,6 +38,7 @@ final class ToolRegistry implements AiToolProvider {
           ...bodyTools(ref),
           ...proposalReadTools(ref),
           ...trainingProposalTools(ref, onProposal),
+          ...planProposalTools(ref, onProposal),
           ...nutritionProposalTools(ref, onProposal),
           ...bodyProposalTools(ref, onProposal),
           ...changeProposalTools(ref, onProposal),

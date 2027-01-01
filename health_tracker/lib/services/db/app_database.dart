@@ -15,6 +15,9 @@ part 'app_database.g.dart';
     WorkoutExercises,
     Sessions,
     SetLogs,
+    WorkoutPlans,
+    PlanChanges,
+    OrderSlots,
     SavedFoods,
     FoodLog,
     Activities,
@@ -31,7 +34,7 @@ final class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -61,6 +64,12 @@ final class AppDatabase extends _$AppDatabase {
         for (final t in ['food_log', 'saved_foods', 'exercises', 'workouts', 'sessions', 'body_entries']) {
           await customStatement("UPDATE $t SET source = 'ai' WHERE source = 'claude'");
         }
+      }
+      if (from < 5) {
+        // v5: workouts can be planned.
+        await m.createTable(workoutPlans);
+        await m.createTable(planChanges);
+        await m.createTable(orderSlots);
       }
     },
     beforeOpen: (details) async {
@@ -143,6 +152,9 @@ final class AppDatabase extends _$AppDatabase {
     workoutExercises,
     sessions,
     setLogs,
+    workoutPlans,
+    planChanges,
+    orderSlots,
     savedFoods,
     foodLog,
     activities,

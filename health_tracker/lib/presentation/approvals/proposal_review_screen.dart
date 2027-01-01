@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../config/routes.dart';
 import '../../config/theme.dart';
 import '../../core/approvals/domain/proposal_entity.dart';
 import '../../core/approvals/domain/proposal_payloads.dart';
@@ -8,6 +9,8 @@ import '../../core/approvals/state/pending_proposals_provider.dart';
 import '../../core/approvals/state/proposal_review_provider.dart';
 import '../../core/body/domain/body_entry_entity.dart';
 import '../../core/exercises/domain/exercise_entity.dart';
+import '../../core/schedule/domain/plan_json.dart';
+import '../../core/schedule/domain/workout_plan_entity.dart';
 import '../../core/settings/state/settings_provider.dart';
 import '../../l10n/proposal_text.dart';
 import '../../utils/exceptions/exception_mapper.dart';
@@ -15,6 +18,8 @@ import '../../utils/extensions/date_ext.dart';
 import '../../utils/extensions/num_ext.dart';
 import '../../utils/formatters/units.dart';
 import '../common/widgets/widgets.dart';
+import '../workouts/plan_screen.dart';
+import '../workouts/planned_actions.dart';
 
 /// Review one proposal: edit, uncheck items, then approve or reject (F-AP-02 / F-AP-03).
 /// Only "Approve" writes, through `ApproveProposalUseCase`.
@@ -55,6 +60,7 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
         widget.id,
         editedPayload: ref.read(proposalReviewProvider),
       );
+      if (kind == ProposalKind.workoutPlan) await allowReminders(ref);
       if (mounted) {
         context.toast(commitMessage(result));
         Navigator.pop(context);
@@ -201,6 +207,13 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
         ];
       case ProposalKind.workout:
         return _workout(d, u, editable, 'name');
+      case ProposalKind.workoutPlan:
+        return [
+          Hairlines(
+            top: 18,
+            children: [for (final (i, it) in _items(d['plans']).indexed) _planRow(i, it, c, editable)],
+          ),
+        ];
       case ProposalKind.sessionLog:
         final ss = _items(d['sessions']);
         return [
@@ -282,6 +295,48 @@ class _ProposalReviewScreenState extends ConsumerState<ProposalReviewScreen> {
             children: [for (final (i, it) in _items(d['items']).indexed) _changeRow(i, it, c, editable)],
           ),
         ];
+    }
+  }
+
+  /// One plan: the old one struck through, the new one below. Tap to change it.
+  Widget _planRow(int i, Map<String, dynamic> it, AppColors c, bool editable) {
+    final on = it['include'] != false;
+    final before = planBefore(it);
+    final replaces = (it['replaces'] as List? ?? const []).join(', ');
+    final isOrder = it['type'] == 'order';
+    return ListRow(
+      leading: CheckDot(on: on, onTap: editable ? () => _n.toggleItem('plans', i) : null),
+      title: planLabel(it),
+      muted: !on,
+      onTap: editable ? () => _editPlan(i, it) : null,
+      below: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 4),
+          if (before != null) Text(before, style: AppText.small(c).copyWith(decoration: TextDecoration.lineThrough)),
+          Text(planText(it), style: TextStyle(fontSize: 14, color: c.text)),
+          if (it['start'] != null) Text(l10n.planFrom(DateFmt.dayKey(it['start'])), style: AppText.tiny(c)),
+          if (isOrder && replaces.isNotEmpty)
+            Text(l10n.planReplaces(replaces), style: AppText.small(c).copyWith(color: c.warn)),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _editPlan(int i, Map<String, dynamic> it) async {
+    final picked = await Routes.push<(WorkoutPlan?,)>(
+      context,
+      PlanScreen(
+        title: planLabel(it),
+        plan: planFromPayload(it),
+        modes: it['type'] == 'order'
+            ? const [PlanMode.order]
+            : const [PlanMode.off, PlanMode.weekdays, PlanMode.interval],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    for (final e in planToPayload(picked.$1).entries) {
+      _n.setItemField('plans', i, e.key, e.value);
     }
   }
 

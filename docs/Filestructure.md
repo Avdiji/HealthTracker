@@ -111,6 +111,14 @@ lib/
 │   │   ├── data/     session_repo_impl.dart
 │   │   └── state/    active_session_provider.dart, session_history_provider.dart
 │   │
+│   ├── schedule/                     # when workouts are planned (F-WO-10 … F-WO-13)
+│   │   ├── domain/   workout_plan_entity.dart     # WeekdaysPlan | IntervalPlan | WorkoutOrder (the one repeating order)
+│   │   │             schedule_entity.dart         # what is due, missed and coming up, from plans + logged workouts
+│   │   │             schedule_usecases.dart       # Save, Skip, Move, MissedReminders
+│   │   │             plan_json.dart, schedule_repo.dart
+│   │   ├── data/     schedule_repo_impl.dart
+│   │   └── state/    schedule_provider.dart
+│   │
 │   ├── body/                         # body weight & measurements
 │   │   ├── domain/   body_entry_entity.dart, body_repo.dart, body_usecases.dart
 │   │   ├── data/     body_repo_impl.dart
@@ -118,7 +126,8 @@ lib/
 │   │
 │   ├── progress/                     # read-only aggregations for charts (and get_progress tool)
 │   │   ├── domain/   progress_point_entity.dart, personal_record_entity.dart,
-│   │   │             progress_usecases.dart   # volume, est. 1RM, PRs, trends (reads SessionRepo; no own data/)
+│   │   │             exercise_stats_entity.dart   # records, rep maxes and totals of one exercise
+│   │   │             progress_usecases.dart   # max, volume, reps, PRs, trends (reads SessionRepo; no own data/)
 │   │   └── state/    progress_provider.dart
 │   │
 │   ├── saved_foods/                  # "Saved": what the user chose to keep (one flat list, no foods vs dishes,
@@ -162,6 +171,7 @@ lib/
 │   │   │   ├── proposal_payloads.dart        # normalises and describes every payload
 │   │   │   ├── record_type.dart, record_store.dart   # existing records the AI may propose to change or delete
 │   │   │   ├── record_change_usecases.dart   # propose_edit/_delete → payload with the current record (old → new)
+│   │   │   ├── plan_proposal_usecases.dart   # propose_workout_plan → payload with the current plan, and applying it
 │   │   │   ├── proposal_repo.dart
 │   │   │   └── proposal_usecases.dart        # Create (from tools), List pending, Edit, Approve (commit), Reject
 │   │   ├── data/
@@ -203,6 +213,7 @@ lib/
 │   │   │   │   │   └── proposal_read_tools.dart  # list_pending_proposals
 │   │   │   │   └── propose/
 │   │   │   │       ├── training_proposal_tools.dart   # propose_exercises, propose_workout, propose_session_log
+│   │   │   │       ├── plan_proposal_tools.dart       # propose_workout_plan
 │   │   │   │       ├── nutrition_proposal_tools.dart  # propose_meal_log (one entry per dish, totals)
 │   │   │   │       ├── body_proposal_tools.dart       # propose_body_entry, propose_intake_targets
 │   │   │   │       └── change_proposal_tools.dart     # propose_edit, propose_delete
@@ -251,9 +262,10 @@ lib/
 │   ├── dashboard/                    # dashboard_screen.dart: today's timeline, kcal balance, macros, pending approvals
 │   ├── exercises/                    # exercise_detail_screen.dart, exercise_editor_screen.dart, exercise_picker_screen.dart,
 │   │                                 #   widgets/exercise_library.dart (shared by the Train tab and the picker)
-│   ├── workouts/                     # workout_editor_screen.dart
+│   ├── workouts/                     # workout_editor_screen.dart, plan_screen.dart (the plan of one workout),
+│   │                                 #   planned_actions.dart (proposed or missed workout on Today: Start, Move, Skip)
 │   ├── train/                        # train_screen.dart: Workouts | Exercises | History (workouts + activities),
-│   │                                 #   activity_sheet.dart ("＋ Activity"), widgets/ (workout_views, history_view, training_chart). No plans, no schedule
+│   │                                 #   activity_sheet.dart ("＋ Activity"), widgets/ (workout_views, history_view, training_chart)
 │   ├── session/                      # active_session_screen.dart (logger, no clock or rest timer), session_summary_screen.dart
 │   ├── progress/                     # progress_screen.dart, exercise_progress_screen.dart, body_screen.dart, widgets/
 │   ├── nutrition/                    # daily_log_screen.dart, add_food_screen.dart (search Saved), entry_screen.dart
@@ -274,7 +286,7 @@ lib/
 ├── services/
 │   ├── db/
 │   │   ├── app_database.dart         # Drift database + provider (overridden in main.dart)
-│   │   ├── tables/                   # exercises, workouts, sessions, set_logs, body_entries, saved_foods,
+│   │   ├── tables/                   # exercises, workouts, sessions, set_logs, workout_plans, plan_changes, order_slots, body_entries, saved_foods,
 │   │   │                             # food_log, proposals, import_sources,
 │   │   │                             # tool_calls, key_values
 │   │   └── kv_store.dart             # JSON key-value table: profile, settings, targets, assistant config/policy
@@ -283,10 +295,11 @@ lib/
 │   │                                 #  times: onUpgrade rebuilds sessions/workouts/workout_exercises; schema 3
 │   │                                 #  dropped foods/dishes/dish_ingredients and food_log.food_id/dish_id, after
 │   │                                 #  converting foods and dishes into saved_foods; schema 4
-│   │                                 #  dropped handoffs and turned source 'claude' into 'ai')
+│   │                                 #  dropped handoffs and turned source 'claude' into 'ai'; schema 5
+│   │                                 #  added workout_plans, plan_changes, order_slots)
 │   ├── android/
 │   │   ├── speech_service.dart       # speech recognition of the phone (speech_to_text), microphone permission (F-AI-15)
-│   │   └── notification_service.dart # new-proposal notifications while the app is in the background (F-AI-13)
+│   │   └── notification_service.dart # new proposals while the app is in the background (F-AI-13), missed workouts (F-WO-12)
 │   ├── client/
 │   │   ├── ai/                       # one client per provider, no feature knowledge
 │   │   │   ├── ai_http.dart          # Dio wrapper: retries when busy, readable errors that never contain the key
@@ -333,6 +346,10 @@ test/
 ├── core/assistant_test.dart          # provider setup and switching, tool loop, retry
 ├── core/proposal_payloads_test.dart  # normalisation (totals → per 100 g) and validation errors
 ├── core/energy_calculator_test.dart  # Mifflin-St Jeor, goal adjustment, rounding
+├── core/exercise_stats_test.dart     # records, rep maxes, totals; presentation/exercise_stats_test.dart: the screen
+├── core/schedule_test.dart           # due, missed, skip, move, order, reminders
+├── core/plan_proposals_test.dart     # plans in the database and backup; propose_workout_plan
+├── presentation/plan_test.dart       # plan screen, skip and move
 ├── core/session_kcal_test.dart       # workout kcal from sets (not time), timed/distance sets
 ├── core/import_parsers_test.dart     # Strong-style workout CSV, body CSV (; and decimal commas), routing
 ├── core/train_overview_test.dart     # sets per category, sparkline series
@@ -345,7 +362,7 @@ test/
 ├── services/speech_service_test.dart     # the plugin's events and errors on a simulated phone
 ├── services/ai/                      # each provider's request format, errors, retries; attachment loader
 ├── services/backup_test.dart         # export → replace restores; merge adds no duplicates; pre-v2 backups import
-├── services/migration_test.dart      # schema v1 → v4 (fixtures/schema_v1.dart): plans and rest columns dropped, foods/dishes → saved_foods, claude → ai
+├── services/migration_test.dart      # schema v1 → v5 (fixtures/schema_v1.dart): plans and rest columns dropped, foods/dishes → saved_foods, claude → ai
 └── helpers/                          # test_container.dart (in-memory Drift database), pump_app.dart (phone-sized widget tests), fake_ai.dart, fake_speech.dart
 ```
 Planned: widget tests per screen, OFF client with mocked Dio.
@@ -359,7 +376,7 @@ Planned: widget tests per screen, OFF client with mocked Dio.
 | State / DI                  | `flutter_riverpod`                                                |
 | Local DB                    | `drift`, `drift_flutter`, `build_runner`, `drift_dev` (sqlite3 3.x bundles the native lib; `sqlite3_flutter_libs` is EOL) |
 | HTTP (Open Food Facts, AI providers) | `dio` (no provider SDKs)                            |
-| Notifications               | `flutter_local_notifications`                                     |
+| Notifications               | `flutter_local_notifications`, `timezone`                                     |
 | Share / links               | `share_plus`, `url_launcher`                                      |
 | Charts                      | own `CustomPainter`s (thin line, week columns, month heat map)    |
 | Barcode / camera / gallery  | `mobile_scanner`, `image_picker`                                  |
@@ -416,6 +433,16 @@ Planned: widget tests per screen, OFF client with mocked Dio.
   all snapshots with the database before it touches anything.
 - API keys: `SecureStorageService` only. `ai_http.dart` maps errors itself, so neither key nor headers end up in messages.
 - File import (JSON/CSV) reuses the approvals committer with `source: "import"` after a preview. It is not a proposal.
+
+---
+
+## 6c. Planned workouts
+
+- What is due is never stored: `Schedule` derives it from the plans and the logged workouts. Deleting a logged workout
+  brings its planned one back.
+- The order stores one fixed day, on its next entry (`order_slots.due_day`). Skip and move only change that.
+- Skipped and moved workouts of weekday and interval plans are rows in `plan_changes`.
+- Notifications: `app.dart` sets up the next 14 days again after every change and on resume, with inexact alarms.
 
 ---
 
@@ -501,11 +528,11 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
   legs/pull and push/cardio are too close on colour alone, so always show names with the colours.
 
 - **Overview periods:** a plain-text **Day / Week / Month** switcher (underlined when active) at the top of the overview.
-  - **Day:** "kcal left" as the main number, a protein line, then the day as a **timeline** (meals, AI proposals with "Review", workouts done or running, and empty slots with "Add food").
+  - **Day:** "kcal left" as the main number, a protein line, then the day as a **timeline** (planned or missed workouts on top, meals, AI proposals with "Review", workouts done or running, and empty slots with "Add food").
   - **Week:** average kcal as the main number, **one column per day** split by meal, a dashed target line and a dot for each workout day. Summary at the bottom: workouts done, average protein, weight change.
   - **Month:** weight change as the main number, then a **heat map with one row per week** (teal = on target, amber = over, pale = under, dot = workout). Each row shows that week's workouts and average kcal. Summary at the bottom: workouts, days on target, average protein.
 - **Workout logger:** completed sets, the current set with large − / + steppers for kg and reps, and one full-width "Log set" button. No clock and no rest timer.
-- **Train tab:** `Workouts | Exercises | History` text tabs, "＋ Activity" top right. Workouts opens with the running or last workout and one big Start/Resume button; the others follow with their exercises, muscle split and when they were last done. Exercises has search, a category filter and groups by category with best set and a small trend line. History is mainly one chart over 12 weeks, ‹ › for older ones, with its own type per metric: **Sets** = a rose with one petal per week (area = sets, split by muscle category, workouts of the week in the middle), **Volume** = one line per category, **Burned** = calendar heat map with a square per day. Tapping a week shows its total and lists only that week's workouts and activities.
+- **Train tab:** `Workouts | Exercises | History` text tabs, "＋ Activity" top right. Workouts opens with one workout and a big Start/Resume button: the running one, else the planned one (due today, then missed, then the next coming up), and only without any plans the last one; the others follow with their exercises, muscle split and when they were last done. Exercises has search, a category filter and groups by category with best set and a small trend line; one exercise shows its chart (scrolls sideways once the workouts no longer fit, newest first in view) and totals for a range, then records, rep maxes and the record history of all time. History is mainly one chart over 12 weeks, ‹ › for older ones, with its own type per metric: **Sets** = a rose with one petal per week (area = sets, split by muscle category, workouts of the week in the middle), **Volume** = one line per category, **Burned** = calendar heat map with a square per day. Tapping a week shows its total and lists only that week's workouts and activities.
 - **Progress (Me):** Exercises and Records plot every exercise full width (`TrendPanel`): a curve with amber dots for PRs, and for records the best so far as stairs. Records per month as columns on top.
 - **Food tab:** "Saved" top right opens the saved list (edit without logging, "Log" per row). Every log entry stands alone; there is no food vs dish distinction.
 - **Navigation:** 4 text tabs (Today, Train, Food, Me). No icon-heavy chrome.

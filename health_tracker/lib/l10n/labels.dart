@@ -5,6 +5,7 @@ import '../core/exercises/domain/exercise_entity.dart';
 import '../core/nutrition/domain/food_log_entry_entity.dart';
 import '../core/progress/domain/progress_point_entity.dart';
 import '../core/progress/domain/training_week_entity.dart';
+import '../core/schedule/domain/workout_plan_entity.dart';
 import '../core/sessions/domain/session_entity.dart';
 import '../core/sessions/domain/set_log_entity.dart';
 import '../core/settings/domain/app_language.dart';
@@ -12,6 +13,7 @@ import '../core/settings/domain/user_profile_entity.dart';
 import '../core/workouts/domain/workout_exercise_entity.dart';
 import '../utils/extensions/num_ext.dart';
 import '../utils/formatters/units.dart';
+import 'date_fmt.dart';
 import 'l10n.dart';
 
 /// Names of the domain's enums and entities in the current language.
@@ -181,6 +183,23 @@ extension WorkoutExerciseLabel on WorkoutExercise {
   }
 }
 
+extension OrderSlotLabel on OrderSlot {
+  /// A workout that is just being created may have no name yet.
+  String get label => isRest ? l10n.restDay : (name.isEmpty ? l10n.newWorkout : name);
+}
+
+/// "Mon, Thu" / "Every 3 days" / "In order" / "Off"
+String planSummary(WorkoutPlan? p) => switch (p) {
+  null => l10n.off,
+  WeekdaysPlan(:final sorted) =>
+    sorted.length == 7 ? l10n.everyDays(1) : sorted.map((d) => DateFmt.weekdays[d - 1]).join(', '),
+  IntervalPlan(:final every) => l10n.everyDays(every),
+  WorkoutOrder() => l10n.planInOrder,
+};
+
+/// "Push → Pull → Rest day"
+String orderLine(WorkoutOrder o) => o.slots.map((s) => s.label).join(' → ');
+
 extension SetLogLabel on SetLog {
   /// "107.5 kg × 5" / "9 reps" / "1:30" / "2 km". Weight passes through [w] for unit conversion.
   String label({String Function(double kg)? w, String? unit, String? distanceUnit}) => switch (trackingType) {
@@ -196,7 +215,7 @@ extension ProgressMetricLabel on ProgressMetric {
   String get label => switch (this) {
     ProgressMetric.max => l10n.metricMax,
     ProgressMetric.volume => l10n.metricVolume,
-    ProgressMetric.e1rm => l10n.metricE1rm,
+    ProgressMetric.reps => l10n.reps,
   };
 }
 
@@ -234,6 +253,7 @@ extension ProposalKindLabel on ProposalKind {
     ProposalKind.mealLog => l10n.kindMeal,
     ProposalKind.exercises => l10n.kindExercises,
     ProposalKind.workout => l10n.kindWorkout,
+    ProposalKind.workoutPlan => l10n.plan,
     ProposalKind.sessionLog => l10n.kindWorkoutLog,
     ProposalKind.bodyEntry => l10n.kindBody,
     ProposalKind.intakeTargets => l10n.kindTargets,

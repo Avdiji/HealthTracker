@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'config/routes.dart';
 import 'config/theme.dart';
+import 'core/schedule/state/schedule_provider.dart';
 import 'core/settings/domain/app_settings_entity.dart';
 import 'core/settings/state/settings_provider.dart';
 import 'l10n/l10n.dart';
@@ -20,17 +21,41 @@ class HealthTrackerApp extends ConsumerStatefulWidget {
 }
 
 class _HealthTrackerAppState extends ConsumerState<HealthTrackerApp> {
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
     NotificationService.onOpenProposal = (id) => Routes.open(ProposalReviewScreen(id: id));
+    NotificationService.onOpenMissed = () {
+      Routes.navigatorKey.currentState?.popUntil((r) => r.isFirst);
+      ref.read(homeTabProvider.notifier).go(0);
+    };
     ref.read(notificationServiceProvider).init();
+    _lifecycle = AppLifecycleListener(onResume: _scheduleReminders);
   }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// After every change of the plans or the log, and after a language change, which the texts only follow with the
+  /// next frame.
+  void _scheduleReminders() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    final schedule = ref.read(scheduleProvider).value;
+    if (schedule == null) return;
+    ref.read(notificationServiceProvider).scheduleMissed(ref.read(missedRemindersProvider)(schedule)).ignore();
+  });
 
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     final language = settings.value?.language;
+    ref.listen(scheduleProvider, (_, _) => _scheduleReminders());
+    ref.listen(settingsProvider.select((s) => s.value?.language), (_, _) => _scheduleReminders());
     final theme = settings.value?.theme ?? ThemePref.system;
     return MaterialApp(
       onGenerateTitle: (_) => l10n.appName,

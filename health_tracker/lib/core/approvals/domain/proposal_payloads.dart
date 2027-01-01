@@ -1,6 +1,7 @@
 import '../../../utils/exceptions/app_exception.dart';
 import '../../../utils/extensions/date_ext.dart';
 import '../../../utils/extensions/num_ext.dart';
+import '../../schedule/domain/workout_plan_entity.dart';
 import '../../sessions/domain/session_entity.dart';
 import 'proposal_entity.dart';
 import 'record_type.dart';
@@ -21,6 +22,7 @@ abstract final class ProposalPayloads {
         ProposalKind.mealLog => _meal(raw, byUser),
         ProposalKind.exercises => _exercises(raw),
         ProposalKind.workout => _workout(raw, 'workout'),
+        ProposalKind.workoutPlan => _plans(raw),
         ProposalKind.sessionLog => _sessions(raw),
         ProposalKind.bodyEntry => _body(raw),
         ProposalKind.intakeTargets => _targets(raw),
@@ -48,6 +50,13 @@ abstract final class ProposalPayloads {
         );
       case ProposalKind.workout:
         return (p['name'] as String, 'Workout · ${(p['exercises'] as List).length} exercises');
+      case ProposalKind.workoutPlan:
+        final plans = included(p['plans']);
+        String name(Map<String, dynamic> i) => i['type'] == 'order' ? 'order' : i['name'] as String;
+        return (
+          plans.length == 1 ? 'Plan · ${name(plans.single)}' : '${plans.length} plans',
+          'Plan · ${plans.map((i) => '${name(i)}: ${_planText(i)}').take(3).join(', ')}',
+        );
       case ProposalKind.sessionLog:
         final s = included(p['sessions']);
         return (
@@ -215,6 +224,88 @@ abstract final class ProposalPayloads {
           },
       ],
     };
+  }
+
+  static String _planText(Map<String, dynamic> i) => switch (i['type']) {
+    'weekdays' => (i['weekdays'] as List).join(' '),
+    'interval' => 'every ${i['every_days']} days',
+    'order' => (i['order'] as List).map((s) => (s as Map)['rest'] == true ? 'rest' : s['name']).join(' → '),
+    _ => 'not planned',
+  };
+
+  /// Plans: one item per workout, plus at most one for the order. "before" and "replaces" are added by the app.
+  static Map<String, dynamic> _plans(Map<String, dynamic> raw) {
+    final list = _list(raw, 'plans', 'plan');
+    if (list.isEmpty) {
+      throw const ValidationException('"plans" must not be empty.', code: ErrorCode.fieldEmpty, args: ['plans']);
+    }
+    return {
+      'plans': [for (final (i, p) in list.indexed) _plan(p, 'plans[$i]')],
+    };
+  }
+
+  static Map<String, dynamic> _plan(Map<String, dynamic> raw, String where) {
+    final type = _enum(raw, 'type', const ['weekdays', 'interval', 'order', 'none'], where);
+    return {
+      'include': raw['include'] != false,
+      'type': type,
+      if (type != 'order') ..._workoutRef(raw, where),
+      if (type == 'weekdays') 'weekdays': _weekdays(raw['weekdays'], where),
+      if (type == 'interval') 'every_days': _everyDays(raw, where),
+      if (type == 'interval' || type == 'order') 'start': (_day(raw['start']) ?? Days.today).dayKey,
+      if (type == 'order') ..._order(raw, where),
+      if (raw.containsKey('before')) 'before': raw['before'],
+      if (raw['replaces'] is List) 'replaces': raw['replaces'],
+    };
+  }
+
+  static Map<String, dynamic> _workoutRef(Map<String, dynamic> raw, String where) {
+    final id = _optNum(raw['workout_id'])?.round();
+    return {'workout_id': id, 'name': id == null ? _str(raw, 'name', where) : _optStr(raw['name']) ?? ''};
+  }
+
+  static List<String> _weekdays(Object? v, String where) {
+    final given = {
+      for (final d in v is List ? v : const <Object?>[])
+        if ('$d'.trim().length >= 3) '$d'.trim().substring(0, 3).toLowerCase() else '$d',
+    };
+    if (given.isEmpty) throw ValidationException('$where: give "weekdays".', code: ErrorCode.planNoDay);
+    if (!WeekdaysPlan.names.toSet().containsAll(given)) {
+      throw ValidationException(
+        '$where: "weekdays" must be some of ${WeekdaysPlan.names.join(', ')}.',
+        code: ErrorCode.fieldNotOneOf,
+        args: [_path(where, 'weekdays'), WeekdaysPlan.names.join(', ')],
+      );
+    }
+    return WeekdaysPlan.names.where(given.contains).toList();
+  }
+
+  static int _everyDays(Map<String, dynamic> raw, String where) {
+    final n = _num(raw, 'every_days', where).round();
+    if (n < 1 || n > IntervalPlan.maxDays) {
+      throw ValidationException(
+        '$where: "every_days" must be 1 – ${IntervalPlan.maxDays}.',
+        code: ErrorCode.fieldOutOfRange,
+        args: [_path(where, 'every_days')],
+      );
+    }
+    return n;
+  }
+
+  static Map<String, dynamic> _order(Map<String, dynamic> raw, String where) {
+    final v = raw['order'];
+    final slots = [
+      for (final (i, s) in (v is List ? v : const <Object?>[]).indexed)
+        if (s is Map && s['rest'] == true || s is String && s.trim().toLowerCase() == 'rest')
+          <String, dynamic>{'rest': true}
+        else
+          _workoutRef(s is Map ? s.cast<String, dynamic>() : {'name': s}, '$where.order[$i]'),
+    ];
+    if (slots.every((s) => s['rest'] == true)) {
+      throw ValidationException('$where: "order" needs at least one workout.', code: ErrorCode.planNoWorkout);
+    }
+    final next = _optNum(raw['next'])?.round() ?? 0;
+    return {'order': slots, 'next': next < 0 || next >= slots.length ? 0 : next};
   }
 
   static Map<String, dynamic> _sessions(Map<String, dynamic> raw) {

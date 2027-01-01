@@ -24,25 +24,30 @@ new entries, changes and deletions, and those proposals wait in the app for appr
 |----------|---------|------|--------------------|
 | F-WO-01  | Custom exercise library | MVP | Create/edit/delete exercises. Fields: name, muscle groups, equipment, tracking type (reps × weight, time, distance, reps only), unit, notes. The app starts empty: no exercises, workouts or foods are pre-installed |
 | F-WO-02  | Workouts | MVP | Saved workouts: ordered list of exercises with target sets / reps / weight (or duration / distance for timed and distance exercises). Can be duplicated and reordered. No rest times, no estimated duration |
-| F-WO-03  | ~~Fitness plans~~ | Removed | Removed on user request: the app does not schedule workouts. There is no weekly plan, no "planned" or "missed" days on the dashboard. You register workouts and start them when you train |
+| F-WO-03  | ~~Fitness plans~~ | Removed | Removed on user request. Replaced by an optional plan per workout (F-WO-10) |
 | F-WO-04  | Active session logger | MVP | Start a saved workout or an empty one. Log each set (prefilled from the last session), add/skip exercises, notes, finish → save. **The app does not track time**: no workout clock, no rest timer, no duration in history |
 | F-WO-05  | History | MVP | Train → History: logged workouts (sets, volume, PRs, kcal) and manual activities (F-NU-04), grouped by day. Past sessions can be edited or deleted |
 | F-WO-06  | Calories burned per session | MVP | Estimated from the **logged sets**, not from time: each set counts as 2.5 min of work at the strength MET; timed sets count their duration and distance sets ~6 min/km at the cardio MET (never less than one set). Personalized with the profile (weight, height, age, sex) through BMR-corrected METs. Can be overridden manually |
 | F-WO-07  | Supersets / circuits, deload weeks, progression rules | Later | e.g. +2.5 kg when all reps are completed |
 | F-WO-08  | 🤖 ✅ AI workout generator | v1.x | "Ask AI" on Train → Workouts: describe the workout. The AI reads profile, exercise library and workouts, then calls `propose_workout` once per workout (missing exercises are created with it) |
 | F-WO-09  | 🤖 AI session feedback | v1.x | Ask about a session or a period in "Ask AI" (F-AI-12). Nothing is saved unless it creates a proposal |
+| F-WO-10  | Planned workouts | MVP | Every workout can have a plan, set in its editor (row "Plan", off by default): **weekdays** (Mon – Sun), an **interval** (every N days from a first day) or the **order** (F-WO-11). On its day, Today proposes it with Start, Move and Skip; Train → Workouts puts it first (due today, then missed, then the next coming up; the last workout only without any plans) and marks others "Today" or "Missed". There is no planning section and no calendar. It stays a proposal: any other workout can be started. Finishing the workout settles it, also later than planned |
+| F-WO-11  | Order | MVP | One repeating list of workouts and rest days, one entry per day (push → pull → legs → rest), shared by the workouts in it. It waits at a workout until that is done, skipped or moved, so the sequence never changes. Done late or moved: everything after it shifts along. Any entry can be made the next one |
+| F-WO-12  | Missed workouts | MVP | The morning after (9:00) a notification tells about it, also with the app closed and after a restart, and Today asks: **Skip** (everything else keeps its day) or **Move** to another day (weekdays and intervals: only this one). Of a weekday or interval plan only the latest one counts as missed |
+| F-WO-13  | 🤖 ✅ Plans by AI | MVP | `list_workouts` shows plans, missed and coming workouts. `propose_workout_plan` creates, changes or removes plans; workouts that still wait for approval can be planned by name |
 
 ## 2. Progress (F-PR)
 
 | ID       | Feature | Prio | Notes / Acceptance |
 |----------|---------|------|--------------------|
-| F-PR-01  | Per-exercise charts | MVP | Max weight, total volume and estimated 1RM over time |
+| F-PR-01  | Per-exercise charts | MVP | Max weight, total volume and most reps in a set over time |
 | F-PR-02  | Personal records | MVP | Detected automatically and highlighted in the session and on charts |
 | F-PR-03  | Body weight & measurements | MVP | Log entries and show trend charts (with a moving average) |
 | F-PR-04  | Nutrition trends | MVP | kcal in vs out and protein/carbs against goals, per day and week |
 | F-PR-05  | Consistency stats | v1.x | Workouts per week, streaks |
 | F-PR-06  | Date range filter | MVP | 1W / 1M / 3M / 1Y / all / custom |
 | F-PR-07  | 🤖 Progress analysis | v1.x | "How is my bench progressing?" / "Why am I stalling?" in "Ask AI" (F-AI-12). The AI uses `get_progress`, `list_sessions` and the nutrition tools. Read-only |
+| F-PR-08  | Exercise statistics | MVP | Per exercise. All-time records with their workout: best set, max reps, best volume in one workout (most reps, time or distance without weights), and the heaviest weight for at least 1, 3, 5, 8, 10 and 12 reps. Totals in the chosen range: workouts, workouts per week, last time, sets, reps, volume. No estimated 1RM (removed on user request) |
 
 ## 3. Nutrition Tracking (F-NU)
 
@@ -86,7 +91,7 @@ Bring external files into the app: workout routines, health/nutrition plans, tra
 | F-IM-03  | Non-AI import | MVP | App JSON export format and CSV (workout logs, foods, body entries) with a column-mapping step. The result is shown as a preview before saving |
 | F-IM-04  | Kind selection | MVP | Workout routine · workout · tracked workout log · health/nutrition plan · meal log · body measurements · own backup. Detected for JSON/CSV and chosen by the user for files the AI reads (it becomes part of the instruction) |
 | F-IM-05  | ~~Import via the Claude app~~ | Removed | Replaced by F-IM-06: files are read inside the app |
-| F-IM-06  | 🤖 ✅ Read files with AI | MVP | PDF, photo, HTML and text files go to the AI together with the chosen kind. HTML and text are sent as plain text, PDFs and photos as they are (Ollama can't read PDFs). Unknown exercises are matched through read tools or proposed as new; food goes in as eaten dishes. Train → "Import a routine →" does the same for a workout routine: one workout per training day (no schedule) |
+| F-IM-06  | 🤖 ✅ Read files with AI | MVP | PDF, photo, HTML and text files go to the AI together with the chosen kind. HTML and text are sent as plain text, PDFs and photos as they are (Ollama can't read PDFs). Unknown exercises are matched through read tools or proposed as new; food goes in as eaten dishes. Train → "Import a routine →" does the same for a workout routine: one workout per training day, plus a plan when the file names days or an order |
 | F-IM-07  | Keep original | v1.x | The original file is stored locally and linked from the created records ("imported from …") |
 | F-IM-08  | Duplicate detection | v1.x | Warns if a session with the same date and content already exists |
 
@@ -122,13 +127,14 @@ HealthTracker on Android ──HTTPS──► api.anthropic.com | api.openai.com
 | Tool | Type | Purpose |
 |------|------|---------|
 | `get_profile`, `get_intake_targets` | read | Profile (age, sex, height, weight, activity, goal) and current targets |
-| `list_exercises`, `list_workouts` | read | Training setup |
+| `list_exercises`, `list_workouts` | read | Training setup, plans and the next planned workouts |
 | `list_sessions` (date range) | read | Logged workouts with sets |
-| `get_progress` (exercise, metric, range) | read | Max weight / volume / est. 1RM series, PRs |
+| `get_progress` (exercise, metric, range) | read | Max weight / volume / reps series, all-time records, totals in the range, PRs |
 | `get_nutrition_log` (date range), `get_energy_balance` | read | Food log, totals, kcal in vs out |
 | `get_body_entries` | read | Weight and measurements |
 | `list_pending_proposals` | read | Avoid duplicate proposals |
 | `propose_exercises`, `propose_workout` | proposal | Training changes (one `propose_workout` per workout) |
+| `propose_workout_plan` | proposal | When workouts are planned: weekdays, interval, the order, or none |
 | `propose_session_log` | proposal | Tracked workouts (e.g. from an imported file) |
 | `propose_meal_log` | proposal | Nutrition: one entry per dish with totals, ingredients as text. There are no food or dish tools |
 | `propose_body_entry`, `propose_intake_targets` | proposal | Body and targets |
@@ -168,7 +174,7 @@ that it waits for approval. No tool writes user data directly. The Saved list is
 ## 10. Later / Ideas
 
 - Health Connect import of steps and burned kcal
-- Reminders (workout days, meal logging), home-screen widgets
+- Reminders (on the day of a workout, meal logging), home-screen widgets
 - More languages (e.g. PT, NL, PL): one ARB file each, see Filestructure §6
 - Wear OS companion
 

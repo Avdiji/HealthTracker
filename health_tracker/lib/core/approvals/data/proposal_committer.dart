@@ -18,6 +18,8 @@ import '../../nutrition/domain/nutrition_repo.dart';
 import '../../saved_foods/data/saved_food_repo_impl.dart';
 import '../../saved_foods/domain/saved_food_entity.dart';
 import '../../saved_foods/domain/saved_food_repo.dart';
+import '../../schedule/data/schedule_repo_impl.dart';
+import '../../schedule/domain/schedule_repo.dart';
 import '../../sessions/data/session_repo_impl.dart';
 import '../../sessions/domain/session_entity.dart';
 import '../../sessions/domain/session_repo.dart';
@@ -28,6 +30,7 @@ import '../../workouts/data/workout_repo_impl.dart';
 import '../../workouts/domain/workout_entity.dart';
 import '../../workouts/domain/workout_repo.dart';
 import '../domain/commit_result.dart';
+import '../domain/plan_proposal_usecases.dart';
 import '../domain/proposal_entity.dart';
 import '../domain/proposal_payloads.dart';
 import '../domain/proposal_repo.dart';
@@ -43,6 +46,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
     required this.saved,
     required this.exercises,
     required this.workouts,
+    required this.schedule,
     required this.sessions,
     required this.body,
     required this.nutrition,
@@ -54,6 +58,7 @@ final class ProposalCommitterImpl implements ProposalCommitter {
   final SavedFoodRepo saved;
   final ExerciseRepo exercises;
   final WorkoutRepo workouts;
+  final ScheduleRepo schedule;
   final SessionRepo sessions;
   final BodyRepo body;
   final NutritionRepo nutrition;
@@ -80,6 +85,8 @@ final class ProposalCommitterImpl implements ProposalCommitter {
           case ProposalKind.workout:
             await workouts.save(await _workoutFrom(p, source));
             return CommitResult(kind, name: p['name'] as String);
+          case ProposalKind.workoutPlan:
+            return CommitResult(kind, count: await ApplyPlanProposalUseCase(schedule, workouts)(p, label: planLabel));
           case ProposalKind.sessionLog:
             return _sessions(p, source);
           case ProposalKind.bodyEntry:
@@ -238,6 +245,7 @@ final proposalCommitterProvider = Provider<ProposalCommitter>(
     saved: ref.watch(savedFoodRepoProvider),
     exercises: ref.watch(exerciseRepoProvider),
     workouts: ref.watch(workoutRepoProvider),
+    schedule: ref.watch(scheduleRepoProvider),
     sessions: ref.watch(sessionRepoProvider),
     body: ref.watch(bodyRepoProvider),
     nutrition: ref.watch(nutritionRepoProvider),

@@ -26,6 +26,9 @@ final class JsonBackupService {
     'workout_exercises': {'workout_id': 'workouts', 'exercise_id': 'exercises'},
     'sessions': {'workout_id': 'workouts'},
     'set_logs': {'session_id': 'sessions', 'exercise_id': 'exercises'},
+    'workout_plans': {'workout_id': 'workouts'},
+    'plan_changes': {'workout_id': 'workouts'},
+    'order_slots': {'workout_id': 'workouts'},
   };
 
   /// Natural keys used to find an existing row when merging. Rows of a matched parent keep the existing children.
@@ -181,6 +184,8 @@ final class JsonBackupService {
       final skippedParents = <String, Set<int>>{};
       for (final t in _tables) {
         final rows = tables[t] ?? const [];
+        // There is only one order: merging keeps the one on the phone.
+        if (t == 'order_slots' && mode == ImportMode.merge && await _hasOrder()) continue;
         var n = 0;
         for (final raw in rows) {
           final row = Map<String, dynamic>.of(raw)..removeWhere((k, _) => !columns[t]!.contains(k));
@@ -225,6 +230,10 @@ final class JsonBackupService {
         }
         counts[t] = n;
       }
+      // A workout has one plan: being in the order wins.
+      await _db.customStatement(
+        'DELETE FROM workout_plans WHERE workout_id IN (SELECT workout_id FROM order_slots WHERE workout_id IS NOT NULL)',
+      );
     });
     return counts;
   }
@@ -232,6 +241,7 @@ final class JsonBackupService {
   /// The parent a child row belongs to. Children of a parent that was matched (not inserted) are skipped on merge.
   static bool _isOwner(String table, String column) => switch ((table, column)) {
     ('workout_exercises', 'workout_id') || ('set_logs', 'session_id') => true,
+    ('workout_plans', _) || ('plan_changes', _) => true,
     _ => false,
   };
 
@@ -239,6 +249,8 @@ final class JsonBackupService {
     ('sessions', _) || ('food_log', _) => true,
     _ => false,
   };
+
+  Future<bool> _hasOrder() async => (await _db.customSelect('SELECT 1 FROM order_slots LIMIT 1').get()).isNotEmpty;
 
   Future<int?> _findExisting(String t, Map<String, dynamic> row) async {
     final keys = _match[t];

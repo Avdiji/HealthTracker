@@ -14,6 +14,9 @@ extension DateExt on DateTime {
 
   DateTime addDays(int days) => DateTime(year, month, day + days, hour, minute, second);
 
+  /// Calendar days from this day to [other]; rounded, because a day with a clock change has 23 or 25 hours.
+  int daysUntil(DateTime other) => (other.dateOnly.difference(dateOnly).inHours / Duration.hoursPerDay).round();
+
   bool isSameDay(DateTime other) => year == other.year && month == other.month && day == other.day;
   bool get isToday => isSameDay(DateTime.now());
 

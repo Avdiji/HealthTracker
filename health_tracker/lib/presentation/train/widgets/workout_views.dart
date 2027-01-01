@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../config/theme.dart';
+import '../../../core/schedule/domain/schedule_entity.dart';
 import '../../../core/workouts/domain/workout_entity.dart';
+import '../../../utils/extensions/date_ext.dart';
 import '../../common/widgets/widgets.dart';
 
 /// "Bench press, Overhead press, Dips +2"
@@ -10,7 +12,7 @@ String exerciseNames(Workout w, {int max = 3}) {
   return '${names.take(max).join(', ')}${names.length > max ? ' +${names.length - max}' : ''}';
 }
 
-/// Top of Train → Workouts: the running workout, or the one done last, with the one big button of the tab.
+/// Top of Train → Workouts: the running workout, the planned one, or without plans the one done last, with the one big button of the tab.
 class WorkoutHero extends StatelessWidget {
   const WorkoutHero({
     super.key,
@@ -56,11 +58,36 @@ class WorkoutHero extends StatelessWidget {
   );
 }
 
+/// A name with "Today" or "Missed" behind it.
+class _DueTitle extends StatelessWidget {
+  const _DueTitle(this.name, this.plan, {required this.style});
+  final String name;
+  final PlannedWorkout plan;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final missed = plan.isMissed(Days.today);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(name, style: style),
+        Tag(missed ? l10n.missed : l10n.today, tone: missed ? TagTone.warn : TagTone.accent),
+      ],
+    );
+  }
+}
+
 /// One saved workout: its exercises, split and when it was last done.
 class WorkoutRow extends StatelessWidget {
-  const WorkoutRow({super.key, required this.workout, this.lastDone, required this.onTap, this.onStart});
+  const WorkoutRow({super.key, required this.workout, this.lastDone, this.plan, required this.onTap, this.onStart});
   final Workout workout;
   final DateTime? lastDone;
+
+  /// Set when it is due today or was missed.
+  final PlannedWorkout? plan;
   final VoidCallback onTap;
 
   /// Null while another workout is running.
@@ -69,6 +96,7 @@ class WorkoutRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListRow(
     title: workout.name,
+    titleWidget: plan == null ? null : _DueTitle(workout.name, plan!, style: AppText.body(context.c)),
     subtitle: workout.exercises.isEmpty ? l10n.noExercisesYet : exerciseNames(workout),
     below: CategorySplit(workout.setsByCategory, note: lastDone == null ? null : DateFmt.relativeDays(lastDone!)),
     padding: const EdgeInsets.symmetric(vertical: 14),

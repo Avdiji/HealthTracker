@@ -33,9 +33,12 @@ These two docs are the source of truth. Keep them in sync when decisions change.
 - **Approval gate (F-AP):** nothing AI-generated is saved without user approval. AI tools only *read* or `propose_*`.
   Only `ApproveProposalUseCase` writes approved proposals. The AI may also propose edits and deletions of existing records
   (`propose_edit`, `propose_delete`); the app adds the current record itself and refuses when it changed meanwhile.
-- **Training:** no fitness plans or weekly schedule, and no time tracking (no workout clock, rest timer or durations).
-  You register exercises and workouts, start one and log sets/reps/weights. Workout kcal is estimated from the logged
-  sets. Manual activities live on the Train tab. Removed in DB schema 2 (`plans`, `plan_days`, rest columns).
+- **Training:** no time tracking (no workout clock, rest timer or durations). You register exercises and workouts, start
+  one and log sets/reps/weights. Workout kcal is estimated from the logged sets. Manual activities live on the Train tab.
+- **Planned workouts (DB schema 5):** optional, set per workout in its editor: weekdays, every N days, or the one shared
+  repeating order with rest days. No planning section or calendar; on its day a workout is proposed on Today. Missed ones
+  get a notification the next morning and can be skipped or moved; the order always stays the same. The AI may propose
+  plans (`propose_workout_plan`), behind the approval gate like everything else. Details: `docs/Filestructure.md` §6c.
 - **Calories & targets:** burned kcal uses profile data (height, age, weight, sex). Onboarding asks for kcal/protein
   targets, prefilled by the Mifflin-St Jeor calculator, and "Ask AI" can propose different values.
 - **Food log (DB schema 3):** no food vs dish distinction and no food/dish library. Every entry stands alone (name,

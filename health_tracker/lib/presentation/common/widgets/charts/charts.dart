@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
 
@@ -24,7 +25,11 @@ class ThinLineChart extends StatelessWidget {
     this.xLabels = const [],
     this.gridLabel,
     this.top = 26,
+    this.tickLabel,
   });
+
+  /// Room per point of a scrolling chart, and points per date under it.
+  static const _gap = 24.0, _tickEvery = 4;
 
   final List<double?> line;
   final List<double?>? line2;
@@ -39,6 +44,10 @@ class ThinLineChart extends StatelessWidget {
   final List<String> xLabels;
   final String Function(double)? gridLabel;
   final double top;
+
+  /// Makes a long chart scroll sideways instead of squeezing it, starting at the newest point. Names the points under
+  /// it, where [xLabels] are for a chart that fits.
+  final String Function(int i)? tickLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -63,39 +72,98 @@ class ThinLineChart extends StatelessWidget {
     if (min == null) lo -= pad;
     if (max == null) hi += pad;
     final g = grid.isNotEmpty ? grid : _niceGrid(lo, hi);
+    _LinePainter painter({bool lines = true, bool grid = true}) => _LinePainter(
+      c: c,
+      line: lines ? line : const [],
+      line2: lines ? line2 : null,
+      dots: lines ? dots : null,
+      grid: grid ? g : const [],
+      lo: lo,
+      hi: hi,
+      fill: fill,
+      markLast: markLast,
+      prIndices: prIndices,
+      gridLabel: gridLabel ?? (v) => v.abs() >= 1000 ? v.round().toString() : _trim(v),
+    );
     return Padding(
       padding: EdgeInsets.only(top: top),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: LayoutBuilder(
+        builder: (context, box) => tickLabel != null && (line.length - 1) * _gap > box.maxWidth
+            ? _scrolling(context, painter(lines: false), painter(grid: false))
+            : _fitting(c, painter()),
+      ),
+    );
+  }
+
+  /// The grid and its values stay, the line and its dates move.
+  Widget _scrolling(BuildContext context, _LinePainter grid, _LinePainter lines) {
+    const inset = 5.0; // for the ring around the last point
+    final last = line.length - 1;
+    final style = TextStyle(fontSize: 10, color: context.c.mute);
+    return SizedBox(
+      height: height + 22,
+      child: Stack(
         children: [
-          SizedBox(
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
             height: height,
-            child: CustomPaint(
-              painter: _LinePainter(
-                c: c,
-                line: line,
-                line2: line2,
-                dots: dots,
-                grid: g,
-                lo: lo,
-                hi: hi,
-                fill: fill,
-                markLast: markLast,
-                prIndices: prIndices,
-                gridLabel: gridLabel ?? (v) => v.abs() >= 1000 ? v.round().toString() : _trim(v),
+            child: CustomPaint(painter: grid),
+          ),
+          ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false, dragDevices: PointerDeviceKind.values.toSet()),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              reverse: true,
+              child: SizedBox(
+                width: last * _gap + 2 * inset,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: inset,
+                      right: inset,
+                      top: 0,
+                      height: height,
+                      child: CustomPaint(painter: lines),
+                    ),
+                    Positioned(right: 0, bottom: 0, child: Text(tickLabel!(last), style: style)),
+                    // Not at the very start, where a date would be cut off.
+                    for (var i = last - _tickEvery; i > 1; i -= _tickEvery)
+                      Positioned(
+                        left: inset + (i - _tickEvery / 2) * _gap,
+                        width: _tickEvery * _gap,
+                        bottom: 0,
+                        child: Text(tickLabel!(i), style: style, textAlign: TextAlign.center),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
-          if (xLabels.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [for (final l in xLabels) Text(l, style: TextStyle(fontSize: 10, color: c.mute))],
-              ),
-            ),
         ],
       ),
+    );
+  }
+
+  Widget _fitting(AppColors c, _LinePainter painter) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: height,
+          child: CustomPaint(painter: painter),
+        ),
+        if (xLabels.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [for (final l in xLabels) Text(l, style: TextStyle(fontSize: 10, color: c.mute))],
+            ),
+          ),
+      ],
     );
   }
 

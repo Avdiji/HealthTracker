@@ -75,3 +75,51 @@ class SetLogs extends Table {
   BoolColumn get isPr => boolean().withDefault(const Constant(false))();
   DateTimeColumn get loggedAt => dateTime().withDefault(currentDateAndTime)();
 }
+
+/// Weekday and interval plans (F-WO-10), at most one per workout. The order has its own table.
+@DataClassName('WorkoutPlanRow')
+class WorkoutPlans extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get workoutId => integer().unique().references(Workouts, #id, onDelete: KeyAction.cascade)();
+
+  /// weekdays | interval
+  TextColumn get type => text()();
+
+  /// Comma-separated, 1 = Monday.
+  TextColumn get weekdays => text().withDefault(const Constant(''))();
+  IntColumn get everyDays => integer().withDefault(const Constant(1))();
+
+  /// yyyy-MM-dd
+  TextColumn get startDay => text()();
+}
+
+/// Single workouts of a weekday or interval plan that were skipped or moved (F-WO-12).
+@DataClassName('PlanChangeRow')
+class PlanChanges extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get workoutId => integer().references(Workouts, #id, onDelete: KeyAction.cascade)();
+
+  /// The day the plan had for it, yyyy-MM-dd.
+  TextColumn get day => text()();
+
+  /// Null = skipped.
+  TextColumn get movedTo => text().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {workoutId, day},
+  ];
+}
+
+/// The repeating order of workouts and rest days (F-WO-11).
+@DataClassName('OrderSlotRow')
+class OrderSlots extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get position => integer()();
+
+  /// Null = rest day.
+  IntColumn get workoutId => integer().nullable().references(Workouts, #id, onDelete: KeyAction.cascade)();
+
+  /// Only set on the entry that comes next, yyyy-MM-dd.
+  TextColumn get dueDay => text().nullable()();
+}

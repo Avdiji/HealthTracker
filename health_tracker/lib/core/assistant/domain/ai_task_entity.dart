@@ -35,11 +35,12 @@ String aiTaskInstruction(AiTaskKind kind, [Map<String, String> p = const {}]) {
           'matching propose_* tool. Food goes in as eaten dishes with propose_meal_log, one entry per dish.',
     AiTaskKind.workout =>
       'Create workouts for me: ${p['request'] ?? ''}. Read my profile, list_exercises and list_workouts first, then '
-          'call propose_workout once per workout.',
+          'call propose_workout once per workout. If I said when I want to train, also call propose_workout_plan.',
     AiTaskKind.routine =>
       'Import the workout routine in this file. Read list_exercises first and reuse matching exercises; every other '
-          'exercise in the file becomes a new one. Keep the sets, reps and weights as written (the app has no '
-          'schedule, so skip weekdays and rest times). Call propose_workout once per workout or training day in the file.',
+          'exercise in the file becomes a new one. Keep the sets, reps and weights as written (skip rest '
+          'times). Call propose_workout once per workout or training day in the file. If the file says on which days or in '
+          'which order to train, call propose_workout_plan once afterwards.',
     AiTaskKind.targets =>
       'Suggest daily calorie and protein targets for me. Read get_profile and get_intake_targets, explain briefly, '
           'then call propose_intake_targets.',

@@ -1186,21 +1186,55 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get bestSet => 'bester Satz';
+  String get bestSet => 'Bester Satz';
 
   @override
-  String e1rmUnit(String unit) {
-    return 'e1RM $unit';
+  String get maxReps => 'Meiste Wdh.';
+
+  @override
+  String get bestVolumeWorkout => 'Höchstes Volumen in einem Workout';
+
+  @override
+  String get mostInWorkout => 'Meiste in einem Workout';
+
+  @override
+  String get repMaxes => 'Bestgewichte nach Wdh.';
+
+  @override
+  String get repMaxesHint => 'Dein höchstes Gewicht für mindestens so viele Wiederholungen.';
+
+  @override
+  String atLeastReps(int n) {
+    return '$n+ Wdh.';
   }
+
+  @override
+  String totalsIn(String range) {
+    return 'Gesamt · $range';
+  }
+
+  @override
+  String get perWeekInline => 'pro Woche';
+
+  @override
+  String get lastTimeInline => 'zuletzt';
+
+  @override
+  String volumeInline(String unit) {
+    return '$unit Volumen';
+  }
+
+  @override
+  String get totalTimeInline => 'Gesamtzeit';
+
+  @override
+  String get recordHistory => 'Rekordverlauf';
 
   @override
   String sessionsInline(int n) {
     String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: 'Workouts', one: 'Workout');
     return '$_temp0';
   }
-
-  @override
-  String get personalRecords => 'Persönliche Rekorde';
 
   @override
   String get personalRecord => 'persönlicher Rekord';
@@ -2349,9 +2383,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get openFoodFacts => 'Open Food Facts';
 
   @override
-  String get metricE1rm => 'e1RM';
-
-  @override
   String get serverAddressHint => '192.168.1.20:11434';
 
   @override
@@ -2470,4 +2501,155 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get errExerciseSets => 'Jede Übung braucht mindestens einen Satz.';
+
+  @override
+  String get plan => 'Plan';
+
+  @override
+  String get planWeekdays => 'Wochentage';
+
+  @override
+  String get planInterval => 'Intervall';
+
+  @override
+  String get planOrder => 'Reihenfolge';
+
+  @override
+  String get planInOrder => 'In der Reihenfolge';
+
+  @override
+  String everyDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: 'Alle $n Tage', one: 'Jeden Tag');
+    return '$_temp0';
+  }
+
+  @override
+  String daysUnit(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: 'Tage', one: 'Tag');
+    return '$_temp0';
+  }
+
+  @override
+  String get planOffHint => 'Nicht geplant. Starte es, wann du willst.';
+
+  @override
+  String get planWeekdaysHint => 'Wird jede Woche an diesen Tagen vorgeschlagen.';
+
+  @override
+  String get planIntervalHint => 'Gezählt ab dem ersten Tag, auch nach einem verpassten.';
+
+  @override
+  String get planOrderHint =>
+      'Ein Eintrag pro Tag, dann geht es von vorn los. Bei einem verpassten Workout wartet sie, damit die Reihenfolge immer gleich bleibt. Tippe auf einen Eintrag, um ihn zum nächsten zu machen.';
+
+  @override
+  String get planFirstDay => 'Erster Tag';
+
+  @override
+  String planNextOn(String name) {
+    return 'Als Nächstes: $name';
+  }
+
+  @override
+  String get restDay => 'Ruhetag';
+
+  @override
+  String get addWorkout => 'Workout hinzufügen';
+
+  @override
+  String get addRestDay => 'Ruhetag hinzufügen';
+
+  @override
+  String get plannedToday => 'Für heute geplant';
+
+  @override
+  String get missed => 'Verpasst';
+
+  @override
+  String nextPlannedOn(String day) {
+    return 'Als Nächstes geplant · $day';
+  }
+
+  @override
+  String missedOn(String day) {
+    return 'Verpasst · $day';
+  }
+
+  @override
+  String get skip => 'Auslassen';
+
+  @override
+  String get move => 'Verschieben';
+
+  @override
+  String skippedNamed(String name) {
+    return '$name ausgelassen';
+  }
+
+  @override
+  String movedNamed(String name, String day) {
+    return '$name verschoben auf $day';
+  }
+
+  @override
+  String moveNamedTo(String name) {
+    return '$name verschieben auf';
+  }
+
+  @override
+  String planOf(String name) {
+    return 'Plan: $name';
+  }
+
+  @override
+  String plansCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(n, locale: localeName, other: '$n Pläne', one: '1 Plan');
+    return '$_temp0';
+  }
+
+  @override
+  String planFrom(String day) {
+    return 'ab $day';
+  }
+
+  @override
+  String planReplaces(String names) {
+    return 'Ersetzt den eigenen Plan von $names.';
+  }
+
+  @override
+  String commitPlans(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Pläne aktualisiert',
+      one: 'Plan aktualisiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errPlanNoDay => 'Wähle mindestens einen Tag.';
+
+  @override
+  String get errPlanNoWorkout => 'Die Reihenfolge braucht mindestens ein Workout.';
+
+  @override
+  String errPlanWorkoutUnknown(String name) {
+    return 'Es gibt kein Workout namens $name. Falls es noch auf deine Freigabe wartet, gib es zuerst frei.';
+  }
+
+  @override
+  String get notifMissedChannel => 'Verpasste Workouts';
+
+  @override
+  String get notifMissedChannelSub => 'Am Morgen nach einem geplanten Workout, das du nicht gemacht hast';
+
+  @override
+  String notifMissedTitle(String names) {
+    return 'Gestern verpasst: $names';
+  }
+
+  @override
+  String get notifMissedBody => 'Lass es aus oder verschiebe es auf einen anderen Tag.';
 }
