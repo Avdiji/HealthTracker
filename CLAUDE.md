@@ -21,7 +21,8 @@ These two docs are the source of truth. Keep them in sync when decisions change.
 - **Platform:** Android only. No iOS, HealthKit or iOS-specific code.
 - **App icon:** kettlebell (shape: `mockups/icons/round6/42-shine.svg`), off-white with a mint grip on the app's accent teal, drawn by
   `tools/branding/make_icon.py`. Only calm theme colours: no black, no coral, no white background (user's choice).
-- **Storage:** local only (Drift/SQLite). No account, no cloud storage. Backups are JSON export/import (merge | replace).
+- **Storage:** local only (Drift/SQLite). No account, no cloud storage, also not through Android's Google backup
+  (`data_extraction_rules.xml`, `backup_rules.xml`; only a direct phone-to-phone transfer takes the database). Backups are JSON export/import (merge | replace).
 - **App location:** the Flutter app lives in `health_tracker/`.
 - **Architecture:** MVVM-ish with Riverpod, modelled on https://github.com/Avdiji/flutter_supabase_login:
   `config/`, `core/<feature>/{domain,data,state}`, `presentation/<screen>/`, `services/`, `utils/`.

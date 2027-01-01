@@ -150,7 +150,7 @@ that it waits for approval. No tool writes user data directly. The Saved list is
 
 | ID       | Feature | Prio | Notes / Acceptance |
 |----------|---------|------|--------------------|
-| F-DS-01  | Local-only storage | MVP | Drift/SQLite on the device. No account, no cloud storage |
+| F-DS-01  | Local-only storage | MVP | Drift/SQLite on the device. No account, no cloud storage. Android's automatic Google backup is off, so uninstalling deletes everything; a direct transfer to a new phone (Android 12+) takes the database, never the API keys |
 | F-DS-02  | JSON export | MVP | Full backup (schema-versioned) shared through the share sheet or saved to a file. API keys are excluded |
 | F-DS-03  | JSON import | MVP | Restore a backup with **replace** or **merge**. Validates the schema version and migrates if needed |
 | F-DS-04  | Onboarding & profile | MVP | First the language (F-DS-08), then age (birth date), sex, height, weight, activity level, goal (cut / maintain / bulk, target weight, rate). Then calorie and protein targets (F-NU-03), prefilled by the calculator. Last step: which AI to use, if any (F-AI-02). Everything can be edited later in the profile |
