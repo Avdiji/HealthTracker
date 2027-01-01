@@ -80,6 +80,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
   }
 
   List<Widget> _workouts(BuildContext context) {
+    final aiReady = ref.watch(assistantAvailableProvider);
     final running = ref.watch(runningSessionProvider).value;
     final lastDone = ref.watch(workoutLastDoneProvider);
     final today = Days.today;
@@ -133,7 +134,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
                   onTap: () => Routes.push(context, const WorkoutEditorScreen()),
                 ),
               ),
-              if (list.isEmpty) EmptyState(l10n.noWorkoutsYet, top: 12),
+              if (list.isEmpty) EmptyState(aiReady ? l10n.noWorkoutsYet : l10n.noWorkoutsYetNoAi, top: 12),
               if (rest.isNotEmpty)
                 Hairlines(
                   top: 6,
@@ -154,8 +155,8 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
       ),
       ActionBar(top: 30, [
         if (running == null) ActionBarItem('▷', l10n.startEmpty, () => _start(null)),
-        ActionBarItem('↓', l10n.importRoutine, () => _importRoutine(context)),
-        if (ref.watch(assistantAvailableProvider)) ActionBarItem('◎', l10n.askAi, () => _askWorkout(context)),
+        ActionBarItem('↓', l10n.importRoutine, aiReady ? () => _importRoutine(context) : null),
+        if (aiReady) ActionBarItem('◎', l10n.askAi, () => _askWorkout(context)),
       ]),
     ];
   }

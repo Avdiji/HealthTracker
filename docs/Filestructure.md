@@ -523,7 +523,7 @@ Shared patterns: text tabs (`seg`) instead of buttons, hairline lists instead of
 - **Dictation:** `FieldInput(dictation: true)` / `promptText(dictation: true)`, only for texts that go to the AI.
 - **Rows:** `RowAction` for a second action on the right (Start, Log), `AddRow` to grow a list, `SwitchRow` for switches.
 - **Secondary actions of a screen:** `ActionBar` (round symbols in the accent color with a very quiet label, `AppText.hint`; side by side, or below
-  each other with `vertical`, as on Today). Don't repeat one as a row in the content.
+  each other with `vertical`, as on Today). An item without `onTap` is greyed out. Don't repeat one as a row in the content.
 - **Changing the date (Today, Food):** `PeriodSwipe` + `PeriodLabel`. Swipe to move, never past the present; tap the date
   for the calendar; "· now" or a long press for today. No arrows.
 - **Exercise categories:** `CategoryMark` and `CategorySplit`; each category has its own colour everywhere (below).

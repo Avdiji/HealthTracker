@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../config/theme.dart';
+import '../../../core/assistant/state/assistant_provider.dart';
 import '../../../core/exercises/domain/exercise_entity.dart';
 import '../../../core/exercises/state/exercise_provider.dart';
 import '../../../core/progress/state/progress_provider.dart';
@@ -29,7 +30,7 @@ class _ExerciseLibraryState extends ConsumerState<ExerciseLibrary> {
     ref.watch(exercisesProvider),
     builder: (all) {
       if (all.isEmpty) {
-        return EmptyState(l10n.noExercisesYetLong);
+        return EmptyState(ref.watch(assistantAvailableProvider) ? l10n.noExercisesYetLong : l10n.noExercisesYetNoAi);
       }
       final used = ExerciseCategory.values.where((k) => all.any((e) => e.category == k)).toList();
       final category = used.contains(_category) ? _category : null;

@@ -2207,6 +2207,12 @@ abstract class AppLocalizations {
   /// **'Swap exercise'**
   String get swapExercise;
 
+  /// No description provided for @noExercisesYetNoAi.
+  ///
+  /// In en, this message translates to:
+  /// **'No exercises yet. Add one to get started.'**
+  String get noExercisesYetNoAi;
+
   /// No description provided for @noExercisesYetLong.
   ///
   /// In en, this message translates to:
@@ -3208,6 +3214,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More workouts'**
   String get moreWorkouts;
+
+  /// No description provided for @noWorkoutsYetNoAi.
+  ///
+  /// In en, this message translates to:
+  /// **'No workouts yet. Create one to get started.'**
+  String get noWorkoutsYetNoAi;
 
   /// No description provided for @noWorkoutsYet.
   ///

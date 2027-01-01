@@ -1349,6 +1349,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get swapExercise => 'Remplacer l’exercice';
 
   @override
+  String get noExercisesYetNoAi => 'Pas encore d’exercices. Ajoutes-en un pour commencer.';
+
+  @override
   String get noExercisesYetLong =>
       'Pas encore d’exercices. Ajoutes-en un ou importe un programme dans Sport → Séances.';
 
@@ -1984,6 +1987,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get moreWorkouts => 'Autres séances';
+
+  @override
+  String get noWorkoutsYetNoAi => 'Pas encore de séances. Crée-en une pour commencer.';
 
   @override
   String get noWorkoutsYet => 'Pas encore de séances. Crée-en une, importe un programme ou demande à l’IA.';

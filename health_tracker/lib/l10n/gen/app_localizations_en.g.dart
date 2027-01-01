@@ -1322,6 +1322,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get swapExercise => 'Swap exercise';
 
   @override
+  String get noExercisesYetNoAi => 'No exercises yet. Add one to get started.';
+
+  @override
   String get noExercisesYetLong => 'No exercises yet. Add one, or import a routine under Train → Workouts.';
 
   @override
@@ -1951,6 +1954,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreWorkouts => 'More workouts';
+
+  @override
+  String get noWorkoutsYetNoAi => 'No workouts yet. Create one to get started.';
 
   @override
   String get noWorkoutsYet => 'No workouts yet. Create one, import a routine or ask the AI.';
