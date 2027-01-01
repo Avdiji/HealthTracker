@@ -1334,10 +1334,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get swapExercise => 'Swap exercise';
 
   @override
-  String get noExercisesYetNoAi => 'No exercises yet. Add one to get started.';
-
-  @override
-  String get noExercisesYetLong => 'No exercises yet. Add one, or import a routine under Train → Workouts.';
+  String get noExercisesYetLong => 'No exercises yet. Add one to get started.';
 
   @override
   String get searchExercises => 'Search exercises';
@@ -1498,7 +1495,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importNote =>
-      'PDF, web pages and photos (e.g. a routine from your coach) are read by your AI when it is set up. API keys are never part of a backup.';
+      'PDF, web pages and photos are read by your AI when it is set up. API keys are never part of a backup.';
 
   @override
   String andMore(int n) {
@@ -1971,7 +1968,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noWorkoutsYetNoAi => 'No workouts yet. Create one to get started.';
 
   @override
-  String get noWorkoutsYet => 'No workouts yet. Create one, import a routine or ask the AI.';
+  String get noWorkoutsYet => 'No workouts yet. Create one or ask the AI.';
 
   @override
   String newTarget(String target) {
@@ -1999,9 +1996,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startEmpty => 'Start empty';
-
-  @override
-  String get importRoutine => 'Import routine';
 
   @override
   String get whatShouldWorkoutDo => 'What should the workout do?';

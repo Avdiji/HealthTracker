@@ -1358,11 +1358,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get swapExercise => 'Übung tauschen';
 
   @override
-  String get noExercisesYetNoAi => 'Noch keine Übungen. Lege eine an, um loszulegen.';
-
-  @override
-  String get noExercisesYetLong =>
-      'Noch keine Übungen. Lege eine an oder importiere einen Plan unter Training → Workouts.';
+  String get noExercisesYetLong => 'Noch keine Übungen. Lege eine an, um loszulegen.';
 
   @override
   String get searchExercises => 'Übungen suchen';
@@ -1528,7 +1524,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importNote =>
-      'PDFs, Webseiten und Fotos (z. B. ein Plan von deinem Coach) liest deine KI, wenn sie eingerichtet ist. API-Schlüssel sind nie Teil eines Backups.';
+      'PDFs, Webseiten und Fotos liest deine KI, wenn sie eingerichtet ist. API-Schlüssel sind nie Teil eines Backups.';
 
   @override
   String andMore(int n) {
@@ -2003,7 +1999,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noWorkoutsYetNoAi => 'Noch keine Workouts. Erstelle eins, um loszulegen.';
 
   @override
-  String get noWorkoutsYet => 'Noch keine Workouts. Erstelle eins, importiere einen Plan oder frag die KI.';
+  String get noWorkoutsYet => 'Noch keine Workouts. Erstelle eins oder frag die KI.';
 
   @override
   String newTarget(String target) {
@@ -2032,9 +2028,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get startEmpty => 'Leer starten';
-
-  @override
-  String get importRoutine => 'Plan importieren';
 
   @override
   String get whatShouldWorkoutDo => 'Was soll das Workout bringen?';

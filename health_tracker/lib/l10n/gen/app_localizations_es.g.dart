@@ -1354,10 +1354,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get swapExercise => 'Cambiar ejercicio';
 
   @override
-  String get noExercisesYetNoAi => 'Aún no hay ejercicios. Añade uno para empezar.';
-
-  @override
-  String get noExercisesYetLong => 'Aún no hay ejercicios. Añade uno o importa una rutina en Entrenar → Rutinas.';
+  String get noExercisesYetLong => 'Aún no hay ejercicios. Añade uno para empezar.';
 
   @override
   String get searchExercises => 'Buscar ejercicios';
@@ -1524,7 +1521,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get importNote =>
-      'Tu IA lee los PDF, páginas web y fotos (p. ej., la rutina de tu entrenador) si está configurada. Las claves API nunca forman parte de una copia de seguridad.';
+      'Tu IA lee los PDF, páginas web y fotos si está configurada. Las claves API nunca forman parte de una copia de seguridad.';
 
   @override
   String andMore(int n) {
@@ -2002,7 +1999,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noWorkoutsYetNoAi => 'Aún no hay entrenamientos. Crea uno para empezar.';
 
   @override
-  String get noWorkoutsYet => 'Aún no hay entrenamientos. Crea uno, importa una rutina o pregunta a la IA.';
+  String get noWorkoutsYet => 'Aún no hay entrenamientos. Crea uno o pregunta a la IA.';
 
   @override
   String newTarget(String target) {
@@ -2030,9 +2027,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get startEmpty => 'Empezar vacío';
-
-  @override
-  String get importRoutine => 'Importar rutina';
 
   @override
   String get whatShouldWorkoutDo => '¿Qué debe lograr el entrenamiento?';

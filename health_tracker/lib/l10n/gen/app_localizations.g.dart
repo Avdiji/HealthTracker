@@ -2231,16 +2231,10 @@ abstract class AppLocalizations {
   /// **'Swap exercise'**
   String get swapExercise;
 
-  /// No description provided for @noExercisesYetNoAi.
-  ///
-  /// In en, this message translates to:
-  /// **'No exercises yet. Add one to get started.'**
-  String get noExercisesYetNoAi;
-
   /// No description provided for @noExercisesYetLong.
   ///
   /// In en, this message translates to:
-  /// **'No exercises yet. Add one, or import a routine under Train → Workouts.'**
+  /// **'No exercises yet. Add one to get started.'**
   String get noExercisesYetLong;
 
   /// No description provided for @searchExercises.
@@ -2522,7 +2516,7 @@ abstract class AppLocalizations {
   /// No description provided for @importNote.
   ///
   /// In en, this message translates to:
-  /// **'PDF, web pages and photos (e.g. a routine from your coach) are read by your AI when it is set up. API keys are never part of a backup.'**
+  /// **'PDF, web pages and photos are read by your AI when it is set up. API keys are never part of a backup.'**
   String get importNote;
 
   /// No description provided for @andMore.
@@ -3248,7 +3242,7 @@ abstract class AppLocalizations {
   /// No description provided for @noWorkoutsYet.
   ///
   /// In en, this message translates to:
-  /// **'No workouts yet. Create one, import a routine or ask the AI.'**
+  /// **'No workouts yet. Create one or ask the AI.'**
   String get noWorkoutsYet;
 
   /// No description provided for @newTarget.
@@ -3292,12 +3286,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start empty'**
   String get startEmpty;
-
-  /// No description provided for @importRoutine.
-  ///
-  /// In en, this message translates to:
-  /// **'Import routine'**
-  String get importRoutine;
 
   /// No description provided for @whatShouldWorkoutDo.
   ///

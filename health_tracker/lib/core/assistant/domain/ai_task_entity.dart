@@ -1,5 +1,5 @@
 /// A task started from a button in the app (F-AI-08).
-enum AiTaskKind { mealPhoto, mealText, nutritionLabel, import, workout, targets, routine, trainingCheck }
+enum AiTaskKind { mealPhoto, mealText, nutritionLabel, import, workout, targets, trainingCheck }
 
 /// A request to the AI: what the model is told, what the user sees, and an optional file.
 final class AiTask {
@@ -39,11 +39,6 @@ String aiTaskInstruction(AiTaskKind kind, [Map<String, String> p = const {}]) {
     AiTaskKind.workout =>
       'Create workouts for me: ${p['request'] ?? ''}. Read my profile, list_exercises and list_workouts first, then '
           'call propose_workout once per workout. If I said when I want to train, also call propose_workout_plan.',
-    AiTaskKind.routine =>
-      'Import the workout routine in this file. Read list_exercises first and reuse matching exercises; every other '
-          'exercise in the file becomes a new one. Keep the sets, reps and weights as written (skip rest '
-          'times). Call propose_workout once per workout or training day in the file. If the file says on which days or in '
-          'which order to train, call propose_workout_plan once afterwards.',
     AiTaskKind.trainingCheck =>
       'Check how my training is going, exercise by exercise, and whether my intake targets still fit. Propose a '
           'change for everything that needs one. '

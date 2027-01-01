@@ -981,8 +981,7 @@
   "editWorkout": "Edit workout",
   "blankWorkout": "Empty workout",
   "swapExercise": "Swap exercise",
-  "noExercisesYetNoAi": "No exercises yet. Add one to get started.",
-  "noExercisesYetLong": "No exercises yet. Add one, or import a routine under Train → Workouts.",
+  "noExercisesYetLong": "No exercises yet. Add one to get started.",
   "searchExercises": "Search exercises",
   "nutritionLabel": "Nutrition label",
   "whatIAte": "What I ate",
@@ -1095,7 +1094,7 @@
   "importVerb": "Import",
   "importFile": "Import a file",
   "importFileSub": "Backup, workout log CSV (Strong, Hevy …), body CSV, workout JSON",
-  "importNote": "PDF, web pages and photos (e.g. a routine from your coach) are read by your AI when it is set up. API keys are never part of a backup.",
+  "importNote": "PDF, web pages and photos are read by your AI when it is set up. API keys are never part of a backup.",
   "andMore": "{n, plural, other{… and {n} more}}",
   "@andMore": {
     "placeholders": {
@@ -1466,7 +1465,7 @@
   "start": "Start",
   "moreWorkouts": "More workouts",
   "noWorkoutsYetNoAi": "No workouts yet. Create one to get started.",
-  "noWorkoutsYet": "No workouts yet. Create one, import a routine or ask the AI.",
+  "noWorkoutsYet": "No workouts yet. Create one or ask the AI.",
   "newTarget": "New target  {target}",
   "@newTarget": {
     "placeholders": {
@@ -1495,7 +1494,6 @@
     }
   },
   "startEmpty": "Start empty",
-  "importRoutine": "Import routine",
   "whatShouldWorkoutDo": "What should the workout do?",
   "workoutRequestHint": "Upper body, dumbbells only, 5 exercises",
   "historyEmpty": "Nothing logged yet. Start a workout or add an activity.",

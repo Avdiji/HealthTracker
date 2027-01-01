@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_tracker/core/approvals/data/proposal_committer.dart';
 import 'package:health_tracker/core/approvals/domain/proposal_entity.dart';
 import 'package:health_tracker/core/approvals/domain/proposal_payloads.dart';
+import 'package:health_tracker/core/sessions/data/session_repo_impl.dart';
 import 'package:health_tracker/services/backup/json_backup_service.dart';
 
 import '../helpers/test_container.dart';
@@ -47,6 +48,30 @@ void main() {
     expect(await dbB.select(dbB.setLogs).get(), hasLength(2));
     expect(await dbB.select(dbB.exercises).get(), hasLength(1));
   });
+
+  for (final mode in ImportMode.values) {
+    test('open screens show imported workouts right away (${mode.name})', () async {
+      final (a, dbA) = testContainer();
+      final (b, dbB) = testContainer();
+      addTearDown(() async {
+        await disposeAll(a, dbA);
+        await disposeAll(b, dbB);
+      });
+      await a.read(proposalCommitterProvider).commit(ProposalKind.sessionLog, log, source: 'import');
+      final tables = JsonBackupService.parse(jsonEncode(await a.read(jsonBackupServiceProvider).export()));
+
+      final seen = <int>[];
+      b
+          .read(sessionRepoProvider)
+          .watchRange(DateTime(2026), DateTime(2027))
+          .listen((l) => seen.add(l.fold(0, (n, s) => n + s.sets.length)));
+      await pumpEventQueue();
+      expect(seen, [0]);
+      await b.read(jsonBackupServiceProvider).import(tables, mode);
+      await pumpEventQueue();
+      expect(seen.last, 2, reason: 'the history has the workout with its two sets');
+    });
+  }
 
   test('a backup from before v2 (plans, rest times) still imports; the removed parts are skipped', () async {
     final (c, db) = testContainer();

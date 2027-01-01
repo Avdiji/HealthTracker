@@ -109,12 +109,12 @@ class SwitchRow extends StatelessWidget {
   );
 }
 
-/// One action of an [ActionBar]; greyed out without [onTap].
+/// One action of an [ActionBar].
 final class ActionBarItem {
   const ActionBarItem(this.symbol, this.label, this.onTap);
   final String symbol;
   final String label;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 }
 
 /// Round secondary actions side by side: "▥ Barcode · ◎ Ask AI · ＋ New entry". With [vertical] they are below each
@@ -128,9 +128,7 @@ class ActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    final muted = Color.lerp(c.mute, c.bg, 0.6)!;
-    Widget button(ActionBarItem a) => StepButton(a.symbol, onTap: a.onTap, color: a.onTap == null ? muted : c.accent);
-    TextStyle label(ActionBarItem a) => a.onTap == null ? AppText.hint(c).copyWith(color: muted) : AppText.hint(c);
+    Widget button(ActionBarItem a) => StepButton(a.symbol, onTap: a.onTap, color: c.accent);
     Widget tappable(ActionBarItem a, Widget child) =>
         GestureDetector(behavior: HitTestBehavior.opaque, onTap: a.onTap, child: child);
     if (vertical) {
@@ -148,7 +146,7 @@ class ActionBar extends StatelessWidget {
                   children: [
                     button(a),
                     const SizedBox(width: 12),
-                    Flexible(child: Text(a.label, style: label(a))),
+                    Flexible(child: Text(a.label, style: AppText.hint(c))),
                   ],
                 ),
               ),
@@ -173,7 +171,7 @@ class ActionBar extends StatelessWidget {
                   children: [
                     button(a),
                     const SizedBox(height: 6),
-                    Text(a.label, textAlign: TextAlign.center, style: label(a)),
+                    Text(a.label, textAlign: TextAlign.center, style: AppText.hint(c)),
                   ],
                 ),
               ),

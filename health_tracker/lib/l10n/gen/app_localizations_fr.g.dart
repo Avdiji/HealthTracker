@@ -1361,11 +1361,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get swapExercise => 'Remplacer l’exercice';
 
   @override
-  String get noExercisesYetNoAi => 'Pas encore d’exercices. Ajoutes-en un pour commencer.';
-
-  @override
-  String get noExercisesYetLong =>
-      'Pas encore d’exercices. Ajoutes-en un ou importe un programme dans Sport → Séances.';
+  String get noExercisesYetLong => 'Pas encore d’exercices. Ajoutes-en un pour commencer.';
 
   @override
   String get searchExercises => 'Rechercher un exercice';
@@ -1531,7 +1527,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importNote =>
-      'Les PDF, pages web et photos (par ex. le programme de ton coach) sont lus par ton IA si elle est configurée. Les clés API ne font jamais partie d’une sauvegarde.';
+      'Les PDF, pages web et photos sont lus par ton IA si elle est configurée. Les clés API ne font jamais partie d’une sauvegarde.';
 
   @override
   String andMore(int n) {
@@ -2004,7 +2000,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noWorkoutsYetNoAi => 'Pas encore de séances. Crée-en une pour commencer.';
 
   @override
-  String get noWorkoutsYet => 'Pas encore de séances. Crée-en une, importe un programme ou demande à l’IA.';
+  String get noWorkoutsYet => 'Pas encore de séances. Crée-en une ou demande à l’IA.';
 
   @override
   String newTarget(String target) {
@@ -2033,9 +2029,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get startEmpty => 'Séance vide';
-
-  @override
-  String get importRoutine => 'Importer un programme';
 
   @override
   String get whatShouldWorkoutDo => 'À quoi doit servir la séance ?';

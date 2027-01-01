@@ -10,9 +10,6 @@ import '../../core/sessions/state/active_session_provider.dart';
 import '../../core/sessions/state/session_history_provider.dart';
 import '../../core/workouts/domain/workout_entity.dart';
 import '../../core/workouts/state/workout_provider.dart';
-import '../../services/files/file_service.dart';
-import '../../utils/exceptions/app_exception.dart';
-import '../../utils/exceptions/exception_mapper.dart';
 import '../../utils/extensions/date_ext.dart';
 import '../common/widgets/assistant_widgets.dart';
 import '../common/widgets/widgets.dart';
@@ -165,7 +162,6 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
       ),
       ActionBar(top: 30, [
         if (running == null) ActionBarItem('▷', l10n.startEmpty, () => _start(null)),
-        ActionBarItem('↓', l10n.importRoutine, aiReady ? () => _importRoutine(context) : null),
         if (aiReady) ActionBarItem('◎', l10n.askAi, () => _askWorkout(context)),
       ]),
     ];
@@ -190,27 +186,6 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
     );
     if (req == null || req.trim().isEmpty || !context.mounted) return;
     await askAi(context, ref, AiTaskKind.workout, label: req.trim(), params: {'request': req.trim()});
-  }
-
-  /// A routine file (HTML, PDF, photo, …) is read by the AI; it comes back as workout proposals (F-IM-02).
-  Future<void> _importRoutine(BuildContext context) async {
-    try {
-      final src = await ref.read(fileServiceProvider).pickOne();
-      if (src == null || !context.mounted) return;
-      if (src.path == null) {
-        throw ImportException('${src.name} could not be read.', code: ErrorCode.namedFileUnreadable, args: [src.name]);
-      }
-      await askAi(
-        context,
-        ref,
-        AiTaskKind.routine,
-        label: l10n.importNamed(src.name),
-        filePath: src.path,
-        fileName: src.name,
-      );
-    } catch (e) {
-      if (context.mounted) context.toast(ExceptionMapper.message(e));
-    }
   }
 
   List<Widget> _exercises(BuildContext context) => [

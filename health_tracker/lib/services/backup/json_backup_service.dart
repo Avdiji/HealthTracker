@@ -235,6 +235,8 @@ final class JsonBackupService {
         'DELETE FROM workout_plans WHERE workout_id IN (SELECT workout_id FROM order_slots WHERE workout_id IS NOT NULL)',
       );
     });
+    // The raw statements above don't tell open screens that anything changed.
+    _db.markTablesUpdated(_db.backupTables);
     return counts;
   }
 
