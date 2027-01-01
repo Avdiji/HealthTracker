@@ -1,7 +1,8 @@
 # Launcher icon, generated from tools/branding/make_icon.py output.
 # Regenerate: python ../tools/branding/make_icon.py && fvm dart run flutter_launcher_icons
 flutter_launcher_icons:
-  android: true
+  # Not "ic_launcher": home screens kept showing the cached icon of that name after it changed.
+  android: "ic_fitrep"
   ios: false
   image_path: assets/branding/icon.png
   adaptive_icon_background: "#0F9D8A"

@@ -38,7 +38,10 @@ final class NotificationService {
   Future<void> init() async {
     if (_ready) return;
     await _plugin.initialize(
-      settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+      // Android only uses the shape, so the launcher icon with its background would be a plain blob.
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@drawable/ic_launcher_monochrome'),
+      ),
       onDidReceiveNotificationResponse: (r) => _open(r.payload),
     );
     final launch = await _plugin.getNotificationAppLaunchDetails();
