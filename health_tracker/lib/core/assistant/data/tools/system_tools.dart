@@ -25,6 +25,8 @@ Rules:
 Units: weight in kg, lengths in cm, energy in kcal, macros in grams, dates YYYY-MM-DD.
 Meals: breakfast, lunch, dinner, snack. Food is logged per dish: one entry per dish or drink with totals for the
 portion, ingredients only as a text note. The user's "Saved" food list is private; you can't read or change it.
-Workouts have no schedule, durations or rest times.
+Workouts have no durations or rest times. Optionally a workout is planned: on weekdays, every N days, or in the one
+repeating order of workouts and rest days. The app then proposes it on its day; list_workouts shows the plans,
+propose_workout_plan changes them. Plan workouts only when the user asked for it.
 Exercise tracking types: repsWeight (reps × kg), reps, time (seconds), distance (km).
 ''';

@@ -136,6 +136,54 @@ abstract final class ProposalSchemas {
     },
   };
 
+  static const workoutPlan = <String, dynamic>{
+    'type': 'object',
+    'required': ['plans'],
+    'properties': {
+      'plans': {
+        'type': 'array',
+        'description': 'One element per workout, or one of type "order" for the whole repeating order',
+        'items': {
+          'type': 'object',
+          'required': ['type'],
+          'properties': {
+            'type': {
+              'type': 'string',
+              'enum': ['weekdays', 'interval', 'order', 'none'],
+              'description': '"none" removes the plan of the workout',
+            },
+            'workout_id': {'type': 'integer', 'description': 'Id from list_workouts (not for "order")'},
+            'name': {'type': 'string', 'description': 'Name of the workout when it has no id yet'},
+            'weekdays': {
+              'type': 'array',
+              'items': {
+                'type': 'string',
+                'enum': ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+              },
+            },
+            'every_days': {'type': 'integer', 'description': 'For "interval": 1 – 60'},
+            'start': {
+              'type': 'string',
+              'description': 'YYYY-MM-DD: first day of an interval, or of the first entry of the order. Default today',
+            },
+            'order': {
+              'type': 'array',
+              'description': 'For "order": workouts and rest days in sequence, one per day, then from the start again',
+              'items': {
+                'type': 'object',
+                'properties': {
+                  'workout_id': {'type': 'integer'},
+                  'name': {'type': 'string'},
+                  'rest': {'type': 'boolean', 'description': 'true for a rest day'},
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  };
+
   static const bodyEntry = <String, dynamic>{
     'type': 'object',
     'required': ['entries'],

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../services/db/app_database.dart';
 import '../../exercises/data/exercise_repo_impl.dart';
+import '../../schedule/data/schedule_repo_impl.dart';
 import '../domain/workout_entity.dart';
 import '../domain/workout_exercise_entity.dart';
 import '../domain/workout_repo.dart';
@@ -92,7 +93,11 @@ final class WorkoutRepoImpl implements WorkoutRepo {
   });
 
   @override
-  Future<void> delete(int id) => (_db.delete(_db.workouts)..where((t) => t.id.equals(id))).go();
+  Future<void> delete(int id) => _db.transaction(() async {
+    // Out of the order first, so the order keeps its place.
+    await ScheduleRepoImpl(_db).savePlan(id, null);
+    await (_db.delete(_db.workouts)..where((t) => t.id.equals(id))).go();
+  });
 }
 
 final workoutRepoProvider = Provider<WorkoutRepo>((ref) => WorkoutRepoImpl(ref.watch(appDatabaseProvider)));

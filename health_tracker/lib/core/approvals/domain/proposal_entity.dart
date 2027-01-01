@@ -2,6 +2,9 @@ enum ProposalKind {
   mealLog,
   exercises,
   workout,
+
+  /// When workouts are planned.
+  workoutPlan,
   sessionLog,
   bodyEntry,
   intakeTargets,

@@ -6,6 +6,8 @@ import '../core/body/domain/body_entry_entity.dart';
 import '../core/exercises/domain/exercise_entity.dart';
 import '../core/imports/domain/import_kind.dart';
 import '../core/nutrition/domain/food_log_entry_entity.dart';
+import '../core/schedule/domain/plan_json.dart';
+import '../core/schedule/domain/workout_plan_entity.dart';
 import '../utils/extensions/num_ext.dart';
 import 'date_fmt.dart';
 import 'l10n.dart';
@@ -44,6 +46,12 @@ String _dishes(Map<String, dynamic> p) {
       );
     case ProposalKind.workout:
       return (p['name'] as String, '${kind.label} · ${l10n.exercisesCount((p['exercises'] as List).length)}');
+    case ProposalKind.workoutPlan:
+      final plans = ProposalPayloads.included(p['plans']);
+      return (
+        plans.length == 1 ? l10n.planOf(planLabel(plans.single)) : l10n.plansCount(plans.length),
+        '${kind.label} · ${plans.map((i) => '${planLabel(i)}: ${planText(i)}').take(3).join(' · ')}',
+      );
     case ProposalKind.sessionLog:
       final s = ProposalPayloads.included(p['sessions']);
       return (
@@ -81,6 +89,23 @@ String _dishes(Map<String, dynamic> p) {
             : '${items.map(recordLabel).take(3).join(', ')}${items.length > 3 ? ' …' : ''}',
       );
   }
+}
+
+/// What an item of a plan proposal is about: a workout, or the order.
+String planLabel(Map<String, dynamic> item) => item['type'] == 'order' ? l10n.planOrder : item['name'] as String;
+
+/// "Mon, Thu" / "Push → Pull → Rest day" / "Off"
+String planText(Map<String, dynamic> item) {
+  final plan = planFromPayload(item);
+  return plan is WorkoutOrder ? orderLine(plan) : planSummary(plan);
+}
+
+/// The plan an item replaces; null when there is none.
+String? planBefore(Map<String, dynamic> item) {
+  final before = item['before'];
+  if (before is! Map) return null;
+  final plan = planFromPayload(before.cast<String, dynamic>());
+  return plan is WorkoutOrder && item['type'] == 'order' ? orderLine(plan) : planSummary(plan);
 }
 
 // ---------------------------------------------------------------- changes and deletions
@@ -227,6 +252,7 @@ String commitMessage(CommitResult r) {
     ProposalKind.mealLog => _kept(l10n.commitMeal(n, l10n.toMeal(r.meal!.name)), r.savedForLater),
     ProposalKind.exercises => l10n.commitExercises(n),
     ProposalKind.workout => l10n.commitWorkout(r.name ?? ''),
+    ProposalKind.workoutPlan => l10n.commitPlans(n),
     ProposalKind.sessionLog => l10n.commitSessions(n),
     ProposalKind.bodyEntry => l10n.commitBody(n),
     ProposalKind.intakeTargets => l10n.commitTargets,

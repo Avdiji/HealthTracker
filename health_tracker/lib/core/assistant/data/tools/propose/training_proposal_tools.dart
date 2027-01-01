@@ -22,7 +22,7 @@ List<AiTool> trainingProposalTools(Ref ref, ProposalCreated? onCreated) => [
     description:
         'Propose one workout (exercises with target sets, reps and weights). For a routine with several training '
         'days, call it once per workout. Reference existing exercises by exercise_id; unknown names become new '
-        'exercises. The app has no schedule and no timers: there are no weekdays, durations or rest times.',
+        'exercises. There are no durations or rest times. When it is planned belongs in propose_workout_plan.',
     kind: ProposalKind.workout,
     schema: ProposalSchemas.workout,
     onCreated: onCreated,

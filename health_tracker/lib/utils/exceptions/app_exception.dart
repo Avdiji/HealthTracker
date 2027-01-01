@@ -13,6 +13,9 @@ enum ErrorCode {
   exerciseNameMissing,
   exerciseExists,
   workoutNameMissing,
+  planNoDay,
+  planNoWorkout,
+  planWorkoutUnknown,
 
   // Fields of imported or edited data; the first argument is the path of the field
   fieldEmpty,

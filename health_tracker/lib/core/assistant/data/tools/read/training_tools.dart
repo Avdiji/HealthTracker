@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../utils/extensions/date_ext.dart';
 import '../../../../exercises/data/exercise_repo_impl.dart';
+import '../../../../schedule/data/schedule_repo_impl.dart';
+import '../../../../schedule/domain/workout_plan_entity.dart';
 import '../../../../sessions/data/session_repo_impl.dart';
 import '../../../../workouts/data/workout_repo_impl.dart';
 import '../../../domain/data_access_policy_entity.dart';
@@ -35,10 +37,43 @@ List<AiTool> trainingTools(Ref ref) => [
   AiTool(
     name: 'list_workouts',
     title: 'List workouts',
-    description: 'Saved workouts with their exercises and targets.',
+    description:
+        'Saved workouts with their exercises, targets and plan (when they are due), the repeating order, and what is '
+        'planned for the next 14 days or was missed.',
     kind: ToolKind.read,
     category: DataCategory.training,
-    run: (_) async => {'workouts': (await ref.read(workoutRepoProvider).getAll()).map((w) => w.toJson()).toList()},
+    run: (_) async {
+      final workouts = await ref.read(workoutRepoProvider).getAll();
+      final s = await ref.read(scheduleRepoProvider).get();
+      final today = Days.today, to = today.addDays(13);
+      final order = s.currentOrder(today);
+      return {
+        'workouts': [
+          for (final w in workouts)
+            {
+              ...w.toJson(),
+              'plan': switch (s.planOf(w.id!, today)) {
+                WorkoutOrder() => {'type': 'order'},
+                final p => p?.toJson(),
+              },
+            },
+        ],
+        if (order != null) ...{
+          'order': order.toJson()['order'],
+          'next_in_order': {...order.nextSlot.toJson(), 'day': order.nextDay.dayKey},
+        },
+        'missed': [
+          for (final p in s.open(today))
+            if (p.isMissed(today)) {'workout_id': p.workoutId, 'name': p.name, 'day': p.day.dayKey},
+        ],
+        'planned': [
+          for (final p in s.upcoming(today, to, today: today))
+            if (!p.inOrder) {'workout_id': p.workoutId, 'name': p.name, 'day': p.day.dayKey},
+          for (final (day, slot) in s.orderPreview(to, today: today))
+            if (!slot.isRest && !day.isBefore(today)) {...slot.toJson(), 'day': day.dayKey},
+        ],
+      };
+    },
   ),
   AiTool(
     name: 'list_sessions',

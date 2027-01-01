@@ -1928,26 +1928,86 @@ abstract class AppLocalizations {
   /// No description provided for @bestSet.
   ///
   /// In en, this message translates to:
-  /// **'best set'**
+  /// **'Best set'**
   String get bestSet;
 
-  /// No description provided for @e1rmUnit.
+  /// No description provided for @maxReps.
   ///
   /// In en, this message translates to:
-  /// **'e1RM {unit}'**
-  String e1rmUnit(String unit);
+  /// **'Max reps'**
+  String get maxReps;
+
+  /// No description provided for @bestVolumeWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Best volume in one workout'**
+  String get bestVolumeWorkout;
+
+  /// No description provided for @mostInWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Most in one workout'**
+  String get mostInWorkout;
+
+  /// No description provided for @repMaxes.
+  ///
+  /// In en, this message translates to:
+  /// **'Rep maxes'**
+  String get repMaxes;
+
+  /// No description provided for @repMaxesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your heaviest weight for at least this many reps.'**
+  String get repMaxesHint;
+
+  /// No description provided for @atLeastReps.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}+ reps'**
+  String atLeastReps(int n);
+
+  /// No description provided for @totalsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals · {range}'**
+  String totalsIn(String range);
+
+  /// No description provided for @perWeekInline.
+  ///
+  /// In en, this message translates to:
+  /// **'per week'**
+  String get perWeekInline;
+
+  /// No description provided for @lastTimeInline.
+  ///
+  /// In en, this message translates to:
+  /// **'last time'**
+  String get lastTimeInline;
+
+  /// No description provided for @volumeInline.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} volume'**
+  String volumeInline(String unit);
+
+  /// No description provided for @totalTimeInline.
+  ///
+  /// In en, this message translates to:
+  /// **'total time'**
+  String get totalTimeInline;
+
+  /// No description provided for @recordHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Record history'**
+  String get recordHistory;
 
   /// No description provided for @sessionsInline.
   ///
   /// In en, this message translates to:
   /// **'{n, plural, one{session} other{sessions}}'**
   String sessionsInline(int n);
-
-  /// No description provided for @personalRecords.
-  ///
-  /// In en, this message translates to:
-  /// **'Personal records'**
-  String get personalRecords;
 
   /// No description provided for @personalRecord.
   ///
@@ -3791,12 +3851,6 @@ abstract class AppLocalizations {
   /// **'Open Food Facts'**
   String get openFoodFacts;
 
-  /// No description provided for @metricE1rm.
-  ///
-  /// In en, this message translates to:
-  /// **'e1RM'**
-  String get metricE1rm;
-
   /// No description provided for @serverAddressHint.
   ///
   /// In en, this message translates to:
@@ -3964,6 +4018,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every exercise needs at least one set.'**
   String get errExerciseSets;
+
+  /// No description provided for @plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get plan;
+
+  /// No description provided for @planWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get planWeekdays;
+
+  /// No description provided for @planInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Interval'**
+  String get planInterval;
+
+  /// No description provided for @planOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get planOrder;
+
+  /// No description provided for @planInOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'In order'**
+  String get planInOrder;
+
+  /// No description provided for @everyDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Every day} other{Every {n} days}}'**
+  String everyDays(int n);
+
+  /// No description provided for @daysUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{day} other{days}}'**
+  String daysUnit(int n);
+
+  /// No description provided for @planOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not planned. Start it whenever you like.'**
+  String get planOffHint;
+
+  /// No description provided for @planWeekdaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested on these days, every week.'**
+  String get planWeekdaysHint;
+
+  /// No description provided for @planIntervalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted from the first day, also after a missed one.'**
+  String get planIntervalHint;
+
+  /// No description provided for @planOrderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One entry per day, then it starts over. It waits at a missed workout, so the order always stays the same. Tap an entry to make it the next one.'**
+  String get planOrderHint;
+
+  /// No description provided for @planFirstDay.
+  ///
+  /// In en, this message translates to:
+  /// **'First day'**
+  String get planFirstDay;
+
+  /// No description provided for @planNextOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {name}'**
+  String planNextOn(String name);
+
+  /// No description provided for @restDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day'**
+  String get restDay;
+
+  /// No description provided for @addWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Add workout'**
+  String get addWorkout;
+
+  /// No description provided for @addRestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add rest day'**
+  String get addRestDay;
+
+  /// No description provided for @plannedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned for today'**
+  String get plannedToday;
+
+  /// No description provided for @missed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get missed;
+
+  /// No description provided for @nextPlannedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next planned · {day}'**
+  String nextPlannedOn(String day);
+
+  /// No description provided for @missedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed · {day}'**
+  String missedOn(String day);
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @move.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get move;
+
+  /// No description provided for @skippedNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} skipped'**
+  String skippedNamed(String name);
+
+  /// No description provided for @movedNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} moved to {day}'**
+  String movedNamed(String name, String day);
+
+  /// No description provided for @moveNamedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {name} to'**
+  String moveNamedTo(String name);
+
+  /// No description provided for @planOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan: {name}'**
+  String planOf(String name);
+
+  /// No description provided for @plansCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{1 plan} other{{n} plans}}'**
+  String plansCount(int n);
+
+  /// No description provided for @planFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'from {day}'**
+  String planFrom(String day);
+
+  /// No description provided for @planReplaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces the own plan of {names}.'**
+  String planReplaces(String names);
+
+  /// No description provided for @commitPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, one{Plan updated} other{{n} plans updated}}'**
+  String commitPlans(int n);
+
+  /// No description provided for @errPlanNoDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one day.'**
+  String get errPlanNoDay;
+
+  /// No description provided for @errPlanNoWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'The order needs at least one workout.'**
+  String get errPlanNoWorkout;
+
+  /// No description provided for @errPlanWorkoutUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no workout called {name}. If it waits for your approval, approve it first.'**
+  String errPlanWorkoutUnknown(String name);
+
+  /// No description provided for @notifMissedChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed workouts'**
+  String get notifMissedChannel;
+
+  /// No description provided for @notifMissedChannelSub.
+  ///
+  /// In en, this message translates to:
+  /// **'The morning after a planned workout you did not do'**
+  String get notifMissedChannelSub;
+
+  /// No description provided for @notifMissedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed yesterday: {names}'**
+  String notifMissedTitle(String names);
+
+  /// No description provided for @notifMissedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip it or move it to another day.'**
+  String get notifMissedBody;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

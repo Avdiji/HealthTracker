@@ -79,6 +79,7 @@ class _ImportPreviewScreenState extends ConsumerState<ImportPreviewScreen> {
     ];
     final d = p.payload;
     return switch (d) {
+      {'plans': final List<dynamic> s} => [for (final x in l(s)) (planLabel(x), planText(x))],
       {'sessions': final List<dynamic> s} => [
         for (final x in l(s))
           (

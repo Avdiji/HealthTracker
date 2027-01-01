@@ -20,6 +20,8 @@ import 'package:health_tracker/core/nutrition/domain/food_log_entry_entity.dart'
 import 'package:health_tracker/core/nutrition/domain/nutrition_goal_entity.dart';
 import 'package:health_tracker/core/saved_foods/data/saved_food_repo_impl.dart';
 import 'package:health_tracker/core/saved_foods/domain/saved_food_entity.dart';
+import 'package:health_tracker/core/schedule/data/schedule_repo_impl.dart';
+import 'package:health_tracker/core/schedule/domain/workout_plan_entity.dart';
 import 'package:health_tracker/core/sessions/data/session_repo_impl.dart';
 import 'package:health_tracker/core/sessions/state/active_session_provider.dart';
 import 'package:health_tracker/core/settings/data/settings_repo_impl.dart';
@@ -51,6 +53,7 @@ import 'package:health_tracker/presentation/session/session_summary_screen.dart'
 import 'package:health_tracker/presentation/settings/app_settings_screen.dart';
 import 'package:health_tracker/presentation/settings/profile_screen.dart';
 import 'package:health_tracker/presentation/settings/targets_screen.dart';
+import 'package:health_tracker/presentation/workouts/plan_screen.dart';
 import 'package:health_tracker/presentation/workouts/workout_editor_screen.dart';
 import 'package:health_tracker/services/db/app_database.dart';
 import 'package:health_tracker/services/storage/secure_storage_service.dart';
@@ -250,6 +253,19 @@ void main() {
       exercises: [WorkoutExercise(exercise: squat, targetReps: 5, targetWeight: 102.5)],
     );
     await c.read(workoutRepoProvider).save(workout);
+    final workoutId = (await c.read(workoutRepoProvider).byName('Oberkörper'))!.id!;
+    await c.read(workoutRepoProvider).save(const Workout(name: 'Beine'));
+    await c
+        .read(scheduleRepoProvider)
+        .saveOrder(
+          WorkoutOrder(
+            slots: [
+              OrderSlot(workoutId: workoutId, name: 'Oberkörper'),
+              const OrderSlot.rest(),
+            ],
+            nextDay: today.addDays(-1),
+          ),
+        );
     final entry = (await food.getRange(today, today)).first.id!;
     final session = (await c.read(sessionRepoProvider).getRange(today.addDays(-30), today)).first.id!;
     final proposals = <int>[];
@@ -265,6 +281,23 @@ void main() {
           'type': 'food_entry',
           'id': entry,
           'set': {'grams': 180, 'meal': 'dinner'},
+        },
+      ],
+    });
+    await propose('propose_workout_plan', {
+      'plans': [
+        {
+          'type': 'weekdays',
+          'name': 'Beine',
+          'weekdays': ['tue', 'fri'],
+        },
+        {
+          'type': 'order',
+          'order': [
+            {'name': 'Oberkörper'},
+            'rest',
+            {'name': 'Beine'},
+          ],
         },
       ],
     });
@@ -404,7 +437,21 @@ void main() {
       await visit(const AppSettingsScreen());
       await visit(const ProfileScreen());
       await visit(const TargetsScreen());
-      final workout = (await t.runAsync(() => c.read(workoutRepoProvider).watchAll().first))!.first;
+      final workout = (await t.runAsync(() => c.read(workoutRepoProvider).byName('Oberkörper')))!;
+      for (final (title, plan) in [
+        ('Beine', null),
+        ('Beine', IntervalPlan(every: 3, start: today)),
+        ('Oberkörper', (await t.runAsync(() => c.read(scheduleRepoProvider).get()))!.order),
+      ]) {
+        await visit(
+          PlanScreen(
+            title: title,
+            plan: plan,
+            workout: const OrderSlot(name: 'Beine'),
+          ),
+          plan == null ? [l10n.planWeekdays] : const [],
+        );
+      }
       await visit(WorkoutEditorScreen(workout: workout), ['Kniebeuge']);
       await t.runAsync(() => c.read(activeSessionProvider.notifier).start(workout: workout));
       await t.pumpAndSettle();

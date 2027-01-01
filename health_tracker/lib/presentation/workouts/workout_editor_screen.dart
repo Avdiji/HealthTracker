@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/routes.dart';
 import '../../config/theme.dart';
 import '../../core/exercises/domain/exercise_entity.dart';
+import '../../core/schedule/domain/workout_plan_entity.dart';
+import '../../core/schedule/state/schedule_provider.dart';
 import '../../core/sessions/state/active_session_provider.dart';
 import '../../core/settings/state/settings_provider.dart';
 import '../../core/workouts/domain/workout_entity.dart';
@@ -13,12 +15,15 @@ import '../../core/workouts/domain/workout_exercise_entity.dart';
 import '../../core/workouts/state/workout_editor_provider.dart';
 import '../../core/workouts/state/workout_provider.dart';
 import '../../utils/exceptions/exception_mapper.dart';
+import '../../utils/extensions/date_ext.dart';
 import '../../utils/extensions/num_ext.dart';
 import '../../utils/formatters/units.dart';
 import '../common/widgets/widgets.dart';
 import '../exercises/exercise_editor_screen.dart';
 import '../exercises/exercise_picker_screen.dart';
 import '../session/active_session_screen.dart';
+import 'plan_screen.dart';
+import 'planned_actions.dart';
 
 /// Workout editor: name, notes and ordered exercises with target sets, reps and weight (F-WO-02).
 class WorkoutEditorScreen extends ConsumerStatefulWidget {
@@ -31,6 +36,9 @@ class WorkoutEditorScreen extends ConsumerStatefulWidget {
 
 class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
   bool _busy = false;
+
+  /// The plan chosen here, a record because "off" is null. Saved together with the workout.
+  (WorkoutPlan?,)? _plan;
   late final _name = TextEditingController(text: widget.workout?.name ?? '');
   late final _notes = TextEditingController(text: widget.workout?.notes ?? '');
 
@@ -56,6 +64,10 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
     setState(() => _busy = true);
     try {
       final id = await ref.read(saveWorkoutProvider)(ref.read(workoutEditorProvider));
+      if (_plan case (final plan,)?) {
+        await ref.read(savePlanProvider)(id, plan);
+        if (plan != null) await allowReminders(ref);
+      }
       if (pop && mounted) Navigator.pop(context);
       return id;
     } catch (e) {
@@ -87,7 +99,13 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
     final w = ref.watch(workoutEditorProvider);
     final n = ref.read(workoutEditorProvider.notifier);
     final existing = widget.workout?.id != null;
-    final dirty = _fingerprint(w) != _clean;
+    final dirty = _fingerprint(w) != _clean || _plan != null;
+    final id = widget.workout?.id;
+    final plan = _plan != null
+        ? _plan!.$1
+        : id == null
+        ? null
+        : ref.watch(scheduleProvider).value?.planOf(id, Days.today);
     return PopScope(
       canPop: !dirty,
       onPopInvokedWithResult: (didPop, _) {
@@ -167,6 +185,12 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
                     maxLines: 4,
                     onChanged: n.setNotes,
                   ),
+                  FieldRow(
+                    label: l10n.plan,
+                    value: planSummary(plan),
+                    muted: plan == null,
+                    onTap: () => _editPlan(plan),
+                  ),
                   SectionLabel(l10n.exercises),
                   const SizedBox(height: 6),
                 ],
@@ -204,6 +228,18 @@ class _WorkoutEditorScreenState extends ConsumerState<WorkoutEditorScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _editPlan(WorkoutPlan? plan) async {
+    final picked = await Routes.push<(WorkoutPlan?,)>(
+      context,
+      PlanScreen(
+        title: ref.read(workoutEditorProvider).name.trim(),
+        plan: plan,
+        workout: OrderSlot(workoutId: widget.workout?.id, name: ref.read(workoutEditorProvider).name.trim()),
+      ),
+    );
+    if (picked != null && mounted) setState(() => _plan = picked);
   }
 
   Future<void> _add(WorkoutEditorNotifier n) async {

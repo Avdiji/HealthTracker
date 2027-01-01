@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/routes.dart';
 import '../../core/assistant/domain/ai_task_entity.dart';
 import '../../core/assistant/state/assistant_provider.dart';
+import '../../core/schedule/domain/schedule_entity.dart';
+import '../../core/schedule/state/schedule_provider.dart';
 import '../../core/sessions/state/active_session_provider.dart';
 import '../../core/sessions/state/session_history_provider.dart';
 import '../../core/workouts/domain/workout_entity.dart';
@@ -11,6 +13,7 @@ import '../../core/workouts/state/workout_provider.dart';
 import '../../services/files/file_service.dart';
 import '../../utils/exceptions/app_exception.dart';
 import '../../utils/exceptions/exception_mapper.dart';
+import '../../utils/extensions/date_ext.dart';
 import '../common/widgets/assistant_widgets.dart';
 import '../common/widgets/widgets.dart';
 import '../exercises/exercise_detail_screen.dart';
@@ -25,7 +28,7 @@ import 'widgets/workout_views.dart';
 enum TrainTab { workouts, exercises, history }
 
 /// Train tab: saved workouts to start, the exercise library, and the history of
-/// logged workouts and activities (F-WO-*, F-NU-04). No schedule, no clock.
+/// logged workouts and activities (F-WO-*, F-NU-04). The planned workout comes first. No clock.
 class TrainScreen extends ConsumerStatefulWidget {
   const TrainScreen({super.key});
 
@@ -79,12 +82,17 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
   List<Widget> _workouts(BuildContext context) {
     final running = ref.watch(runningSessionProvider).value;
     final lastDone = ref.watch(workoutLastDoneProvider);
+    final today = Days.today;
+    final schedule = ref.watch(scheduleProvider).value;
+    // Due today wins over missed.
+    final due = {for (final p in schedule?.open(today) ?? const <PlannedWorkout>[]) p.workoutId: p};
+    final planned = schedule?.focus(today);
     void edit(Workout w) => Routes.push(context, WorkoutEditorScreen(workout: w));
     return [
       AsyncView(
         ref.watch(workoutsProvider),
         builder: (list) {
-          final featured = running == null ? _featured(list, lastDone) : null;
+          final featured = running == null ? _featured(list, lastDone, planned) : null;
           final rest = list.where((w) => w.id != featured?.id).toList();
           final done = lastDone[featured?.id];
           return Column(
@@ -100,7 +108,15 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
                 )
               else if (featured != null)
                 WorkoutHero(
-                  caption: done == null ? l10n.readyToStart : l10n.lastWorkoutWhen(DateFmt.relativeDays(done)),
+                  caption: switch (planned) {
+                    final p? when p.workoutId == featured.id =>
+                      p.isMissed(today)
+                          ? l10n.missedOn(DateFmt.dayLong(p.day))
+                          : p.day.isSameDay(today)
+                          ? l10n.plannedToday
+                          : l10n.nextPlannedOn(DateFmt.dayLong(p.day)),
+                    _ => done == null ? l10n.readyToStart : l10n.lastWorkoutWhen(DateFmt.relativeDays(done)),
+                  },
                   title: featured.name,
                   subtitle: exerciseNames(featured, max: 4),
                   workout: featured,
@@ -126,6 +142,7 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
                       WorkoutRow(
                         workout: w,
                         lastDone: lastDone[w.id],
+                        plan: due[w.id],
                         onTap: () => edit(w),
                         onStart: running == null ? () => _start(w) : null,
                       ),
@@ -143,8 +160,10 @@ class _TrainScreenState extends ConsumerState<TrainScreen> {
     ];
   }
 
-  /// The workout done last, else the first one.
-  Workout? _featured(List<Workout> list, Map<int, DateTime> lastDone) {
+  /// The [planned] workout; without any plans the one done last, else the first one.
+  Workout? _featured(List<Workout> list, Map<int, DateTime> lastDone, PlannedWorkout? planned) {
+    final due = list.where((w) => w.id == planned?.workoutId).firstOrNull;
+    if (due != null) return due;
     final done = list.where((w) => lastDone[w.id] != null).toList()
       ..sort((a, b) => lastDone[b.id]!.compareTo(lastDone[a.id]!));
     return done.firstOrNull ?? list.firstOrNull;

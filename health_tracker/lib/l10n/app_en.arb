@@ -888,15 +888,40 @@
       }
     }
   },
-  "bestSet": "best set",
-  "e1rmUnit": "e1RM {unit}",
-  "@e1rmUnit": {
+  "bestSet": "Best set",
+  "maxReps": "Max reps",
+  "bestVolumeWorkout": "Best volume in one workout",
+  "mostInWorkout": "Most in one workout",
+  "repMaxes": "Rep maxes",
+  "repMaxesHint": "Your heaviest weight for at least this many reps.",
+  "atLeastReps": "{n}+ reps",
+  "@atLeastReps": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "totalsIn": "Totals · {range}",
+  "@totalsIn": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "perWeekInline": "per week",
+  "lastTimeInline": "last time",
+  "volumeInline": "{unit} volume",
+  "@volumeInline": {
     "placeholders": {
       "unit": {
         "type": "String"
       }
     }
   },
+  "totalTimeInline": "total time",
+  "recordHistory": "Record history",
   "sessionsInline": "{n, plural, one{session} other{sessions}}",
   "@sessionsInline": {
     "placeholders": {
@@ -905,7 +930,6 @@
       }
     }
   },
-  "personalRecords": "Personal records",
   "personalRecord": "personal record",
   "reps": "Reps",
   "repsUnit": "reps",
@@ -1804,7 +1828,6 @@
   "appName": "HealthTracker",
   "languageName": "English",
   "openFoodFacts": "Open Food Facts",
-  "metricE1rm": "e1RM",
   "serverAddressHint": "192.168.1.20:11434",
   "unitG": "g",
   "unitKg": "kg",
@@ -1967,5 +1990,150 @@
       }
     }
   },
-  "errExerciseSets": "Every exercise needs at least one set."
+  "errExerciseSets": "Every exercise needs at least one set.",
+  "plan": "Plan",
+  "planWeekdays": "Weekdays",
+  "planInterval": "Interval",
+  "planOrder": "Order",
+  "planInOrder": "In order",
+  "everyDays": "{n, plural, one{Every day} other{Every {n} days}}",
+  "@everyDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "daysUnit": "{n, plural, one{day} other{days}}",
+  "@daysUnit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "planOffHint": "Not planned. Start it whenever you like.",
+  "planWeekdaysHint": "Suggested on these days, every week.",
+  "planIntervalHint": "Counted from the first day, also after a missed one.",
+  "planOrderHint": "One entry per day, then it starts over. It waits at a missed workout, so the order always stays the same. Tap an entry to make it the next one.",
+  "planFirstDay": "First day",
+  "planNextOn": "Next: {name}",
+  "@planNextOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restDay": "Rest day",
+  "addWorkout": "Add workout",
+  "addRestDay": "Add rest day",
+  "plannedToday": "Planned for today",
+  "missed": "Missed",
+  "nextPlannedOn": "Next planned · {day}",
+  "@nextPlannedOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "missedOn": "Missed · {day}",
+  "@missedOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "skip": "Skip",
+  "move": "Move",
+  "skippedNamed": "{name} skipped",
+  "@skippedNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "movedNamed": "{name} moved to {day}",
+  "@movedNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "moveNamedTo": "Move {name} to",
+  "@moveNamedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planOf": "Plan: {name}",
+  "@planOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "plansCount": "{n, plural, one{1 plan} other{{n} plans}}",
+  "@plansCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "planFrom": "from {day}",
+  "@planFrom": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "planReplaces": "Replaces the own plan of {names}.",
+  "@planReplaces": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "commitPlans": "{n, plural, one{Plan updated} other{{n} plans updated}}",
+  "@commitPlans": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "errPlanNoDay": "Pick at least one day.",
+  "errPlanNoWorkout": "The order needs at least one workout.",
+  "errPlanWorkoutUnknown": "There is no workout called {name}. If it waits for your approval, approve it first.",
+  "@errPlanWorkoutUnknown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMissedChannel": "Missed workouts",
+  "notifMissedChannelSub": "The morning after a planned workout you did not do",
+  "notifMissedTitle": "Missed yesterday: {names}",
+  "@notifMissedTitle": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMissedBody": "Skip it or move it to another day."
 }

@@ -1,4 +1,4 @@
-enum ProgressMetric { max, volume, e1rm }
+enum ProgressMetric { max, volume, reps }
 
 enum ProgressRange {
   w1('1W', 7),

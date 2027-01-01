@@ -6,7 +6,7 @@ import '../fixtures/schema_v1.dart';
 
 void main() {
   test(
-    'v1 → v4: plans, rest times, foods and dishes are dropped; workouts, sessions and log entries are kept',
+    'v1 → v5: old plans, rest times, foods and dishes are dropped; workouts, sessions and log entries are kept',
     () async {
       final db = AppDatabase.forTesting(
         NativeDatabase.memory(
@@ -79,6 +79,9 @@ void main() {
       expect(chili.grams, 150);
       expect(chili.kcal, closeTo(315, 1e-9));
       expect(chili.note, 'Family recipe\nRice 200 g, Oats 100 g');
+
+      expect(tables, containsAll(['workout_plans', 'plan_changes', 'order_slots']));
+      expect(await db.select(db.workoutPlans).get(), isEmpty);
 
       final index = await db
           .customSelect(
